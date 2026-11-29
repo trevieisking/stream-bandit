@@ -1,0 +1,20 @@
+/* Buddy Canvas's local-only media utility. No selectors outside this panel. */
+.cl-frame-breaker summary{cursor:pointer;min-height:44px;align-content:center;font-weight:900;font-size:1.2rem}
+.cl-frame-breaker summary:focus-visible{outline:3px solid var(--brand);outline-offset:4px}
+.cl-frame-breaker summary .badge{margin-inline-start:8px}
+.cl-frame-content{display:grid;gap:10px;padding-block-start:8px;min-width:0}
+.cl-frame-content [hidden]{display:none!important}
+.cl-frame-content p,.cl-frame-content h3{margin:0}
+.cl-frame-content label{display:block;font-weight:800;margin-bottom:4px}
+.cl-frame-content input,.cl-frame-content select{max-width:100%;min-width:0;min-height:44px;font-size:16px}
+.cl-frame-content input[type="file"]{width:100%;padding:8px}
+.cl-frame-content video{display:block;width:100%;max-height:400px;object-fit:contain;background:#10141b;border-radius:12px}
+.cl-frame-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cl-frame-actions{display:flex;flex-wrap:wrap;gap:8px}
+.cl-frame-actions .btn,.cl-frame-results .btn{white-space:normal;overflow-wrap:anywhere}
+.cl-frame-note{font-size:.9rem}
+.cl-frame-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;list-style:none;padding:0;margin:0}
+.cl-frame-results li{min-width:0;padding:10px;background:var(--panel2,var(--panel));border:1px solid var(--line);border-radius:12px}
+.cl-frame-results img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#10141b;border-radius:8px}
+.cl-frame-results li div{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:480px){.cl-frame-fields{grid-template-columns:1fr}.cl-frame-actions .btn{flex:1 1 120px}}
