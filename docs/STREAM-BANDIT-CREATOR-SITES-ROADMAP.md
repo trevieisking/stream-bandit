@@ -24,3 +24,16 @@ Stream Bandit is the place to discover and watch creators. Web Builder sits insi
 In a private preview, trace one existing public video and one owned, published creator page to their current source of truth. Establish whether there is a reliable ownership/publication link before coding against it. Then stage the smallest bidirectional navigation change in a separate draft.
 
 Test on Android and desktop as a signed-out viewer, as the creator, and as a different signed-in user. The viewer can complete Watch → Creator site → Watch; only the owner sees edit actions and lands in the right builder; drafts, private videos and unpublished sites remain undiscoverable; absent links fail gracefully. Verify playback, captions/keyboard controls where available, and Back navigation still work. Promote only with exact-head checks, signed-in/runtime smoke evidence and rollback.
+
+## Verified inventory — 8 December 2026
+
+Reviewed [`main` at `cbbcf173`](https://github.com/trevieisking/stream-bandit/tree/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d), including the [Stream Bandit master plan](../STREAM-BANDIT-MASTER-MUST-FOLLOW-PLAN.md), the Web Builder connection map, and the My Channel and Pages Manager source. Supabase checks were function metadata and read-only schema inspection only. No customer records, function calls, uploads, edits to production, or deploys.
+
+| Area | Reuse | Remaining check |
+| --- | --- | --- |
+| Watch and channels | `sb_movies.channel_id` supports the channel relationship; current My Channel reads movies and channels by profile owner. Existing player supports Mux/HLS and direct video. | Confirm a specific published video and its channel through the public playback flow. |
+| Web Builder | `sb_site_pages` has `slug`, `owner_id` and `status`. Use the owned Pages Manager and the existing reader/publish routes. | No direct channel-to-site field was found in the checked schema. One owner may have multiple pages; never choose the first or match a display name. Confirm the owner IDs and public visibility, and use one explicitly designated page for the pilot. The older page-flow checkpoint describes admin-only writes; do not assume every creator has publishing rights or broaden access for the pilot. |
+| Uploads | Live metadata lists `mux-create-direct-upload` as active, v11; a same-named implementation is checked into GitHub. The checked-in upload path requires an admin or owner role. | This is not a general creator upload flow or proof of source/deployment parity. Leave it unused for the playback pilot. |
+| Edge inventory | 9 function directories in GitHub (excluding `_shared`), 23 active functions in Supabase, 8 matching names. | Function names or versions do not establish matching code; validate the exact relevant function before treating it as reusable. One folder without a matching live name and 15 live names outside this directory listing are not inherently defects. |
+
+**Next:** Trace one already-public, explicitly selected video → channel → published page → video in private preview. Use the existing playback URL, no new upload and no new Edge Function. Only show the edit entry when the current builder access rules allow it.
