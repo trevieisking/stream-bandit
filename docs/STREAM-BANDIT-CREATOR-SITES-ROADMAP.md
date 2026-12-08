@@ -6,6 +6,18 @@ Status: proposed product companion to the existing manifests. No production chan
 
 Stream Bandit is the place to discover and watch creators. Web Builder sits inside the creator experience: a creator can send fans from their channel to a site they design, and visitors to the site can find the creator's public videos again. This borrows the familiar watch-and-channel flow, not another platform's branding or feature list.
 
+## Three entry points, one connected product
+
+Trev's direction (8 December 2026): one user-facing Stream Bandit home, one editing entry point, and one existing Admin Centre for operations. These are front doors; keep the existing routes and their individual roles in place.
+
+| Entry | Existing source on reviewed main | What people should see |
+| --- | --- | --- |
+| **Watch / Home** | [Main App Home](../home-global-helpers-v7-4-4-test.html), distinct from the [Platform Entry](../index.html) | The viewer-facing home for discovery and watching. Use an approved public surface and publish-only content; don't remove Home's current access gate or replace either route as part of the pilot. A visitor can reach an eligible creator's published site, not its editor or admin controls. |
+| **Edit** | [Web Builder Hub](../web-builder-account-control-hub-v7-12-263-test.html), then the existing owned editor | One obvious editing entry point for eligible creators. Show **View live page** only when there's a verified published destination. Owners who are also admins can navigate back to Admin Centre through existing protected routes. |
+| **Admin Centre** | [Existing command deck](../admin-centre-command-deck-v7-12-121-test.html) | Keep this as Trev's single control centre. It already links to Home, Builder, Review Queue and Mux Manager. Organise approval-gated tools here rather than building another dashboard or moving their functionality into it. |
+
+First preview: verify existing canonical links and access as owner/admin, eligible editor, regular viewer and signed-out visitor. Keep admin links out of regular viewer/editor navigation; keep existing server and page permissions unchanged. Distinguish public creator pages from owner-only previews, verify mobile and desktop navigation and preserve established live URLs. No shell merge, auth rewrite, duplicate dashboard or deployment in this roadmap.
+
 ## First useful release
 
 1. **Watch:** start from the existing video surface. A public video that plays today should still play with the same source and controls. From the video, offer a clear link to its creator's published site when one exists.
