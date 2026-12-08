@@ -59,8 +59,61 @@ function parseUrl(url){try{return new URL(url)}catch(e){return null}}
 function youtubeId(url){let u=parseUrl(url);if(!u)return'';let h=u.hostname.replace(/^www\./,'').toLowerCase();if(h==='youtu.be')return u.pathname.split('/').filter(Boolean)[0]||'';if(h.endsWith('youtube.com')||h.endsWith('youtube-nocookie.com')){if(u.searchParams.get('v'))return u.searchParams.get('v');let p=u.pathname.split('/').filter(Boolean);let i=p.indexOf('embed');if(i>=0&&p[i+1])return p[i+1];i=p.indexOf('shorts');if(i>=0&&p[i+1])return p[i+1];i=p.indexOf('live');if(i>=0&&p[i+1])return p[i+1]}return''}
 function vimeoId(url){let u=parseUrl(url);if(!u)return'';let h=u.hostname.replace(/^www\./,'').toLowerCase();let p=u.pathname.split('/').filter(Boolean);if(h==='player.vimeo.com'){let i=p.indexOf('video');return i>=0&&p[i+1]?p[i+1]:''}if(h.endsWith('vimeo.com'))return p.find(x=>/^\d+$/.test(x))||'';return''}
 function isHls(url){return /\.m3u8(\?|#|$)/i.test(url)||/stream\.mux\.com/i.test(url)}function isDirectVideo(url){return /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(url)}
-function videoHtml(url){url=raw(url,1000);if(!url)return'';let y=youtubeId(url);if(y)return '<div class="media videoMedia"><iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(y)+'?rel=0&modestbranding=1&playsinline=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen></iframe></div>';let v=vimeoId(url);if(v)return '<div class="media videoMedia"><iframe src="https://player.vimeo.com/video/'+encodeURIComponent(v)+'" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>';if(isHls(url))return '<div class="media videoMedia"><video controls playsinline preload="metadata" data-hls="'+esc(url)+'"></video></div>';if(isDirectVideo(url))return '<div class="media videoMedia"><video controls playsinline preload="metadata" src="'+esc(url)+'"></video></div>';return '<p><a class="btn cyan" href="'+esc(url)+'" target="_blank" rel="noopener">Open video URL</a></p>'}
-function initInlineVideos(){document.querySelectorAll('video[data-hls]').forEach(v=>{if(v.dataset.ready)return;v.dataset.ready='1';let url=v.getAttribute('data-hls');if(v.canPlayType('application/vnd.apple.mpegurl'))v.src=url;else if(window.Hls&&Hls.isSupported()){let hls=new Hls({maxBufferLength:60,backBufferLength:30});hls.loadSource(url);hls.attachMedia(v)}else v.src=url})}
+function videoSource(url){
+  const info=parseUrl(raw(url,1000));
+  return info&&(info.protocol==='https:'||info.protocol==='http:')?info.href:'';
+}
+function videoLink(url){
+  return '<a class="btn cyan" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Open video in a new tab</a>';
+}
+function videoPanel(player,url){
+  return '<div class="feedVideo"><div class="media videoMedia">'+player+'</div><p data-video-fallback-status role="status" hidden></p><div class="actions">'+videoLink(url)+'</div></div>';
+}
+function videoHtml(url){
+  url=videoSource(url);
+  if(!url)return '';
+  const y=youtubeId(url);
+  if(y)return videoPanel('<iframe title="YouTube video" src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(y)+'?rel=0&modestbranding=1&playsinline=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen></iframe>',url);
+  const v=vimeoId(url);
+  if(v)return videoPanel('<iframe title="Vimeo video" src="https://player.vimeo.com/video/'+encodeURIComponent(v)+'" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>',url);
+  if(isHls(url))return videoPanel('<video aria-label="Stream Bandit feed video" controls playsinline preload="metadata" data-hls="'+esc(url)+'"></video>',url);
+  if(isDirectVideo(url))return videoPanel('<video aria-label="Stream Bandit feed video" controls playsinline preload="metadata" src="'+esc(url)+'"></video>',url);
+  return '<p>'+videoLink(url)+'</p>';
+}
+function markVideoUnavailable(player){
+  const panel=player.closest('.feedVideo');
+  const status=panel&&panel.querySelector('[data-video-fallback-status]');
+  if(status){
+    status.hidden=false;
+    status.textContent='This video could not play here. Try opening it in a new tab.';
+  }
+}
+function initInlineVideos(){
+  document.querySelectorAll('.feedVideo video').forEach(player=>{
+    if(player.dataset.ready)return;
+    player.dataset.ready='1';
+    player.addEventListener('error',()=>markVideoUnavailable(player),{once:true});
+    if(player.error)markVideoUnavailable(player);
+    const url=player.getAttribute('data-hls');
+    if(!url)return;
+    if(player.canPlayType('application/vnd.apple.mpegurl')){
+      player.src=url;
+      return;
+    }
+    if(window.Hls&&Hls.isSupported()){
+      try{
+        const hls=new Hls({maxBufferLength:60,backBufferLength:30});
+        if(Hls.Events&&Hls.Events.ERROR){
+          hls.on(Hls.Events.ERROR,(_,data)=>{if(data&&data.fatal)markVideoUnavailable(player)});
+        }
+        hls.loadSource(url);
+        hls.attachMedia(player);
+        return;
+      }catch(e){/* Preserve the existing browser fallback if HLS setup is unavailable. */}
+    }
+    player.src=url;
+  });
+}
 async function readConfig(){if(cfg)return cfg;let live=null;try{live=window.StreamBanditShell&&window.StreamBanditShell.config?window.StreamBanditShell.config():null}catch(e){}live=live||window.StreamBanditSupabaseConfig||{};if(live&&live.url&&live.key){cfg=live;return cfg}let txt=await fetch('stream-bandit-shell-v6-24.js',{cache:'no-store'}).then(r=>r.text());cfg={url:(txt.match(/SUPABASE_URL\s*=\s*['\"]([^'\"]+)/)||[])[1]||'',key:(txt.match(/SUPABASE_KEY\s*=\s*['\"]([^'\"]+)/)||[])[1]||''};return cfg}
 async function client(){if(sb)return sb;let c=await readConfig();if(!c.url||!c.key)throw Error('Supabase config missing');sb=window.supabase.createClient(c.url,c.key);return sb}
 function helpers(){try{if(window.StreamBanditThemeProjector&&window.StreamBanditThemeProjector.refresh)window.StreamBanditThemeProjector.refresh()}catch(e){}try{if(window.StreamBanditHeaderShell&&window.StreamBanditHeaderShell.refresh)window.StreamBanditHeaderShell.refresh()}catch(e){}try{if(window.StreamBanditFooterShell&&window.StreamBanditFooterShell.refresh)window.StreamBanditFooterShell.refresh()}catch(e){}try{if(window.StreamBanditMenuSavesCount&&window.StreamBanditMenuSavesCount.refresh)window.StreamBanditMenuSavesCount.refresh()}catch(e){}try{if(window.StreamBanditLiveReadinessSearchFallback&&window.StreamBanditLiveReadinessSearchFallback.refresh)window.StreamBanditLiveReadinessSearchFallback.refresh()}catch(e){}setBox('helperStatus','Helpers refreshed. Header, footer, theme, counts and search checked.','good')}
