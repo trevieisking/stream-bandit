@@ -172,6 +172,16 @@ Continue the route sweep with Watch/Browse discovery and Group Play, then Creato
 
 **Acceptance:** on desktop and Android, both Browse surfaces take viewers to discovery, while the editor is reached via Admin Centre only as allowed; Group Play names match across the menu, rail and pages. Click the four Group Play routes and Back from Library to confirm the same destinations. Player 2 opening/playback, queue, creator writes, signed-out/standard-viewer behaviour and mobile were not tested in this pass.
 
+
+### 9 December route sweep — Creator links and Rulebook tab state
+
+**Live signed-in admin, desktop, 9 December 2026 at 20:42 UTC**, compared with main `cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d` and the existing Creator Group plan. Navigation only.
+
+- [Playlists](https://chatterfriendsstreambandit.co.uk/playlists-global-helpers-v7-5-2-test.html) → shared header **Creator** → [Submit Video](https://chatterfriendsstreambandit.co.uk/submit-video-clean-machine-v7-12-79-test.html) V7.12.289, [Rules](https://chatterfriendsstreambandit.co.uk/rules-clean-machine-v7-12-82-test.html) V7.12.291, and [Review Queue](https://chatterfriendsstreambandit.co.uk/review-queue-clean-machine-v7-12-80-publish-test.html) V7.12.290. All settled on the corresponding current build; each page's **Back** returned to Playlists. From Rules, footer **Creator** also opened the same three builds and the current [My Channel](https://chatterfriendsstreambandit.co.uk/my-channel-clean-machine-v7-12-47-test.html) V7.12.294. The header descriptions “Passed direct poster upload + direct submission”, “Passed workflow checkpoint”, and “Passed publish to Library” are test notes, not user-facing descriptions. Use plain descriptions of the destination, including that Review Queue is for authorised reviewers. Do not change its access rules.
+- **New accessibility finding:** Rules → **Truth tabs**: all 15 buttons switched to the correct same-page panel, including **Submission** and **Review**. The selected control only gets the visual `active` class; no accessible selected or pressed state was exposed in the live DOM. The summary shortcut **Platform Map** correctly opened the same panel as the tab, but both controls have the same accessible name, as do several other shortcuts. Compare [current Rulebook source](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/rules-clean-machine-v7-12-82-test.html). Expected: keyboard and assistive-technology users can identify the current panel and tell shortcuts from the tabs. Keep the current route and content; group or label shortcuts distinctly and expose selection using either a complete accessible tab pattern or pressed buttons with associated panels. Acceptance: select Submission, Review, and Platform Map with keyboard and verify the selected state and corresponding panel; then check Android TalkBack. Do not treat changing the visual styling alone as a pass.
+
+**Not exercised:** uploads, submission, approval, publishing, preview/playback, Player 2, non-admin access and mobile. No app records changed.
+
 ## 1. Current rollback checkpoints
 
 Strong rollback checkpoints now available:
