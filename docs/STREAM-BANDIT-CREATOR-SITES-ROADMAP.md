@@ -47,6 +47,13 @@ The isolated demonstration now supports naming a watch page, adding a featured v
 
 Keep the first integrated candidate behind the existing owned editor gate. Verify desktop and Android with a real authorized published title, unchanged access for other signed-in users and signed-out visitors, retained drafts, and expected behavior when the selected title becomes unavailable. Only then consider existing public publishing routes. Stripe/checkout remain off.
 
+
+### Expanded Library-to-publish preview
+
+Creator Studio now has an icon rail with **Library**, **Organise your content**, **Pages**, and **Header, menu and footer**. Demonstrated adding a video from the device to the local Library, making a playlist or channel from Library titles, placing a selection on a page in a click, adding a page or one-level subpage, and opting pages into the menu. The shared header and footer appear in a full-page viewer preview that has no publishing controls. A separate creator-side **Simulate publish** copies the reviewed draft; later edits don't change that copy. Tested the create → arrange → preview → copy flow on desktop and the local WebM path at 390 CSS px without horizontal overflow. Files, drafts, and the published demo copy stay in the tab; there is no network upload, public publish, or account access.
+
+Production remains gated. Use one existing Mux upload and processing owner, one canonical shared media Library, and existing owner-scoped assignments for playlists and channels. Connect the Library read first, then stage real upload, draft page editing and explicit publish separately. The owned full-page preview must remain private, and **View live site** and viewer playback must render only the last authorized published version. Keep the creator's existing menu, header/footer and pages workflow authorities; no payment or access-rule changes.
+
 ## Visual direction: a branded streaming home
 
 Use [Maestro’s branded, video-centric approach](https://www.maestro.io/product/live-streaming-platform) as a reference, not a dependency or visual clone. Watch gets a focused player, simple catalogue rows and a restrained Stream Bandit palette. The owner studio shares the palette but keeps its own protected workflow; Chatternet keeps its separate community identity. Reuse the existing routes, controls, account theme preferences and approved media.
