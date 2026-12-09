@@ -182,6 +182,15 @@ Continue the route sweep with Watch/Browse discovery and Group Play, then Creato
 
 **Not exercised:** uploads, submission, approval, publishing, preview/playback, Player 2, non-admin access and mobile. No app records changed.
 
+
+### 9 December route sweep — Account naming and help paths
+
+**Live, signed-in admin, desktop, 9 December 2026 at 22:42 UTC**, compared with main `cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d`. Read-only navigation and panel checks.
+
+- Shared header **Account → Account Settings** and [Settings Hub](https://chatterfriendsstreambandit.co.uk/settings-platform-control-hub-v7-12-85-test.html) **Profile Settings** both reached [Account Settings](https://chatterfriendsstreambandit.co.uk/profile-settings-live-ready-v7-12-90-test.html), V7.12.300.26, after the loading gate. The settled page is titled **Account Settings** and has separate **Account** and **Profile** controls. Actual mismatch: the Hub's rail says **Profile Settings** and its Account panel advertises **Open Profile Settings**, but the rail click landed on the general account screen with **Account sign-in**, not a dedicated Profile page. Use **Account Settings** for this route in the Settings Hub rail, card and explainer; keep **Profile** for the distinct in-page panel. Preserve the URL and the existing sign-in and profile access rules. Acceptance: click each entry from the header and Hub; settled title and button wording agree, and the Profile control is discoverable inside Account Settings.
+- The **Settings** gear opened Settings Hub V7.13.031; Back from a clean entry returned to About. Hub **Account** showed Account and profile, and all seven Hub panels showed content matching their labels. Like the Rulebook case above, this set does not expose selected/pressed state; cover Settings Hub in the same accessibility retest rather than creating a separate tab design. No account changes, sign-out, or comfort settings exercised.
+- [About](https://chatterfriendsstreambandit.co.uk/about-global-helpers-v7-4-7-test.html) V7.12.285 → **Quick help paths** → **Open Accessibility** reached [Accessibility](https://chatterfriendsstreambandit.co.uk/accessibility-clean-machine-v7-12-44-test.html) V7.12.229, the same destination as the header icon. **Open Policy Documents** reached [Policy Documents](https://chatterfriendsstreambandit.co.uk/policy-documents-centre-v7-12-119-test.html) V7.12.296.4. Both returned to About with Back. Remaining About tabs, other help cards, policy previews, signed-out access and Android were not tested here.
+
 ## 1. Current rollback checkpoints
 
 Strong rollback checkpoints now available:
