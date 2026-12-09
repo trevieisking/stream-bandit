@@ -1,0 +1,26 @@
+import assert from "node:assert/strict";
+import { createStudioVideoDraft } from "../web-builder-studio-video-draft.mjs";
+import { choosePublishedMuxMovie } from "../web-builder-creator-library-readonly.mjs";
+
+const a = "1b56f760-78c9-4453-b28b-88ad1de0e001";
+const b = "2b56f760-78c9-4453-b28b-88ad1de0e002";
+const catalogue = { state:"ready", items:[{movieId:a,title:"Original"},{movieId:b,title:"Chosen video"}] };
+const base = { title:"Creator page", featured:{kind:"published-movie",movieId:a}, hasForm:true };
+const studio = createStudioVideoDraft(base);
+const selection = choosePublishedMuxMovie(catalogue,b);
+assert.equal(studio.stageFeatured(selection,catalogue),true);
+assert.deepEqual(studio.viewDraft(catalogue).featuredVideo,{movieId:b,title:"Chosen video"});
+assert.equal(studio.viewUnchangedBaseline(catalogue).featuredVideo.movieId,a);
+assert.equal(base.featured.movieId,a);
+assert.equal(studio.stageFeatured({kind:"url",url:"https://example.invalid"},catalogue),false);
+const changed = {state:"ready",items:[catalogue.items[0]]};
+assert.equal(studio.stageFeatured(selection,changed),false);
+assert.equal(studio.viewDraft(changed).featuredVideo,null);
+assert.equal(studio.viewDraft(changed).hasUnavailableVideo,true);
+assert.equal(studio.viewDraft({state:"locked",items:catalogue.items}).featuredVideo,null);
+assert.match(studio.viewDraft(catalogue).formNotice,/does not send or upload/);
+assert.equal("publish" in studio,false);
+assert.equal("submit" in studio,false);
+studio.reset();
+assert.equal(studio.viewDraft(catalogue).featuredVideo.movieId,a);
+console.log("Studio reference, isolated preview, removal fallback and unchanged baseline fixtures passed.");
