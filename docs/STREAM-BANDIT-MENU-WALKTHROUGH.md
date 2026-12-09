@@ -10,6 +10,20 @@
 - **Manic follow-up:** [Platform Entry](../index.html) and the [newer shared route registry](../stream-bandit-route-registry-v7-13-001.js) list [Manic Records](../manic-records.html) and [Manic Studio](../manic-studio.html); the header menu and older Current Routes Registry do not list them. Source also exists for [Manic DJ Studio](../manic-dj.html). The launcher still describes Manic as staged. Check Music in its own slice and report which links actually appear and work before changing menus; no automatic exposure or promotion.
 - **Web Builder child routes:** the main menu provides the Hub doorway; use the [Web Builder owned route list](../WEB-BUILDER-MANIFEST-V7-12-252.md) as the next-level checklist. Public Watch must not link visitors to a protected owned preview. Maintain the separate Chatternet and Music identities without changing their backing services.
 
+## Final navigation pass — owner direction, 9 December 2026
+
+Finish the sections and establish their canonical routes first. The production menu is the last shared-shell change, not a shortcut to fixing the pages. Keep the live menu unchanged until that pass; this is a placement plan, not an access change.
+
+| Destination | Purpose in the smaller menu |
+| --- | --- |
+| **Watch** | The free viewer area: Home, viewer Library and discovery. Reach Details and players from the content they belong to. Keep personal history and saved lists reachable within the viewer area under their existing access rules. |
+| **Creator** | Video submission and Studio/Web Builder for eligible creators; keep page tools inside their owner-only hub rather than listing every editor separately. |
+| **Admin Centre → Media** | One protected doorway to **Supabase Library Editor** (catalogue placement, visibility and organization) and **Mux Manager** (media preparation and publishing). They are distinct steps, not two viewer libraries. Check the actual Mux-to-catalogue handoff and use the existing Admin Centre Media route; remove the duplicate editor link from Browse navigation only after verification. |
+| **Chatternet** | A separate doorway when its route is ready. Its profile, news feed and social tools belong inside Chatternet, not the Stream Bandit viewer menu. |
+| **Pricing Matrix / Coming later** | Keep intentional read-only pricing or future-feature information easy to find and clearly labelled Preview or Coming later. Do not add checkout or promise activation. |
+
+Remove read-only diagnostics, proofs, registries and duplicated route entries from the main menu, not from the codebase; keep them in their protected homes. Preserve required policies via appropriate footer or help links, and keep contextual help where a person needs it. Before release, confirm the free viewer sees the intended Watch destinations, eligible creators reach only their existing tools, and the owner still reaches both Mux Manager and the catalogue editor. Check phone, desktop, deep links, Back, and saved viewing state. Keep old URLs and permissions. No new sign-up or payments.
+
 ## Owner scan received: 9 December 2026, 08:58 UTC
 
 **Read-only registry run, V7.13.017:** 69/69 unique targets fetched, 16/16 protected file checks passed, and 31/31 configured Supabase table reads passed (36/36 including connection and profile checks). No route/file failure or scan blocker. The result is for the signed-in scan context only, not anonymous access, rendering, permissions enforcement, uploads, or publication. Raw export is not stored here.
