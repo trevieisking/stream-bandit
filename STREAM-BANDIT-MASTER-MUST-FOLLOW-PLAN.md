@@ -95,6 +95,19 @@ Scope: live desktop navigation from the approved session; source checked against
 Continue the route sweep with Watch/Browse discovery and Group Play, then Creator/Review, account/help/accessibility and remaining admin routes. The Mux-to-Studio workflow remains one joined creator journey with separate authorised tools. Chatternet remains a separate product and has no new findings in this pass.
 
 
+
+#### 9 December route sweep — keep the selected search result
+
+**9 December 2026, 16:42 UK — live, signed-in desktop; source compared with [main](https://github.com/trevieisking/stream-bandit/tree/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d).** No playback, queue change, save, account change or other data write. Mobile and ordinary viewer roles were not tested in this pass.
+
+| Control / exact entry | Expected | Actual |
+| --- | --- | --- |
+| [Global Search](https://chatterfriendsstreambandit.co.uk/global-search-global-helpers-v7-4-9-test.html) → **Playlist** / **Channel** → result card **Open** | Open the named result, or make it clear the button only opens the directory. | Both chips showed the right result type, but the two playlist cards all exposed the same bare [Playlists URL](https://chatterfriendsstreambandit.co.uk/playlists-global-helpers-v7-5-2-test.html), and the two channel cards all exposed the same bare [Channels URL](https://chatterfriendsstreambandit.co.uk/channels-global-helpers-v7-5-3-test.html). Clicking one of each opened the current section, but passed no item identity. The playlist opened without the clicked item selected. The section Back button returned to Global Search and reset each chip to **All**. [Search source](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/global-search-global-helpers-v7-4-9-test.html#L249-L255) confirms no channel or playlist identifier is emitted. |
+| **Library** tab → one movie card’s **Details** and **Play** | Each action names the intended current route and carries the same title identity. | [Viewer Library](https://chatterfriendsstreambandit.co.uk/library-global-helpers-v7-4-8-test.html) loaded; the rendered card’s links pointed to current Details and Player 1 with the same movie ID. This verifies link binding only: did not start playback, select a playlist queue or assert Back from a player. |
+
+**Buddy handoff:** either preserve the selected channel/playlist using a supported identity on the destination under the existing access rules, or use honest temporary labels **Browse Channels** and **Browse Playlists**. Preserve the search query and chip on Back without changing global history semantics. Acceptance: in desktop and phone views, pick two distinct results in each category, confirm each opens or focuses its own permitted item (or is labelled as directory-only), then go Back and confirm the prior query and chip remain. Keep bare **Details** and player menu links separate from content-linked actions in the final shell work; opening the correct player build alone does not verify the correct title or queue. No Chatternet changes or test in this pass.
+
+
 ## 1. Current rollback checkpoints
 
 Strong rollback checkpoints now available:
