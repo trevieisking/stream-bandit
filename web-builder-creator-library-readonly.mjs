@@ -59,3 +59,39 @@ export function choosePublishedMuxMovie(library, movieId) {
   if (!UUID.test(id) || !library.items.some(item => item.movieId === id)) return null;
   return { kind: 'published-movie', movieId: id };
 }
+
+// Resolve the playback address only on an explicit Play request. Never forward a
+// token, custom host, or arbitrary URL to the embedded player.
+export function publicMuxPlayerUrl(value) {
+  try {
+    const url = new URL(clean(value));
+    if (url.protocol !== 'https:' || url.username || url.password || url.port ||
+        url.search || url.hash) return null;
+    const match = url.hostname === 'stream.mux.com' ?
+      /^\/([A-Za-z0-9]{20,100})\.m3u8$/.exec(url.pathname) :
+      url.hostname === 'player.mux.com' ?
+        /^\/(?:watch\/)?([A-Za-z0-9]{20,100})\/?$/.exec(url.pathname) : null;
+    return match ? 'https://player.mux.com/' + match[1] : null;
+  } catch { return null; }
+}
+
+export async function resolveOwnedMuxPlayback(client, gate, movieId) {
+  const id = normalizedId(movieId);
+  if (!UUID.test(id) || gate?.checked !== true || gate?.allowed !== true ||
+      !UUID.test(normalizedId(gate.userId))) return null;
+  try {
+    const verified = await client.auth.getUser();
+    const owner = normalizedId(verified?.data?.user?.id);
+    if (verified?.error || !UUID.test(owner) || owner !== normalizedId(gate.userId)) return null;
+    const result = await client.from('sb_movies')
+      .select('id,owner_id,status,source_type,mux_playback_url,video_url')
+      .eq('id', id).eq('owner_id', owner).eq('status', 'published').eq('source_type', 'mux').limit(1);
+    if (result?.error || !Array.isArray(result?.data) || result.data.length !== 1) return null;
+    const [row] = result.data;
+    if (normalizedId(row?.id) !== id || normalizedId(row?.owner_id) !== owner ||
+        row.status !== 'published' || row.source_type !== 'mux') return null;
+    // An explicit primary playback URL wins. A signed primary URL must not
+    // silently fall back to a separate public source.
+    return publicMuxPlayerUrl(clean(row.mux_playback_url) || row.video_url);
+  } catch { return null; }
+}
