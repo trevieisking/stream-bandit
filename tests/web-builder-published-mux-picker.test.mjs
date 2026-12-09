@@ -23,17 +23,20 @@ let pending;
 const builder = { select(){return this},eq(){return this},or(){return this},order(){return this},limit(){return pending || Promise.resolve({data:rows});} };
 const client = {auth:{ getUser:async()=>({data:{user:{id:verified}}}) },from(){calls++;return builder;}};
 const studio = createStudioVideoDraft({title:"Sample page",hasForm:true});
-const app = mountPublishedMuxPicker(root,{client,getGate:()=>gate,onChoose:r=>{
-  picked.push(r);
-  studio.stageFeatured(r,{state:"ready",items:[{movieId,title:"My video"}]});
+const app = mountPublishedMuxPicker(root,{client,getGate:()=>gate,onChoose:(r,fresh)=>{
+  const staged = studio.stageFeatured(r,fresh);
+  if (staged) picked.push(r);
+  return staged;
 }});
 const choices = () => root.children[3].children.map(li=>li.children[0]);
 await app.load();
 assert.deepEqual(choices().map(x=>x.textContent),["My video"]);
+rows = [makeRow(movieId,owner,"Renamed before selection")];
 await choices()[0].click();
+assert.equal(choices()[0].textContent,"Renamed before selection");
 assert.deepEqual(picked,[{kind:"published-movie",movieId}]);
-const activeLibrary = {state:"ready",items:[{movieId,title:"My video"}]};
-assert.equal(studio.viewDraft(activeLibrary).featuredVideo.movieId,movieId);
+const activeLibrary = {state:"ready",items:[{movieId,title:"Renamed before selection"}]};
+assert.deepEqual(studio.viewDraft(activeLibrary).featuredVideo,{movieId,title:"Renamed before selection"});
 assert.equal(studio.viewUnchangedBaseline(activeLibrary).featuredVideo,null);
 rows = [makeRow(movieId,owner,"My video","draft")];
 await choices()[0].click();

@@ -1,4 +1,4 @@
-import { readPublishedMuxLibrary, choosePublishedMuxMovie } from "./web-builder-creator-library-readonly.mjs";
+import { readPublishedMuxLibrary, recheckPublishedMuxMovie, choosePublishedMuxMovie } from "./web-builder-creator-library-readonly.mjs";
 
 /** Isolated Studio picker candidate. onChoose stages a reference only; it must not save or publish. */
 export function mountPublishedMuxPicker(root, { client, getGate, onChoose }) {
@@ -55,20 +55,22 @@ export function mountPublishedMuxPicker(root, { client, getGate, onChoose }) {
         }
         const run = ++epoch;
         clear("Checking that this video is still published…");
-        const latest = await readPublishedMuxLibrary(client, gate);
+        const latest = await recheckPublishedMuxMovie(client, gate, item.movieId);
         if (!stillCurrent(run, gate)) return;
         const reference = choosePublishedMuxMovie(latest, item.movieId);
         if (!reference) {
-          show(latest, gate);
+          clear(descriptions[latest.state] || descriptions.unavailable);
           if (latest.state === "ready" || latest.state === "empty") {
             status.textContent = "That video is no longer available. Choose another published video.";
           }
           reload.focus?.();
           return;
         }
-        show(latest, gate, reference.movieId);
+        const updated = { ...library, items: library.items.map(row =>
+          row.movieId === reference.movieId ? latest.items[0] : row) };
+        show(updated, gate, reference.movieId);
         try {
-          onChoose(reference);
+          if (onChoose(reference, latest) === false) throw new Error("Selection not staged");
           if (stillCurrent(run, gate)) status.textContent = "Video selected. Nothing has been saved or published.";
         } catch {
           if (stillCurrent(run, gate)) status.textContent = "Studio couldn’t add that selection. Try again.";

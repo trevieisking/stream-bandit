@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readPublishedMuxLibrary, choosePublishedMuxMovie } from '../web-builder-creator-library-readonly.mjs';
+import { readPublishedMuxLibrary, recheckPublishedMuxMovie, choosePublishedMuxMovie } from '../web-builder-creator-library-readonly.mjs';
 
 const OWNER = '11111111-1111-4111-8111-111111111111';
 const OTHER = '22222222-2222-4222-8222-222222222222';
@@ -65,4 +65,18 @@ test('only a returned movie ID can be selected; selection has no provider URL', 
   assert.equal(choosePublishedMuxMovie(library,OTHER),null);
   assert.equal(choosePublishedMuxMovie({state:'locked'},MOVIE),null);
   assert.equal(choosePublishedMuxMovie(library,'https://example.test/video'),null);
+});
+
+test('rechecks a selected title by exact ID, not its rank in the recent titles', async () => {
+  const f=fixture();
+  assert.deepEqual(await recheckPublishedMuxMovie(f.client,gate,MOVIE),
+    {state:'ready',items:[{movieId:MOVIE,title:'Room Test'}]});
+  assert.deepEqual(f.calls.slice(-2),[['eq','id',MOVIE],['limit',1]]);
+  assert.equal(f.calls.some(([method])=>method==='order'),false);
+  for (const data of [[],[{...row,id:OTHER}],[{...row,owner_id:OTHER}],[{...row,status:'draft'}]]) {
+    assert.equal((await recheckPublishedMuxMovie(fixture({data}).client,gate,MOVIE)).state,'empty');
+  }
+  const gone=fixture({user:OTHER});
+  assert.equal((await recheckPublishedMuxMovie(gone.client,gate,MOVIE)).state,'locked');
+  assert.deepEqual(gone.calls,[['getUser']]);
 });
