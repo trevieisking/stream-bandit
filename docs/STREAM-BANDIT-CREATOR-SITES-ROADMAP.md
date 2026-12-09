@@ -27,6 +27,16 @@ Long-term target: a premium, Maestro-style branded streaming service with one Wa
 - **Reconcile before commerce:** the pricing labels and access keys are not a one-to-one contract (for example, the shop uses `growth` while access uses `creator_growth`; the shared limits map does not list `network_partner`). Create and review an explicit plan-to-feature mapping before any checkout, plan assignment or pricing publication. Do not treat the preview's Platform Owner row as a purchasable admin role. Buying a tier must never grant administrator/owner powers.
 - **Preview acceptance:** test signed-out visitor, ordinary viewer, eligible creator, admin and platform owner separately. A public Watch visit uses the approved visibility rules; an eligible creator can reach their own editor; a viewer cannot reach a protected editor/admin route; admin status alone must not be assumed to grant Web Builder access. Verify signed-out views and existing sign-in gates without changing them. No billing, card collection, account upgrades, added spend or access-rule changes in this slice.
 
+## Builder workflow is the priority
+
+Trev clarified that the Maestro reference is primarily the page-building workflow, not the colour scheme. Stay on existing Stream Bandit hosting and services. No Maestro subscription, SDK, upload, or service dependency is needed.
+
+1. **Add page** from the existing owned Pages Manager, using the current draft and publish flow.
+2. **Add content:** in the existing editor, insert a **Playlist** or **Channel** section, pick an existing eligible library item by its durable ID, and give the section a heading.
+3. **Arrange, preview, publish:** use simple move-up/down controls, preview desktop and phone, and publish through the existing approved controls only. Show only content that is published and visible to the visitor; preserve membership, ownership and media restrictions. Do not copy media or add purchase/entitlement shortcuts. Missing or no-longer-public content must not be exposed.
+
+The canonical editor/owned-preview source and manifest reviewed here don't establish ready-to-use Playlist or Channel blocks. Start with a private, no-write one-page preview using fixture data to prove the layout and selection, then verify an explicit real public source and the renderer before wiring any production reads. Stage separately from the Mux visual draft and preserve the Watch → Creator Site round trip as a test of the eventual published result.
+
 ## Visual direction: a branded streaming home
 
 Use [Maestro’s branded, video-centric approach](https://www.maestro.io/product/live-streaming-platform) as a reference, not a dependency or visual clone. Watch gets a focused player, simple catalogue rows and a restrained Stream Bandit palette. The owner studio shares the palette but keeps its own protected workflow; Chatternet keeps its separate community identity. Reuse the existing routes, controls, account theme preferences and approved media.
