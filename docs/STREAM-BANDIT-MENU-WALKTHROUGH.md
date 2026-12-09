@@ -1,6 +1,6 @@
 # Stream Bandit menu walkthrough queue
 
-9 December 2026. Companion to the [one master delivery plan](../STREAM-BANDIT-MASTER-MUST-FOLLOW-PLAN.md), not a second priority list.
+9 December 2026. Companion to the [one master delivery plan](../STREAM-BANDIT-MASTER-MUST-FOLLOW-PLAN.md), not a second priority list. The [owner handoff](../STREAM-BANDIT-MASTER-MUST-FOLLOW-PLAN.md#01-what-to-build-and-test-next--9-december-owner-handoff) governs the execution order; this page records routes and the final menu pass.
 
 ## Source pass and owner scan
 
