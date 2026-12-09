@@ -29,7 +29,9 @@ Long-term target: a premium, Maestro-style branded streaming service with one Wa
 
 ## Builder workflow is the priority
 
-Trev clarified that the Maestro reference is primarily the page-building workflow, not the colour scheme. Stay on existing Stream Bandit hosting and services. No Maestro subscription, SDK, upload, or service dependency is needed.
+Trev clarified that the Maestro reference is primarily the page-building workflow, not the colour scheme. The existing generic editor does not match the intended product: the default creator journey should be a video-first site editor connected to Mux Manager’s media workflow. Stay on existing Stream Bandit hosting and services. No Maestro subscription, SDK, or service dependency is needed.
+
+**One connected workflow, distinct controls:** use Mux Manager to prepare a video and check playback, then publish through its current protected process. In Web Builder, choose eligible already-published library references to make the page (featured video, channel and playlist rows), preview it, and publish the page independently. Link back to Mux Manager for authorized owner/admins when the needed video isn't ready; eligible editors never inherit Mux upload or admin privileges. Local, private, pending and draft media must not appear on the public page. Keep existing generic Web Builder routes and saved work available; the first private preview is a streaming-page template, not a replacement.
 
 1. **Add page** from the existing owned Pages Manager, using the current draft and publish flow.
 2. **Add content:** in the existing editor, insert a **Playlist** or **Channel** section, pick an existing eligible library item by its durable ID, and give the section a heading.
