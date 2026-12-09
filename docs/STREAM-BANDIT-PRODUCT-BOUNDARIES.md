@@ -1,6 +1,6 @@
 # Stream Bandit and Chatternet: product boundaries
 
-Status: proposed workstream under the [single master plan](../STREAM-BANDIT-MASTER-MUST-FOLLOW-PLAN.md). No rename, migration, access change or release.
+Status: product separation confirmed by the owner; implementation remains staged under the [single master plan](../STREAM-BANDIT-MASTER-MUST-FOLLOW-PLAN.md). No rename, migration, access change or release.
 
 ## What goes where
 
@@ -8,6 +8,8 @@ Status: proposed workstream under the [single master plan](../STREAM-BANDIT-MAST
 - **Chatternet by Chatterfriends** (working name): Social Profile, News Feed, Friends, Groups/Events, user galleries and the social messaging/notification experience. It should feel like a community in its own right, not a streaming menu tab with another label. “Bandit Media” sounds more like the video publisher to me; it doesn't make the difference as clear. No claim about domain or trademark availability and no registration.
 - **Shared but protected:** retain one sign-in/account experience and Trev's existing Admin Centre. Separate streaming and Social moderation destinations within it, respecting current privileges. Reuse the current source of identity and privacy enforcement; do not join, copy or consolidate private records, uploads or messages. Cross-links only expose content the destination already allows. Keep existing URLs, plan limits and pricing; keep product navigation separate from permissions.
 - **Separately named, not moved now:** Code Labs stays a separate protected developer tool; TCG stays its own game under the Stream Bandit brand, out of Watch and Social core navigation. The Code Labs owner gallery and Web Builder asset/form tools are not Social Gallery. Do not reclassify legacy Owner Form Inbox as Social just because an older audit queued that idea.
+
+- **Standalone guides:** Lumiose Atlas and future game guides stay separate from Stream Bandit, Chatternet and Code Labs. Keep Atlas URLs, saved progress, Read Aloud and established visual polish independent of streaming or social changes.
 
 ## Gallery: let members choose the shape, not arbitrary files
 
