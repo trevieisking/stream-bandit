@@ -18,6 +18,15 @@ Trev's direction (8 December 2026): one user-facing Stream Bandit home, one edit
 
 First preview: verify existing canonical links and access as owner/admin, eligible editor, regular viewer and signed-out visitor. Keep admin links out of regular viewer/editor navigation; keep existing server and page permissions unchanged. Distinguish public creator pages from owner-only previews, verify mobile and desktop navigation and preserve established live URLs. No shell merge, auth rewrite, duplicate dashboard or deployment in this roadmap.
 
+## Plans, pricing and access
+
+Long-term target: a premium, Maestro-style branded streaming service with one Watch front door, one Web Builder editing entry and one protected Admin Centre. Preserve the existing pricing work and access boundaries now; a connected navigation pilot does not launch commerce.
+
+- **Pricing source:** the existing [Feature Shop](../plans-pricing-feature-shop-v7-11-3-test.html) is a preview with eight plan ideas and 24 add-ons. Preserve the existing amounts, bundle logic and pricing research. This is not a live checkout, a promise of a price, or evidence of what any account can use.
+- **Access source:** keep the existing [Main App entitlement helper](../stream-bandit-entitlements-v7-12-269.js), [protected page presenter](../stream-bandit-protected-page-v7-12-273.js) and [Web Builder gate](../web-builder-protected-page-v7-12-265.js) in their own areas. Show only navigation appropriate to the existing account and permissions. Links never grant access; keep server permissions and page gates unchanged.
+- **Reconcile before commerce:** the pricing labels and access keys are not a one-to-one contract (for example, the shop uses `growth` while access uses `creator_growth`; the shared limits map does not list `network_partner`). Create and review an explicit plan-to-feature mapping before any checkout, plan assignment or pricing publication. Do not treat the preview's Platform Owner row as a purchasable admin role. Buying a tier must never grant administrator/owner powers.
+- **Preview acceptance:** test signed-out visitor, ordinary viewer, eligible creator, admin and platform owner separately. A public Watch visit uses the approved visibility rules; an eligible creator can reach their own editor; a viewer cannot reach a protected editor/admin route; admin status alone must not be assumed to grant Web Builder access. Verify signed-out views and existing sign-in gates without changing them. No billing, card collection, account upgrades, added spend or access-rule changes in this slice.
+
 ## First useful release
 
 1. **Watch:** start from the existing video surface. A public video that plays today should still play with the same source and controls. From the video, offer a clear link to its creator's published site when one exists.
