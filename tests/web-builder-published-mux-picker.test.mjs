@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { mountPublishedMuxPicker } from "../web-builder-published-mux-picker.mjs";
+import { createStudioVideoDraft } from "../web-builder-studio-video-draft.mjs";
 class Element {
   children = []; listeners = {}; textContent = "";
   constructor(doc) { this.ownerDocument = doc; }
@@ -21,12 +22,19 @@ let rows = [makeRow(movieId,owner,"My video"),makeRow(other,other,"Not mine")];
 let pending;
 const builder = { select(){return this},eq(){return this},or(){return this},order(){return this},limit(){return pending || Promise.resolve({data:rows});} };
 const client = {auth:{ getUser:async()=>({data:{user:{id:verified}}}) },from(){calls++;return builder;}};
-const app = mountPublishedMuxPicker(root,{client,getGate:()=>gate,onChoose:r=>picked.push(r)});
+const studio = createStudioVideoDraft({title:"Sample page",hasForm:true});
+const app = mountPublishedMuxPicker(root,{client,getGate:()=>gate,onChoose:r=>{
+  picked.push(r);
+  studio.stageFeatured(r,{state:"ready",items:[{movieId,title:"My video"}]});
+}});
 const choices = () => root.children[3].children.map(li=>li.children[0]);
 await app.load();
 assert.deepEqual(choices().map(x=>x.textContent),["My video"]);
 await choices()[0].click();
 assert.deepEqual(picked,[{kind:"published-movie",movieId}]);
+const activeLibrary = {state:"ready",items:[{movieId,title:"My video"}]};
+assert.equal(studio.viewDraft(activeLibrary).featuredVideo.movieId,movieId);
+assert.equal(studio.viewUnchangedBaseline(activeLibrary).featuredVideo,null);
 rows = [makeRow(movieId,owner,"My video","draft")];
 await choices()[0].click();
 assert.equal(choices().length,0);
