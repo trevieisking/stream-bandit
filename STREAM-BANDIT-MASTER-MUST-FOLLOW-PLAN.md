@@ -37,6 +37,10 @@ Purpose: this document is the project-level source plan for Stream Bandit. It re
 
 ### 0.1 What to build and test next — 9 December owner handoff
 
+**Current priority (Trev, 9 December):** Finish Mux Manager and Web Builder as one creator workflow before starting Chatternet. Treat Sativa’s wrong-version or wrong-link notes as leads: reproduce each from the actual menu, confirm the canonical destination and selected record against the current manifest, and keep unrelated fixes separate. Atlas stays in maintenance.
+
+**Builder entrance candidate:** [Draft #603](https://github.com/trevieisking/stream-bandit/pull/603), exact head `6de76611963ab274d90e68d238ec61ff6e3e1b5c`, replaces four example-page links in Admin Centre with the existing Hub entrance. Eight focused source/render checks passed. Stay draft until current exact-head checks and signed-in desktop/phone navigation are verified. Then prove the published Mux picker without an upload, followed by private preview without publishing. Admin locks, signup and payments remain as they are.
+
 **Start in the existing Studio.** The demo showed the right interaction; it did not prove production integration. Trace Admin Centre → Mux Manager / owner catalogue → Editor without deleting any test videos, doing paid uploads, or touching billing. The first real acceptance flow is: an eligible existing creator picks one already-published Mux video from **Library** (no need to paste its URL), creates a playlist or channel under **Organise your content**, adds that section to a page or one-level subpage, chooses whether it appears in the menu, and previews the site as a viewer would see it. One icon rail with accessible labels; editable shared header and footer. Preview must leave the draft private. Publish is a separate, deliberate action only after the owner is happy and the release gate passes. No public signup; current admin locks stay in place.
 
 | Order | Candidate and next proof | Do not infer |
