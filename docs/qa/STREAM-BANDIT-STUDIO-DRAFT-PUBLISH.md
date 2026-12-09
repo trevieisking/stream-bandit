@@ -1,0 +1,8 @@
+# Studio Save Draft / Publish boundary
+The existing Studio wrapper promotes any non-hidden save to published. The current page store permits only one row per slug and its general authenticated SELECT policy is not owner-only. A status label, a renamed button or a draft stored in a live row's JSON cannot provide an owner-private revision.
+
+This draft adds an isolated workflow and fixtures, not a production data adapter. Save Draft calls a separate owner-private store; Preview reads the same saved revision; Publish requires explicit confirmation, the reviewed draft revision, and the current live revision (or a confirmed new page). A trusted backend must enforce ownership and eligibility on every operation, compare both revisions atomically, and retain the prior published snapshot. Draft content must stay out of public page settings, renderers, navigation and search. Never accept caller-provided publication content or change ownership during publish. The real permission and write transaction remain unverified; the fixture is not backend proof.
+
+Next: identify or approve an owner-private revision store and isolated publisher without widening the existing site permissions. Test separate owner, other eligible creator and guest sessions with synthetic records, including same-slug editing without changing the public view, stale-revision conflicts, and rollback. No migration or live changes in this PR. Keep existing signup, payments, admin locks and protected routes unchanged. Studio shortcut work is separate in #599; media selection remains in #598.
+
+Run the fixture: `node tests/web-builder-draft-workflow.test.mjs`.
