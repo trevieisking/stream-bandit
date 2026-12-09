@@ -1,6 +1,6 @@
 # Chatternet long-video posts
 
-Status: proposed limited product scope (9 December 2026). A Facebook-style social experience in the sense of a familiar feed, friends, groups and discussions, with Chatternet branding and **actual long-video file uploads**. Existing short clips, gallery photos, messages and video links stay. Stream Bandit's separate priority is the Mux-connected streaming-page builder. No new social-feature expansion is needed for this first release.
+Status: proposed limited product scope (9 December 2026). A Facebook-style social experience in the sense of a familiar feed, friends, groups and discussions, with Chatternet branding and **actual long-video file uploads**. Existing short clips, gallery photos, messages and video links stay. Stream Bandit's separate priority is the Mux-connected streaming-page builder. No new social-feature expansion is needed for this first release. Track sequence and common release safeguards in the [master plan owner handoff](../STREAM-BANDIT-MASTER-MUST-FOLLOW-PLAN.md#01-what-to-build-and-test-next--9-december-owner-handoff); keep the Chatternet release and permissions separate.
 
 ## What exists now
 
