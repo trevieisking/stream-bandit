@@ -10,6 +10,14 @@
 - **Manic follow-up:** [Platform Entry](../index.html) and the [newer shared route registry](../stream-bandit-route-registry-v7-13-001.js) list [Manic Records](../manic-records.html) and [Manic Studio](../manic-studio.html); the header menu and older Current Routes Registry do not list them. Source also exists for [Manic DJ Studio](../manic-dj.html). The launcher still describes Manic as staged. Check Music in its own slice and report which links actually appear and work before changing menus; no automatic exposure or promotion.
 - **Web Builder child routes:** the main menu provides the Hub doorway; use the [Web Builder owned route list](../WEB-BUILDER-MANIFEST-V7-12-252.md) as the next-level checklist. Public Watch must not link visitors to a protected owned preview. Maintain the separate Chatternet and Music identities without changing their backing services.
 
+## Owner scan received: 9 December 2026, 08:58 UTC
+
+**Read-only registry run, V7.13.017:** 69/69 unique targets fetched, 16/16 protected file checks passed, and 31/31 configured Supabase table reads passed (36/36 including connection and profile checks). No route/file failure or scan blocker. The result is for the signed-in scan context only, not anonymous access, rendering, permissions enforcement, uploads, or publication. Raw export is not stored here.
+
+- The two unclassified tokens are **scanner coverage**, not observed failures. Read-only backend metadata confirms the Social Gallery table exists; it was not in the scanner's 31-table proof. The Mux Manager source uses its flagged saved movie ID as a local asset field and queries the movies table separately. The Channels and Mux Manager channel-assignment function exists; it was not invoked in this review. Other warnings are recognised prefixes, references, or browser-cache names.
+- Keep Manic Records and Manic Studio in the separate Music audit: their absence from this scanner is unchanged. Keep [Chatternet #596](https://github.com/trevieisking/stream-bandit/pull/596) and [Mux Manager #597](https://github.com/trevieisking/stream-bandit/pull/597) held until their exact UI checks; the scan does not exercise draft code.
+- Follow-up scanner improvement: classify the existing Gallery table and local movie-ID field accurately, without widening reads or permissions. Keep the next Web Builder, Chatternet and Watch checks in menu order.
+
 ## Main menu, page by page
 
 | Group | Menu destination | Title found in GitHub source | Runtime check still to do |
