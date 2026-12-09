@@ -81,6 +81,18 @@ In a private preview, trace one existing public video and one owned, published c
 
 Test on Android and desktop as a signed-out viewer, as the creator, and as a different signed-in user. The viewer can complete Watch → Creator site → Watch; only the owner sees edit actions and lands in the right builder; drafts, private videos and unpublished sites remain undiscoverable; absent links fail gracefully. Verify playback, captions/keyboard controls where available, and Back navigation still work. Promote only with exact-head checks, signed-in/runtime smoke evidence and rollback.
 
+## Production handoffs: 9 December signed-in baseline
+
+The existing Builder Hub and Studio loaded for the platform owner. Full Preview rendered the selected saved page. Playlists, Channels, and Mux Manager all opened as separate tools. The Studio block list only offered a video URL, not a published-video, playlist, or channel picker. The local Mux Asset Library in this browser had no saved entries; it is not the published catalogue. This check did not save, submit, upload, publish, or verify a public creator site.
+
+| Order | Independent candidate | Evidence still required |
+| --- | --- | --- |
+| 1 | [Studio shortcuts #599](https://github.com/trevieisking/stream-bandit/pull/599): connect Preview, Form Designer and Form Inbox to the current owned routes, preserving the selected page. | Twelve link assertions passed at `fdfc6d6e6895f66c7a78190a521cc2ad84c9d0cb`; signed-in replay on the exact candidate is still required. Do not submit a form or publish during this check. |
+| 2 | [Save Draft / Publish #600](https://github.com/trevieisking/stream-bandit/pull/600): define an owner-private draft and a separate deliberate publish. | Isolated fixture passed at `cf98907eca8eb7ee95a787287918fe131a4e388b`. Live **Save + Publish** must not be treated as private draft saving. A trusted private revision store and separate-account runtime checks are still required. |
+| 3 | [Read-only published Mux picker #598](https://github.com/trevieisking/stream-bandit/pull/598): reuse published library records. | Verify entitled creator, different creator, and signed-out views in the actual candidate; there is no live Studio mounting yet. Playlist/channel and visitor playback acceptance stay separate. |
+
+The owner-only **Full Preview** is not a public creator page. Keep the public Watch → Creator site → Watch pilot on fixtures until both approved public destinations and their ownership relationship can be verified. Existing signup, payments, admin permissions, and production data are unchanged.
+
 ## Verified inventory — 8 December 2026
 
 Reviewed [`main` at `cbbcf173`](https://github.com/trevieisking/stream-bandit/tree/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d), including the [Stream Bandit master plan](../STREAM-BANDIT-MASTER-MUST-FOLLOW-PLAN.md), the Web Builder connection map, and the My Channel and Pages Manager source. Supabase checks were function metadata and read-only schema inspection only. No customer records, function calls, uploads, edits to production, or deploys.
