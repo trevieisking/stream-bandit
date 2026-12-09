@@ -55,6 +55,9 @@ function patchSource(src){
     "$('wbLoad').onclick=()=>{load();setTimeout(loadPageChoices,500);};$('wbSave').onclick=()=>{publishNotice('Save + Publish button clicked.');save();};"
   );
 
+  // Retarget only the visible Studio shortcuts. Leave persisted route fields and legacy support routes alone.
+  src=src.replace("$('wbOpenPreview').href=prevUrl();$('wbOpenForm').href=formUrl();$('wbOpenInbox').href=inboxUrl();","let studioPage=encodeURIComponent(slug($('wbSlug').value));$('wbOpenPreview').href='web-builder-preview-owned-v7-12-257-test.html?page='+studioPage;$('wbOpenForm').href='web-builder-form-designer-owned-v7-12-258-test.html?page='+studioPage;$('wbOpenInbox').href='web-builder-form-inbox-owned-v7-12-258-test.html?page='+studioPage;");
+
   return src;
 }
 
