@@ -39,6 +39,14 @@ Trev clarified that the Maestro reference is primarily the page-building workflo
 
 The canonical editor/owned-preview source and manifest reviewed here don't establish ready-to-use Playlist or Channel blocks. Start with a private, no-write one-page preview using fixture data to prove the layout and selection, then verify an explicit real public source and the renderer before wiring any production reads. Stage separately from the Mux visual draft and preserve the Watch → Creator Site round trip as a test of the eventual published result.
 
+## Private editor preview — 9 December 2026
+
+The isolated demonstration now supports naming a watch page, adding a featured video, a playlist and a channel from a sample library, reordering and removing sections, and switching between Desktop and Phone preview. Desktop clicked through all three section types and confirmed order/removal; at 375 CSS px the editor, picker and preview worked without horizontal scroll. It has no network media calls, account reads, saving or publishing. This validates the interaction, not production integration or playback.
+
+**Next real-library slice:** Start with one already-published video from the existing Stream Bandit movie records, not the Mux Manager Asset Library. The [current Mux Manager source](../mux-manager-global-helpers-v7-10-7-test.html) stores its Asset Library in the current browser, and separately creates/recovers `sb_movies.id` and attaches playlist/channel targets in the admin publish flow. Revalidate exact access and ownership against the current source before selecting from saved movie IDs. Show clear empty, processing and unavailable states; a failed attachment is not a completed playlist/channel link. Add real playlist/channel rows only after the existing renderer and viewer rules prove both references work. Previewing never changes site publication, media audience, or billing.
+
+Keep the first integrated candidate behind the existing owned editor gate. Verify desktop and Android with a real authorized published title, unchanged access for other signed-in users and signed-out visitors, retained drafts, and expected behavior when the selected title becomes unavailable. Only then consider existing public publishing routes. Stripe/checkout remain off.
+
 ## Visual direction: a branded streaming home
 
 Use [Maestro’s branded, video-centric approach](https://www.maestro.io/product/live-streaming-platform) as a reference, not a dependency or visual clone. Watch gets a focused player, simple catalogue rows and a restrained Stream Bandit palette. The owner studio shares the palette but keeps its own protected workflow; Chatternet keeps its separate community identity. Reuse the existing routes, controls, account theme preferences and approved media.
