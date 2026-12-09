@@ -1,6 +1,6 @@
 # Stream Bandit: Watch, then build your own creator site
 
-Status: proposed product companion to the existing manifests. No production change.
+Status: proposed product companion to the existing manifests. Follow the [master plan owner handoff](../STREAM-BANDIT-MASTER-MUST-FOLLOW-PLAN.md#01-what-to-build-and-test-next--9-december-owner-handoff) for delivery order. No production change.
 
 ## Product promise
 
@@ -88,7 +88,7 @@ The existing Builder Hub and Studio loaded for the platform owner. Full Preview 
 | Order | Independent candidate | Evidence still required |
 | --- | --- | --- |
 | 1 | [Studio shortcuts #599](https://github.com/trevieisking/stream-bandit/pull/599): connect Preview, Form Designer and Form Inbox to the current owned routes, preserving the selected page. | Twelve link assertions passed at `fdfc6d6e6895f66c7a78190a521cc2ad84c9d0cb`; signed-in replay on the exact candidate is still required. Do not submit a form or publish during this check. |
-| 2 | [Save Draft / Publish #600](https://github.com/trevieisking/stream-bandit/pull/600): define an owner-private draft and a separate deliberate publish. | Isolated fixture passed at `cf98907eca8eb7ee95a787287918fe131a4e388b`. Live **Save + Publish** must not be treated as private draft saving. A trusted private revision store and separate-account runtime checks are still required. |
+| 2 | [Save Draft / Publish #600](https://github.com/trevieisking/stream-bandit/pull/600): define an owner-private draft and a separate deliberate publish. | Earlier isolated fixture passed at `cf98907eca8eb7ee95a787287918fe131a4e388b`; current open draft head is `86314ecd028ff2c6cb876ee3dc9b53fb490ed367`. Do not treat the earlier fixture as current runtime acceptance. Live **Save + Publish** must not be treated as private draft saving. A trusted private revision store and separate-account runtime checks are still required. |
 | 3 | [Read-only published Mux picker #598](https://github.com/trevieisking/stream-bandit/pull/598): reuse published library records. | Verify entitled creator, different creator, and signed-out views in the actual candidate; there is no live Studio mounting yet. Playlist/channel and visitor playback acceptance stay separate. |
 
 The owner-only **Full Preview** is not a public creator page. Keep the public Watch → Creator site → Watch pilot on fixtures until both approved public destinations and their ownership relationship can be verified. Existing signup, payments, admin permissions, and production data are unchanged.
