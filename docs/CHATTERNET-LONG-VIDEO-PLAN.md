@@ -16,3 +16,12 @@ Status: proposed limited product scope (9 December 2026). A Facebook-style socia
 3. Begin with a bounded owner-only end-to-end pilot once approved for a real test; verify phone interruption/resume, processing failure, and all supported audiences on exact runtime. Establish per-file duration/size and account usage limits before opening uploads to other users. Do not advertise unlimited uploads or hard-code an unverified provider limit. No changes to Mux billing or the short-photo upload flow.
 
 Photo-fit draft #596 and existing playback draft #594 stay separately reviewable. Build and validate independently of the Stream Bandit Watch/Editor work. Source basis: main `cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d`; metadata checked read-only 9 December.
+
+
+## Separate app recovery checkpoint
+
+Chatternet is its own social app, with a future link from Stream Bandit Social; the streaming editor and admin controls do not move with it. Start an owner-only private repository for the reconstructed code. Keep the recovered archive and all configuration values out of GitHub until checked; never import old environment exports or session credentials. The recovered UI comes from a retired deployment and cannot be treated as a working backend or evidence that old accounts or data were restored.
+
+**First usable slice:** rebuild Feed and Profile with sample data in an isolated preview. Carry over the useful layout, but replace the legacy session and API dependencies. Then inventory which existing Supabase social tables and permissions can be safely reused. Before connecting real accounts, prove that an ordinary account cannot access another account’s private posts, media or messages. Preserve current users, consent and account boundaries. Do not migrate, seed, or bulk-copy real data to test the preview.
+
+**Hosting:** use Supabase for Auth, database, storage and authorised server calls; verify the frontend host separately instead of assuming an Edge Function is a static website host. Leave the existing Social routes and live menu unchanged until the replacement is tested. Longer uploads, messages, pricing and signup are separate gates. No new spend or paid project without approval.
