@@ -21,6 +21,19 @@
 
 None of these runtime candidates was promoted in this review. A successful workflow is not a substitute for the real tests above. A missing check stays unknown; old test results don't carry to changed source. The docs PR head in the table is the snapshot before adding this index.
 
+
+### 9 December follow-on candidate check
+
+All five exact heads below are open drafts, not merged. GitHub returned zero workflow runs and zero commit statuses for each at this check. Fixture notes identify what was tested; they do not transfer acceptance across commits.
+
+| Candidate | Checked head | Next evidence |
+| --- | --- | --- |
+| [#596](https://github.com/trevieisking/stream-bandit/pull/596) | `168959745776b8874857137a21f23045054df680` | Whole-image gallery fit on signed-in phone and desktop; no ownership or access changes. |
+| [#597](https://github.com/trevieisking/stream-bandit/pull/597) | `ef50e4e9c9403adec5b10a562093d2ee0894aa34` | Verify the Mux Manager palette, tabs and dialogs on the normal authorised admin route, without uploading or deleting anything. |
+| [#598](https://github.com/trevieisking/stream-bandit/pull/598) | `dc56a6280e8644de670a752ae1e89bcd86fb602b` | Verify owner-bound published-title browsing and real playback; separate account and signed-out views must not expose the catalogue. |
+| [#599](https://github.com/trevieisking/stream-bandit/pull/599) | `fdfc6d6e6895f66c7a78190a521cc2ad84c9d0cb` | Verify all three Studio shortcuts preserve the selected page in the current signed-in candidate. |
+| [#600](https://github.com/trevieisking/stream-bandit/pull/600) | `86314ecd028ff2c6cb876ee3dc9b53fb490ed367` | Prove a private revision store, cross-account boundaries, reload and deliberate publish in an approved isolated environment before live wiring. |
+
 ## Standing upkeep
 
 1. Start at the master plan and current manifests. Walk the registered live/candidate routes by product, then check related audits, changelogs, code and runtime evidence. Mark each source current, historical, held or unresolved. Keep sources and user data in place; when two documents conflict, link both and log what would settle it. Review nested and unindexed records in bounded follow-up passes rather than claiming the whole repo is verified.
