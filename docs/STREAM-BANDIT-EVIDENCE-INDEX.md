@@ -9,6 +9,18 @@
 - The app manifest describes the V7.13.101 checkpoint; the same GitHub tree's actual `index.html` identifies itself as V7.13.108. Treat the manifest as a checkpoint, not proof of the current launcher or live deployment. The actual Home remains a distinct route. Update route disputes only after exact current source and a relevant preview agree.
 - For TCG, prefer the V2.4.45 progress/checklist/ledger set to older similarly named copies; the published build and the exact draft still need their own evidence. Keep future-element audits as research, not release instructions.
 
+## 10 December: reusable tools outside the core navigation
+
+Source-only inventory from [main `cbbcf173`](https://github.com/trevieisking/stream-bandit/tree/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d): the recursive tree contains 1,985 entries, including directories and older copies. This was a targeted source pass, not a production or full-file audit of every entry.
+
+| Find | Best next use |
+| --- | --- |
+| [Manic Studio sample loading and project save](../manic-studio-v3.js) | Per-instrument sample import already exists. The project export and local save use the same project object, which does not include the separately loaded sample buffers. First preview a recorded instrument through the existing loader, then test reload and export/import. Use stable IDs for any bundled optional sounds and explicitly handle missing personal samples; do not silently change an old beat or upload a personal recording. |
+| [Manic DJ](../manic-dj.html) | Existing two-deck interface with waveforms, cue points, crossfader and mix recording. Test a mix privately with two owned clips before routing it anywhere. Don't treat the UI as verified playback or publication. |
+| [Favicon and App Icon Builder](../favicon-app-icon-builder-v7-12-15-test.html) | Existing preview-only controls show a logo at 16, 32, 180, 192 and 512 px with fit and background options. Reuse the preview idea in Web Builder brand settings after checking the correct owned route; don't change live logos or require a new upload. |
+
+**First pick:** reuse Manic Studio's sample loader rather than replacing the sequencer. Keep the other finds in their respective product queues and leave live navigation unchanged.
+
 ## Exact candidate evidence (snapshot, not permission to merge)
 
 | Draft | Checked head | GitHub Actions / commit statuses | Still required |
