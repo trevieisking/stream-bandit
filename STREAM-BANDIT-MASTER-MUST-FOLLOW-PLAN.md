@@ -242,6 +242,18 @@ Continue the route sweep with Watch/Browse discovery and Group Play, then Creato
 
 **Acceptance for Buddy:** For page-specific footer shortcuts, preserve a validated selected slug, otherwise send to the workspace picker instead of `test-page`. The global Details shortcut should lead to Library or a title picker when no title is selected; a real title card must still carry its existing title identity. Recheck from Feed and a viewer page, including Back. Mobile, separate accounts, private preview of a real draft, playback/history, saving, submissions, uploads and publishing were not tested.
 
+### 10 December focused follow-up — Admin Centre to Builder and Mux
+
+**Stream Bandit · live · desktop Chrome, 1348 × 936 CSS px · existing signed-in owner session · 15:36–15:38 UTC.** Origin: [Admin Centre V7.12.300.4](https://chatterfriendsstreambandit.co.uk/admin-centre-command-deck-v7-12-121-test.html).
+
+| Control | Expected | Observed |
+|---|---|---|
+| Web Builder tab → Web Builder Hub / Open | Open a workspace without a sample page slug. | [Hub V7.13.003](https://chatterfriendsstreambandit.co.uk/web-builder-account-control-hub-v7-12-263-test.html) settled on “Your Web Builder workspace”. The tab still advertises page-specific Studio, Owned Preview, Form Designer and Form Inbox links with `page=test-page`. This confirms the existing Admin Centre note, not a fresh regression; [draft #603](https://github.com/trevieisking/stream-bandit/pull/603) is not live proof. |
+| Admin Centre top rail → Mux Manager → Open Mux Asset Library | Open the owner media tools and library, not the viewer Library. | [Mux Manager V7.12.308](https://chatterfriendsstreambandit.co.uk/mux-manager-global-helpers-v7-10-7-test.html) opened, the “Mux Asset Library” panel appeared, and Close returned to the same page. No records or asset identifiers copied. |
+| Mux Manager → Channels / Playlists / Collections | Open the target panel. For the joined workflow, provide a clear route back into Builder without losing the chosen context. | Same Mux URL, heading “Channel, playlist and collection targets”. No Web Builder continuation was visible in that panel during this check. No media/target was selected, so post-selection behavior is not verified. [Draft #598](https://github.com/trevieisking/stream-bandit/pull/598) is a temporary Builder preview candidate, not proof of durable placement. |
+
+**Acceptance:** Use the real owned-page picker when there is no selected page. For video creators, verify a deliberate hand-off from existing owned media into the intended playlist/channel and owned page context without publishing; do not require Mux for website-only Builder users. No account/lock changes, media selection, write controls, playback, private-preview publication or mobile testing.
+
 ## 1. Current rollback checkpoints
 
 Strong rollback checkpoints now available:
