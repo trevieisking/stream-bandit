@@ -254,6 +254,20 @@ Continue the route sweep with Watch/Browse discovery and Group Play, then Creato
 
 **Acceptance:** Use the real owned-page picker when there is no selected page. For video creators, verify a deliberate hand-off from existing owned media into the intended playlist/channel and owned page context without publishing; do not require Mux for website-only Builder users. No account/lock changes, media selection, write controls, playback, private-preview publication or mobile testing.
 
+### 10 December route sweep — Give Group Play a safe Back fallback
+
+**Stream Bandit · checked 2026-12-10 18:41 UTC · source and isolated handler test, main `cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d`.** This is the **in-page Back** button on a direct entry, not browser Back after following Global Search.
+
+| Origin and control | Expected | Observed in exact source handler with no prior history |
+| --- | --- | --- |
+| [Playlists V7.12.292](https://chatterfriendsstreambandit.co.uk/playlists-global-helpers-v7-5-2-test.html) → **Back** | Use a neutral fallback within Watch or Group Play when there is no page to go back to. | Navigates to the [Creator Review Queue V7.12.290](https://chatterfriendsstreambandit.co.uk/review-queue-clean-machine-v7-12-80-publish-test.html), unrelated to a viewer’s playlists. |
+| [Channels V7.12.293](https://chatterfriendsstreambandit.co.uk/channels-global-helpers-v7-5-3-test.html) → **Back** | Same neutral fallback when there is no prior page. | Navigates to Playlists. Both screens already offer [Hub](https://chatterfriendsstreambandit.co.uk/home-global-helpers-v7-4-4-test.html) in their rail. |
+
+**Evidence:** [Playlists source](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/playlists-global-helpers-v7-5-2-test.html) and [Channels source](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/channels-global-helpers-v7-5-3-test.html). Ran the unmodified Back handlers with stub histories of length 1 and 2; both call browser Back at length 2. No live click, signed-in role or device tested in this pass; no app data accessed or changed.
+
+**Acceptance:** Fresh navigation to each route with no prior history lands on the existing viewer Hub (or a clearly designated Group Play landing) when pressing Back. Entering from a normal Watch or Search route still returns to that prior page. Confirm both paths with ordinary viewer access on desktop and phone; leave creator gates unchanged.
+
+
 ## 1. Current rollback checkpoints
 
 Strong rollback checkpoints now available:
