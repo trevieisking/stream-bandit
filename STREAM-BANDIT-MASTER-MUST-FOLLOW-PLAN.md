@@ -265,7 +265,9 @@ Continue the route sweep with Watch/Browse discovery and Group Play, then Creato
 
 **Evidence:** [Playlists source](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/playlists-global-helpers-v7-5-2-test.html) and [Channels source](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/channels-global-helpers-v7-5-3-test.html). Ran the unmodified Back handlers with stub histories of length 1 and 2; both call browser Back at length 2. No live click, signed-in role or device tested in this pass; no app data accessed or changed.
 
-**Acceptance:** Fresh navigation to each route with no prior history lands on the existing viewer Hub (or a clearly designated Group Play landing) when pressing Back. Entering from a normal Watch or Search route still returns to that prior page. Confirm both paths with ordinary viewer access on desktop and phone; leave creator gates unchanged.
+**Neighboring routes (same-source follow-up):** [My Channel V7.12.294](https://chatterfriendsstreambandit.co.uk/my-channel-clean-machine-v7-12-47-test.html) falls back to Channels and [Collections V7.12.295](https://chatterfriendsstreambandit.co.uk/collections-clean-machine-v7-12-51-test.html) falls back to My Channel. The same isolated handler check found both call browser Back when history length exceeds one. These destinations may be intentional. Because an ordinary location assignment can add history, a second Back may return to the original page; this is a source inference, not a live browser result.
+
+**Acceptance:** In a fresh tab, test in-page Back from each of Playlists, Channels, My Channel and Collections. When there is no previous page, prefer the existing viewer Hub or an explicitly intended Group Play landing, not Creator Review Queue. If the fallback is a parent page, its next Back should not bounce to where the user started. Separately enter through Watch or Search and confirm Back restores the actual previous page and any chosen filter. Check ordinary viewer access on desktop and phone; leave creator gates unchanged.
 
 
 ## 1. Current rollback checkpoints
