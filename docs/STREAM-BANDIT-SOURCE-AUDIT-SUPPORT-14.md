@@ -4,6 +4,8 @@ Read-only source at main `cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d`, plus one in
 
 **Plain-language placement:** keep checklists and diagnostics under Admin Support. Clearly separate local tools, explicit network checks, live reads and real storage writes. The Backup / Safety report is a report, not a restorable backup. Pricing is an idea preview, not a purchase or role change. Personal accessibility controls stay approachable; changing the global theme is a separate deliberate save.
 
+**Trev's scope correction (10 December):** Theme Studio is for the signed-in user's own account appearance, including owner and platform-builder accounts within their own authorised account scope. It is not a whole-site theme control. The older implementation can write a shared application settings row; that is historical behaviour to review, not the target to preserve in this control. It is not evidence that every live page applies the same value. Keep the public site's default appearance and published site styling untouched. Future acceptance: two fictional accounts plus a signed-out/public view, with a theme change visible only to the intended account and no shared-theme write. No migration, permissions change or runtime fix during this audit.
+
 ## Test Checklist
 
 | Exact source | Responsibility | Disposition |
