@@ -94,7 +94,9 @@ Margin room = 70% of net revenue after collected tax, less Stripe fees and Mux. 
 
 ### 0.1 What to build and test next — 9 December owner handoff
 
-**Current priority (Trev, 9 December):** Finish Mux Manager and Web Builder as one creator workflow before starting Chatternet. Treat Sativa’s wrong-version or wrong-link notes as leads: reproduce each from the actual menu, confirm the canonical destination and selected record against the current manifest, and keep unrelated fixes separate. Atlas stays in maintenance.
+**Current priority (Trev, 10 December):** Chatternet’s private Feed and Groups preview comes first; Stream Bandit follows, with Mux Manager and Web Builder continuing as one creator workflow. Atlas stays in the rotation. Reproduce menu or wrong-version reports from the actual entry point against the current manifest. Keep unrelated fixes separate and existing release gates in place.
+
+**Previous priority (Trev, 9 December):** Finish Mux Manager and Web Builder as one creator workflow before starting Chatternet. Treat Sativa’s wrong-version or wrong-link notes as leads: reproduce each from the actual menu, confirm the canonical destination and selected record against the current manifest, and keep unrelated fixes separate. Atlas stays in maintenance.
 
 **Builder entrance candidate:** [Draft #603](https://github.com/trevieisking/stream-bandit/pull/603), exact head `6de76611963ab274d90e68d238ec61ff6e3e1b5c`, replaces four example-page links in Admin Centre with the existing Hub entrance. Eight focused source/render checks passed. Stay draft until current exact-head checks and signed-in desktop/phone navigation are verified. Then prove the published Mux picker without an upload, followed by private preview without publishing. Admin locks, signup and payments remain as they are.
 
