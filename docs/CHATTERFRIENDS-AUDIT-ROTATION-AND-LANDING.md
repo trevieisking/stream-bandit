@@ -20,7 +20,13 @@ Reuse the existing owner-private [Chatterfriends landing page](https://chatterfr
 - Chatternet: keep the recovery order and legacy fallback; close source gaps before hosted testing.
 - Manic Studios: trace the existing Records → Studio → DJ routes and working music controls; log what already exists vs the planned sounds and video tools.
 
-Stop the active rotation if Trev asks, or when the in-scope audits and landing plan are complete or genuinely blocked with documented next steps. Keep prior master plans authoritative for their own product. The cadence does not authorize production changes.
+Keep the 30-minute rotation after the audit; use the phase gate below. Stop if Trev asks or if authorised rebuild work is complete or there is no safe independent step left. Keep each product's master plan authoritative.
+
+## Handoff to the rebuild (owner direction, 11 December)
+
+1. **Audit phase, active now.** All source-only restrictions remain. The in-scope audits and master plans must be complete before switching. Each plan should identify the exact source and dependencies, placement, unresolved work, acceptance checks and rollback. A filename count or a partial audit isn't completion.
+2. **Rebuild phase, only after that gate.** Keep checking the same three lanes every 30 minutes. Take the next small slice from each applicable plan when ready; use separate draft changes and private verification first. Keep existing links, records, access, and working fallbacks intact. The landing page links only to verified destinations.
+3. **Live work, one verified slice at a time.** For the safe, scoped fixes Trev has authorised, require exact-change evidence, the required desktop and phone checks, and a usable rollback before publishing. Do not treat the schedule as automatic permission to move Chatternet traffic, change roles or live records, migrate data/DNS, enable signup/payments, or spend. Preserve those separate gates. If something is blocked, note it and advance unaffected work. Report real progress with a link, not a message every half hour.
 
 ## First pass, 11 December
 
