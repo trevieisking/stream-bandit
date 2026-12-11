@@ -26,3 +26,5 @@ Owner direction, 10 December 2026. This is a future build plan linked from the S
 ## Chatterfriends rotation
 
 Check Manic Studios on each 30-minute audit pass, using the [Chatterfriends rotation and landing plan](https://github.com/trevieisking/stream-bandit/blob/b5770fa1097b7d747db0765d9f615315b5f29879/docs/CHATTERFRIENDS-AUDIT-ROTATION-AND-LANDING.md). Verify the existing Records → Studio → DJ route references and inventory music tools before proposing changes. Keep existing entry via Stream Bandit, label video editing as planned, and preserve all projects and media. No live move or publication during the audit.
+
+The [rebuild handoff](https://github.com/trevieisking/stream-bandit/blob/160d2e76bb23e887b052f56b606de0e07786c4a9/docs/CHATTERFRIENDS-AUDIT-ROTATION-AND-LANDING.md#handoff-to-the-rebuild-owner-direction-11-december) carries the same cadence into approved build work only after the audit and plans are complete. Private verification comes first. Keep the existing Records, Studio and DJ entry working until any replacement is verified.
