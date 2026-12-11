@@ -21,3 +21,9 @@ Reuse the existing owner-private [Chatterfriends landing page](https://chatterfr
 - Manic Studios: trace the existing Records → Studio → DJ routes and working music controls; log what already exists vs the planned sounds and video tools.
 
 Stop the active rotation if Trev asks, or when the in-scope audits and landing plan are complete or genuinely blocked with documented next steps. Keep prior master plans authoritative for their own product. The cadence does not authorize production changes.
+
+## First pass, 11 December
+
+The 30-minute rotation is active, with its first scheduled wake at 01:03 UK time following this immediate pass. Stream Bandit Watch acceptance remains on the exact source checklist. Chatternet recovery remains a draft, with the old Social entrance preserved. Manic Studio and DJ source still link back to Records; Studio loads its own music engine, and the next Manic pass should account for project save/reopen and the DJ tools before proposing video additions.
+
+Chatterfriends landing v4 is saved, not deployed (source `3cd3e6042328c77c1f516550f96ef2c8e4f39fc0`). It preserves the current private style and adds a Web Builder preview card and a Manic Studios card. The Manic button leads to the Stream Bandit entrance; Chatternet links privately to the recovery plan instead of the unverified standalone Feed. Stream Bandit and Atlas remain linked. Checked all five cards, local assets and page anchors statically; no external or signed-in browser navigation or publication. Existing deployed version is v3.
