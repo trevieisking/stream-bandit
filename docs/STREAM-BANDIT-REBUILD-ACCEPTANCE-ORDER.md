@@ -16,3 +16,17 @@ Planning only, based on audit #595 at `e013ca872676280d6829a38e62f77125b2db8583`
 ## Next source work
 
 Reconcile the actual Watch routes and approved source against this first planned slice. Record any mismatch between source, candidate and serving evidence without running the live UI. Keep this checklist linked from the master plan instead of creating separate release plans.
+
+## First Watch acceptance run: expected results
+
+**Not run.** Keep the source-only hold. The only bounded change reviewed here is open draft [#605](https://github.com/trevieisking/stream-bandit/pull/605) at `30e0f265381d48f29df28ab163e3f1a3cbdd4d11`, against base `cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d`. The exact comparison found only one changed line in each file: [`channels-global-helpers-v7-5-3-test.html:807`](https://github.com/trevieisking/stream-bandit/blob/30e0f265381d48f29df28ab163e3f1a3cbdd4d11/channels-global-helpers-v7-5-3-test.html#L807) and [`playlists-global-helpers-v7-5-2-test.html:732`](https://github.com/trevieisking/stream-bandit/blob/30e0f265381d48f29df28ab163e3f1a3cbdd4d11/playlists-global-helpers-v7-5-2-test.html#L732). Both use the viewer Hub when history is empty and otherwise retain browser Back. The draft reports six isolated handler checks; GitHub shows no workflow runs, combined statuses, or comments found at this check. No exact-build signed-in desktop or phone proof. **HOLD release**, even if the expected cases below look correct in source.
+
+| Case | Expected result |
+| --- | --- |
+| Open Playlists or Channels in a fresh tab | Its Back button lands in the viewer Hub, not Creator Review or another list. |
+| Navigate to Playlists/Channels from the viewer Hub or Library | Normal Back returns to the previous in-site page. A separate case is entering from an external page with browser history; document intended behavior rather than treating a history count as proof of an in-site origin. |
+| Search for an older fictional title and open Details | It opens the exact selected title; test one outside Home and one beyond Details' list cap with a same-name title present. An unavailable selection shows a clear result rather than playing another title. This is not a claim that #605 changes Details. |
+| Start a known queue, advance once, then go Back | Check Playlists, Channels and Collections separately; verify the list and title are still selected. Queued position and viewing progress remain distinct. |
+| Reopen a known saved item | Watchlist, Favourites and Likes retain their independent state. Do not toggle any real user's saves for this check. |
+
+Later run first with approved fictional records in a private exact-build preview on phone and desktop. Record route, title ID, starting context, destination and result for each case. Keep #605 separate from older-title and queue work; capture any unrelated failure as a separate evidence item, not scope for immediate live repair.
