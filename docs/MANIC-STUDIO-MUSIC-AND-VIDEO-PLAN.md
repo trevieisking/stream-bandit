@@ -2,6 +2,12 @@
 
 Owner direction, 10 December 2026. This is a future build plan linked from the Stream Bandit master plan, not a release. Manic remains a separate product under Chatterfriends. Finish the current source audit before runtime work; no move, deployment, upload, account, storage, billing or new paid service approved by this plan.
 
+## Owner scope: account-free prototype
+
+11 December clarification: the whole Manic prototype (Records, Studio and DJ) has no Manic users or accounts. Trev is the only person he reports using it. Do not create accounts, enroll anyone or plan an account migration. Legacy references to a shared Stream Bandit session in borrowed Records controls do not establish Manic accounts or other users. Preserve local work and the existing entry; cataloguing which old controls depend on shared access is audit work, not permission to change access or remove them.
+
+The first product improvement after the audit gate is **real instrument sounds**. Audit the current sampled presets and what is actually cleared for reuse; prioritize a small, playable starter set of recorded drums, bass and keys over building accounts or expanding publishing. Preserve electronic sounds as their own options. No paid purchases, new hosting or sample redistribution is approved. Audition with local or cleared material once private testing is authorized.
+
 ## Workspace
 
 - **Music:** keep the sequencer, arranger, mixer, presets, custom sounds, transport, project reopen and export. Add a small starter bank of genuinely recorded, cleared instruments (first audition: drums, bass and keys), with useful dynamics and previews. Existing sounds and projects remain intact. Track the exact source, licence, attribution and allowed use of each instrument pack; no demo track or sample gets uploaded or redistributed merely by opening a project.
@@ -14,9 +20,9 @@ Owner direction, 10 December 2026. This is a future build plan linked from the S
 - Treat Trevor’s entrance-page tip as the starting point. Source shows the [Stream Bandit entrance](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/index.html#L65-L66) linking to Records and Studio; a [Records helper](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/manic-track-controls-v1.js#L80-L91), loaded through the [Theme Projector](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/stream-bandit-theme-projector-v7-12-156.js#L154-L167), adds the DJ link within Manic. Follow and verify that handoff later instead of adding DJ to the main Watch menu. This is source evidence, not a verified live navigation test.
 - Later rehearse two owned or synthetic tracks in the [existing DJ room](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/manic-dj.html): load each deck, cue, crossfade and record a private mix, then optionally bring the resulting recording into the Video timeline as a soundtrack. Preserve existing controls and local settings. Record/export is not publishing; no DJ library copy, stream, public share or new storage under this plan.
 
-### Owner decision: Manic DJ has no accounts
+### Account-free DJ and its borrowed Records controls
 
-11 December: Manic DJ is an account-free workspace. Do not create a DJ signup, sign-in gate, user profile or account migration. Keep mixer settings, Prepare/Recent, cues and local recordings on the device; they are browser data, not account data.
+As part of the account-free Manic prototype, DJ is an account-free workspace. Do not create a DJ signup, sign-in gate, user profile or account migration. Keep mixer settings, Prepare/Recent, cues and local recordings on the device; they are browser data, not account data.
 
 The [existing catalogue loader](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/manic-dj.html#L506-L532) reads from Manic Records and checks the shared session. The [My Audio control](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/manic-dj.html#L1058) specifically requires sign-in; this is a borrowed Records feature, not evidence of DJ accounts. Preserve it only as a clearly separate optional Records handoff using the existing Records access rules. The signed-out DJ room must not ask for an account or depend on a private library to open. Later verify the signed-out room with approved fictional audio; document a supported local-file path if needed rather than assuming the existing decks accept local files. Keep deliberate device permissions and exports separate from both account access and public sharing.
 
