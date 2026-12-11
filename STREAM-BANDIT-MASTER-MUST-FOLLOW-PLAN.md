@@ -339,6 +339,12 @@ Continue the route sweep with Watch/Browse discovery and Group Play, then Creato
 **Acceptance:** In a fresh tab, test in-page Back from each of Playlists, Channels, My Channel and Collections. When there is no previous page, prefer the existing viewer Hub or an explicitly intended Group Play landing, not Creator Review Queue. If the fallback is a parent page, its next Back should not bounce to where the user started. Separately enter through Watch or Search and confirm Back restores the actual previous page and any chosen filter. Check ordinary viewer access on desktop and phone; leave creator gates unchanged.
 
 
+### 11 December route sweep — Keep Accessibility preview visible until Save
+
+**Source-only · 11 December 2026 UK · main `cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d`.** In [Accessibility V7.12.229](https://chatterfriendsstreambandit.co.uk/accessibility-clean-machine-v7-12-44-test.html), the text-size and contrast sliders and **Apply Preview** should show an unsaved change on this page. [`applyPreview` calls `paintState`, which calls `helper` and refreshes the projector](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/accessibility-clean-machine-v7-12-44-test.html#L53-L61). The [projector's refresh](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/stream-bandit-theme-projector-v7-12-156.js#L59-L115) reads saved values and reapplies the text-scale and contrast variables, so the page can report **Preview applied** while those values have already reverted. The [periodic projector refresh](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/stream-bandit-theme-projector-v7-12-156.js#L335-L355) also restores saved values. The public text snapshot returned older V7.12.227; it does not establish current serving or live behaviour. No account, browser preferences, or data changed.
+
+**Acceptance:** In an isolated desktop and phone candidate, start with saved 100% and standard contrast. Set 120% and strong contrast, then apply preview. Verify the sample still visibly reflects both after at least six seconds, while saved values and a separately opened page stay unchanged. Separately verify **Save Global Readability** persists both and leaving without saving discards the preview. Keep Theme Studio colours and existing keys intact.
+
 ## 1. Current rollback checkpoints
 
 Strong rollback checkpoints now available:
