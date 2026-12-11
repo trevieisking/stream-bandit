@@ -22,3 +22,7 @@ Owner direction, 10 December 2026. This is a future build plan linked from the S
 4. **Separate handoff from publishing.** Only after local editing works, design optional export/hand-off to Manic Records or Stream Bandit via their existing authorised flows. Verify visibility, rights, explicit permission and rollback before any upload or publish. Keep ordinary editing usable with no Mux and no cloud transfer. Don't change any live routes until the source audit and its separate release decision are complete.
 
 **Acceptance:** originals untouched; existing music projects and playback preserved; genuine instrument samples with proven rights; one clear trim/crop/thumbnail/rename/export flow; no surprise upload or public release. Decisions about cost, format support or cloud services are deferred until there is evidence they are needed.
+
+## Chatterfriends rotation
+
+Check Manic Studios on each 30-minute audit pass, using the [Chatterfriends rotation and landing plan](https://github.com/trevieisking/stream-bandit/blob/b5770fa1097b7d747db0765d9f615315b5f29879/docs/CHATTERFRIENDS-AUDIT-ROTATION-AND-LANDING.md). Verify the existing Records → Studio → DJ route references and inventory music tools before proposing changes. Keep existing entry via Stream Bandit, label video editing as planned, and preserve all projects and media. No live move or publication during the audit.
