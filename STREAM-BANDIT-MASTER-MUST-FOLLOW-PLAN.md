@@ -665,3 +665,5 @@ Watch Group remains passed with Continue Watching, Watch History, Watchlist, Fav
 ## Chatterfriends 30-minute audit rotation
 
 From 11 December, check Stream Bandit/Web Builder, Chatternet and Manic Studios on each 30-minute pass. Use the [shared rotation and landing plan](https://github.com/trevieisking/stream-bandit/blob/b5770fa1097b7d747db0765d9f615315b5f29879/docs/CHATTERFRIENDS-AUDIT-ROTATION-AND-LANDING.md). Continue one bounded source/planning step per lane when available. No live changes, duplicate tests or routine messages. Keep TCG paused and Atlas separate.
+
+The [rebuild handoff](https://github.com/trevieisking/stream-bandit/blob/160d2e76bb23e887b052f56b606de0e07786c4a9/docs/CHATTERFRIENDS-AUDIT-ROTATION-AND-LANDING.md#handoff-to-the-rebuild-owner-direction-11-december) keeps the same cadence after the audit and plans are complete. Rebuild in small private checks, then promote only exact verified changes with a working rollback and release authority.
