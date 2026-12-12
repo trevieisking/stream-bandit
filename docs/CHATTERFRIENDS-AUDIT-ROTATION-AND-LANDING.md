@@ -471,3 +471,13 @@ Source and planning only. Landing v4 remains draft with v3 fallback; no portfoli
 - **Manic / Studio:** [Draft #604 decodes a replacement before swapping the existing buffer and display name](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L103-L121). Plan a failed replacement on a lane already holding a fictional sample. Confirm its existing sample and display name remain paired and the failure is described for that lane, with retry available. Distinct from changing selected lanes during a successful import or importing a project package.
 
 No runtime runs, player or provider access, live changes or data moves.
+
+### 12 December, 22:03 UK scheduled pass
+
+Source and planning only. Landing v4 remains draft with v3 fallback. No portfolio phase transition or overlapping Inbox UI work.
+
+- **Stream Bandit / Builder:** [The #598 picker projects no playback URL and asks the catalogue only for a non-null playback field](https://github.com/trevieisking/stream-bandit/blob/32b91c4816be2f444581ede39fb1cb931110f0cf/web-builder-creator-library-readonly.mjs#L7-L39). A blank-but-non-null field can yield an apparently eligible title whose deliberate Play has no usable URL. Plan a metadata-only listing case and a clean unavailable message at Play; do not fetch addresses early to make the picker look definitive, and never auto-publish, resolve or play another title.
+- **Chatternet / Groups:** [Group notices currently use one demonstration notice identity per group](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/0c5db4cfcb6e19db4170ece6659b107862b793f0/fixtures/sample-group-alerts.mjs#L18-L22) while [read status is indexed by notice ID per viewer](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/0c5db4cfcb6e19db4170ece6659b107862b793f0/fixtures/sample-notifications.mjs#L6-L12). Before real notices, distinguish two events within the same eligible group: reading the first must not dismiss the second. Mute applies to the group without collapsing event identities; retained membership and independent Inbox state remain separate. No change to the fictional group feature today.
+- **Manic / Studio:** [Transport adds a temporary swing offset on odd steps while the base timer keeps straight spacing](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L97). Record an eventual local timing check with humanize off: at a fixed tempo, odd events move, paired-step duration stays constant, and the next bar does not inherit accumulated swing. Distinct from the saved zero-setting round-trip. No playback.
+
+No runtime checks, provider calls, new content, or publication.
