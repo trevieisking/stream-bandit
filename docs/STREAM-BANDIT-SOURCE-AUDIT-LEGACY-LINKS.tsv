@@ -1,0 +1,13 @@
+Outside 68 route file	Previous tier	Current direct tag callers	Current literal-only mentions	Total scanned source references	Earlier route callers (evidence only)
+all-pages-version-registry-v7-1-4-full-test.html	unclassified-keep	0	1	18	tools-page-original-global-pass-v7-12-136-test.html
+collections-clean-machine-v7-12-48-test.html	unclassified-keep	0	1	17	stream-bandit-one-machine-v7-12-73-test.html
+collections-clean-machine-v7-12-50-test.html	unclassified-keep	0	1	10	stream-bandit-one-machine-v7-12-73-test.html
+collections-header-shell-v7-12-180-test.html	unclassified-keep	0	1	1	stream-bandit-one-machine-v7-12-73-test.html
+global-search-v5-90-test.html	unclassified-keep	0	1	10	tools-page-original-global-pass-v7-12-136-test.html
+player-2-progress-helper-v6-78-9-4-test.html	unclassified-keep	0	1	28	stream-bandit-one-machine-v7-12-73-test.html
+profile-settings-complete-v7-0-4-test.html	unclassified-keep	1	0	6	profile-settings-live-ready-v7-12-90-test.html
+stream-bandit-route-pointer-machine-v7-12-36-test.html	unclassified-keep	0	1	21	stream-bandit-one-machine-v7-12-73-test.html
+supabase-library-editor-clean-nav-v7-12-277-test.html	unclassified-keep	1	0	2	supabase-library-home-header-form-fix-v7-12-34-test.html
+tools-page-global-helpers-v7-10-1-test.html	unclassified-keep	0	2	20	stream-bandit-one-machine-v7-12-73-test.html,tools-page-original-global-pass-v7-12-136-test.html
+web-builder-live-studio-v7-12-116-test.html	unclassified-keep	0	7	22	global-search-global-helpers-v7-4-9-test.html,stream-bandit-one-machine-v7-12-73-test.html,web-builder-form-save-v7-12-94-test.html,web-builder-form-submissions-v7-12-94-test.html,web-builder-pages-manager-v7-12-111-test.html,web-builder-shared-style-preview-v7-12-117-test.html,web-builder-theme-studio-controls-v7-8-9-test.html
+web-builder-studio-v7-12-252-test.html	unclassified-keep	0	3	4	admin-centre-command-deck-v7-12-121-test.html,web-builder-control-map-v7-12-253-test.html,web-builder-pages-manager-owned-v7-12-256-test.html
