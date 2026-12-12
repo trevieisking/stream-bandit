@@ -501,3 +501,13 @@ Source and planning only. Landing v4 remains draft with v3 fallback. No portfoli
 - **Manic / Studio:** [Draft #604's saved project loader selects the first stored version before parsing it](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L135). Plan a fictional damaged current slot with a valid older slot. Show the read failure without changing the open session or either slot; if recovery is offered, identify the older version and require an explicit choice before loading it. Distinct from importing a malformed file.
 
 No runtime checks, live writes, account or storage changes, or publication.
+
+### 12 December, 23:33 UK scheduled pass
+
+Source and planning only. Landing v4 remains draft with v3 fallback. No portfolio phase transition.
+
+- **Stream Bandit / Playlists:** [The Remove Video handler scopes the write to one playlist and movie, then announces removal](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/playlists-global-helpers-v7-5-2-test.html#L565-L586). Add a future fictional two-tab case: the second tab removes the selected attachment first. The stale tab should show it is already absent after refresh rather than imply it newly removed a video. Keep the playlist, the video itself and any second playlist containing it intact. No write or runtime test in this pass.
+- **Chatternet / Chattermarket:** [The fictional listing projection includes approved scheduled items in Browse](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/c59fed000417a2aa5a3d579cf738a4a6e98e027e/fixtures/sample-chattermarket.mjs#L119-L142) while [the card checks for the open window before trade controls](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/c59fed000417a2aa5a3d579cf738a4a6e98e027e/fixtures/sample-chattermarket.mjs#L594-L610). Define whether a reviewed scheduled item is an intentional teaser on Browse and its storefront. If so, verify the same exact listing just before and at its opening time, with the earlier state clearly non-trading and blocked audiences still excluded. No checkout, account or provider action.
+- **Manic / Studio:** [The arrangement summary rounds the seconds after calculating whole minutes](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L64-L65). Plan a display-only check around a minute boundary: 59.6 seconds should display 1:00, never 0:60. Preserve the real transport length, stored tempo and arrangement; no playback needed.
+
+No runtime or provider checks, asset access, live writes or publication.
