@@ -461,3 +461,13 @@ Source-only work; landing v4 remains draft with v3 fallback. Separate manually a
 - **Manic / Studio:** [Draft #604's project loader](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L124-L125) validates the version first but then assigns state before all structures are known to be compatible. Plan a supported-version malformed import fixture, separate from valid arrangement-only relinking. It must leave the open arrangement, previously saved slot and active attached samples intact and name the rejection before any state swap.
 
 No live route, project import, asset access, signing or provider calls.
+
+### 12 December, 21:33 UK scheduled pass
+
+Source and planning only. Landing v4 remains draft with v3 fallback; no portfolio phase transition.
+
+- **Stream Bandit / Builder:** [The #598 picker redraws before staging and only focuses a matching rendered ID](https://github.com/trevieisking/stream-bandit/blob/32b91c4816be2f444581ede39fb1cb931110f0cf/web-builder-published-mux-picker.mjs#L60-L102). Plan a fictional rename between listing and the successful exact-ID recheck, where the new title falls outside the current search. Keep the correct staged ID, show the staged title and move focus intentionally if its row vanishes; do not clear the query or save, publish or play automatically. Distinct from a title vanishing from eligibility.
+- **Chatternet / Inbox:** [Private #109 stores unread separately for each fictional viewer and clears it on open](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/52f665b176c31f28b033beeeed67ae0c9b6f0e67/fixtures/sample-inbox.mjs#L29-L37). For any future hosted parity, plan a fictional case where a viewer marks an already-opened chat unread in one tab and then refreshes or checks a second tab. It must remain a personal reminder, not undo the original read receipt, create a new-message notification, or change the other participant's view. Local draft behavior is not hosted persistence proof; no backend change.
+- **Manic / Studio:** [Draft #604 decodes a replacement before swapping the existing buffer and display name](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L103-L121). Plan a failed replacement on a lane already holding a fictional sample. Confirm its existing sample and display name remain paired and the failure is described for that lane, with retry available. Distinct from changing selected lanes during a successful import or importing a project package.
+
+No runtime runs, player or provider access, live changes or data moves.
