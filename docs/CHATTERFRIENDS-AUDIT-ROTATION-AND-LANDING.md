@@ -481,3 +481,13 @@ Source and planning only. Landing v4 remains draft with v3 fallback. No portfoli
 - **Manic / Studio:** [Transport adds a temporary swing offset on odd steps while the base timer keeps straight spacing](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L97). Record an eventual local timing check with humanize off: at a fixed tempo, odd events move, paired-step duration stays constant, and the next bar does not inherit accumulated swing. Distinct from the saved zero-setting round-trip. No playback.
 
 No runtime checks, provider calls, new content, or publication.
+
+### 12 December, 22:33 UK scheduled pass
+
+Source and planning only. Landing v4 stays draft with v3 fallback. No portfolio phase transition.
+
+- **Stream Bandit / Builder:** [The #598 Refresh handler uses a request generation to ignore obsolete results](https://github.com/trevieisking/stream-bandit/blob/32b91c4816be2f444581ede39fb1cb931110f0cf/web-builder-published-mux-picker.mjs#L106-L125), while the button remains available during loading. In a later exact candidate, decide whether repeated Refresh should collapse identical reads in one unchanged workspace or deliberately replace them, and ensure it announces one final state without dismissing a newer result. Distinct from a context switch; no provider calls.
+- **Chatternet:** [Draft #139 distinguishes an authored exact Sent message from a conversation-only route](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/de9645a5ebfc273bea26a4b88f2beb63b99aaf98/fixtures/sample-inbox.mjs#L15-L23). For the future Social handoff, classify an old bookmark with only a thread ID as conversation-only; never infer a specific sent message from visible time, position or name. Keep an unmappable old Sent reference on the fallback until its identity is proven. No repetition of the current private UI check or mapping change.
+- **Manic / Studio:** [Natural song completion stops the transport](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L97-L99), but [Record Mix has a separate stop/finalize action](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L128-L129). Before a local audition, define the visible finished-song behavior while recording: either clearly remain recording for an intentional tail or finalize once. Do not present the take as saved while it is still recording. Distinct from multiple Start presses.
+
+No runtime checks, asset access, live writes or publication.
