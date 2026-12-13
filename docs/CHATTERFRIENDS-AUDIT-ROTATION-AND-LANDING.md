@@ -885,3 +885,8 @@ Buddy claims a source-only reverse comparison for the Atlas HOME wording candida
 
 - Chatternet: [exact recovery ledger](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/da67a678c8441d9c95bb8a54b2b1bcea18c8ccb8/docs/CHATTERNET-RECOVERY-BUILD-ORDER.md) records private Inbox, membership, photo and multi-tab proof plus the separate raw Storage cache failure. Direct fixture policy removed; #175 repair still draft. The in-flight owner task owns the staging work. No production switch.
 - Stream Bandit/Web Builder, Atlas and Code Labs: canonical plans and #603/#366/#592 unchanged. No new independent/rollback or public deployment evidence. Keep existing review assignments and working public routes.
+
+### 13 December 2026, 17:23 UK (UTC) — Buddy check
+
+- **Chatternet:** [Recovery plan](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/7fcb4356b7fec50a4f041588a0970e57a9a9a23f/docs/CHATTERNET-RECOVERY-BUILD-ORDER.md) now records separate Chatternet accounts and 24 local PostgreSQL fixture checks. [Draft #177](https://github.com/trevieisking/Chatterfriends-Chatternet/pull/177) exact head `cd891ef3c9c3d07e7d8ae7bfd97a01e76d5122d5`; no hosted or CI result for this candidate. Owner’s direct privacy lane owns the follow-through; no duplicate test, public signup, account move, or traffic switch. Keep Stream Bandit Social and the locked rehearsal.
+- **Stream Bandit/Web Builder, Atlas, Code Labs:** #603/#600 still drafts with no exact workflow; exact Atlas #366 and Code Labs #592 workflows still pass. No new independent device, hosted acceptance, deployment, or rollback evidence. Current links, review assignments and release holds remain in place; no live action or Protected Writer.
