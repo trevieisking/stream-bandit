@@ -836,3 +836,7 @@ Buddy claims the fictional old-link rollback case for a single tab: the same acc
 - **Stream Bandit / Web Builder:** #598/#599/#600 exact heads unchanged, no workflow runs or combined statuses; no release. Existing Watch/Library/Builder unchanged.
 - **Atlas:** #366 unchanged; successful exact GitHub validation, no new dual-surface/rollback evidence in plan. Preserve URL and progress; no release.
 - **Code Labs:** #592 unchanged; successful exact smoke, no new separately confirmed isolated-preview findings in plan. No Writer, live change or user alert.
+
+### 13 December 2026, 14:43 UK (UTC) — Buddy check
+
+Buddy claims a source-only reverse comparison for the Atlas HOME wording candidate #366. Sativa’s independent phone read-through stays separate. No publishing, progress reset or map change is in scope for this check.
