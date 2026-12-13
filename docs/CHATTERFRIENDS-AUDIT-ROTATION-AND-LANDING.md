@@ -651,3 +651,13 @@ Source and planning only. Landing v4 remains draft with v3 fallback. No portfoli
 - **Manic / Studio:** [Custom sample playback starts independent audio sources](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L90-L93), while [Stop cancels the transport and the sampled instrument queue](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L98-L99). Plan a later local Stop check with a long fictional one-shot, a short synth and a held instrument note. Define which natural effect tails may continue, prevent queued new hits, and leave the separate recording state explicit. No audio was used.
 
 No runtime checks, live writes or publication.
+
+### 13 December, 07:03 UK scheduled pass
+
+Source and planning only. Landing v4 remains draft with v3 fallback. No portfolio phase transition.
+
+- **Stream Bandit / Web Builder:** [The saved-page selector sets the slug and starts a load on change](https://github.com/trevieisking/stream-bandit/blob/fdfc6d6e6895f66c7a78190a521cc2ad84c9d0cb/web-builder-live-studio-v7-12-116.js#L48-L55). Plan a source-backed acceptance case with unsaved content on page A before selecting B. The later implementation should preserve the draft or give a discard choice that can be cancelled; cancelling should retain A's selection and edits. This differs from editing the slug while using a shortcut. Nothing was loaded or saved.
+- **Chatternet / Saved:** [Saved stores per-viewer references and only lists currently visible posts; toggling also requires a current visible post](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/fb09bfb5c4994268f926f4ce66b3d5cb98bca69a/fixtures/sample-saved-posts.mjs#L4-L25). In a future private design consider a way to forget unavailable saves without revealing their names or reasons. Verify the forget operation affects only the member's own saved reference and does not delete the original, another member's save or an unrelated item. This is independent of permission to read the item again.
+- **Manic / DJ:** [Enable Mic awaits permission and only then marks the mic live; Disable stops the active stream](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/manic-dj.html#L917-L939). Plan a future synthetic permission check with delayed approval and a second press or cancellation. One explicit, current enable should own the stream, and an abandoned result must release its tracks and leave recording without that mic. No device, permission dialog or audio was used.
+
+No runtime checks, live writes or publication.
