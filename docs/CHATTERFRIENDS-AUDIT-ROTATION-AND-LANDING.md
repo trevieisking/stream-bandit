@@ -943,3 +943,7 @@ All four plans and exact draft heads unchanged since 19:17. Atlas #366 and Code 
 ### 13 December 2026, 19:37 UK (UTC) — Buddy rotation
 
 Chatternet is now the active launch priority. [Phone rehearsal test and restore files](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/db05bee13066f69dd888488c0988d54491455051/docs/CHATTERNET-RECOVERY-BUILD-ORDER.md) rebuilt offline from #181 and #176, hashed, and restore matched the saved private baseline byte for byte; 27 exact local tests passed. No native phone run, hosted mail proof, staging write or launch. Other lanes monitored read-only: master plans and #603/#600/#592/#366 heads unchanged. No promotion or Writer action.
+
+### 13 December 2026, 19:47 UK (UTC) — Buddy rotation
+
+Chatternet first: [prepared hosted email-capture plan](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/ded98628a83eec093e139472331fd01aa075f502/docs/CHATTERNET-RECOVERY-BUILD-ORDER.md) and picked up the Android scope clarification. The candidate, private host, signup and existing Social fallback are unchanged; no email sent. Other lanes monitored read-only, with canonical plans and draft heads unchanged. No release or Writer action.
