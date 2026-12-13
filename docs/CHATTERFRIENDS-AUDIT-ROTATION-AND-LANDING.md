@@ -953,3 +953,7 @@ Chatternet first: [prepared hosted email-capture plan](https://github.com/trevie
 Exact Chatternet #179/#180/#181 and portfolio draft heads unchanged. Phone and hosted account-email checks remain open; no new approved handset session or evidence of an isolated mail capture account. Kept the private preview and Stream Bandit fallback intact, and did not repeat already-proven tests. Other lanes remained read-only; no release or newly confirmed issue.
 
 Rechecked 13 December 2026, 20:07, 20:17 and 20:27 UK (UTC): all exact draft heads and master plan references unchanged. No new phone, hosted mail or release evidence; monitoring only.
+
+### 13 December 2026, 20:27 UK (UTC) — owner added storage checks
+
+Chatternet launch remains first. Use spare rotation time for small storage checks, starting with the approved Atlas photo inventory in open PR #226. Confirm the exact bytes in both places, a durable retained copy, correct permissions, and absence of an active project or site dependency before removing any redundant saved copy. Only use recoverable Trash. Keep the evidence PR open. Repositories hold source and approved assets; structured records belong in the database and private uploads stay in authorized private storage. Keep video out of Git, no new cost, and never add private names, links or materials to this public repository. No files, database settings or live sites changed in setting this up.
