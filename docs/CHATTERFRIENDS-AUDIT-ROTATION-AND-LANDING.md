@@ -947,3 +947,7 @@ Chatternet is now the active launch priority. [Phone rehearsal test and restore 
 ### 13 December 2026, 19:47 UK (UTC) — Buddy rotation
 
 Chatternet first: [prepared hosted email-capture plan](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/ded98628a83eec093e139472331fd01aa075f502/docs/CHATTERNET-RECOVERY-BUILD-ORDER.md) and picked up the Android scope clarification. The candidate, private host, signup and existing Social fallback are unchanged; no email sent. Other lanes monitored read-only, with canonical plans and draft heads unchanged. No release or Writer action.
+
+### 13 December 2026, 19:57 UK (UTC) — Buddy rotation
+
+Exact Chatternet #179/#180/#181 and portfolio draft heads unchanged. Phone and hosted account-email checks remain open; no new approved handset session or evidence of an isolated mail capture account. Kept the private preview and Stream Bandit fallback intact, and did not repeat already-proven tests. Other lanes remained read-only; no release or newly confirmed issue.
