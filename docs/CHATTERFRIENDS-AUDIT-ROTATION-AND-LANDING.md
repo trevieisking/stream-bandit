@@ -631,3 +631,13 @@ Source and planning only. Landing v4 remains draft with v3 fallback. No portfoli
 - **Manic / Studio:** [Pitch inputs clamp the written value but do not update the field at the same time](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L62). Plan a keyboard acceptance check for a value outside the allowed range and a blank field. The applied pitch and the visible value should agree, with predictable validation and without changing another step, instrument or pattern. No audio was used.
 
 No runtime checks, live writes or publication.
+
+### 13 December, 06:03 UK scheduled pass
+
+Source and planning only. Landing v4 remains draft with v3 fallback. No portfolio phase transition.
+
+- **Stream Bandit / My Channel:** [Clear uses the length of the loaded movie list](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/my-channel-clean-machine-v7-12-47-test.html#L511-L525), which [is cleared before loading and is bounded](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/my-channel-clean-machine-v7-12-47-test.html#L320-L333). Plan a fictional unavailable catalogue rowset distinct from a confirmed empty channel. If ownership is not confirmed, leave the profile untouched and explain why Clear is unavailable. No account or catalogue action was taken.
+- **Chatternet / Dating:** [Hobby suggestions normalize the name before review](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/fb09bfb5c4994268f926f4ce66b3d5cb98bca69a/fixtures/sample-dating.mjs#L35-L45), and [the sample queue allows only one pending record per kind and key](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/fb09bfb5c4994268f926f4ce66b3d5cb98bca69a/fixtures/sample-approval-queue.mjs#L7-L20). Plan two fictional people suggesting the same normalized name for two categories. Show a neutral duplicate status without exposing the other person or their submission, let the moderator resolve the category, and surface exactly one approved hobby for matching.
+- **Manic / DJ:** [The EQ controls keep their knob values while Kill applies an alternate gain to selected bands](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/manic-dj.html#L641-L664). Plan a local two-deck case: adjust the bass knob, toggle Kill, adjust while killed, then turn Kill off. The UI should distinguish the saved setting from the applied reduction; releasing Kill should apply the newest knob setting for that band only. Do not describe the band-reduction control as whole-deck mute. No audio was used.
+
+No runtime checks, live writes or publication.
