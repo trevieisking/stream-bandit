@@ -939,3 +939,7 @@ The 10-minute cadence supersedes earlier 20-minute intervals. The dedicated priv
 ### 13 December 2026, 19:27 UK (UTC) — Buddy rotation
 
 All four plans and exact draft heads unchanged since 19:17. Atlas #366 and Code Labs #592 exact workflows still pass; no exact Builder #603/#600 runs. Chatternet's physical-device and hosted signup gates stay open. No new independent release evidence, live change or confirmed breakage.
+
+### 13 December 2026, 19:37 UK (UTC) — Buddy rotation
+
+Chatternet is now the active launch priority. [Phone rehearsal test and restore files](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/db05bee13066f69dd888488c0988d54491455051/docs/CHATTERNET-RECOVERY-BUILD-ORDER.md) rebuilt offline from #181 and #176, hashed, and restore matched the saved private baseline byte for byte; 27 exact local tests passed. No native phone run, hosted mail proof, staging write or launch. Other lanes monitored read-only: master plans and #603/#600/#592/#366 heads unchanged. No promotion or Writer action.
