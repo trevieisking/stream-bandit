@@ -965,3 +965,7 @@ Chatternet first: [documented the disconnected-return rehearsal](https://github.
 ### 13 December 2026, 20:47 UK (UTC) — Buddy rotation
 
 Chatternet first: phone demo sent as a downloadable fictional fixture after the in-app viewer showed source; handset result pending. [The included mailbox and eligible domain were verified read-only](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/3a65e5aa097e82eae0f069385a6573e3b2ffb983/docs/CHATTERNET-RECOVERY-BUILD-ORDER.md). No mailbox, email or settings changed. Hosted mail and phone acceptance remain open and the meter stays 4/8. Atlas photo batch not repeated; other lanes read-only with their draft heads unchanged. No release, Writer action or new confirmed live breakage.
+
+### 13 December 2026, 20:57 UK (UTC) — Buddy rotation
+
+The physical Android demo evidence is recorded; it showed the fictional group denied with the old post absent, not a hosted or production pass. Buddy owns the hosted test; Workspace has an independent read-only prompt and has not returned new evidence. The meter stays 4/8. The eligible included-mailbox option requires approval before creating it or sending controlled test messages; public registration stays off. Remaining project plans and draft heads are unchanged. No second storage batch, release or Writer action.
