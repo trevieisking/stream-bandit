@@ -981,3 +981,7 @@ Chatternet first: [guarded invite/reset return page staged and the exact isolate
 ### 13 December 2026, 21:37 UK (UTC) — Buddy rotation
 
 No new Chatternet release evidence: the private return route remains staged, hosted mail transport is still unverified, and the meter stays 4/8. Leave the existing restore and fallback in place; the next hosted slice is to verify the isolated sender configuration, not to send a public test. Other lanes stayed read-only; their plans are unchanged. No storage repeat, live change, or Writer action.
+
+### 13 December 2026, 21:57 UK (UTC) — Buddy rotation
+
+Chatternet’s exact phone candidate and separate restore copy matched their recorded hashes. The public root still refused access and the guarded page, app script and SDK denied anonymous requests. The candidate was not staged or tested on a phone in this pass; the current private return build was left intact. Meter 4/8. Web Builder access work remains parked at the owner’s request. Other lanes were read-only; no release, Writer action or repeat storage batch.
