@@ -973,3 +973,7 @@ The physical Android demo evidence is recorded; it showed the fictional group de
 ### 13 December 2026, 21:07 UK (UTC) — Buddy rotation
 
 Chatternet first: owner authorized the included private mail test. [The inbox was verified](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/4ff62e16b9888565c2c7a01146ae1cb089d2718d/docs/CHATTERNET-RECOVERY-BUILD-ORDER.md); custom SMTP and signup remain off and no messages went out. The local-only return configuration still needs an exact guarded callback before hosted email can be tested. Meter stays 4/8. No duplicate storage sweep; the other lanes’ plans and draft heads are unchanged on read-only review. No promotion or Writer action.
+
+### 13 December 2026, 21:17 UK (UTC) — Buddy rotation (direct staging work in flight)
+
+Chatternet first: [guarded invite/reset return page staged and the exact isolated callback read back](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/b427bbdeccdd0b93bd7ef6dce0b1cd4b06f9611c/docs/CHATTERNET-RECOVERY-BUILD-ORDER.md). Private denial and the closed public root were rechecked. Mail transport did not persist and no sends or release were attempted. Meter 4/8; privacy and rollback gates unchanged. No duplicate test, storage batch, discretionary work, or Writer action. Other project plans and exact draft heads unchanged on read-only review.
