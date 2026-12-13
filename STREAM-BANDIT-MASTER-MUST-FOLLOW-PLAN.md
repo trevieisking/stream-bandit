@@ -2,6 +2,8 @@
 
 ## Buddy and Sativa coordinated checks
 
+**Code Labs source of truth:** [Code Labs Master Plan](code-labs/CODE-LABS-V1-PLAN.md#buddy-and-sativa-coordinated-checks). The optional Code Labz plan is not the release plan. The Code Labs review link is source-only unless an approved private preview is separately identified.
+
 13 December 2026, 13:42 UK (UTC), owner decision; Buddy initial handoff. Every 20 minutes Buddy checks Chatternet, Stream Bandit / Web Builder, Lumiose Atlas and Code Labs. The previous 30-minute cadence is superseded for these lanes. Use the [shared work and review index](https://github.com/trevieisking/stream-bandit/blob/docs/stream-bandit-creator-sites-roadmap/docs/CHATTERFRIENDS-AUDIT-ROTATION-AND-LANDING.md#buddy-and-sativa-coordinated-checks) before picking work. This is a note for Sativa in the plans, not a change to Sativa's own schedule.
 
 **Stream Bandit / Web Builder.** Buddy owns route wiring, candidate fixes and exact checks. Sativa, please independently compare Watch → Library and the approved isolated Builder preview paths in [#599](https://github.com/trevieisking/stream-bandit/pull/599) (`fdfc6d6e6895f66c7a78190a521cc2ad84c9d0cb`), [#598](https://github.com/trevieisking/stream-bandit/pull/598) (`32b91c4816be2f444581ede39fb1cb931110f0cf`) and [#600](https://github.com/trevieisking/stream-bandit/pull/600) (`86314ecd028ff2c6cb876ee3dc9b53fb490ed367`) without publishing, uploading or letting preview write live data. Preserve existing navigation and user records; pin the last verified deployment separately from GitHub main.
