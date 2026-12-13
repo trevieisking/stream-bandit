@@ -661,3 +661,13 @@ Source and planning only. Landing v4 remains draft with v3 fallback. No portfoli
 - **Manic / DJ:** [Enable Mic awaits permission and only then marks the mic live; Disable stops the active stream](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/manic-dj.html#L917-L939). Plan a future synthetic permission check with delayed approval and a second press or cancellation. One explicit, current enable should own the stream, and an abandoned result must release its tracks and leave recording without that mic. No device, permission dialog or audio was used.
 
 No runtime checks, live writes or publication.
+
+### 13 December, 07:33 UK scheduled pass
+
+Source and planning only. Landing v4 remains draft with v3 fallback. No portfolio phase transition.
+
+- **Stream Bandit / Web Builder:** [Save re-reads the row but checks only the block count before announcing success](https://github.com/trevieisking/stream-bandit/blob/fdfc6d6e6895f66c7a78190a521cc2ad84c9d0cb/web-builder-live-studio-v7-12-116.js#L42-L46). Plan a fictional readback case where an edit or reorder keeps the count unchanged. Compare the intended normalized block content, order and visibility to the confirmed row; retain the local edit and distinguish an unconfirmed save from a publish. No page was saved.
+- **Chatternet / Notifications:** [The alert summary excludes muted unread conversations, including archived ones](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/fb09bfb5c4994268f926f4ce66b3d5cb98bca69a/fixtures/sample-notifications.mjs#L12-L19). Plan a fictional mute/unmute check for an unread archived conversation. Muting should hide its contribution without clearing its unread marker or unarchiving it; unmuting should restore one contribution only. This is separate from switching off all message alerts. No notification was sent.
+- **Manic / DJ:** [Brake schedules a gradual slowdown and ends by pausing that deck and restoring its prior rate and key lock](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/manic-dj.html#L832-L838). Plan a later synthetic deck-replacement check while a brake is in progress. The old effect should end or cancel without pausing the replacement or applying the previous track's settings; the other deck should be unaffected. No audio was used.
+
+No runtime checks, live writes or publication.
