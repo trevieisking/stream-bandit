@@ -551,3 +551,13 @@ Source and planning only. Landing v4 remains draft with v3 fallback. No portfoli
 - **Manic / DJ:** [Reverse flips the calculated channel gains, but the displayed deck label uses the physical slider position](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/manic-dj.html#L675-L690). Plan a labelled left/centre/right check with Reverse on and off. The readout should distinguish the controller position from the audible deck and remain accurate in both mixer paths. Preserve each deck's PFL preference and the saved curve. No playback or device use.
 
 No runtime checks, live writes or release.
+
+### 13 December, 02:03 UK scheduled pass
+
+Source and planning only. Landing v4 remains draft with v3 fallback. No portfolio phase transition.
+
+- **Stream Bandit / Collections:** [The text filter narrows visible cards while the selected collection is tracked separately](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/collections-clean-machine-v7-12-51-test.html#L259-L266). Plan a fixture with A selected and a search showing only B. Preserve intentional selection, label which collection Play would open even if its card is filtered out, and never switch the queue to B without selection. Clearing the search should bring A back without changing playback state.
+- **Chatternet / Dating:** [Unmatch clears both participants’ exact starter drafts and marks the pair as passed](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/0f2088071430b201d5805edc535b7ea13d3e2e0d/fixtures/sample-dating.mjs#L113-L145). Plan a two-person fictional match with starters on both sides and a separate match. Unmatch must invalidate a stale starter draft for that pair only, without exposing the reason or altering either ordinary Inbox or the separate match. No real profile or message used.
+- **Manic / DJ:** [Beat Loop rounds to a beat boundary and clamps the end to the available duration](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/manic-dj.html#L821-L831). Plan a short final-bar case where the requested four beats cannot fit. Decide whether to reject, reposition or visibly label a shortened loop; do not display a full four-beat loop while playing less. Preserve saved cues, tempo and the other deck.
+
+No runtime checks, asset access, live changes or release.
