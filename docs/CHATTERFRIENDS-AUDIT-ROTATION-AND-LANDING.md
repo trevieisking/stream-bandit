@@ -721,3 +721,13 @@ Source and planning only. Landing v4 remains draft with v3 fallback. No portfoli
 - **Manic / Studio:** [Record Mix continues existing playback, but a stopped transport starts in Song mode](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L128-L130). Plan a fictional pattern distinct from the song arrangement. Before recording from stopped playback, make the source and any playback start explicit; when already playing, preserve the current take’s intended source. Keep recording separate from project Save and Publish. No recording began.
 
 No runtime checks, live writes or publication.
+
+### 13 December, 10:33 UK scheduled pass
+
+Source and planning only. Landing v4 remains draft with v3 fallback. No portfolio phase transition.
+
+- **Stream Bandit / Web Builder:** [The isolated store copies nested draft contents on save and read](https://github.com/trevieisking/stream-bandit/blob/86314ecd028ff2c6cb876ee3dc9b53fb490ed367/web-builder-session-draft-store.mjs#L3-L16). Plan a fictional block with nested settings: edit the editor object after Save and edit a returned preview object separately. Neither should alter the stored version or another page until a deliberate save. This is independent of whether an older preview labels its revision. No page was read or saved.
+- **Chatternet / Admin:** [Withdrawal retires a pending submission, while new submissions get a new review ID](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/fb09bfb5c4994268f926f4ce66b3d5cb98bca69a/fixtures/sample-approval-queue.mjs#L7-L26). Plan a fictional seller withdrawing a listing with the old review open, then resubmitting edited terms. Acting on the withdrawn review should not publish or decline the replacement. Show the moderator which review is current without applying a silent decision to the new version. No listing changed.
+- **Manic / Studio:** [The sound preview uses the selected lane before and after asynchronous preparation](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L100-L103). Plan a fictional sound audition started on lane A, then select B before A’s instrument is ready. Either finish A deliberately and label it as such, or cancel it; never play or label B by accident. This is separate from attaching a custom sample. No audio was used.
+
+No runtime checks, live writes or publication.
