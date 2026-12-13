@@ -2,6 +2,8 @@
 
 ## Buddy and Sativa coordinated checks
 
+**Code Labs source of truth:** [Code Labs Master Plan](../code-labs/CODE-LABS-V1-PLAN.md#buddy-and-sativa-coordinated-checks). The optional Code Labz plan is not the release plan. The Code Labs review link is source-only unless an approved private preview is separately identified.
+
 13 December 2026, 13:42 UK (UTC), owner decision; Buddy initial handoff. Every 20 minutes Buddy checks Chatternet, Stream Bandit / Web Builder, Lumiose Atlas and Code Labs. The previous 30-minute cadence is superseded for these lanes. Use the [shared work and review index](https://github.com/trevieisking/stream-bandit/blob/docs/stream-bandit-creator-sites-roadmap/docs/CHATTERFRIENDS-AUDIT-ROTATION-AND-LANDING.md#buddy-and-sativa-coordinated-checks) before picking work. This is a note for Sativa in the plans, not a change to Sativa's own schedule.
 
 **Chatternet.** Buddy owns exact legacy routes, Inbox and fallback; Sativa, please independently check fictional signed-out/blocked audiences and phone-width readability on the exact candidate in [draft #166](https://github.com/trevieisking/Chatterfriends-Chatternet/pull/166) (`e775e0727c4574aa3b2c7563d7b90ae0620e3059`). Never use real accounts or confirm hosting from a fixture. Record what you saw separately from what still needs private HTTPS. Rollback/fallback remains the existing Stream Bandit Social entry until separately verified and authorised.
