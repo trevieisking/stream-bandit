@@ -641,3 +641,13 @@ Source and planning only. Landing v4 remains draft with v3 fallback. No portfoli
 - **Manic / DJ:** [The EQ controls keep their knob values while Kill applies an alternate gain to selected bands](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/manic-dj.html#L641-L664). Plan a local two-deck case: adjust the bass knob, toggle Kill, adjust while killed, then turn Kill off. The UI should distinguish the saved setting from the applied reduction; releasing Kill should apply the newest knob setting for that band only. Do not describe the band-reduction control as whole-deck mute. No audio was used.
 
 No runtime checks, live writes or publication.
+
+### 13 December, 06:33 UK scheduled pass
+
+Source and planning only. Landing v4 remains draft with v3 fallback. No portfolio phase transition.
+
+- **Stream Bandit / Web Builder:** [The isolated session store replaces a saved page draft with a new revision](https://github.com/trevieisking/stream-bandit/blob/86314ecd028ff2c6cb876ee3dc9b53fb490ed367/web-builder-session-draft-store.mjs#L3-L16). Plan a fictional preview left open while a newer revision of the exact page is saved. The older preview should identify its revision and explain that a newer draft exists rather than imply it is current; returning to it must not overwrite the newer edit or affect a second page. Restore or publish is outside this case.
+- **Chatternet / Notifications:** [The renderer counts unread conversations as one alert category while also displaying the conversation and archived counts](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/fb09bfb5c4994268f926f4ce66b3d5cb98bca69a/fixtures/sample-notifications.mjs#L24-L47). Plan two unread active chats, one archived and one activity using fictional data. Check that the labels distinguish an alert from an unread conversation and that Open Inbox and Open Archived reach their intended views without silently marking any conversation read. No real notification was sent.
+- **Manic / Studio:** [Custom sample playback starts independent audio sources](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L90-L93), while [Stop cancels the transport and the sampled instrument queue](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L98-L99). Plan a later local Stop check with a long fictional one-shot, a short synth and a held instrument note. Define which natural effect tails may continue, prevent queued new hits, and leave the separate recording state explicit. No audio was used.
+
+No runtime checks, live writes or publication.
