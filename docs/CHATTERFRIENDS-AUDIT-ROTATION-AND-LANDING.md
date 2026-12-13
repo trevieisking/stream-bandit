@@ -985,3 +985,7 @@ No new Chatternet release evidence: the private return route remains staged, hos
 ### 13 December 2026, 21:57 UK (UTC) — Buddy rotation
 
 Chatternet’s exact phone candidate and separate restore copy matched their recorded hashes. The public root still refused access and the guarded page, app script and SDK denied anonymous requests. The candidate was not staged or tested on a phone in this pass; the current private return build was left intact. Meter 4/8. Web Builder access work remains parked at the owner’s request. Other lanes were read-only; no release, Writer action or repeat storage batch.
+
+### 13 December 2026, 22:07 UK (UTC) — Buddy rotation
+
+Chatternet first: rechecked draft #181 at `7c549a1c045792385a325a2346136fcd0776d4df`. The exact tab-return check needs the ordinary disposable member and a separate control operator; the stored phone build is inactive, and earlier hosted test records were cleaned up. Do not send it as a test or replace the working private email return page without an active fixture and test window. The hosted mail connection remains unverified; meter 4/8. Web Builder access work remains parked. No release, Writer action, or repeat storage batch.
