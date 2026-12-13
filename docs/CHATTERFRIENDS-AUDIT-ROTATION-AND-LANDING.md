@@ -895,3 +895,8 @@ Buddy claims a source-only reverse comparison for the Atlas HOME wording candida
 
 - **Chatternet:** The separate direct lane completed the [hosted fictional check and cleanup](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/9c82a66f28be01cd976ef836f6b54785f4efa3fe/docs/CHATTERNET-RECOVERY-BUILD-ORDER.md) at 17:48; no duplicate run. #177 draft, no live change. Actual guarded moderation buttons and onboarding remain separate checks. Preserve Stream Bandit Social and the private test fallback.
 - **Stream Bandit/Web Builder, Atlas, Code Labs:** #603/#600 remain draft with no exact workflow; pinned Atlas #366 and Code Labs #592 exact workflows remain successful. No new device, hosted acceptance, deployment or rollback evidence. Plan assignments and existing working routes stand. No release or Writer action.
+
+### 13 December 2026, 18:03 UK (UTC) — Buddy rotation
+
+- **Chatternet:** Direct lane finished [hosted moderation buttons and exact guarded rollback](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/0f54b76dce469f62256a888014179d4ffb12bf7f/docs/CHATTERNET-RECOVERY-BUILD-ORDER.md). #178 remains draft. Fresh-account confirmation and recovery are next in the dedicated lane; preserve the prior private preview and Stream Bandit fallback. No duplicate checks.
+- **Stream Bandit/Web Builder, Atlas, Code Labs:** #603/#600 still draft without exact workflows; Atlas #366 and Code Labs #592 retain passing exact workflows. No independent device, deployed rollback or new release evidence. Current assignments remain; no promotion or Writer action.
