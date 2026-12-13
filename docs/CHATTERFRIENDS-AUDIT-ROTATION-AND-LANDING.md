@@ -828,3 +828,7 @@ No runtime checks, live writes or publication.
 - **Code Labs:** [Handoff Desk receipt](https://github.com/trevieisking/stream-bandit/blob/b368d0fa01b180287c1695f4f4a1f8f3a47b059f/code-labs/CODE-LABS-V1-PLAN.md). #592 exact functional smoke passed; source review only of packet binding and local checkpoint authority. Sativa has a distinct, non-writing fictional preview case. No verified live sign-in, Writer, deployment or rollback.
 
 No live release or new user-facing breakage verified. Draft plan notes only; no user notification. No changes to other project cadences.
+
+### 13 December 2026, 14:23 UK (UTC) — Buddy check
+
+Buddy claims the fictional old-link rollback case for a single tab: the same account returns with a fresh session while an earlier exact-profile permission reply is pending. Sativa's phone/blocked check stays separate. No runtime or hosted changes are in scope for this case.
