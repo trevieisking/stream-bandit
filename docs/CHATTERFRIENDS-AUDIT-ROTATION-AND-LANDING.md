@@ -1,5 +1,11 @@
 # Chatterfriends: front door and 30-minute audit rotation
 
+## Owner access handoff — before account or settings work
+
+- Buddy first checks what existing authorised access can answer. If Trev is needed for Supabase, GitHub, IONOS or another service, name the exact service and page to open, what to look for, and whether the step is read-only. Ask for only the minimum redacted screenshot when it will answer the question; say what to leave untouched.
+- If a sign-in is needed, Buddy opens the verified service in the browser and hands control to Trev. Trev signs in directly on that site and returns control when ready. Never send passwords, one-time codes, recovery codes, API keys or magic links in chat or screenshots.
+- Signing in or sharing a screenshot is not approval to change settings, permissions, billing or live sites. Keep the project’s existing approval and release safeguards. Continue independent work while waiting when possible.
+
 Owner direction, 11 December 2026: start now and revisit all three lanes every 30 minutes. Check Stream Bandit and Web Builder as one product, Chatternet, and Manic Studios. On each pass, take one bounded source or planning step per lane when possible; record blocked or unchanged work without repeating it. Check Sativa's findings if present in the plans or relayed by Trev, verify them independently, and avoid duplicating work. One shared checkpoint per pass; message only for a meaningful completed milestone or a blocker, not every wake. Audit only: no live deployment, new signup, billing, data/permission changes, or destructive actions. Keep TCG on hold and Atlas on its existing cadence.
 
 Trev confirmed the split on 11 December: Sativa handles her independent three-hour audit and records findings in the [Chatternet master plan](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/docs/shared-social-cutover/docs/SHARED-SOCIAL-CUTOVER.md). Buddy's separate 30-minute rotation keeps advancing uncovered source and planning work in all three lanes. Treat new entries as leads, verify only relevant new evidence and record the disposition; do not repeat her whole scan, contact her, or use her notes as release authorisation. Continue the existing schedule unchanged.
