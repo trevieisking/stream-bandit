@@ -819,3 +819,12 @@ Source and planning only. Landing v4 remains draft with v3 fallback. No portfoli
 - **Manic / Studio:** [Load reads the first available versioned local save and directly parses it](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L135). Plan one fictional corrupt current save with a valid older copy. Warn without overwriting either copy or replacing the active arrangement; offer older recovery only as an explicit choice. This is separate from retrying an imported file.
 
 No runtime checks, live writes or publication.
+
+### 13 December 2026, 14:03 UK (UTC) — Buddy, first 20-minute pass
+
+- **Chatternet:** [#166](https://github.com/trevieisking/Chatterfriends-Chatternet/pull/166) `e775e0727c4574aa3b2c7563d7b90ae0620e3059` remains an open test-only draft (one file; no exact CI/status). Existing offline findings are unchanged. Keep Stream Bandit Social and the old working links; private HTTPS and hosted access/rollback still need evidence. Sativa reviews one fictional blocked/signed-out case, not live users.
+- **Stream Bandit / Web Builder:** [#599](https://github.com/trevieisking/stream-bandit/pull/599) is a one-file shortcut change; logged a two-page-slug isolation case in the master plan. #598 and #600 unchanged; none have exact workflow or combined status. Current live routes stay untouched.
+- **Atlas:** [#366](https://github.com/trevieisking/lumiose-atlas-pokemon-za/pull/366) `b9984b102513efca557e0a26ded6a0fcfa5b2786` changes just the HOME connection HTML and has one successful GitHub Pages validation run. Atlas master on main unchanged. Still no independent exact-preview/dual-surface or rollback evidence for this proposed update; no promotion. Keep current URLs, Read Aloud, checkmarks and photo intake. Sativa's narrow read-through is next if an approved preview exists.
+- **Code Labs:** [Handoff Desk receipt](https://github.com/trevieisking/stream-bandit/blob/b368d0fa01b180287c1695f4f4a1f8f3a47b059f/code-labs/CODE-LABS-V1-PLAN.md). #592 exact functional smoke passed; source review only of packet binding and local checkpoint authority. Sativa has a distinct, non-writing fictional preview case. No verified live sign-in, Writer, deployment or rollback.
+
+No live release or new user-facing breakage verified. Draft plan notes only; no user notification. No changes to other project cadences.
