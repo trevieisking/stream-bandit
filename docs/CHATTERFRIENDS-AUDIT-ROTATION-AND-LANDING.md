@@ -601,3 +601,13 @@ Source and planning only. Landing v4 remains draft with v3 fallback. No portfoli
 - **Manic / Studio:** [The click track uses the same humanized scheduling time as instrument notes](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L96-L97). Plan a fixed-tempo local check with humanize enabled: notes may vary as selected, but compare the metronome to a steady beat grid and keep the first beat accented. This is separate from stored settings and the odd-step swing case. No audio or device was used.
 
 No runtime checks, live writes or release.
+
+### 13 December, 04:33 UK scheduled pass
+
+Source and planning only. Landing v4 remains draft with v3 fallback. No portfolio phase transition.
+
+- **Stream Bandit / Collections:** [The remove handler changes membership links before it confirms removal of the collection record](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/collections-clean-machine-v7-12-51-test.html#L269). Plan a local fictional persistence case where the second operation fails. An unsuccessful removal should leave the collection and its ordered videos intact, with an accurate error. Prefer one all-or-nothing operation in a later authorized design. Nothing was removed.
+- **Chatternet / Friends:** [The alert uses the exact requester ID and current request revision](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/fb09bfb5c4994268f926f4ce66b3d5cb98bca69a/fixtures/sample-people.mjs#L89-L103). Plan a fictional cancel-then-resend check: the new request should appear separately, an already-read old alert should not silence it, and opening the old alert must not review the new request or a similarly named profile. Keep the existing notification preference and unread conversation count separate.
+- **Manic / DJ:** [BPM and duration sorts use a numeric converter that treats empty and null values as zero](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/manic-dj.html#L398-L400) ([sort logic](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/manic-dj.html#L451-L460)). Plan a local mixed catalogue with known tempos and missing tempo/duration. Unknown values should be labelled and sort separately rather than appearing as the fastest ordering starting at zero; leave Recently Loaded order unchanged.
+
+No runtime checks, live writes or release.
