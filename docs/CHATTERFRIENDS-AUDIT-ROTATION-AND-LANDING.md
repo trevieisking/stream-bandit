@@ -969,3 +969,7 @@ Chatternet first: phone demo sent as a downloadable fictional fixture after the 
 ### 13 December 2026, 20:57 UK (UTC) — Buddy rotation
 
 The physical Android demo evidence is recorded; it showed the fictional group denied with the old post absent, not a hosted or production pass. Buddy owns the hosted test; Workspace has an independent read-only prompt and has not returned new evidence. The meter stays 4/8. The eligible included-mailbox option requires approval before creating it or sending controlled test messages; public registration stays off. Remaining project plans and draft heads are unchanged. No second storage batch, release or Writer action.
+
+### 13 December 2026, 21:07 UK (UTC) — Buddy rotation
+
+Chatternet first: owner authorized the included private mail test. [The inbox was verified](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/4ff62e16b9888565c2c7a01146ae1cb089d2718d/docs/CHATTERNET-RECOVERY-BUILD-ORDER.md); custom SMTP and signup remain off and no messages went out. The local-only return configuration still needs an exact guarded callback before hosted email can be tested. Meter stays 4/8. No duplicate storage sweep; the other lanes’ plans and draft heads are unchanged on read-only review. No promotion or Writer action.
