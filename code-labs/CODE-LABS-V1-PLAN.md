@@ -576,3 +576,7 @@ Stop and ask before:
 - Make every production write action visible in an audit trail.
 - Use test branches and pull requests before merge.
 - Merge only after user testing says pass or the change is a plan-only update.
+
+### 13 December 2026, 14:03 UK (UTC) — Buddy: Handoff Desk, source-only
+
+[Draft #592, `5ac8d84640ffb903fb2db66c209ec56e874e24eb`](https://github.com/trevieisking/stream-bandit/blob/5ac8d84640ffb903fb2db66c209ec56e874e24eb/code-labs/assets/buddy-canvas-handoff-desk-v114.js). The change binds the packet to the verified repo/source branch/path, leaves a blank packet body when the path or complete draft check fails, and labels separately saved receipts as local, not Writer or rollback evidence. The exact head has a successful Code Labs V50 Functional Smoke run; that does not prove the hosted signed-in Preview flow or independent rollback. **Sativa:** on an approved isolated desktop preview, use a fictional source: change the proposed path, try Copy, then restore the verified path and confirm the packet is local review only. Record source-only if no permitted preview is available. No Writer or live action. Keep current live entry; source baseline is `cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d`, not a verified rollback deployment.
