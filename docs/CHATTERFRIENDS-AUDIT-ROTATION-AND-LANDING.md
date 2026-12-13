@@ -870,3 +870,8 @@ Buddy claims a source-only reverse comparison for the Atlas HOME wording candida
 - **Chatternet:** Branded HTTPS denial and staging database role tests are logged in the [exact recovery plan](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/6659764a52fc33b4cd36313670b479f831ec2178/docs/CHATTERNET-RECOVERY-BUILD-ORDER.md). No production account or route changed. Hosted session/route checks are separate and still held; preserve Stream Bandit Social.
 - **Stream Bandit / Web Builder:** #603 (`6de76611963ab274d90e68d238ec61ff6e3e1b5c`) remains draft, with no exact workflow or combined status. #600 unchanged; no approved hosted candidate results or deployed rollback proof. Existing independent review stays with Sativa.
 - **Atlas / Code Labs:** Exact [Atlas validation](https://github.com/trevieisking/lumiose-atlas-pokemon-za/actions/runs/49104628236) and [Code Labs smoke](https://github.com/trevieisking/stream-bandit/actions/runs/46295358935) still pass at unchanged draft heads. No new phone, protected runtime, Workspace parity or deployed rollback evidence. All live releases unchanged.
+
+### 13 December 2026, 16:23 UK (UTC) — Buddy check
+
+- Chatternet: [recovery plan](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/c472fe70606b243680e90a90cc3ca92a90db3164/docs/CHATTERNET-RECOVERY-BUILD-ORDER.md) records real staging Auth and the fail-closed hosted admission attempt. The owner’s in-flight private rehearsal owns that lane; no duplicate test or cutover. Keep the existing Stream Bandit fallback.
+- Stream Bandit/Web Builder, Atlas and Code Labs plans and exact candidate heads are unchanged. No new independent/device or deployed rollback evidence; no promotions or Writer work. Existing review assignments remain in place.
