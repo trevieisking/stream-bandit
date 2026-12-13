@@ -531,3 +531,13 @@ Source and planning only. Landing v4 remains draft with v3 fallback. No portfoli
 - **Manic / Studio:** [The mixer stores the slider level directly but the audio update uses a truthiness fallback](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L76) [after slider input](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L132). Plan a separate per-lane check from the master-volume round trip: setting one lane to zero must set its actual gain to zero, while other lanes and the Mute/Solo settings remain unchanged.
 
 No runtime checks, actual audio, live changes, or publication.
+
+### 13 December, 01:03 UK scheduled pass
+
+Source and planning only. Landing v4 remains draft with v3 fallback. No portfolio phase transition.
+
+- **Stream Bandit / Watch:** [Details uses matching genre strings to select up to eight related titles](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/details-clean-machine-v7-12-38-test.html#L69-L73). Plan a fictional recommendation check for an eligible film tagged with a casing or spacing variation of the same genre, plus an unrelated film sharing only a partial word. Use normalized genre identities, not substring or title matching; keep exact film IDs and exclude the current film. No catalogue read or runtime work.
+- **Chatternet / Groups:** [Join answers are held on the exact application, and only that group’s manager can list pending answers; cancellation or decision removes them from the fixture queue](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/cc75a2717f4bd6bd659843464624e6f580a62213/fixtures/sample-group-lifecycle.mjs#L50-L90). Plan two simultaneous fictional applications from one person to two groups. A decision or cancellation in one group must remove only its answer copy and must not move answers into the roster, Feed, or the other group's queue. Record any later authorized retention separately, not in the ordinary group view.
+- **Manic / Studio:** [Key/scale quantizing applies to generated pitched voices after the custom sample path](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L89-L93). Define the intended behavior rather than implying one control affects every lane. Use an offline acceptance case for a pitched instrument, unpitched drum and custom sample with a fixed root; verify that the chosen rules leave drum and custom sample playback explicit and preserve recorded pitch unless the creator opts in.
+
+No runtime checks, asset access, account changes or release.
