@@ -691,3 +691,13 @@ Source and planning only. Landing v4 remains draft with v3 fallback. No portfoli
 - **Manic / DJ:** [Jog drag stores one current deck and clears it when the gesture ends](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/manic-dj.html#L854-L857). Plan two simultaneous fictional phone gestures on the two jog controls. Whichever interaction model is chosen, movement should never use the other deck's starting position, and cancellation should leave both decks usable. Preserve keyboard jog behavior. No audio or device input was used.
 
 No runtime checks, live writes or publication.
+
+### 13 December, 09:03 UK scheduled pass
+
+Source and planning only. Landing v4 remains draft with v3 fallback. No portfolio phase transition.
+
+- **Stream Bandit / Web Builder:** [Startup treats the editor element as evidence that the engine mounted](https://github.com/trevieisking/stream-bandit/blob/fdfc6d6e6895f66c7a78190a521cc2ad84c9d0cb/web-builder-live-studio-v7-12-116.js#L64-L82). Plan a fictional compatibility check for a recognizable editor element with the wrong expected engine version. Distinguish “editor appeared” from “checked editor ready” and retain the previous known-good entry while the version is uncertain. Do not turn the mount notice into publish evidence. No editor was opened.
+- **Chatternet / Events:** [The RSVP button uses the same no-space message for any null result](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/fb09bfb5c4994268f926f4ce66b3d5cb98bca69a/fixtures/sample-events.mjs#L228-L247). Plan separate fictional full and newly cancelled outcomes while the details view remains open. If the viewer can still see the event, show the correct reason; if the event is no longer visible, use an unavailable state instead of disclosing why. Keep the current RSVP and unrelated events unchanged. No RSVP was sent.
+- **Manic / Studio:** [Loading a versioned arrangement clears pending sample work, while loaded buffers are separately keyed by lane](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L104-L125). Plan a local check with project A's sample already loaded, then open distinct project B’s older arrangement-only copy using the same lane number. B must not silently inherit A's sound; make relinking deliberate and leave A's original audio and saved copy intact. This is different from a still-pending sample import. No project or audio was opened.
+
+No runtime checks, live writes or publication.
