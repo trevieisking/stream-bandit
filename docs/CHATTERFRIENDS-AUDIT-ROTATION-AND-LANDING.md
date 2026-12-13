@@ -851,3 +851,10 @@ Buddy claims a source-only reverse comparison for the Atlas HOME wording candida
 - **Stream Bandit / Web Builder:** #598/#599/#600 unchanged, no exact workflows/statuses. In #600 the ephemeral store's reset clears its whole instance; noted in the master plan that a future per-page discard must preserve other drafts. No runtime testing or release; keep current routes.
 - **Atlas:** #366 exact validation remains successful, no new device, dual-surface or deployed rollback receipt. Source reversal previously verified; current URLs and progress stay unchanged.
 - **Code Labs:** #592 exact smoke remains successful; no new isolated-preview or rollback evidence. No Writer, promotion or alert.
+
+### 13 December 2026, 15:23 UK (UTC) — Buddy check
+
+- **Chatternet:** #167 remains test-only, no exact CI. IONOS accepted the included managed certificate and the registered address remains on the locked folder; independent HTTPS and denial recheck scheduled separately. GitHub Pages disabled; source stays private; no publish or traffic switch.
+- **Stream Bandit / Web Builder:** #598/#599/#600 unchanged, no exact workflows or statuses. Next isolated checks still in the plan; no live work.
+- **Atlas:** #366 exact GitHub validation remains successful. No new Workspace/device/rollback verification. The private footage review independently confirmed an already-correct Mission 01 payout, with no release change.
+- **Code Labs:** #592 exact smoke still successful. Added a distinct source-based Frame Breaker Back/pause/clear check to the Code Labs master plan. No isolated runtime or deployed rollback proof; no release or Writer action.
