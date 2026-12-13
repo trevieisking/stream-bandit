@@ -511,3 +511,13 @@ Source and planning only. Landing v4 remains draft with v3 fallback. No portfoli
 - **Manic / Studio:** [The arrangement summary rounds the seconds after calculating whole minutes](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L64-L65). Plan a display-only check around a minute boundary: 59.6 seconds should display 1:00, never 0:60. Preserve the real transport length, stored tempo and arrangement; no playback needed.
 
 No runtime or provider checks, asset access, live writes or publication.
+
+### 13 December, 00:03 UK scheduled pass
+
+Source and planning only. Landing v4 remains draft with v3 fallback. No portfolio phase transition.
+
+- **Stream Bandit / Playlists:** [The picker masks already attached videos using a title-and-source key](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/playlists-global-helpers-v7-5-2-test.html#L302-L315), formed by [lowercasing both fields](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/playlists-global-helpers-v7-5-2-test.html#L239). Plan a pair of fictional same-title sources whose case-sensitive playback identifiers differ only by case. The distinct eligible title must not vanish; true duplicates still follow the explicit attachment policy. No reads of a live catalogue or writes.
+- **Chatternet / Chattermarket:** [Archiving the seller’s exact listing withdraws pending report requests and Restore returns the listing to Draft](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/fa51db08724011f9d5d05fb6ccc25941696ebc6a/fixtures/sample-chattermarket.mjs#L216-L247). Before hosted moderation, separate closing an obsolete public action from keeping an internal case record. Plan a fictional report followed by seller archive and restore: buyers cannot view the draft, the old report cannot act on a later revision, and staff can still see the original case disposition. No changes to reports, marketplace or moderation in this pass.
+- **Manic / Studio:** [Copy and Paste use an in-memory pattern clipboard](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L131), while [loading a valid project replaces channels and patterns](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L124-L125). Define cross-project paste explicitly: if allowed, identify the source and confirm the target when lane meanings differ; otherwise clear the clipboard only after a successful switch. A failed load must not lose it. No runtime or audio used.
+
+No live route changes, provider calls or publication.
