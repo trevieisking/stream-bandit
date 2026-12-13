@@ -993,3 +993,5 @@ Chatternet first: rechecked draft #181 at `7c549a1c045792385a325a2346136fcd0776d
 ### 13 December 2026, 22:17 UK (UTC) — Buddy rotation
 
 Current guarded phone and restore draft heads are unchanged. The physical-device handoff now distinguishes native tab switching, Home/app return, and disconnected return with a separate fictional control. The rehearsal still needs an active phone window and disposable fixture; the meter stays 4/8. No deployment or repeated mail settings attempt. Other lanes stayed read-only, with Web Builder work parked and no repeat storage batch.
+
+22:27 UK (UTC) recheck: the eight tracked draft heads and their plans are unchanged, including the phone candidate, restore pair and open photo PR. No new release or blocker evidence; no duplicate staging work. The meter stays 4/8.
