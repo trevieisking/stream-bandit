@@ -1,5 +1,11 @@
 # Manic Studio: one workspace for music and video
 
+## Owner access handoff — before account or settings work
+
+- Buddy first checks what existing authorised access can answer. If Trev is needed for Supabase, GitHub, IONOS or another service, name the exact service and page to open, what to look for, and whether the step is read-only. Ask for only the minimum redacted screenshot when it will answer the question; say what to leave untouched.
+- If a sign-in is needed, Buddy opens the verified service in the browser and hands control to Trev. Trev signs in directly on that site and returns control when ready. Never send passwords, one-time codes, recovery codes, API keys or magic links in chat or screenshots.
+- Signing in or sharing a screenshot is not approval to change settings, permissions, billing or live sites. Keep the project’s existing approval and release safeguards. Continue independent work while waiting when possible.
+
 Owner direction, 10 December 2026. This is a future build plan linked from the Stream Bandit master plan, not a release. Manic remains a separate product under Chatterfriends. Finish the current source audit before runtime work; no move, deployment, upload, account, storage, billing or new paid service approved by this plan.
 
 ## Owner scope: account-free prototype
