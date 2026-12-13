@@ -711,3 +711,13 @@ Source and planning only. Landing v4 remains draft with v3 fallback. No portfoli
 - **Manic / Studio:** [Auto Arrange immediately replaces the whole arrangement and Clear sets it to empty](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L130). Plan a nonempty fictional song with custom section names and lengths. The replacement should be clearly deliberate and recoverable, while leaving edited patterns and the saved copy unchanged. This is separate from the requested-duration rounding case. No project or audio was opened.
 
 No runtime checks, live writes or publication.
+
+### 13 December, 10:03 UK scheduled pass
+
+Source and planning only. Landing v4 remains draft with v3 fallback. No portfolio phase transition.
+
+- **Stream Bandit / Web Builder:** [The owner shortcuts panel toggles visibility on rail clicks; the Close handler updates the panel state](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/web-builder-global-projector-v7-12-263.js#L47-L49). Plan a keyboard-only open, tab, close and resume case for the shortcuts panel. Give its opener a clear name and expanded state, avoid tabbing into closed controls, and return focus to the opener without replacing the current page. No editor was opened.
+- **Chatternet / Sign-in:** [The existing smoke fixture stops at confirming the designated account](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/2ed217c79c7843b801367bcfe3041481e121ee27/tests/rehearsal/existing-account-smoke.mjs#L20-L39). Add a later hosted acceptance case with separately established fictional sessions of one identity: normal Chatternet sign-out clears its old views and tabs while Stream Bandit survives an actual session refresh. [Supabase defaults to global unless a scope is explicit](https://supabase.com/docs/reference/javascript/auth-signout); a deliberately shared session requires a separate product decision. Clearing the UI is not proof of server revocation or membership removal. No account, host or provider was used.
+- **Manic / Studio:** [Record Mix continues existing playback, but a stopped transport starts in Song mode](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L128-L130). Plan a fictional pattern distinct from the song arrangement. Before recording from stopped playback, make the source and any playback start explicit; when already playing, preserve the current take’s intended source. Keep recording separate from project Save and Publish. No recording began.
+
+No runtime checks, live writes or publication.
