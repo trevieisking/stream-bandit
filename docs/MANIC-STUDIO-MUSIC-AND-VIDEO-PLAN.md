@@ -1,5 +1,15 @@
 # Manic Studio: one workspace for music and video
 
+## Buddy and Sativa coordinated checks
+
+13 December 2026, 13:42 UK (UTC), owner decision; Buddy initial handoff. Every 20 minutes Buddy checks Chatternet, Stream Bandit / Web Builder, Lumiose Atlas and Code Labs. The previous 30-minute cadence is superseded for these lanes. Use the [shared work and review index](https://github.com/trevieisking/stream-bandit/blob/docs/stream-bandit-creator-sites-roadmap/docs/CHATTERFRIENDS-AUDIT-ROTATION-AND-LANDING.md#buddy-and-sativa-coordinated-checks) before picking work. This is a note for Sativa in the plans, not a change to Sativa's own schedule.
+
+**This project's cadence is unchanged.** The new 20-minute rotation applies only to Chatternet, Stream Bandit/Web Builder, Atlas and Code Labs. Use the shared handoff convention for any separately authorised work here; do not resume paused work or publish because of this note.
+
+**Coordinate and record:** Before editing, check the latest owner and both reviewers' entries. Claim one narrow task; independently review a different case or an exact pinned candidate. After each change, update the relevant master plan with UK date/time, author, affected files, exact PR/commit, tests and what was not checked, draft/live status, next reviewer/link and last-known-good rollback. Verify readback and preserve existing URLs, permissions, working data and fallbacks. Keep unchanged checks quiet and summarised; never overwrite the other reviewer’s evidence.
+
+**Release and alerts:** Fix and test reversibly. Promote ordinary, already authorised fixes without another prompt only when exact evidence, independent checks, applicable device checks and rollback pass; verify the actual live result. Keep separately gated traffic switches, real account/access changes, DNS, schema, purchases/billing and Protected Writer held. Tell Trev only about verified live changes or independently confirmed user-facing breakage; keep working on safe items.
+
 ## Owner access handoff — before account or settings work
 
 - Buddy first checks what existing authorised access can answer. If Trev is needed for Supabase, GitHub, IONOS or another service, name the exact service and page to open, what to look for, and whether the step is read-only. Ask for only the minimum redacted screenshot when it will answer the question; say what to leave untouched.
