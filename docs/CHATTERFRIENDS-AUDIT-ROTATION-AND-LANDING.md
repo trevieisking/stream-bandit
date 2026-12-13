@@ -880,3 +880,8 @@ Buddy claims a source-only reverse comparison for the Atlas HOME wording candida
 
 - **Chatternet:** [Recovery plan](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/9459ebc19bf8e2d7cca938cd68b1dacf69b2fa00/docs/CHATTERNET-RECOVERY-BUILD-ORDER.md) has real private desktop Feed/Group/Profile evidence and 320/390 px offline layout checks. #170 is still draft at `ce7b0ddeb62d28a14f6db196969501be98824816`; no public rollout. Buddy’s ongoing Inbox staging request owns that slice, so do not duplicate it. Keep the legacy Social fallback.
 - **Stream Bandit/Web Builder, Atlas, Code Labs:** Relevant master plans and exact #603/#366/#592 heads unchanged. No new independent, deployment or rollback validation; no live changes. Existing Sativa assignments stand.
+
+### 13 December 2026, 17:03 UK (UTC) — Buddy check
+
+- Chatternet: [exact recovery ledger](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/da67a678c8441d9c95bb8a54b2b1bcea18c8ccb8/docs/CHATTERNET-RECOVERY-BUILD-ORDER.md) records private Inbox, membership, photo and multi-tab proof plus the separate raw Storage cache failure. Direct fixture policy removed; #175 repair still draft. The in-flight owner task owns the staging work. No production switch.
+- Stream Bandit/Web Builder, Atlas and Code Labs: canonical plans and #603/#366/#592 unchanged. No new independent/rollback or public deployment evidence. Keep existing review assignments and working public routes.
