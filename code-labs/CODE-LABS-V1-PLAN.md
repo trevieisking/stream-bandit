@@ -1,5 +1,13 @@
 # Code Labs Master Plan
 
+## Buddy and Sativa coordinated checks
+
+13 December 2026, UK (UTC). This is the **Code Labs master plan** for the [20-minute shared handoff](https://github.com/trevieisking/stream-bandit/blob/docs/stream-bandit-creator-sites-roadmap/docs/CHATTERFRIENDS-AUDIT-ROTATION-AND-LANDING.md#buddy-and-sativa-coordinated-checks). Older live-readiness labels below are historical, not approval for a current release. The separate Code Labz Fun Time plan is background for a deferred helper, not the release plan.
+
+**For Sativa · source-only / private preview if separately available:** independently check the [exact Code Labs draft #592](https://github.com/trevieisking/stream-bandit/pull/592/files), `5ac8d84640ffb903fb2db66c209ec56e874e24eb`. On desktop with a fictional workspace in an approved isolated preview, check that Canvas opens the intended draft and that entering Preview does not send anything to Protected Writer or publish it. If you only have GitHub source, report source-only and do not claim a browser pass. Buddy owns exact-head rechecks, draft corrections and technical release decisions; do not edit the same candidate at the same time.
+
+For each work item record UK date/time, owner, file and exact commit/PR, device or fixture role, evidence and outstanding checks, draft/live/held, previous working version and rollback, and next reviewer/link. Keep the existing Code Labs scope, other Stream Bandit routes, private data and Writer safeguards intact. One successful workflow is not a release. Promote only an already-authorised exact change with passing independent checks and a verified rollback. Alert Trev only for a verified live change or independently confirmed user-facing breakage.
+
 Status: Code Labs only / live-promotion ready / final GitHub scan mode / browser workbench / ChatGPT GitHub connector workflow proven / shared helper cache aligned / Home inline favicon added without a new repo file / Supabase repair history available when connected / Supabase Code Labs maintenance migration applied / no Stream Bandit lane crossing / full current Code Labs menu scan recorded / freeze scan active.
 
 Last update: 2026-06-26 - Final GitHub-only scan refresh recorded after PR #140 through PR #144. Final wording polish, shared helper cache alignment, AI Handoff/Repo Desk/Help cache follow-up, Home final-scan wording, and the inline Home favicon are now recorded. No new repo file was created for the favicon. Code Labs remains live-promotion ready as a browser workbench plus ChatGPT GitHub connector workflow; Supabase remains separate for Code Labs database/history/account work.
