@@ -977,3 +977,7 @@ Chatternet first: owner authorized the included private mail test. [The inbox wa
 ### 13 December 2026, 21:17 UK (UTC) — Buddy rotation (direct staging work in flight)
 
 Chatternet first: [guarded invite/reset return page staged and the exact isolated callback read back](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/b427bbdeccdd0b93bd7ef6dce0b1cd4b06f9611c/docs/CHATTERNET-RECOVERY-BUILD-ORDER.md). Private denial and the closed public root were rechecked. Mail transport did not persist and no sends or release were attempted. Meter 4/8; privacy and rollback gates unchanged. No duplicate test, storage batch, discretionary work, or Writer action. Other project plans and exact draft heads unchanged on read-only review.
+
+### 13 December 2026, 21:37 UK (UTC) — Buddy rotation
+
+No new Chatternet release evidence: the private return route remains staged, hosted mail transport is still unverified, and the meter stays 4/8. Leave the existing restore and fallback in place; the next hosted slice is to verify the isolated sender configuration, not to send a public test. Other lanes stayed read-only; their plans are unchanged. No storage repeat, live change, or Writer action.
