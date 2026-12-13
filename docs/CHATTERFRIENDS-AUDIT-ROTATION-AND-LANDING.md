@@ -761,3 +761,13 @@ Source and planning only. Landing v4 remains draft with v3 fallback. No portfoli
 - **Manic / Studio:** [Zero Pitch resets pitch values for the selected lane of the selected pattern](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L129-L132). Plan a fictional arrangement with distinct note pitches in two lanes and two patterns. Make the scope apparent before reset; preserve other lanes, patterns, rhythm and the saved project. No audio or project was opened.
 
 No runtime checks, live writes or publication.
+
+### 13 December, 12:33 UK scheduled pass
+
+Source and planning only. Landing v4 remains draft with v3 fallback. No portfolio phase transition.
+
+- **Stream Bandit / Web Builder:** [The video chooser builds an ordered set of controls and inserts search before the video list](https://github.com/trevieisking/stream-bandit/blob/32b91c4816be2f444581ede39fb1cb931110f0cf/web-builder-published-mux-picker.mjs#L17-L33). Plan a keyboard-only case from Refresh to search to the exact second result, then back to search. The result list must not move one unexpectedly to the end or trigger acquisition or staging just from focusing a result. No picker opened.
+- **Chatternet / Chattermarket:** [The report fixture remembers the previous report identity and suppresses another unless it was withdrawn](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/fb09bfb5c4994268f926f4ce66b3d5cb98bca69a/fixtures/sample-chattermarket.mjs#L235-L249). Plan clear feedback after a duplicate report attempt and consider a separate category for genuinely new evidence after a dismissal; do not silently replace the existing case or disclose another viewer's report. Separate from seller resubmission and Inbox work. No report sent.
+- **Manic / Studio:** [Import JSON catches a load or parse error but leaves the file input unchanged](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L135). Plan a fictional invalid arrangement file, correct that same named file, and then deliberately choose it again. The retry should work without reloading or losing the current session, and the original import failure must not overwrite the active save. No file was opened.
+
+No runtime checks, live writes or publication.
