@@ -840,3 +840,7 @@ Buddy claims the fictional old-link rollback case for a single tab: the same acc
 ### 13 December 2026, 14:43 UK (UTC) — Buddy check
 
 Buddy claims a source-only reverse comparison for the Atlas HOME wording candidate #366. Sativa’s independent phone read-through stays separate. No publishing, progress reset or map change is in scope for this check.
+- **Atlas:** verified the [#366](https://github.com/trevieisking/lumiose-atlas-pokemon-za/pull/366) wording is exactly reversible to the current GitHub source, with one successful workflow. Wrote the pinned receipt in Atlas draft [#367](https://github.com/trevieisking/lumiose-atlas-pokemon-za/pull/367). This is not a deployed rollback or Workspace verification. No publish.
+- **Chatternet:** #167 still draft with no exact workflow/status; previous fictional session result unchanged. Keep existing Social fallback. No public changes or repeated hosting probe.
+- **Stream Bandit / Web Builder:** #598/#599/#600 unchanged, no exact workflows or combined statuses. Keep current routes; no promotion.
+- **Code Labs:** #592 exact functional smoke still successful; no new independent non-writing preview evidence. No change to Writer, live release or rollout. No user alert.
