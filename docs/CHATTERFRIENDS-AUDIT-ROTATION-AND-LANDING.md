@@ -701,3 +701,13 @@ Source and planning only. Landing v4 remains draft with v3 fallback. No portfoli
 - **Manic / Studio:** [Loading a versioned arrangement clears pending sample work, while loaded buffers are separately keyed by lane](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L104-L125). Plan a local check with project A's sample already loaded, then open distinct project B’s older arrangement-only copy using the same lane number. B must not silently inherit A's sound; make relinking deliberate and leave A's original audio and saved copy intact. This is different from a still-pending sample import. No project or audio was opened.
 
 No runtime checks, live writes or publication.
+
+### 13 December, 09:33 UK scheduled pass
+
+Source and planning only. Landing v4 remains draft with v3 fallback. No portfolio phase transition.
+
+- **Stream Bandit / Web Builder:** [The fixed Back link points to platform Settings, while Studio section tabs carry the chosen page slug](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/web-builder-global-projector-v7-12-263.js#L21-L29). Plan direct entry into the form editor for a fictional page. Distinguish the fixed exit to Settings from returning to Studio for this page; the latter should preserve the exact slug and not rely on browser history. No page was opened.
+- **Chatternet / Saved:** [The offline Saved lookup omits an ID if it occurs more than once in an otherwise ready Feed result](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/fb09bfb5c4994268f926f4ce66b3d5cb98bca69a/fixtures/sample-saved-posts.mjs#L5-L15). Plan a fictional duplicate result caused by merging two presentation sources. Safely omit the ambiguous item while preserving the personal saved reference; after a clear result, restore only the exact saved item. This is distinct from forgetting an unavailable saved item. No record was changed.
+- **Manic / Studio:** [Auto Arrange immediately replaces the whole arrangement and Clear sets it to empty](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L130). Plan a nonempty fictional song with custom section names and lengths. The replacement should be clearly deliberate and recoverable, while leaving edited patterns and the saved copy unchanged. This is separate from the requested-duration rounding case. No project or audio was opened.
+
+No runtime checks, live writes or publication.
