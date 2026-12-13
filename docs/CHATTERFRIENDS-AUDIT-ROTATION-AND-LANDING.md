@@ -591,3 +591,13 @@ Source and planning only. Landing v4 remains draft with v3 fallback. No portfoli
 - **Manic / DJ:** [A per-deck load token is checked after the URL resolves, and Clear increments only that deck's token](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/manic-dj.html#L750-L774). Plan a fictional delayed Deck A selection followed by Clear, while B resolves independently. Late success must not repopulate A or add the abandoned track to Recent; a late error must not mask B's success. No audio or device was used.
 
 No runtime checks, live writes or release.
+
+### 13 December, 04:03 UK scheduled pass
+
+Source and planning only. Landing v4 remains draft with v3 fallback. No portfolio phase transition.
+
+- **Stream Bandit / Watch:** [Details rebuilds the action row on Save completion](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/details-clean-machine-v7-12-38-test.html#L65-L67). Plan keyboard-only Save/Remove for one exact title. Once the button is replaced, focus should stay on the equivalent Favourite control, not fall back to the page start or Play, and the new label should match the saved state. Keep this separate from missing-helper behavior.
+- **Chatternet / Chattermarket:** [The storefront's section reorder restores focus only if the same-direction button stays enabled](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/fb09bfb5c4994268f926f4ce66b3d5cb98bca69a/fixtures/sample-chattermarket.mjs#L346-L358). Plan a keyboard check when moving a section onto the first or last position. Focus should stay with that section, on its remaining move control or row, so the seller can reverse the change. The preview should reflect the new order without publishing it.
+- **Manic / Studio:** [The click track uses the same humanized scheduling time as instrument notes](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L96-L97). Plan a fixed-tempo local check with humanize enabled: notes may vary as selected, but compare the metronome to a steady beat grid and keep the first beat accented. This is separate from stored settings and the odd-step swing case. No audio or device was used.
+
+No runtime checks, live writes or release.
