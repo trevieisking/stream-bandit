@@ -858,3 +858,9 @@ Buddy claims a source-only reverse comparison for the Atlas HOME wording candida
 - **Stream Bandit / Web Builder:** #598/#599/#600 unchanged, no exact workflows or statuses. Next isolated checks still in the plan; no live work.
 - **Atlas:** #366 exact GitHub validation remains successful. No new Workspace/device/rollback verification. The private footage review independently confirmed an already-correct Mission 01 payout, with no release change.
 - **Code Labs:** #592 exact smoke still successful. Added a distinct source-based Frame Breaker Back/pause/clear check to the Code Labs master plan. No isolated runtime or deployed rollback proof; no release or Writer action.
+
+### 13 December 2026, 15:43 UK (UTC) — Buddy check
+
+- **Chatternet:** [#168](https://github.com/trevieisking/Chatterfriends-Chatternet/pull/168) remains draft at `03ae0346d28d19cd637a4ba6c98934d239382b9a`. Private dashboard access awaits the owner’s already-delivered handoff; the certificate check is separate. Preserve Stream Bandit Social. No overlap with either check.
+- **Stream Bandit / Web Builder:** [#603](https://github.com/trevieisking/stream-bandit/pull/603) is still draft at `6de76611963ab274d90e68d238ec61ff6e3e1b5c`. The latest signed-in desktop master-plan entry repeats the existing placeholder-link finding, not a new regression or a release test. Keep the current routes and do not duplicate the reviewer’s check.
+- **Atlas / Code Labs:** [Atlas #366](https://github.com/trevieisking/lumiose-atlas-pokemon-za/pull/366) (`b9984b102513efca557e0a26ded6a0fcfa5b2786`) and [Code Labs #592](https://github.com/trevieisking/stream-bandit/pull/592) (`5ac8d84640ffb903fb2db66c209ec56e874e24eb`) remain exact, open drafts. Preserve the live Atlas and Code Labs surfaces; no new independent acceptance or deployed rollback evidence. Existing Sativa cases remain assigned in the plans. No live changes.
