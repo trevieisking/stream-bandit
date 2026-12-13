@@ -621,3 +621,13 @@ Source and planning only. Landing v4 remains draft with v3 fallback. No portfoli
 - **Manic / Studio:** [Loading a genre clears the selected pattern and changes the project's BPM](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L67-L70). Plan a local arrangement with two edited patterns before trying a genre preset. Make the change in tempo and pattern replacement clear, and preserve the original work on cancel or use a separate scratch pattern. No sample, project file or audio was opened.
 
 No runtime checks, live writes or publication.
+
+### 13 December, 05:33 UK scheduled pass
+
+Source and planning only. Landing v4 remains draft with v3 fallback. No portfolio phase transition.
+
+- **Stream Bandit / Web Builder:** [The recent-video picker lowercases titles and queries but does not normalize accent characters](https://github.com/trevieisking/stream-bandit/blob/32b91c4816be2f444581ede39fb1cb931110f0cf/web-builder-published-mux-picker.mjs#L61-L70). Plan a fictional accented title entered with and without its accent, plus two similarly titled videos. Make search forgiving if that is the intended behavior, but preserve the displayed spelling and exact selected ID rather than widening the list or selecting automatically.
+- **Chatternet / Friends:** [Suggestions exclude any pair with a relationship-history entry, in addition to explicit dismissals and current ineligibility](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/fb09bfb5c4994268f926f4ce66b3d5cb98bca69a/fixtures/sample-safety.mjs#L58-L77). Decide the intended difference between an explicitly dismissed suggestion and a previously withdrawn request. Plan a fictional withdrawal check that never resurfaces a dismissal or blocked candidate and never prevents a deliberately chosen, otherwise eligible exact profile from being found in Discover.
+- **Manic / Studio:** [Pitch inputs clamp the written value but do not update the field at the same time](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L62). Plan a keyboard acceptance check for a value outside the allowed range and a blank field. The applied pitch and the visible value should agree, with predictable validation and without changing another step, instrument or pattern. No audio was used.
+
+No runtime checks, live writes or publication.
