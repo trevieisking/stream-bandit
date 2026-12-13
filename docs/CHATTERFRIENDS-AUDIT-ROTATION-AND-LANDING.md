@@ -771,3 +771,13 @@ Source and planning only. Landing v4 remains draft with v3 fallback. No portfoli
 - **Manic / Studio:** [Import JSON catches a load or parse error but leaves the file input unchanged](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L135). Plan a fictional invalid arrangement file, correct that same named file, and then deliberately choose it again. The retry should work without reloading or losing the current session, and the original import failure must not overwrite the active save. No file was opened.
 
 No runtime checks, live writes or publication.
+
+### 13 December, 13:03 UK scheduled pass
+
+Source and planning only. Landing v4 remains draft with v3 fallback. No portfolio phase transition.
+
+- **Stream Bandit / Web Builder:** [Closing the isolated Mux chooser removes its contents and invalidates outstanding work](https://github.com/trevieisking/stream-bandit/blob/32b91c4816be2f444581ede39fb1cb931110f0cf/web-builder-published-mux-picker.mjs#L115-L125). Plan a keyboard case that closes the chooser with focus on a result. Return focus to the exact Studio opener, or its current editor heading if the opener has gone, without touching the working block. The existing stale-result case remains separate. No chooser was opened.
+- **Chatternet / Chattermarket:** [The sale summary shows quantity as packs for weight sales and items otherwise](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/fb09bfb5c4994268f926f4ce66b3d5cb98bca69a/fixtures/sample-chattermarket.mjs#L254-L265). Plan a fictional weight-priced listing with a known zero quantity and another with no quantity specified. Distinguish out of stock from a missing value without making assumptions about checkout or changing the unit price. The separate Inbox work was not repeated. No listing was read from a live account.
+- **Manic / Studio:** [The transport changes the metronome button text when clicked](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L128). Plan a keyboard and screen-reader check that matches the visible state, announced toggle state and whether the metronome is actually armed while the transport is stopped. A toggle must not imply playback has started. This is independent of beat timing. No audio was used.
+
+No runtime checks, live writes or publication.
