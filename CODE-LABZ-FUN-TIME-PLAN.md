@@ -1,5 +1,11 @@
 # Stream Bandit Code Labz Future Plan
 
+## Owner access handoff — before account or settings work
+
+- Buddy first checks what existing authorised access can answer. If Trev is needed for Supabase, GitHub, IONOS or another service, name the exact service and page to open, what to look for, and whether the step is read-only. Ask for only the minimum redacted screenshot when it will answer the question; say what to leave untouched.
+- If a sign-in is needed, Buddy opens the verified service in the browser and hands control to Trev. Trev signs in directly on that site and returns control when ready. Never send passwords, one-time codes, recovery codes, API keys or magic links in chat or screenshots.
+- Signing in or sharing a screenshot is not approval to change settings, permissions, billing or live sites. Keep the project’s existing approval and release safeguards. Continue independent work while waiting when possible.
+
 Date: 2026-06-22
 
 Status: LOGGED FOR LATER / FUN TIME ONLY / DO NOT INTERRUPT CURRENT AUTH GATE PASS
