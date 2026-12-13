@@ -741,3 +741,13 @@ Source and planning only. Landing v4 remains draft with v3 fallback. No portfoli
 - **Manic / Studio:** [Changing the instrument type can apply new instrument defaults after reading the form values](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L100-L101). Plan an instrument switch plus an intentional level or reverb edit in the same fictional form. Make it clear which values inherit the new defaults and which are kept as explicit edits, without modifying another lane. No project or audio was opened.
 
 No runtime checks, live writes or publication.
+
+### 13 December, 11:33 UK scheduled pass
+
+Source and planning only. Landing v4 remains draft with v3 fallback. No portfolio phase transition.
+
+- **Stream Bandit / Web Builder:** [The logo renderer tries the selected asset, then bundled alternatives and finally initials](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/web-builder-global-projector-v7-12-263.js#L17-L20). Plan a fictional broken uploaded logo: keep Builder identifiable without describing the bundled image as the successful upload, preserve the chosen asset setting, and leave Stream Bandit branding unchanged. No asset was requested.
+- **Chatternet / Chattermarket:** [Moderation shows agreement and refund references separately and says its sample approval does not verify checkout](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/fb09bfb5c4994268f926f4ce66b3d5cb98bca69a/fixtures/sample-approval-queue.mjs#L59-L67). Plan a fictional seller with a reviewed listing and a still-unverified checkout reference. Approval status must not imply that buyers can pay; keep the purchase action unavailable and show the two policies under distinct labels. This does not cover edits or resubmission. No links opened or payments processed.
+- **Manic / Studio:** [The project loader normalizes older generic instrument kinds to lane defaults](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L124-L125). Plan an old fictional arrangement with generic and specific instrument entries. Make any automatic sound remapping visible, preserve the original export, and don't claim that a modern fallback reproduces the old sound. No project or instruments were opened.
+
+No runtime checks, live writes or publication.
