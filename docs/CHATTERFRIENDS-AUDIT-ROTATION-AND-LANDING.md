@@ -915,3 +915,8 @@ The 10-minute cadence supersedes earlier 20-minute intervals. The dedicated priv
 - **Chatternet:** Dedicated lane added [#181](https://github.com/trevieisking/Chatterfriends-Chatternet/pull/181) (`09b4a47fbcc6b0c54ec5550996dd4e0d814be4df`) and [logged the offline tab-return tests](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/bb47ee8ee45b4ab1b450ba55215e402750849f56/docs/CHATTERNET-RECOVERY-BUILD-ORDER.md), no hosted/runtime change. Dedicated onboarding check remains separate; no duplicate test.
 - **Atlas:** Independent research intake verified Season Y team eligibility and queued it in the master plan beside rewards. #366 HOME remains draft at the same passing head; no guide deployment.
 - **Stream Bandit / Web Builder and Code Labs:** #603/#600/#592 unchanged. No exact Builder workflows; Code Labs exact smoke still passes. No new hosted/device acceptance or verified deployed rollback. No promotion, Writer or confirmed new breakage.
+
+### 13 December 2026, 18:47 UK (UTC) — Buddy rotation
+
+- **Chatternet:** [Dedicated privacy lane](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/52bfa4aac90e4d92674066f6e109cf191f5f7b85/docs/CHATTERNET-RECOVERY-BUILD-ORDER.md) added the local gated browser/email pass on #179, head `87eeac62e274f76906d485ce97dfd7a4f5d21408`. Hosted signup remains off. No duplicate work or release; preserve Stream Bandit Social.
+- **Atlas, Stream Bandit/Web Builder, Code Labs:** Canonical records and #366/#603/#600/#592 heads unchanged. Atlas and Code Labs exact workflows still pass; no new device, hosted acceptance or deployed rollback evidence. No promotion, Writer action or new confirmed live breakage.
