@@ -581,3 +581,13 @@ Source and planning only. Landing v4 remains draft with v3 fallback. No portfoli
 - **Manic / DJ:** [The waveform beat marker combines the file position with effective BPM](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/manic-dj.html#L864-L869), while [beat-jump and loop timing start from source BPM](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/manic-dj.html#L821-L831). Plan an offline known-beat clip at two playback speeds: changing tempo at the same file position should not shift the source beat under the marker, and the visual and loop boundaries should agree. Keep the displayed effective BPM separate from the source beat calculation.
 
 No runtime checks, live writes or publication.
+
+### 13 December, 03:33 UK scheduled pass
+
+Source and planning only. Landing v4 remains draft with v3 fallback. No portfolio phase transition.
+
+- **Stream Bandit / My Channel:** [Save checks the returned error, then replaces its loaded profile and displays success](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/my-channel-clean-machine-v7-12-47-test.html#L491-L504). Plan a fictional response with no error but no updated row. The editor should retain unsaved channel details and explain that no save was confirmed, rather than losing the loaded identity or displaying success. This is distinct from a valid response arriving after a newer edit.
+- **Chatternet / Chattermarket:** [Policy acknowledgement is built locally on the exact listing view after both document panels are opened](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/fb09bfb5c4994268f926f4ce66b3d5cb98bca69a/fixtures/sample-chattermarket.mjs#L632-L651). Plan a fictional acceptance check across two available options and one unavailable option: switching options must not silently reuse an acknowledgement from a different selection. An unavailable option must remain non-actionable, and neither an external policy link nor checkout should open in rehearsal. No real payment flow or policy approval is implied.
+- **Manic / DJ:** [A per-deck load token is checked after the URL resolves, and Clear increments only that deck's token](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/manic-dj.html#L750-L774). Plan a fictional delayed Deck A selection followed by Clear, while B resolves independently. Late success must not repopulate A or add the abandoned track to Recent; a late error must not mask B's success. No audio or device was used.
+
+No runtime checks, live writes or release.
