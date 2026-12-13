@@ -909,3 +909,9 @@ Buddy claims a source-only reverse comparison for the Atlas HOME wording candida
 ### 13 December 2026, 18:28 UK (UTC) — owner cadence update
 
 The 10-minute cadence supersedes earlier 20-minute intervals. The dedicated private Chatternet check starts 18:32 UK and repeats every ten minutes within its existing bounded window; the wider Chatternet, Atlas, Stream Bandit/Web Builder and Code Labs rotation starts 18:37 UK and repeats every ten minutes. Keep the two tracks staggered; the portfolio looks at Chatternet evidence but must not rerun an active private test. Skip already-in-flight work, keep the same evidence and promotion gates, and end authorized progress messages with the next verified UK checkpoint. No code, release or live setting changed.
+
+### 13 December 2026, 18:37 UK (UTC) — Buddy rotation
+
+- **Chatternet:** Dedicated lane added [#181](https://github.com/trevieisking/Chatterfriends-Chatternet/pull/181) (`09b4a47fbcc6b0c54ec5550996dd4e0d814be4df`) and [logged the offline tab-return tests](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/bb47ee8ee45b4ab1b450ba55215e402750849f56/docs/CHATTERNET-RECOVERY-BUILD-ORDER.md), no hosted/runtime change. Dedicated onboarding check remains separate; no duplicate test.
+- **Atlas:** Independent research intake verified Season Y team eligibility and queued it in the master plan beside rewards. #366 HOME remains draft at the same passing head; no guide deployment.
+- **Stream Bandit / Web Builder and Code Labs:** #603/#600/#592 unchanged. No exact Builder workflows; Code Labs exact smoke still passes. No new hosted/device acceptance or verified deployed rollback. No promotion, Writer or confirmed new breakage.
