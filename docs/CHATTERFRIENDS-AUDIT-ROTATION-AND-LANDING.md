@@ -832,3 +832,7 @@ No live release or new user-facing breakage verified. Draft plan notes only; no 
 ### 13 December 2026, 14:23 UK (UTC) — Buddy check
 
 Buddy claims the fictional old-link rollback case for a single tab: the same account returns with a fresh session while an earlier exact-profile permission reply is pending. Sativa's phone/blocked check stays separate. No runtime or hosted changes are in scope for this case.
+- **Chatternet:** [Draft #167](https://github.com/trevieisking/Chatterfriends-Chatternet/pull/167), exact `23f6474e31d80b249558933b0b3d8994e6733a71`, adds the claimed test only. Six local tests passed; returning as the same fictional account did not accept a queued earlier decision. Master plan updated; existing Social stays the fallback. No hosted evidence.
+- **Stream Bandit / Web Builder:** #598/#599/#600 exact heads unchanged, no workflow runs or combined statuses; no release. Existing Watch/Library/Builder unchanged.
+- **Atlas:** #366 unchanged; successful exact GitHub validation, no new dual-surface/rollback evidence in plan. Preserve URL and progress; no release.
+- **Code Labs:** #592 unchanged; successful exact smoke, no new separately confirmed isolated-preview findings in plan. No Writer, live change or user alert.
