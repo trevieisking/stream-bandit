@@ -561,3 +561,13 @@ Source and planning only. Landing v4 remains draft with v3 fallback. No portfoli
 - **Manic / DJ:** [Beat Loop rounds to a beat boundary and clamps the end to the available duration](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/manic-dj.html#L821-L831). Plan a short final-bar case where the requested four beats cannot fit. Decide whether to reject, reposition or visibly label a shortened loop; do not display a full four-beat loop while playing less. Preserve saved cues, tempo and the other deck.
 
 No runtime checks, asset access, live changes or release.
+
+### 13 December, 02:33 UK scheduled pass
+
+Source and planning only. Landing v4 remains draft with v3 fallback. No portfolio phase transition.
+
+- **Stream Bandit / Collections:** [Adding a video derives its displayed order from the current link count](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/collections-clean-machine-v7-12-51-test.html#L270-L272). Plan a fictional collection that has a gap after removing a middle item, then add a different item. It must appear at the tail without tying or replacing the last item; a second collection using the same video must remain unchanged. Establish the order independently of any later multi-user ordering change.
+- **Chatternet / Dating:** [Save compares an ordered hobby array when deciding whether to withdraw the reviewed card](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/c2e5e994eebd00ba9023e0fa3c633e70da5bb6d6/fixtures/sample-dating.mjs#L69-L81). Plan an approved fictional card whose same hobbies arrive in a different order, then one with a genuine hobby change. Unless the order has explicit meaning in Dating, the first should not unpublish the card and the second should still require review; a change to an optional private answer alone should not expose that answer or alter approval.
+- **Manic / DJ:** [Opposite nudges on one deck share a saved tempo, while releases are tracked per pointer](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/manic-dj.html#L841-L845) ([pointer handling](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/manic-dj.html#L1029-L1037)). Plan a two-finger check on one deck, releasing the first control while the other is still held. Pick a deterministic rule for the overlap and restore the exact starting tempo on final release; the other deck is unaffected. This is separate from the existing lost-focus shortcut check.
+
+No runtime checks, live writes or release.
