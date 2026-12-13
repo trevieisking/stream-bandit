@@ -989,3 +989,7 @@ Chatternet’s exact phone candidate and separate restore copy matched their rec
 ### 13 December 2026, 22:07 UK (UTC) — Buddy rotation
 
 Chatternet first: rechecked draft #181 at `7c549a1c045792385a325a2346136fcd0776d4df`. The exact tab-return check needs the ordinary disposable member and a separate control operator; the stored phone build is inactive, and earlier hosted test records were cleaned up. Do not send it as a test or replace the working private email return page without an active fixture and test window. The hosted mail connection remains unverified; meter 4/8. Web Builder access work remains parked. No release, Writer action, or repeat storage batch.
+
+### 13 December 2026, 22:17 UK (UTC) — Buddy rotation
+
+Current guarded phone and restore draft heads are unchanged. The physical-device handoff now distinguishes native tab switching, Home/app return, and disconnected return with a separate fictional control. The rehearsal still needs an active phone window and disposable fixture; the meter stays 4/8. No deployment or repeated mail settings attempt. Other lanes stayed read-only, with Web Builder work parked and no repeat storage batch.
