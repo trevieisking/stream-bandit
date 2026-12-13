@@ -787,3 +787,13 @@ Source and planning only. Landing v4 remains draft with v3 fallback. No portfoli
 - **Manic / Studio:** [The transport changes the metronome button text when clicked](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L128). Plan a keyboard and screen-reader check that matches the visible state, announced toggle state and whether the metronome is actually armed while the transport is stopped. A toggle must not imply playback has started. This is independent of beat timing. No audio was used.
 
 No runtime checks, live writes or publication.
+
+### 13 December, 13:33 UK scheduled pass
+
+Source and planning only. Landing v4 remains draft with v3 fallback. No portfolio phase transition.
+
+- **Stream Bandit / Web Builder:** [The Mux chooser handles an empty account separately from an empty title search](https://github.com/trevieisking/stream-bandit/blob/32b91c4816be2f444581ede39fb1cb931110f0cf/web-builder-published-mux-picker.mjs#L54-L67). Plan a case where an account with videos returns no title matches. Clearing the field should restore the same list without refreshing the account or selecting a video; the empty-account wording must remain distinct.
+- **Chatternet / Chattermarket:** [The review box is shown only when both written policies can be read in the offline fixture](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/fb09bfb5c4994268f926f4ce66b3d5cb98bca69a/fixtures/sample-chattermarket.mjs#L634-L646). Plan a mixed-policy sample with one written policy and one link; closing and reopening the details must not mark either policy acknowledged or imply the linked one has been read. Separate from the manual Inbox and switch work. No checkout link opened.
+- **Manic / Studio:** [Load reads the first available versioned local save and directly parses it](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L135). Plan one fictional corrupt current save with a valid older copy. Warn without overwriting either copy or replacing the active arrangement; offer older recovery only as an explicit choice. This is separate from retrying an imported file.
+
+No runtime checks, live writes or publication.
