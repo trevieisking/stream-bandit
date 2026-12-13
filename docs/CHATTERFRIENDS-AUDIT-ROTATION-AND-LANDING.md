@@ -900,3 +900,8 @@ Buddy claims a source-only reverse comparison for the Atlas HOME wording candida
 
 - **Chatternet:** Direct lane finished [hosted moderation buttons and exact guarded rollback](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/0f54b76dce469f62256a888014179d4ffb12bf7f/docs/CHATTERNET-RECOVERY-BUILD-ORDER.md). #178 remains draft. Fresh-account confirmation and recovery are next in the dedicated lane; preserve the prior private preview and Stream Bandit fallback. No duplicate checks.
 - **Stream Bandit/Web Builder, Atlas, Code Labs:** #603/#600 still draft without exact workflows; Atlas #366 and Code Labs #592 retain passing exact workflows. No independent device, deployed rollback or new release evidence. Current assignments remain; no promotion or Writer action.
+
+### 13 December 2026, 18:23 UK (UTC) — Buddy rotation
+
+- **Chatternet:** [Recovery plan](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/ce243243d711bc9295d94b44085b8ffc35b7d3d9/docs/CHATTERNET-RECOVERY-BUILD-ORDER.md) records real local signup and recovery in #179 (`b16cfaa8a5118f1561bef977d3f2472c4432122d`), and the independently staged public front door #180 (`50a0691a8d7805c32dda5b5be337bb89e255fe0d`). Both drafts; private queue owns member checks, no duplicate work. Nothing was published, submitted for indexing or switched; preserve the locked preview and Stream Bandit fallback.
+- **Stream Bandit/Web Builder, Atlas, Code Labs:** Canonical plans and #603/#600/#366/#592 heads unchanged. Exact Atlas #366 and Code Labs #592 workflows still pass; no exact #603/#600 workflows or new acceptance/deployed rollback evidence. No promotion, Writer or user-facing regression confirmed.
