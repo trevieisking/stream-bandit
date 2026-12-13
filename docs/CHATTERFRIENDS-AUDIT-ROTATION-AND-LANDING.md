@@ -961,3 +961,7 @@ Chatternet launch remains first. Use spare rotation time for small storage check
 ### 13 December 2026, 20:37 UK (UTC) — Buddy rotation
 
 Chatternet first: [documented the disconnected-return rehearsal](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/a662f64111a66ac7c48a7f632005a669d3d0d629/docs/CHATTERNET-RECOVERY-BUILD-ORDER.md); the launch meter stays 4/8. Physical phone, hosted mail and release permissions remain open. Did not duplicate the direct test. For storage, checked ten Atlas photo candidates: five exact originals matched the public repository's main Git blobs and the registered SHA-256; the five without a matching durable main object were left alone. No Library deletions; active dependency checks remain before clearing any originals. Other lanes read-only; no release, Writer action or confirmed breakage.
+
+### 13 December 2026, 20:47 UK (UTC) — Buddy rotation
+
+Chatternet first: phone demo sent as a downloadable fictional fixture after the in-app viewer showed source; handset result pending. [The included mailbox and eligible domain were verified read-only](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/3a65e5aa097e82eae0f069385a6573e3b2ffb983/docs/CHATTERNET-RECOVERY-BUILD-ORDER.md). No mailbox, email or settings changed. Hosted mail and phone acceptance remain open and the meter stays 4/8. Atlas photo batch not repeated; other lanes read-only with their draft heads unchanged. No release, Writer action or new confirmed live breakage.
