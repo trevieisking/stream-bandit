@@ -930,3 +930,8 @@ The 10-minute cadence supersedes earlier 20-minute intervals. The dedicated priv
 
 - **Chatternet:** #181 adds six passing local bookmark/download checks; unsigned-in preview still denied and legacy links retained at the dedicated checkpoint. Physical-device and rollout evidence remain open; no duplicate run, public signup or release.
 - **Atlas, Stream Bandit / Web Builder, Code Labs:** #366/#603/#600/#592 exact heads unchanged. Atlas and Code Labs exact workflow runs still pass; Builder exact workflows absent. No new independent acceptance, rollback or deployment evidence; no promotion or Writer action.
+
+### 13 December 2026, 19:17 UK (UTC) — Buddy rotation
+
+- **Chatternet:** [Private release checklist](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/c54f9dfbbb3d7da4acabfe0f756dc19d26d36c15/docs/CHATTERNET-RECOVERY-BUILD-ORDER.md#private-release-acceptance-checklist--13-december-2026-1912-uk-utc) now separates physical phone/tab return, hosted signup mail, rollback, and the public front door. Dedicated run closed; portfolio tracks new evidence without repeating completed tests. #180/#181 heads unchanged; no candidate launched or fallback switched.
+- **Atlas, Stream Bandit / Web Builder, Code Labs:** #366/#603/#600/#592 heads unchanged. Atlas and Code Labs exact workflow runs still pass; no exact Builder workflows. No new independent acceptance, verified deployment or rollback, or confirmed breakage. No release or Writer action.
