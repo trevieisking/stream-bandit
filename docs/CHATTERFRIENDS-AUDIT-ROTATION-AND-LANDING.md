@@ -920,3 +920,8 @@ The 10-minute cadence supersedes earlier 20-minute intervals. The dedicated priv
 
 - **Chatternet:** [Dedicated privacy lane](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/52bfa4aac90e4d92674066f6e109cf191f5f7b85/docs/CHATTERNET-RECOVERY-BUILD-ORDER.md) added the local gated browser/email pass on #179, head `87eeac62e274f76906d485ce97dfd7a4f5d21408`. Hosted signup remains off. No duplicate work or release; preserve Stream Bandit Social.
 - **Atlas, Stream Bandit/Web Builder, Code Labs:** Canonical records and #366/#603/#600/#592 heads unchanged. Atlas and Code Labs exact workflows still pass; no new device, hosted acceptance or deployed rollback evidence. No promotion, Writer action or new confirmed live breakage.
+
+### 13 December 2026, 18:57 UK (UTC) — Buddy rotation
+
+- **Chatternet:** Dedicated lane [verified hosted Back revocation and restored the guarded preview](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/88705f51c3db441589c1271e1259eeb373d51e54/docs/CHATTERNET-RECOVERY-BUILD-ORDER.md). #181 remains a draft; physical tab focus is not proven. No duplicate run, public homepage change, signup or member promotion.
+- **Atlas, Stream Bandit/Web Builder, Code Labs:** Exact #366/#603/#600/#592 heads and canonical plans unchanged. Atlas and Code Labs exact workflows pass; no new Builder workflows, device acceptance, deployed rollback or live breakage. No release or Writer action.
