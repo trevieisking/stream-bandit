@@ -681,3 +681,13 @@ Source and planning only. Landing v4 remains draft with v3 fallback. No portfoli
 - **Manic / DJ:** [Stutter moves the playhead back and calls Play, even from a paused deck](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/manic-dj.html#L831-L832). Define whether Stutter deliberately starts a stopped track before polishing the control. Later compare a paused cued deck with a playing deck, including near time zero, and check that the effect and feedback apply only to the selected deck. No audio was used.
 
 No runtime checks, live writes or publication.
+
+### 13 December, 08:33 UK scheduled pass
+
+Source and planning only. Landing v4 remains draft with v3 fallback. No portfolio phase transition.
+
+- **Stream Bandit / Web Builder:** [The publish panel prepends each progress line and has a scrollable visual limit](https://github.com/trevieisking/stream-bandit/blob/fdfc6d6e6895f66c7a78190a521cc2ad84c9d0cb/web-builder-live-studio-v7-12-116.js#L32-L39). Plan two fictional attempts, first success then failure, while keyboard focus remains in the editor. Make the current result unmistakable without reading the old log; retain limited history for troubleshooting without announcing every intermediate line. No save or publish action ran.
+- **Chatternet / Events:** [The offline creation cap counts all of a host’s saved event rows](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/fb09bfb5c4994268f926f4ce66b3d5cb98bca69a/fixtures/sample-events.mjs#L74-L79), and [cancelling marks a row without deleting it](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/fb09bfb5c4994268f926f4ce66b3d5cb98bca69a/fixtures/sample-events.mjs#L91-L95). Clarify whether a future cap covers active events or all retained events before designing the limit message. Compare 29 active and one cancelled fictional event, preserving cancellation history and the draft if creation is refused. No event was created or cancelled.
+- **Manic / DJ:** [Jog drag stores one current deck and clears it when the gesture ends](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/manic-dj.html#L854-L857). Plan two simultaneous fictional phone gestures on the two jog controls. Whichever interaction model is chosen, movement should never use the other deck's starting position, and cancellation should leave both decks usable. Preserve keyboard jog behavior. No audio or device input was used.
+
+No runtime checks, live writes or publication.
