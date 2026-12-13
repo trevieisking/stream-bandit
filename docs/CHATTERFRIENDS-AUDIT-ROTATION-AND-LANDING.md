@@ -731,3 +731,13 @@ Source and planning only. Landing v4 remains draft with v3 fallback. No portfoli
 - **Manic / Studio:** [The sound preview uses the selected lane before and after asynchronous preparation](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L100-L103). Plan a fictional sound audition started on lane A, then select B before A’s instrument is ready. Either finish A deliberately and label it as such, or cancel it; never play or label B by accident. This is separate from attaching a custom sample. No audio was used.
 
 No runtime checks, live writes or publication.
+
+### 13 December, 11:03 UK scheduled pass
+
+Source and planning only. Landing v4 remains draft with v3 fallback. No portfolio phase transition.
+
+- **Stream Bandit / Web Builder:** [Global search puts navigation links inside a result container labelled as a listbox](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/web-builder-global-projector-v7-12-263.js#L42-L46). Plan a keyboard and screen-reader check for the second of two matching routes. Choose either a real option picker or a simple list of links, announce no matches without shifting focus, and make the chosen route clear before navigation. This is separate from debounce timing. No navigation was tested.
+- **Chatternet / Admin:** [After a decision, the sample queue redraws and focuses the page heading](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/fb09bfb5c4994268f926f4ce66b3d5cb98bca69a/fixtures/sample-approval-queue.mjs#L68-L80). Plan three fictional pending reviews in one category, decide the middle one by keyboard, and announce the decision while keeping the next pending review easy to reach. If the section is finished, focus its heading rather than jumping into a different category without context. No decision was made.
+- **Manic / Studio:** [Changing the instrument type can apply new instrument defaults after reading the form values](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L100-L101). Plan an instrument switch plus an intentional level or reverb edit in the same fictional form. Make it clear which values inherit the new defaults and which are kept as explicit edits, without modifying another lane. No project or audio was opened.
+
+No runtime checks, live writes or publication.
