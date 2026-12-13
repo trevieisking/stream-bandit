@@ -1,5 +1,25 @@
 # Chatterfriends: front door and 30-minute audit rotation
 
+## Buddy and Sativa coordinated checks
+
+13 December 2026, 13:42 UK (UTC), owner decision; Buddy initial handoff. Every 20 minutes Buddy checks Chatternet, Stream Bandit / Web Builder, Lumiose Atlas and Code Labs. The previous 30-minute cadence is superseded for these lanes. Use the [shared work and review index](https://github.com/trevieisking/stream-bandit/blob/docs/stream-bandit-creator-sites-roadmap/docs/CHATTERFRIENDS-AUDIT-ROTATION-AND-LANDING.md#buddy-and-sativa-coordinated-checks) before picking work. This is a note for Sativa in the plans, not a change to Sativa's own schedule.
+
+**Chatternet.** Buddy owns exact legacy routes, Inbox and fallback; Sativa, please independently check fictional signed-out/blocked audiences and phone-width readability on the exact candidate in [draft #166](https://github.com/trevieisking/Chatterfriends-Chatternet/pull/166) (`e775e0727c4574aa3b2c7563d7b90ae0620e3059`). Never use real accounts or confirm hosting from a fixture. Record what you saw separately from what still needs private HTTPS. Rollback/fallback remains the existing Stream Bandit Social entry until separately verified and authorised.
+
+**Stream Bandit / Web Builder.** Buddy owns route wiring, candidate fixes and exact checks. Sativa, please independently compare Watch → Library and the approved isolated Builder preview paths in [#599](https://github.com/trevieisking/stream-bandit/pull/599) (`fdfc6d6e6895f66c7a78190a521cc2ad84c9d0cb`), [#598](https://github.com/trevieisking/stream-bandit/pull/598) (`32b91c4816be2f444581ede39fb1cb931110f0cf`) and [#600](https://github.com/trevieisking/stream-bandit/pull/600) (`86314ecd028ff2c6cb876ee3dc9b53fb490ed367`) without publishing, uploading or letting preview write live data. Preserve existing navigation and user records; pin the last verified deployment separately from GitHub main.
+
+**Lumiose Atlas.** Buddy owns GitHub source, preservation and release parity. Sativa, please independently validate [HOME clarification draft #366](https://github.com/trevieisking/lumiose-atlas-pokemon-za/pull/366) (`b9984b102513efca557e0a26ded6a0fcfa5b2786`) and check the intended reading/search path on phone when an approved preview is available. Keep Read Aloud, current URLs, player checkmarks and photo PR #226 intact. Record both GitHub and Workspace targets and rollback versions separately; a check on one is not proof for the other.
+
+**Code Labs.** Buddy owns exact draft and non-writing handoff verification. Sativa, please independently check navigation and intended isolated Preview in [draft #592](https://github.com/trevieisking/stream-bandit/pull/592) (`5ac8d84640ffb903fb2db66c209ec56e874e24eb`). Keep existing sign-in and permissions, do not invoke Protected Writer, and do not treat a simulated result or CI alone as approval.
+
+**Initial check, 13 December 2026, 13:43 UK:** all linked candidates are draft and unmerged. Chatternet #166 and Stream Bandit #598/#599/#600 had no exact-head workflow runs or combined statuses. Atlas #366 and Code Labs #592 each had one successful exact-head workflow and no combined statuses; further acceptance and rollback evidence is required. No promotion or live change. Keep the current releases as-is.
+
+**Handoff record:** `YYYY-MM-DD HH:MM UK | Buddy/Sativa | claimed or reviewed | finding/fix and exact PR/SHA | checks + unchecked | status | rollback and preservation | next owner/link`.
+
+**Coordinate and record:** Before editing, check the latest owner and both reviewers' entries. Claim one narrow task; independently review a different case or an exact pinned candidate. After each change, update the relevant master plan with UK date/time, author, affected files, exact PR/commit, tests and what was not checked, draft/live status, next reviewer/link and last-known-good rollback. Verify readback and preserve existing URLs, permissions, working data and fallbacks. Keep unchanged checks quiet and summarised; never overwrite the other reviewer’s evidence.
+
+**Release and alerts:** Fix and test reversibly. Promote ordinary, already authorised fixes without another prompt only when exact evidence, independent checks, applicable device checks and rollback pass; verify the actual live result. Keep separately gated traffic switches, real account/access changes, DNS, schema, purchases/billing and Protected Writer held. Tell Trev only about verified live changes or independently confirmed user-facing breakage; keep working on safe items.
+
 ## Owner access handoff — before account or settings work
 
 - Buddy first checks what existing authorised access can answer. If Trev is needed for Supabase, GitHub, IONOS or another service, name the exact service and page to open, what to look for, and whether the step is read-only. Ask for only the minimum redacted screenshot when it will answer the question; say what to leave untouched.
