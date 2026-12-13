@@ -541,3 +541,13 @@ Source and planning only. Landing v4 remains draft with v3 fallback. No portfoli
 - **Manic / Studio:** [Key/scale quantizing applies to generated pitched voices after the custom sample path](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L89-L93). Define the intended behavior rather than implying one control affects every lane. Use an offline acceptance case for a pitched instrument, unpitched drum and custom sample with a fixed root; verify that the chosen rules leave drum and custom sample playback explicit and preserve recorded pitch unless the creator opts in.
 
 No runtime checks, asset access, account changes or release.
+
+### 13 December, 01:33 UK scheduled pass
+
+Source and planning only. Landing v4 remains draft with v3 fallback. No portfolio phase transition.
+
+- **Stream Bandit / My Channel:** [Save rewrites the visible form from the returned profile after an awaited update](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/my-channel-clean-machine-v7-12-47-test.html#L475-L506). Plan a fictional slow-save case in one unchanged account: edit the description again before the earlier response returns. Show which version was saved without overwriting the newer unsaved text, or explicitly lock the fields while saving. This is separate from an account switch or publishing a website.
+- **Chatternet / Notifications:** [The activity preference gates display, but personal read history is stored separately from Inbox unread flags](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/34f31aea2bf259dc6389492dc4e5873e9b4acf73/fixtures/sample-notifications.mjs#L5-L25). Plan a hosted acceptance case for a read activity and a new eligible activity while alerts are off. Turning alerts back on must not revive the read one or mark an Inbox conversation read. Decide whether the new activity appears in the in-app list; that decision must not cause a retroactive push or email. No notification was sent.
+- **Manic / DJ:** [Reverse flips the calculated channel gains, but the displayed deck label uses the physical slider position](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/manic-dj.html#L675-L690). Plan a labelled left/centre/right check with Reverse on and off. The readout should distinguish the controller position from the audible deck and remain accurate in both mixer paths. Preserve each deck's PFL preference and the saved curve. No playback or device use.
+
+No runtime checks, live writes or release.
