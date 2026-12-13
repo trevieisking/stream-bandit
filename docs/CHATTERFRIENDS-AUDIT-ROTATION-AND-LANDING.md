@@ -671,3 +671,13 @@ Source and planning only. Landing v4 remains draft with v3 fallback. No portfoli
 - **Manic / DJ:** [Brake schedules a gradual slowdown and ends by pausing that deck and restoring its prior rate and key lock](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/manic-dj.html#L832-L838). Plan a later synthetic deck-replacement check while a brake is in progress. The old effect should end or cancel without pausing the replacement or applying the previous track's settings; the other deck should be unaffected. No audio was used.
 
 No runtime checks, live writes or publication.
+
+### 13 December, 08:03 UK scheduled pass
+
+Source and planning only. Landing v4 remains draft with v3 fallback. No portfolio phase transition.
+
+- **Stream Bandit / Web Builder:** [The saved-page menu shows up to 150 recently updated pages](https://github.com/trevieisking/stream-bandit/blob/fdfc6d6e6895f66c7a78190a521cc2ad84c9d0cb/web-builder-live-studio-v7-12-116.js#L32-L39). Plan an older fictional page that remains open while it falls outside the offer list. Label the list as recent and keep the exact current page clear; don't treat absence from the menu as loss or switch the open editor to another page. This is separate from which slug shortcuts select by default. No page was loaded.
+- **Chatternet / Events:** [The calendar file contains a copy of event details](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/fb09bfb5c4994268f926f4ce66b3d5cb98bca69a/fixtures/sample-events.mjs#L28-L36), while [the download control checks current eligibility](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/fb09bfb5c4994268f926f4ce66b3d5cb98bca69a/fixtures/sample-events.mjs#L211-L223). Alongside the existing host-edit warning, plan concise member-facing copy before download: “Saves a copy with the event details. It won’t update if the event changes.” Check that a fictional 18:00 UTC July event shows 19:00 UK if a local time label is later added, without changing the UTC value. Access removal blocks new downloads, not copies already saved. No calendar client was used.
+- **Manic / DJ:** [Stutter moves the playhead back and calls Play, even from a paused deck](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/manic-dj.html#L831-L832). Define whether Stutter deliberately starts a stopped track before polishing the control. Later compare a paused cued deck with a playing deck, including near time zero, and check that the effect and feedback apply only to the selected deck. No audio was used.
+
+No runtime checks, live writes or publication.
