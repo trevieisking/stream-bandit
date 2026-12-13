@@ -751,3 +751,13 @@ Source and planning only. Landing v4 remains draft with v3 fallback. No portfoli
 - **Manic / Studio:** [The project loader normalizes older generic instrument kinds to lane defaults](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L124-L125). Plan an old fictional arrangement with generic and specific instrument entries. Make any automatic sound remapping visible, preserve the original export, and don't claim that a modern fallback reproduces the old sound. No project or instruments were opened.
 
 No runtime checks, live writes or publication.
+
+### 13 December, 12:03 UK scheduled pass
+
+Source and planning only. Landing v4 remains draft with v3 fallback. No portfolio phase transition.
+
+- **Stream Bandit / Web Builder:** [The isolated store's Clear removes its entire in-memory session map](https://github.com/trevieisking/stream-bandit/blob/86314ecd028ff2c6cb876ee3dc9b53fb490ed367/web-builder-session-draft-store.mjs#L14-L20). Keep whole-session teardown distinct from closing a single preview. Plan two fictional open page drafts, close one preview, and prove the other is unchanged and the closed one can be reopened while the session remains active. No draft was opened or cleared.
+- **Chatternet / Chattermarket:** [The local lifecycle permits a seller to mark an approved exact listing sold without archiving it](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/fb09bfb5c4994268f926f4ce66b3d5cb98bca69a/fixtures/sample-chattermarket.mjs#L219-L229). Plan a fictional sold listing whose saved link still exists. Distinguish its sold status from deleted or hidden, keep the buyer action unavailable, and leave the seller’s second listing unchanged. The separate Inbox work was not duplicated. No listing changed.
+- **Manic / Studio:** [Zero Pitch resets pitch values for the selected lane of the selected pattern](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L129-L132). Plan a fictional arrangement with distinct note pitches in two lanes and two patterns. Make the scope apparent before reset; preserve other lanes, patterns, rhythm and the saved project. No audio or project was opened.
+
+No runtime checks, live writes or publication.
