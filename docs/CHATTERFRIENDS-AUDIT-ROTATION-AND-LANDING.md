@@ -611,3 +611,13 @@ Source and planning only. Landing v4 remains draft with v3 fallback. No portfoli
 - **Manic / DJ:** [BPM and duration sorts use a numeric converter that treats empty and null values as zero](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/manic-dj.html#L398-L400) ([sort logic](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/manic-dj.html#L451-L460)). Plan a local mixed catalogue with known tempos and missing tempo/duration. Unknown values should be labelled and sort separately rather than appearing as the fastest ordering starting at zero; leave Recently Loaded order unchanged.
 
 No runtime checks, live writes or release.
+
+### 13 December, 05:03 UK scheduled pass
+
+Source and planning only. Landing v4 remains draft with v3 fallback. No portfolio phase transition.
+
+- **Stream Bandit / Web Builder:** [The bounded library removes rows without a usable title after the query limit is applied](https://github.com/trevieisking/stream-bandit/blob/32b91c4816be2f444581ede39fb1cb931110f0cf/web-builder-creator-library-readonly.mjs#L23-L38). Plan a fictional picker case where blank-title rows take the newest slots and named entries sit beyond them. Keep a limited answer honest: do not imply there are no published videos if the loaded page only contains unusable titles. Do not broaden the owned and published scope or substitute another ID.
+- **Chatternet / Events:** [Host edits increment the calendar revision but accept current fields without a base revision](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/fb09bfb5c4994268f926f4ce66b3d5cb98bca69a/fixtures/sample-events.mjs#L82-L89). Plan a future fictional two-editor case: after an exact event's venue changes in one tab, an older form saving only a new description should not put the old venue back. Preserve event identity, the newer schedule and existing RSVPs while surfacing a conflict. No actual event or calendar was changed.
+- **Manic / Studio:** [Loading a genre clears the selected pattern and changes the project's BPM](https://github.com/trevieisking/stream-bandit/blob/04df3c3380f3d3cae74d53d2a2d899096403dbbf/manic-studio-v3.js#L67-L70). Plan a local arrangement with two edited patterns before trying a genre preset. Make the change in tempo and pattern replacement clear, and preserve the original work on cancel or use a separate scratch pattern. No sample, project file or audio was opened.
+
+No runtime checks, live writes or publication.
