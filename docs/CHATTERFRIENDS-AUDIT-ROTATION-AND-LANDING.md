@@ -844,3 +844,10 @@ Buddy claims a source-only reverse comparison for the Atlas HOME wording candida
 - **Chatternet:** #167 still draft with no exact workflow/status; previous fictional session result unchanged. Keep existing Social fallback. No public changes or repeated hosting probe.
 - **Stream Bandit / Web Builder:** #598/#599/#600 unchanged, no exact workflows or combined statuses. Keep current routes; no promotion.
 - **Code Labs:** #592 exact functional smoke still successful; no new independent non-writing preview evidence. No change to Writer, live release or rollout. No user alert.
+
+### 13 December 2026, 15:03 UK (UTC) — Buddy check
+
+- **Chatternet:** #167 unchanged, no exact-head workflows/statuses. The separate IONOS readback confirmed the candidate domain has not yet been registered to the shown account; no payment/settings work. Hosted gate remains held and Stream Bandit Social stays available.
+- **Stream Bandit / Web Builder:** #598/#599/#600 unchanged, no exact workflows/statuses. In #600 the ephemeral store's reset clears its whole instance; noted in the master plan that a future per-page discard must preserve other drafts. No runtime testing or release; keep current routes.
+- **Atlas:** #366 exact validation remains successful, no new device, dual-surface or deployed rollback receipt. Source reversal previously verified; current URLs and progress stay unchanged.
+- **Code Labs:** #592 exact smoke remains successful; no new isolated-preview or rollback evidence. No Writer, promotion or alert.
