@@ -1,5 +1,9 @@
 # Stream Bandit Master Must-Follow Plan V7.13.101
 
+## Owner rule: no public Create account
+
+**Confirmed by Trev, 14 December 2026 at 23:27 UK.** Keep public self-registration off for Chatternet, Stream Bandit and any other Chatterfriends project that uses accounts. Do not expose a Create account page or button, or enable a working public signup endpoint. Until all required functionality, tests and master-plan acceptance checks are complete, any member must be individually approved by Trev and added through the existing controlled administrative process, as with Trev and Kayleigh. Existing sign-in is separate and stays intact. Even after all checks pass, enabling public registration is a separate owner decision, not an automatic consequence of staging or launch. This records policy only; it does not create accounts or authorize changes to authentication or access.
+
 ## 13 December owner recap: keep the streaming product intact
 
 Stream Bandit remains the streaming service with the Web Builder built in. Tidy navigation and separation without rebuilding what works. Keep Social in Stream Bandit, with the existing links, login and data. A separate Chatternet password rehearsal is not a traffic switch; any future cutover needs a fresh decision and release proof. The [deferred Web Builder check](https://github.com/trevieisking/stream-bandit/blob/docs/stream-bandit-creator-sites-roadmap/WEB-BUILDER-MANIFEST-V7-12-252.md#deferred-owner-boundary-and-publishing-recheck) covers the historical report about another account seeing a private page, plus the unresolved signed-in publishing test. This is a test backlog item, not evidence of a current live incident. Do not start that fix while Chatternet launch has priority.
