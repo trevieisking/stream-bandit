@@ -5,11 +5,11 @@
 var VERSION='Code Labs Save Language V132';
 var LABELS={
   saveSetup:'Save workspace setup',
-  saveFile:'Save current source',
-  checkpointOriginal:'Checkpoint original source',
+  saveFile:'Save file in this browser',
+  checkpointOriginal:'Save a rollback copy',
   saveProblem:'Save repair notes',
-  buildPacket:'Build repair packet',
-  makePacket:'Build repair packet',
+  buildPacket:'Save notes and build a draft',
+  makePacket:'Build draft repair brief',
   copyPacket:'Copy repair packet',
   copyPacket2:'Copy repair packet',
   downloadPacket:'Download repair packet',
@@ -29,16 +29,16 @@ var LABELS={
 };
 var MEANING={
   setup:'Stores workspace notes in this browser only.',
-  'file-lab':'Stores the full original source file in this repair state.',
-  'rescue-room':'Stores the problem, preserve rules and error notes before packet building.',
-  'packet-builder':'Builds the assistant repair packet. It is not a live page change.',
+  'file-lab':'Saves the original to your current repair in this browser. It does not upload the file.',
+  'rescue-room':'Saves what is broken, what must stay working, and any error notes for the draft repair brief.',
+  'packet-builder':'Builds a local repair brief from the full file and saved notes. It does not send or publish anything.',
   'buddy-canvas':'Stores assistant canvas backup and repair-history context.',
   'patch-desk':'Stores the complete fixed full-file candidate before preview.',
   'patch-lab':'Fallback repair lane. Save after the output is complete.',
   'preview-test':'Stores the test result only.',
   checkpoints:'Stores rollback proof.',
   'repo-desk':'Prepares the one-file repository handoff for CG Repair Lab and Code God review.',
-  'publish-prep':'Shows protected Writer context. GitHub execution starts only after Code God PASS.',
+  'publish-prep':'Shows the protected Writer context. Check the original plan, exact file and review evidence before requesting any write.',
   'github-tracker':'Tracks the draft PR, audited head SHA and preview results.'
 };
 function q(s,r){return(r||document).querySelector(s)}
