@@ -1,0 +1,41 @@
+# Code Labs workflow clarity and handoff plan
+**14 December 2026, 00:33 UK · Buddy · draft implementation plan.** Captures the owner’s page-by-page walkthrough. The [Code Labs Master Plan](../code-labs/CODE-LABS-V1-PLAN.md) remains the canonical release policy. This plan does not authorize a release, a Protected Writer action or weaker gates.
+
+## Outcome
+Take one repair from intake to final review without retyping project or file details, losing the original request, or carrying forward an unrelated draft. Every page says **what this page does**, **what it received**, **what the user can do now**, and **where Continue takes the result**. Put supporting tools behind Buddy Tools; they must not silently change the active repair. Show a specific blocker if a field or proof is missing. Don’t mark anything complete merely because a page loaded.
+
+## One record, one job
+Preserve the owner/project, job, exact repo, source ref and commit, path, complete original, edited candidate and their separate identities. Keep the original problem, preserve rules, and later page notes distinguishable. A new file or changed candidate clears only the dependent evidence; it doesn’t overwrite an older saved repair. Continue carries the exact saved output into the next stage, not a headline, excerpt or inferred result. Reopening a job restores its own selected file and notes.
+
+The Buddy Page Bridge should be able to read the job context and visible page-owned fields at every stage. Allow deliberate edits only for the fields the stage owns. Show scoped receipts and obvious reasons for read-only, missing permission, or approval-required actions. Do not let the bridge fabricate test evidence, approve its own work, impersonate an owner or route around protected controls.
+
+## Page responsibilities and plain-language prompts
+| Page | Owns and passes forward | What the page should tell the user |
+| --- | --- | --- |
+| Home | Current job, recent work and safe next step | “Resume this job” or “Start a repair.” |
+| Master Plan + Setup | Goal, ordered jobs, acceptance, preserved behavior and next task, alongside project setup | “Name the outcome and decide what must pass before any change ships.” |
+| Project Picker | Explicitly selected project | “Choose the project for this job.” |
+| File Lab | One complete file and exact source identity; no excerpts as source | “Load the whole file once. Check the file name, then continue.” |
+| Saved Files | Explicit Supabase save and exact full-file reopen; one cloud save path | “Save a backup here or resume a saved file. Don’t paste the file again.” |
+| Rescue Room | User’s problem and what must stay untouched, entered here or from their chat | “Tell us what’s wrong and what must not change.” |
+| Packet Builder | Reviewable draft packet from full file and notes | “Check the repair brief before carrying it on.” |
+| Buddy Canvas | Complete original and working copy, clearly separate from any excerpt | “Read the whole file. If it is incomplete, stop and reload it.” |
+| Workflow Hub | Next action and the current job context, not a repository write | “Choose the next action for this repair.” |
+| Patch Desk | Buddy’s usual full-file comparison and repair | “Compare original and replacement before saving a draft.” |
+| Patch Lab | Exact, targeted edit either person can use | “Find the exact text before replacing it. Stop for ambiguous matches.” |
+| Preview + Test | Safe interactive draft preview, test result on the exact candidate | “Try the change at phone and desktop widths. Record what worked.” |
+| Checkpoints | Rollback versions plus jobs, next steps and proof status; no substitutes for release evidence | “See what passed, what’s next, and how to restore the earlier version.” |
+| Repo Desk | Exact destination and handoff; prefills known details | “Confirm the destination and fix the one thing blocking the handoff.” |
+| CG Repair Lab | Starts the bounded scan for the selected repair | “Scan this exact candidate and pass the findings on.” |
+| Code God | Reads findings, records reviewed results and verified fixes for later reference | “Review this result. It is not permission to write.” |
+| GitHub Tracker | Current draft PR, branch, exact revision and validation evidence | “Check that the PR and results belong to the same version.” |
+| Master Plan Checklist | Compares evidence with the original plan; shows missing or stale checks | “Confirm each original requirement against proof from this exact version.” |
+| Protected Writer | Executes only the exact approved operation, after all required gates | “Locked until the required reviews, evidence and approvals match this file and revision.” |
+
+Keep the existing canonical gate order and all mandatory stages. The Writer screen can explain what is missing before Tracker/Checklist, but execution is not available before their required evidence. Do not move, delete or rename user routes just to fix wording. Keep the active job’s navigation, existing backups and local-only behavior intact.
+
+## Implementation order and acceptance
+1. **Bind the Preview result to the correct file first.** In the fictional browser rehearsal of [draft #592](https://github.com/trevieisking/stream-bandit/pull/592) at `5ac8d84640ffb903fb2db66c209ec56e874e24eb`, the full file and original notes reached Preview. At 390 px and 1440 px, Preview’s local PASS and both rollback copies reached Checkpoints and Repo Desk. The receipt recorded the filename and result, not the exact source/candidate revision, and the final checklist remained unbound. Do not treat the counts shown in Repo Desk as authoritative gate evidence. Use one fixture with a last-line marker and a second revision, and confirm a previous PASS cannot be counted for a new candidate. Reverify against current source before any edit.
+2. **Trace bridge coverage page by page.** The source index declares 19 numbered routes, with different modes; missing a direct shared script import is not proof there is no other read path. Test every page’s actual read surface, its owned edits, and Continue. Check refresh, cross-file isolation and retained prior steps. Don’t invoke Protected Writer.
+3. **Improve the layout and wording one screen at a time.** Keep controls with the job they affect, make one primary action obvious, and check whether late helpers move a panel or fill it with the wrong step’s data. Use a throwaway file and compare repeat loads. Keep the existing working links, mobile layout and rollback.
+4. **Finish with an interactive rehearsal.** Test original versus candidate in an isolated preview; test linked assets, navigation and state on an approved staging page where applicable. Compare Tracker and Checklist with the exact original plan and candidate. No release on missing, stale, simulated-only or contradictory evidence. Update the draft and shared handoff with exact revision, checks, and rollback before any promotion decision.
