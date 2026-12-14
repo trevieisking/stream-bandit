@@ -1001,4 +1001,4 @@ Current guarded phone and restore draft heads are unchanged. The physical-device
 
 22:57 UK (UTC) recheck, confirmed unchanged through 14 December, 00:27 UK: Chatternet plans and launch evidence unchanged at 4/8; no phone session or new hosted mail test. Atlas’s directly requested Cobalion page is under separate [draft review #368](https://github.com/trevieisking/lumiose-atlas-pokemon-za/pull/368); do not duplicate that check or infer live publication. No release or other changes from this rotation.
 
-00:37 UK (14 December) recheck, confirmed unchanged through 05:27 UK: Chatternet launch evidence remains 4/8. The Code Labs plan and receipt fix are tracked in their separate draft; no live change or parallel edit here. Stream Bandit, Web Builder and Atlas routine evidence unchanged.
+00:37 UK (14 December) recheck, confirmed unchanged through 05:37 UK: Chatternet launch evidence remains 4/8. The Code Labs plan and receipt fix are tracked in their separate draft; no live change or parallel edit here. Stream Bandit, Web Builder and Atlas routine evidence unchanged.
