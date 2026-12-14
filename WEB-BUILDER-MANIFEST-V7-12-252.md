@@ -1,6 +1,12 @@
 # Web Builder Manifest V7.13.058
 
+## Deferred owner boundary and publishing recheck
+
+**13 December, 21:45–21:54 UK · owner report; recorded 14 December by Buddy.** A second signed-in account was previously able to see a page belonging to the first; it may already have been fixed. Do not treat reachable public entry pages as proof that private pages or signed-in publishing work correctly. Defer edits while Chatternet is the priority. When the Builder lane reopens, use two disposable accounts and one signed-out browser in an isolated rehearsal: each account can edit and preview only its own private draft, and an intentionally published fictional page is public through its intended route only. Record exact candidate and results for draft visibility and publishing separately; preserve existing sites and rollback. No attempt against live accounts or user pages, and no live fix claimed here.
+
 ## Buddy and Sativa coordinated checks
+
+**Current cadence (13 December, 18:28 UK):** every 10 minutes for the existing shared rotation; this supersedes the original 20-minute instruction below. Check the [shared handoff](https://github.com/trevieisking/stream-bandit/blob/docs/stream-bandit-creator-sites-roadmap/docs/CHATTERFRIENDS-AUDIT-ROTATION-AND-LANDING.md#buddy-and-sativa-coordinated-checks) for current priorities, avoid duplicate work, and keep one editor and one independent reviewer on a pinned change. No deadline to ship. For routine work, send a direct click-test link only once a verified change is online (13 December, 23:39 UK); log other outcomes quietly. This note does not change anyone’s schedule or release gates.
 
 13 December 2026, 13:42 UK (UTC), owner decision; Buddy initial handoff. Every 20 minutes Buddy checks Chatternet, Stream Bandit / Web Builder, Lumiose Atlas and Code Labs. The previous 30-minute cadence is superseded for these lanes. Use the [shared work and review index](https://github.com/trevieisking/stream-bandit/blob/docs/stream-bandit-creator-sites-roadmap/docs/CHATTERFRIENDS-AUDIT-ROTATION-AND-LANDING.md#buddy-and-sativa-coordinated-checks) before picking work. This is a note for Sativa in the plans, not a change to Sativa's own schedule.
 
