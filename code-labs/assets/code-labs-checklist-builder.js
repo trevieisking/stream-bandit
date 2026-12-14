@@ -243,8 +243,8 @@ function add(){
   panel.className='hero';
   panel.id='clChecklistBuilder';
   panel.innerHTML=''
-    +'<div><span class="pill">Final verification owner</span><h1>Master Checklist</h1><p>Load the exact owner-scoped checklist, bind it to the selected Master Plan and current GitHub head, then record what is PASS, HOLD, BLOCK, NOT RUN or waiting for USER CHECK.</p><p><span id="clMasterChecklistStatus" class="badge warn">Local verification view ready</span></p><div class="actions"><button class="btn primary" id="clLoadExactChecklist" type="button">Load exact checklist</button><button class="btn ghost" id="clBuildChecklist" type="button">Build report</button><button class="btn ghost" id="clCopyChecklist" type="button">Copy report</button><button class="btn ghost" id="clSaveChecklist" type="button">Save locally</button></div></div>'
-    +'<div class="heroCard"><b>Use this last</b><ol><li>Paste the authoritative checklist JSON.</li><li>Refresh exact repository, PR, head, workflows and statuses.</li><li>Record user checks and unresolved evidence.</li><li>Request a separate promotion decision only when every required gate is proven.</li></ol></div>';
+    +'<div><span class="pill">Final verification owner</span><h1>Master Plan Checklist</h1><p>Load the checklist for the original Master Plan and the exact pull request version you reviewed. Record what passed, what is blocked and what still needs testing. Tracker notes are useful context, but do not fill in or approve this checklist.</p><p><span id="clMasterChecklistStatus" class="badge warn">Local verification view ready</span></p><div class="actions"><button class="btn primary" id="clLoadExactChecklist" type="button">Load exact checklist</button><button class="btn ghost" id="clBuildChecklist" type="button">Build report</button><button class="btn ghost" id="clCopyChecklist" type="button">Copy report</button><button class="btn ghost" id="clSaveChecklist" type="button">Save locally</button></div></div>'
+    +'<div class="heroCard"><b>Use this last</b><ol><li>Load the checklist record from the original plan.</li><li>Refresh exact repository, PR, head, workflows and statuses.</li><li>Record user checks and unresolved evidence.</li><li>When every required check is proven, request a separate release decision.</li></ol></div>';
   var exact=document.createElement('section');
   exact.className='panel';
   exact.innerHTML=''
@@ -292,3 +292,4 @@ function add(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();
 })();
+
