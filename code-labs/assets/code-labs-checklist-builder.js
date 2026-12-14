@@ -39,6 +39,39 @@ function normalizeItems(value){
     };
   });
 }
+// A browser result corroborates a loaded checklist; it does not change the checklist.
+var previewReadSequence=0;
+function refreshLocalPreview(){
+  var box=q('#clLocalPreviewResult'), check=loadedChecklist, sequence=++previewReadSequence;
+  if(!box)return;
+  if(!check||!check.checklist_id||!check.plan_id||!check.plan_revision||!check.plan_hash||
+    !check.reviewed_repository||!check.reviewed_pull_request||!expectedHead(check.reviewed_head_sha)){
+    box.textContent='No exact checklist loaded for this local Preview result.';return;
+  }
+  if(!check.target_file||!check.source_ref||!check.original_sha256||!check.candidate_sha256){
+    box.textContent='This checklist does not identify the exact original and edited file.';return;
+  }
+  var reader=window.CodeLabsPreviewReceipts;
+  if(!reader){box.textContent='The local Preview result is unavailable.';return;}
+  box.textContent='Checking local Preview evidence…';
+  reader.assess(check.target_file).then(function(value){
+    if(sequence!==previewReadSequence||check!==loadedChecklist)return;
+    var identity=value.identity;
+    if(!identity||identity.path!==check.target_file||identity.repo!==check.reviewed_repository){
+      box.textContent='Checklist is for a different file.';return;
+    }
+    if(identity.ref!==check.source_ref||identity.sourceSha256!==check.original_sha256||identity.candidateSha256!==check.candidate_sha256){
+      box.textContent='Retest needed. The local edit does not match this checklist.';return;
+    }
+    box.textContent=value.result?value.result+' matches the local edit. Not release approval.':
+      'Retest needed. No matching local Preview result.';
+  }).catch(function(){if(sequence===previewReadSequence)box.textContent='The local Preview result is unavailable.';});
+}
+function expectedHead(value){return /^[0-9a-f]{40}$/i.test(String(value||''));}
+function exactSha256(value){
+  var v=String(value||'').toLowerCase();
+  return /^[0-9a-f]{64}$/.test(v)?v:'';
+}
 function parseChecklistText(text){
   var parsed=JSON.parse(String(text||''));
   var source=parsed&&parsed.exact_checklist&&typeof parsed.exact_checklist==='object'?parsed.exact_checklist:parsed;
@@ -54,6 +87,10 @@ function parseChecklistText(text){
     reviewed_head_sha:String((source&&source.reviewed_head_sha)||(parsed&&parsed.reviewed_head_sha)||''),
     workflow_run_count:Number((source&&source.workflow_run_count)||(parsed&&parsed.workflow_run_count)||0)||0,
     combined_status_count:Number((source&&source.combined_status_count)||(parsed&&parsed.combined_status_count)||0)||0,
+    target_file:String((source&&source.target_file)||(parsed&&parsed.target_file)||''),
+    source_ref:String((source&&source.source_ref)||(parsed&&parsed.source_ref)||''),
+    original_sha256:exactSha256((source&&source.original_sha256)||(parsed&&parsed.original_sha256)),
+    candidate_sha256:exactSha256((source&&source.candidate_sha256)||(source&&source.candidate_hash)||(parsed&&parsed.candidate_sha256)),
     items:normalizeItems(items),
     imported_at:new Date().toISOString()
   };
@@ -154,6 +191,7 @@ function syncBinding(checklist){
   setValue('clStatusCount',checklist.combined_status_count||0);
 }
 function renderCanonical(){
+  refreshLocalPreview();
   var box=q('#clCanonicalChecklistView');
   if(!box)return;
   var list=loadedChecklist&&loadedChecklist.items||[];
@@ -217,7 +255,8 @@ function add(){
     +'<label>Reviewed head SHA<input id="clChecklistHead" placeholder="Full 40-character head SHA"></label>'
     +'<div class="grid2"><label>Workflow runs found<input id="clWorkflowRunCount" inputmode="numeric" value="0"></label><label>Combined statuses found<input id="clStatusCount" inputmode="numeric" value="0"></label></div>'
     +'<label>Authoritative checklist JSON<textarea id="clCanonicalChecklistJson" class="mid" placeholder="Paste an object containing exact_checklist or an items array. Secret values must never be pasted here."></textarea></label>'
-    +'<div id="clCanonicalChecklistView"></div>';
+    +'<div id="clCanonicalChecklistView"></div>'
+    +'<h3>Local Preview result</h3><p id="clLocalPreviewResult" role="status"></p>';
   var form=document.createElement('section');
   form.className='panel';
   form.innerHTML=''
@@ -236,6 +275,8 @@ function add(){
   main.appendChild(form);
   main.appendChild(out);
   restore();
+  window.addEventListener('storage',function(event){if(event.key==='codeLabsV1State')refreshLocalPreview();});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)refreshLocalPreview();});
   q('#clLoadExactChecklist').onclick=loadCanonical;
   q('#clBuildChecklist').onclick=function(){q('#clChecklistOutput').value=report();save()};
   q('#clCopyChecklist').onclick=function(){var text=q('#clChecklistOutput').value||report();q('#clChecklistOutput').value=text;copy(text);save();setStatus('Master Checklist report copied','good')};

@@ -257,8 +257,8 @@
         return v&&v.version===1&&v.kind==='fixed'&&v.repo===current.repo&&v.path===current.path&&
           v.ref===current.ref&&v.sourceSha256===current.sourceSha256&&v.candidateSha256===current.candidateSha256;
       });
-      if(!latest)return {label:'No matching Preview result. Test this edit again.'};
-      return {label:latest.result+' for this local edit ('+latest.checked+'/'+latest.total+' checks). Not release approval.'};
+      if(!latest)return {label:'No matching Preview result. Test this edit again.',identity:current};
+      return {label:latest.result+' for this local edit ('+latest.checked+'/'+latest.total+' checks). Not release approval.',identity:current,result:latest.result};
     }
   });
   function renderPreviewTest(){
