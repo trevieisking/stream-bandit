@@ -228,17 +228,76 @@
     $('#copyFixed').onclick=function(){copyText(getVal('#fixedCode'));};
     $('#downloadFixed').onclick=function(){var current=state();downloadText((current.file.filename||'fixed-file.html').replace(/\s+/g,'-'),getVal('#fixedCode'));};
   }
+  // Local review evidence only. A receipt is never approval to write or publish.
+  function previewReceiptInput(value,kind){
+    var f=value.file||{},g=f.githubSource||{},p=value.project||{};
+    var path=f.path||g.path||f.filename||'',source=String(f.currentCode||'');
+    return {repo:g.path===path&&g.owner&&g.repo?g.owner+'/'+g.repo:(p.repo||''),path:path,
+      ref:g.path===path?(g.branch||''):'',kind:kind,source:source,
+      candidate:kind==='fixed'?String(selectedDraft(value)||''):source};
+  }
+  async function previewReceiptIdentity(input){
+    if(!window.crypto||!window.crypto.subtle||!input.path||!input.candidate)return null;
+    async function hash(text){
+      var bytes=await window.crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(bytes),function(byte){return byte.toString(16).padStart(2,'0');}).join('');
+    }
+    var hashes=await Promise.all([hash(input.source),hash(input.candidate)]);
+    return {version:1,repo:input.repo,path:input.path,ref:input.ref,kind:input.kind,
+      sourceSha256:hashes[0],candidateSha256:hashes[1]};
+  }
+  window.CodeLabsPreviewReceipts=Object.freeze({
+    assess:async function(target){
+      var value=state(),input=previewReceiptInput(value,'fixed');
+      if(!input.repo||!input.ref||!input.source||!input.candidate||input.path!==target)return {label:'No verified Preview result for this target.'};
+      var current=await previewReceiptIdentity(input);
+      if(!current||JSON.stringify(input)!==JSON.stringify(previewReceiptInput(state(),'fixed')))return {label:'Preview result unavailable for the current revision.'};
+      var latest=(state().tests||[]).find(function(result){
+        var v=result.identity;
+        return v&&v.version===1&&v.kind==='fixed'&&v.repo===current.repo&&v.path===current.path&&
+          v.ref===current.ref&&v.sourceSha256===current.sourceSha256&&v.candidateSha256===current.candidateSha256;
+      });
+      if(!latest)return {label:'No matching Preview result. Test this edit again.'};
+      return {label:latest.result+' for this local edit ('+latest.checked+'/'+latest.total+' checks). Not release approval.'};
+    }
+  });
   function renderPreviewTest(){
     var value=state();
     shell(hero('Preview + Test','Preview the fixed file before replacing anything live. Then mark the checklist.',['Choose original or fixed preview.','Check desktop and mobile.','Mark each test.','Save pass or fail result.'])+'<section class="panel"><div class="actions"><button class="btn primary" id="showFixed">Preview fixed code</button><button class="btn ghost" id="showOriginal">Preview original code</button><button class="btn ghost" id="desktopView">Desktop width</button><button class="btn ghost" id="mobileView">Mobile width</button><button class="btn good" id="savePass">Save PASS test</button><button class="btn bad" id="saveFail">Save FAIL test</button></div></section><section class="layout"><div class="panel"><h2>Checklist</h2><div class="checklist" id="checks">'+['Page opens','Menu/buttons work','Mobile layout looks okay','No duplicate header/footer','Images/media still appear','No obvious error text on page','User understands what to copy next'].map(function(item,index){return'<label class="check"><input type="checkbox" data-check="'+index+'"><span>'+esc(item)+'</span></label>';}).join('')+'</div><label>Test notes<textarea id="testNotes" placeholder="Write what passed or failed."></textarea></label></div><div class="panel"><h2>Preview</h2><div id="previewFrame" class="previewFrame"><iframe id="preview" title="Sandboxed draft preview" sandbox="allow-scripts"></iframe></div></div></section>');
-    function load(code){$('#preview').srcdoc=code||'<h1 style="font-family:system-ui">No code saved yet</h1><p>Paste code in File Lab or Patch Desk first.</p>';}
-    load(selectedDraft(value)||value.file.currentCode);$('#showFixed').onclick=function(){load(selectedDraft(state()));};$('#showOriginal').onclick=function(){load(state().file.currentCode);};$('#desktopView').onclick=function(){$('#previewFrame').classList.remove('mobile');};$('#mobileView').onclick=function(){$('#previewFrame').classList.add('mobile');};
-    function saveTest(result){var current=state(),checked=$all('[data-check]').filter(function(control){return control.checked;}).length;current.tests.unshift({id:uid(),date:now(),result:result,checked:checked,total:7,notes:getVal('#testNotes'),filename:current.file.filename});current.tests=current.tests.slice(0,40);save(current);log('Saved '+result+' test for '+(current.file.filename||'file'));toast('Test saved: '+result);}
+    var displayed, saving=false;
+    function load(kind){
+      displayed=previewReceiptInput(state(),kind);
+      $('#preview').srcdoc=displayed.candidate||'<h1 style="font-family:system-ui">No code saved yet</h1><p>Paste code in File Lab or Patch Desk first.</p>';
+      $all('[data-check]').forEach(function(box){box.checked=false;});
+      setVal('#testNotes','');
+    }
+    load(selectedDraft(value)?'fixed':'original');
+    $('#showFixed').onclick=function(){load('fixed');};$('#showOriginal').onclick=function(){load('original');};
+    $('#desktopView').onclick=function(){$('#previewFrame').classList.remove('mobile');};$('#mobileView').onclick=function(){$('#previewFrame').classList.add('mobile');};
+    async function saveTest(result){
+      if(saving)return;
+      var shown=displayed;
+      if(JSON.stringify(shown)!==JSON.stringify(previewReceiptInput(state(),shown.kind))||!shown.candidate){
+        toast('The file changed or is empty. Reload the preview and test it again.');return;
+      }
+      var checked=$all('[data-check]').filter(function(control){return control.checked;}).length,notes=getVal('#testNotes');
+      saving=true;
+      try{
+        var identity=await previewReceiptIdentity(shown),current=state();
+        if(!identity){toast('Could not verify this preview. No test result was saved.');return;}
+        if(shown!==displayed||JSON.stringify(shown)!==JSON.stringify(previewReceiptInput(current,shown.kind))){
+          toast('The preview changed. Test the current file before saving.');return;
+        }
+        current.tests.unshift({id:uid(),date:now(),result:result,checked:checked,total:7,notes:notes,filename:current.file.filename,identity:identity});
+        current.tests=current.tests.slice(0,40);save(current);log('Saved '+result+' test for '+(current.file.filename||'file'));toast('Test saved for the '+shown.kind+' file.');
+      }catch(error){toast('Could not verify this preview. No test result was saved.');}
+      finally{saving=false;}
+    }
     $('#savePass').onclick=function(){saveTest('PASS');};$('#saveFail').onclick=function(){saveTest('FAIL');};
   }
   function renderCheckpoints(){
     var value=state(),list=value.checkpoints.length?value.checkpoints.map(function(checkpoint){return'<div class="item"><b>'+esc(checkpoint.label)+' <span class="pill">'+esc(checkpoint.kind)+'</span></b><p>'+esc(checkpoint.filename)+' - '+esc(checkpoint.date)+'</p><p>'+esc(checkpoint.note||'No note')+'</p><div class="actions"><button class="btn ghost smallBtn" data-copy="'+checkpoint.id+'">Copy</button><button class="btn ghost smallBtn" data-restore-current="'+checkpoint.id+'">Restore as current</button><button class="btn ghost smallBtn" data-restore-fixed="'+checkpoint.id+'">Restore as fixed</button></div></div>';}).join(''):'<div class="empty">No checkpoints yet. Save one from File Lab or Patch Desk before replacing any live file.</div>';
-    shell(hero('Checkpoints','Checkpoints are your safety net. Save before and after every repair.',['Review saved versions.','Copy old code if needed.','Restore a checkpoint into current or fixed code.','Never replace live files without one.'])+'<section class="panel"><h2>Saved checkpoints</h2><div class="list">'+list+'</div></section><section class="panel"><h2>Recent tests</h2><div class="list">'+(value.tests.length?value.tests.map(function(result){return'<div class="item"><b>'+esc(result.result)+' - '+esc(result.filename)+'</b><p>'+esc(result.date)+' - '+result.checked+'/'+result.total+' checked</p><p>'+esc(result.notes||'No notes')+'</p></div>';}).join(''):'<div class="empty">No test runs saved yet.</div>')+'</div></section>');
+    shell(hero('Checkpoints','Checkpoints are your safety net. Save before and after every repair.',['Review saved versions.','Copy old code if needed.','Restore a checkpoint into current or fixed code.','Never replace live files without one.'])+'<section class="panel"><h2>Saved checkpoints</h2><div class="list">'+list+'</div></section><section class="panel"><h2>Recent tests</h2><div class="list">'+(value.tests.length?value.tests.map(function(result){return'<div class="item"><b>'+esc(result.result)+' - '+esc(result.filename)+'</b><p>'+esc(result.date)+' - '+result.checked+'/'+result.total+' checked</p><p>'+esc(result.notes||'No notes')+'</p><p>'+esc(result.identity?'Tested '+result.identity.kind+' · '+result.identity.candidateSha256.slice(0,12):'Older result · revision not verified')+'</p></div>';}).join(''):'<div class="empty">No test runs saved yet.</div>')+'</div></section>');
     $all('[data-copy]').forEach(function(button){button.onclick=function(){var checkpoint=state().checkpoints.filter(function(item){return item.id===button.getAttribute('data-copy');})[0];if(checkpoint)copyText(checkpoint.code);};});
     $all('[data-restore-current]').forEach(function(button){button.onclick=function(){var current=state(),checkpoint=current.checkpoints.filter(function(item){return item.id===button.getAttribute('data-restore-current');})[0];if(checkpoint){current.file.filename=checkpoint.filename;current.file.currentCode=checkpoint.code;save(current);log('Restored checkpoint as current: '+checkpoint.label);toast('Restored as current code.');}};});
     $all('[data-restore-fixed]').forEach(function(button){button.onclick=function(){var current=state(),checkpoint=current.checkpoints.filter(function(item){return item.id===button.getAttribute('data-restore-fixed');})[0];if(checkpoint){current.file.filename=checkpoint.filename;current.file.fixedCode=checkpoint.code;save(current);log('Restored checkpoint as fixed: '+checkpoint.label);toast('Restored as fixed code.');}};});
