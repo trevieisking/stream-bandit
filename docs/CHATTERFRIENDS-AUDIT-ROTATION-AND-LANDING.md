@@ -1,5 +1,9 @@
 # Chatterfriends: front door and audit rotation
 
+## Owner rule: no public Create account
+
+**Confirmed by Trev, 14 December 2026 at 23:27 UK.** Keep public self-registration off for Chatternet, Stream Bandit and any other Chatterfriends project that uses accounts. Do not expose a Create account page or button, or enable a working public signup endpoint. Until all required functionality, tests and master-plan acceptance checks are complete, any member must be individually approved by Trev and added through the existing controlled administrative process, as with Trev and Kayleigh. Existing sign-in is separate and stays intact. Even after all checks pass, enabling public registration is a separate owner decision, not an automatic consequence of staging or launch. This records policy only; it does not create accounts or authorize changes to authentication or access.
+
 ## Buddy and Sativa coordinated checks
 
 **Current cadence (13 December, 18:28 UK):** every 10 minutes for the existing shared rotation; this supersedes the original 20-minute instruction below. Check the [shared handoff](https://github.com/trevieisking/stream-bandit/blob/docs/stream-bandit-creator-sites-roadmap/docs/CHATTERFRIENDS-AUDIT-ROTATION-AND-LANDING.md#buddy-and-sativa-coordinated-checks) for current priorities, avoid duplicate work, and keep one editor and one independent reviewer on a pinned change. No deadline to ship. For routine work, send a direct click-test link only once a verified change is online (13 December, 23:39 UK); log other outcomes quietly. This note does not change anyone’s schedule or release gates.
