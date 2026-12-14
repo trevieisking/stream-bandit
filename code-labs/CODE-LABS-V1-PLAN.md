@@ -1,8 +1,14 @@
 # Code Labs Master Plan
 
+## Current workflow repair handoff — 14 December 2026
+
+The owner’s page-by-page walkthrough is captured in the [workflow clarity plan](https://github.com/trevieisking/stream-bandit/blob/docs/stream-bandit-creator-sites-roadmap/docs/CODE-LABS-WORKFLOW-CLARITY-PLAN.md). It records the full-file intake, one Saved Files cloud-save path, visible ownership of each stage, exact Preview evidence, and the shared Setup-to-Checklist plan handoff. [Draft #592](https://github.com/trevieisking/stream-bandit/pull/592) is not live approval. The next verification is the same current plan and revision across the applicable stages, including after navigation, refresh and editing. Keep scoped Bridge edits and Protected Writer checks separate; neither a scan nor an old local checklist can approve a write.
+
 ## Buddy and Sativa coordinated checks
 
-13 December 2026, UK (UTC). This is the **Code Labs master plan** for the [20-minute shared handoff](https://github.com/trevieisking/stream-bandit/blob/docs/stream-bandit-creator-sites-roadmap/docs/CHATTERFRIENDS-AUDIT-ROTATION-AND-LANDING.md#buddy-and-sativa-coordinated-checks). Older live-readiness labels below are historical, not approval for a current release. The separate Code Labz Fun Time plan is background for a deferred helper, not the release plan.
+**Current cadence (13 December, 18:28 UK):** every 10 minutes for the existing shared rotation; this supersedes the original 20-minute instruction below. Check the [shared handoff](https://github.com/trevieisking/stream-bandit/blob/docs/stream-bandit-creator-sites-roadmap/docs/CHATTERFRIENDS-AUDIT-ROTATION-AND-LANDING.md#buddy-and-sativa-coordinated-checks) for current priorities, avoid duplicate work, and keep one editor and one independent reviewer on a pinned change. No deadline to ship. For routine work, send a direct click-test link only once a verified change is online (13 December, 23:39 UK); log other outcomes quietly. This note does not change anyone’s schedule or release gates.
+
+13 December 2026, UK (UTC). This is the **Code Labs master plan** for the [shared handoff](https://github.com/trevieisking/stream-bandit/blob/docs/stream-bandit-creator-sites-roadmap/docs/CHATTERFRIENDS-AUDIT-ROTATION-AND-LANDING.md#buddy-and-sativa-coordinated-checks). Older live-readiness labels below are historical, not approval for a current release. The separate Code Labz Fun Time plan is background for a deferred helper, not the release plan.
 
 **For Sativa · source-only / private preview if separately available:** independently check the [exact Code Labs draft #592](https://github.com/trevieisking/stream-bandit/pull/592/files), `5ac8d84640ffb903fb2db66c209ec56e874e24eb`. On desktop with a fictional workspace in an approved isolated preview, check that Canvas opens the intended draft and that entering Preview does not send anything to Protected Writer or publish it. If you only have GitHub source, report source-only and do not claim a browser pass. Buddy owns exact-head rechecks, draft corrections and technical release decisions; do not edit the same candidate at the same time.
 
