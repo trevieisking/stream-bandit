@@ -9,6 +9,7 @@ var KEY='codeLabsV1State';
 var PENDING='codeLabsSourceControlPendingReadV126';
 var selected=null;
 var lastPendingId='';
+var readSequence=0;
 
 function q(s,r){return(r||document).querySelector(s);}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -23,14 +24,20 @@ function chars(t){return String(t||'').length;}
 function basename(path){var p=String(path||'').split(/[?#]/)[0].replace(/^\/+|\/+$/g,'');var a=p.split('/');return a[a.length-1]||p||'';}
 function cleanPath(path){return String(path||'').trim().replace(/^https?:\/\/[^/]+\//,'').replace(/^\/+/, '');}
 function encodePath(path){return cleanPath(path).split('/').map(function(x){return encodeURIComponent(x);}).join('/');}
-function splitRepo(repo){var parts=String(repo||'trevieisking/stream-bandit').split('/');return{owner:parts[0]||'trevieisking',repo:parts[1]||'stream-bandit'};}
+function splitRepo(value){var pair=String(value||'').trim().match(/^([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)$/);return pair?{owner:pair[1],repo:pair[2]}:null;}
+function safePath(value){return !!value&&!/[\\?#%:\x00-\x1f]/.test(value)&&value.split('/').every(function(part){return part&&part!=='.'&&part!=='..';});}
 function stateInfo(){
-  var s=read(),f=s.file||{},g=f.githubSource||{},p=s.project||{},parts=String(p.repo||'').split('/');
-  var path=cleanPath(val('#clSourcePath')||g.path||f.path||f.filename||'');
-  var repo=(g.owner&&g.repo)?g.owner+'/'+g.repo:((parts[0]&&parts[1])?parts[0]+'/'+parts[1]:(p.repo||'trevieisking/stream-bandit'));
-  return{state:s,file:f,github:g,project:p,path:path,repo:repo,branch:g.branch||'main'};
+  var s=read(),f=s.file||{},g=f.githubSource||{},p=s.project||{},current=f.path||g.path||f.filename||'';
+  var storedRepo=(g.owner&&g.repo&&g.path===current)?g.owner+'/'+g.repo:'';
+  var path=String(val('#clSourcePath')||current).trim();
+  var repo=val('#clSourceRepo').trim()||p.repo||storedRepo;
+  var branch=val('#clSourceBranch').trim()||(storedRepo===repo?g.branch||'':'');
+  return{state:s,file:f,github:g,project:p,path:path,repo:repo,branch:branch};
 }
-function rawUrl(repo,branch,path){var r=splitRepo(repo);return 'https://raw.githubusercontent.com/'+encodeURIComponent(r.owner)+'/'+encodeURIComponent(r.repo)+'/'+encodeURIComponent(branch||'main')+'/'+encodePath(path);}
+function rawUrl(repo,branch,path){
+  var r=splitRepo(repo);
+  return 'https://raw.githubusercontent.com/'+encodeURIComponent(r.owner)+'/'+encodeURIComponent(r.repo)+'/'+encodeURIComponent(branch)+'/'+encodePath(path);
+}
 function sourceLooksFull(code,path){code=String(code||'');if(!code.trim())return false;if(/\.html?$/i.test(path||''))return /<!doctype\s+html/i.test(code)||/<html[\s>]/i.test(code);return true;}
 function setStatus(msg,kind){var e=q('#clSourceControlStatus');if(e){e.className='badge '+(kind||'warn');e.textContent=msg;}}
 function currentCanvasCode(){return val('#loadedCode')||String(((read().file||{}).currentCode)||'');}
@@ -46,7 +53,7 @@ function renderCompare(){
 }
 function choose(kind,label,code,meta){
   meta=meta||{};
-  selected={kind:kind,label:label,code:String(code||''),path:cleanPath(meta.path||stateInfo().path),repo:meta.repo||stateInfo().repo,branch:meta.branch||stateInfo().branch,loadedAt:new Date().toISOString(),meta:meta};
+  selected={kind:kind,label:label,code:String(code||''),path:cleanPath(meta.path||stateInfo().path),repo:meta.repo||stateInfo().repo,branch:Object.prototype.hasOwnProperty.call(meta,'branch')?meta.branch:stateInfo().branch,loadedAt:new Date().toISOString(),meta:meta};
   setVal('#clSourcePreview',selected.code);
   text('#clSourceMeta',label+' · '+selected.path+' · '+chars(selected.code)+' chars · '+lines(selected.code)+' lines');
   setStatus(kind+' ready',sourceLooksFull(selected.code,selected.path)?'good':'warn');
@@ -75,10 +82,22 @@ function ensureUi(){
     <p id="clSourceMeta" class="readonlyNote">No source preview yet.</p>\
     <p id="clSourceCompare" class="readonlyNote"><b>Compare:</b> no selected source yet.</p>\
     <textarea id="clSourcePreview" class="bigReport" readonly placeholder="Selected source preview appears here"></textarea>';
+  var fields=panel.querySelector('.actions'),pathInput=panel.querySelector('#clSourcePath');
+  [['clSourceRepo','GitHub repository (owner/name)'],['clSourceBranch','Source branch or commit']].forEach(function(pair){
+    var label=document.createElement('label'),input=document.createElement('input');
+    label.textContent=pair[1];input.id=pair[0];input.type='text';input.autocomplete='off';input.spellcheck=false;
+    label.appendChild(input);fields.insertBefore(label,pathInput);
+  });
+  pathInput.setAttribute('aria-label','Repository-relative file path');pathInput.style.minWidth='min(100%, 225px)';
   var after=q('.stickyApply')||q('.hero')||q('.topbar');
   if(after&&after.parentNode)after.parentNode.insertBefore(panel,after.nextSibling);else main.insertBefore(panel,main.firstChild);
   var i=stateInfo();
   setVal('#clSourcePath',i.path);
+  setVal('#clSourceRepo',i.repo);
+  setVal('#clSourceBranch',i.branch);
+  ['#clSourceRepo','#clSourceBranch','#clSourcePath'].forEach(function(sel){q(sel).addEventListener('input',function(){
+    readSequence++;selected=null;setVal('#clSourcePreview','');text('#clSourceMeta','Identity changed. Read the file again.');renderCompare();
+  });});
   q('#clReadGithub').onclick=readGitHub;
   q('#clReadSupabase').onclick=readSupabase;
   q('#clReadCodeLabs').onclick=readCodeLabs;
@@ -88,12 +107,15 @@ function ensureUi(){
 async function readGitHub(){
   try{
     var i=stateInfo();
-    if(!i.path)throw new Error('No path set. Load File Lab first or type a path.');
+    if(!splitRepo(i.repo)||!i.branch||!safePath(i.path))throw new Error('Enter the GitHub repository, source ref and exact relative file path.');
+    var attempt=++readSequence;selected=null;
     setStatus('Reading GitHub','warn');
     var url=rawUrl(i.repo,i.branch,i.path)+'?v='+Date.now();
-    var r=await fetch(url,{cache:'no-store'});
+    var r=await fetch(url,{cache:'no-store',credentials:'omit',redirect:'error'});
     if(!r.ok)throw new Error('GitHub read failed '+r.status+' for '+i.path);
     var code=await r.text();
+    if(attempt!==readSequence)return;
+    if(code.length>1000000||code.indexOf('\u0000')!==-1)throw new Error('The file is binary or exceeds the editor limit.');
     choose('github','GitHub Read',code,{path:i.path,repo:i.repo,branch:i.branch,raw:url.replace(/\?v=.*/, '')});
   }catch(err){console.error(err);setStatus('GitHub read failed','bad');toast(err.message||String(err));}
 }
@@ -110,55 +132,57 @@ function ensureHistoryHelper(){return new Promise(function(resolve){
 async function readSupabase(){
   try{
     var i=stateInfo();
-    if(!i.path)throw new Error('No path set. Load File Lab first or type a filename.');
-    setStatus('Reading Supabase','warn');
-    var ok=await ensureHistoryHelper();
-    if(!ok)throw new Error('Code Labs Supabase helper unavailable.');
+    var attempt=++readSequence;selected=null;
+    var saved=i.file.supabaseSource||{};
+    var id=saved.rowId, projectId=saved.projectId;
+    if(!id||!projectId)throw new Error('Open Saved Files and deliberately choose a saved record before refreshing it here.');
+    setStatus('Reading the selected Supabase record','warn');
+    if(!await ensureHistoryHelper())throw new Error('Code Labs Supabase helper unavailable.');
     var cu=await window.CodeLabsRepairHistory.currentUser();
-    if(!cu||!cu.user||!cu.sb)throw new Error('Connect Code Labs Supabase first, then retry Supabase Read.');
-    var fields='id,project_id,filename,current_code,current_hash,metadata,updated_at,created_at';
-    var r=await cu.sb.from('code_labs_files').select(fields).eq('filename',i.path).order('updated_at',{ascending:false}).limit(1);
-    if(r.error)throw r.error;
-    if(!r.data||!r.data.length){
-      r=await cu.sb.from('code_labs_files').select(fields).eq('filename',basename(i.path)).order('updated_at',{ascending:false}).limit(1);
-      if(r.error)throw r.error;
-    }
-    if(!r.data||!r.data.length){
-      r=await cu.sb.from('code_labs_files').select(fields).ilike('filename','%'+basename(i.path)+'%').order('updated_at',{ascending:false}).limit(1);
-      if(r.error)throw r.error;
-    }
-    if(!r.data||!r.data.length)throw new Error('No Supabase Code Labs file row found for '+i.path);
-    var row=r.data[0];
-    choose('supabase','Supabase Read',row.current_code||'',{path:row.filename||i.path,repo:i.repo,branch:i.branch,row_id:row.id,project_id:row.project_id,updated_at:row.updated_at,hash:row.current_hash});
+    if(!cu||!cu.user||!cu.sb)throw new Error('Connect the Code Labs Supabase account first.');
+    var fields='id,project_id,filename,current_code,current_hash,metadata,updated_at';
+    var result=await cu.sb.from('code_labs_files').select(fields).eq('owner_id',cu.user.id).eq('id',id).eq('project_id',projectId).maybeSingle();
+    if(attempt!==readSequence)return;
+    if(result.error)throw result.error;
+    var row=result.data;
+    if(!row||!row.current_code||!row.filename)throw new Error('The selected saved record is unavailable.');
+    choose('supabase','Saved Supabase file',row.current_code,{path:row.filename,repo:i.project.repo||'',branch:'',row_id:row.id,project_id:row.project_id,updated_at:row.updated_at,hash:row.current_hash});
   }catch(err){console.error(err);setStatus('Supabase read failed','bad');toast(err.message||String(err));}
 }
 function readCodeLabs(){
   try{
     var i=stateInfo();
-    var code=String((i.file&&i.file.currentCode)||val('#loadedCode')||'');
-    if(!code.trim())code=String((i.file&&i.file.fixedCode)||val('#fixedCode')||'');
+    readSequence++;
+    var code=String(i.file.currentCode||'');
     if(!code.trim())throw new Error('No Code Labs local source found. Load File Lab or read GitHub/Supabase first.');
-    choose('code_labs','Code Labs Read',code,{path:i.path||i.file.filename||'file.html',repo:i.repo,branch:i.branch,loaded_at:(i.github&&i.github.loadedAt)||i.file.codeSearchSavedAt||null});
+    choose('code_labs','Code Labs Read',code,{path:i.file.path||i.github.path||i.file.filename||'',repo:i.project.repo||'',branch:i.github.branch||'',loaded_at:(i.github&&i.github.loadedAt)||i.file.codeSearchSavedAt||null});
   }catch(err){console.error(err);setStatus('Code Labs read failed','bad');toast(err.message||String(err));}
 }
 function loadSelected(){
   try{
-    if(!selected||!selected.code)throw new Error('Read a source first.');
+    if(!selected||!safePath(selected.path)||!sourceLooksFull(selected.code,selected.path)||selected.code.length>1000000)throw new Error('Read a complete, valid text source first.');
     var s=read();
     s.file=s.file||{};
     s.project=s.project||{};
+    var old=s.file, oldPath=old.path||(old.githubSource||{}).path||old.filename||'';
+    if(oldPath!==selected.path||old.currentCode!==selected.code||
+       (old.githubSource||{}).branch!==(selected.kind==='github'?selected.branch:(selected.kind==='code_labs'?(old.githubSource||{}).branch:undefined))||
+       (selected.repo&&s.project.repo!==selected.repo)){
+      delete old.fixedCode;delete old.fixedPath;delete old.buddyCanvas;
+    }
     s.file.currentCode=selected.code;
     s.file.filename=selected.path||s.file.filename||'file.html';
     s.file.path=selected.path||s.file.path||s.file.filename;
     s.file.sourceSwitch={version:'V126',source:selected.kind,label:selected.label,loadedAt:selected.loadedAt,characters:chars(selected.code),lines:lines(selected.code),meta:selected.meta||{}};
     if(selected.kind==='github'){
       var r=splitRepo(selected.repo);
-      s.file.githubSource={owner:r.owner,repo:r.repo,path:selected.path,branch:selected.branch||'main',raw:selected.meta&&selected.meta.raw||rawUrl(selected.repo,selected.branch,selected.path),loadedAt:selected.loadedAt,loadedBy:'buddy-canvas-source-control-v126'};
+      s.file.githubSource={owner:r.owner,repo:r.repo,path:selected.path,branch:selected.branch,raw:selected.meta&&selected.meta.raw||rawUrl(selected.repo,selected.branch,selected.path),loadedAt:selected.loadedAt,loadedBy:'buddy-canvas-source-control-v126'};
     }
     if(selected.kind==='supabase'){
+      delete s.file.githubSource;
       s.file.supabaseSource={rowId:selected.meta.row_id||'',projectId:selected.meta.project_id||'',updatedAt:selected.meta.updated_at||'',loadedAt:selected.loadedAt,loadedBy:'buddy-canvas-source-control-v126'};
     }
-    s.project.repo=selected.repo||s.project.repo||'trevieisking/stream-bandit';
+    s.project.repo=selected.repo||s.project.repo||'';
     s.project.siteName=s.project.siteName||'stream-bandit';
     s.project.siteUrl=selected.path||s.project.siteUrl||'';
     s.log=s.log||[];
@@ -169,14 +193,14 @@ function loadSelected(){
     text('#statFile',s.file.filename);
     text('#statPath',s.file.path);
     text('#statRepo',s.project.repo);
-    text('#statBranch',(s.file.githubSource&&s.file.githubSource.branch)||selected.branch||'main');
+    text('#statBranch',(s.file.githubSource&&s.file.githubSource.branch)||selected.branch||'Not verified');
     text('#statLines',String(lines(selected.code)));
     text('#statChars',String(chars(selected.code)));
     try{if(window.CodeLabsCurrentFileBridge&&window.CodeLabsCurrentFileBridge.hydrate)window.CodeLabsCurrentFileBridge.hydrate();}catch(e){}
     try{document.dispatchEvent(new CustomEvent('code-labs-source-control-loaded',{detail:{source:selected.kind,path:selected.path,characters:chars(selected.code),lines:lines(selected.code)}}));}catch(e){}
     setStatus('Loaded into canvas','good');
     renderCompare();
-    toast('Loaded into Buddy Canvas source. Right fixed canvas was not overwritten.');
+    toast('Loaded into Buddy Canvas source. Drafts are kept only when they match this source.');
   }catch(err){console.error(err);setStatus('Load failed','bad');toast(err.message||String(err));}
 }
 function applyPending(payload){

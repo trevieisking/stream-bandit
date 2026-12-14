@@ -38,12 +38,21 @@ function align(){
   var back=q('a[href="repo-desk.html"]',root);if(back){back.href='code-god.html';back.textContent='Back to Code God'}
   var pill=q('.pill',root);if(pill)pill.textContent='Step 17 of 19 · GitHub Writer';
   var heading=q('h1',root);if(heading)heading.textContent='Review the protected one-file Writer context.';
-  var intro=q('h1 + p',root);if(intro)intro.textContent='Code God must pass before the protected Writer validates the queued request, commits exactly one complete file to an existing non-main branch, and opens or reuses a draft pull request. This browser page does not execute GitHub writes.';
+  var intro=q('h1 + p',root);if(intro)intro.textContent='Before any write, verify the original plan and the exact reviewed file in Master Plan Checklist. Code God PASS by itself is not enough. This page can show the Writer context, but it cannot execute a GitHub write.';
+  var actions=q('.actions',root);
+  if(actions&&!q('#gwOpenMasterChecklist',actions)){
+    var checklist=document.createElement('a');
+    checklist.id='gwOpenMasterChecklist';
+    checklist.className='btn primary';
+    checklist.href='checklist-builder.html';
+    checklist.textContent='Check the Master Plan before writing';
+    actions.appendChild(checklist);
+  }
   disable('#gwCopyTop','Protected Writer only');
   disable('#gwBuild','Protected Writer only');
   disable('#gwCopy','Protected Writer only');
   disable('#gwSelect','Reviewed context only');
-  var out=q('#gwOut');if(out){out.value='PROTECTED CODE LABS WRITER CONTEXT\n\nThis browser page does not create branches, commits, pull requests, merges, deletions or deployments.\n\nRequired route: Repo Desk handoff -> CG Repair Lab -> Code God PASS -> queued one-file request -> protected Code Labs Writer -> draft PR -> GitHub Tracker.'}
+  var out=q('#gwOut');if(out){out.value='PROTECTED CODE LABS WRITER CONTEXT\n\nThis browser page does not create branches, commits, pull requests, merges, deletions or deployments.\n\nBefore writing: Repo Desk handoff -> CG Repair Lab -> Code God review -> exact GitHub Tracker context and Master Plan Checklist evidence -> authorized one-file Writer request.\nNo matching evidence means stop. Writer and release are separate decisions.'}
   var main=q('.main')||document.body;if(main)main.setAttribute('data-code-labs-writer-route',VERSION);
   window.CodeLabsGithubWriterRouteV216={version:VERSION,step:17,execution:'protected-writer-only'};
   return true;

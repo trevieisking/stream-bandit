@@ -16,7 +16,7 @@
   function clarifyModeCards(){
     if(document.body.getAttribute('data-page')!=='connector-status')return;
     setModeCard('GitHub mode','Protected Writer route','warn','Repository changes use an existing non-main branch, a Code God PASS, and the protected one-file Writer. GitHub remains the audit, review, preview, and merge surface.');
-    setModeCard('Supabase mode','Separate approval','good','Use the separately approved Supabase route only for database, authentication, configuration, or edge-function work. It does not replace the protected repository route.');
+    setModeCard('Supabase mode','Separate approval','warn','Use the separately approved Supabase route only for database, authentication, configuration, or edge-function work. It does not replace the protected repository route.');
     setModeCard('ChatGPT app','Workspace bridge','warn','ChatGPT prepares and verifies work through the Tool-Only workspace. Only the protected Writer executes an approved one-file repository change.');
   }
   function addConnectorSetupPanel(){

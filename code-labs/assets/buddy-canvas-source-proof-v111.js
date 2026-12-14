@@ -45,25 +45,10 @@
   }
 
   function info(){
-    var s=read();
-    var f=s.file||{};
-    var g=f.githubSource||{};
-    var p=s.project||{};
-    var parts=String(p.repo||'').split('/');
-    var path=g.path||f.path||f.filename||'Not set';
-
-    return{
-      file:f.filename||path,
-      path:path,
-      repo:(g.owner&&g.repo)
-        ?g.owner+'/'+g.repo
-        :((parts[0]&&parts[1])
-          ?parts[0]+'/'+parts[1]
-          :'trevieisking/stream-bandit'),
-      branch:g.branch||'main',
-      loadedAt:g.loadedAt||f.codeSearchSavedAt||'',
-      savedFilename:f.filename||''
-    };
+    var s=read(),f=s.file||{},g=f.githubSource||{};
+    var a=window.CodeLabsBuddyCanvas&&window.CodeLabsBuddyCanvas.read?window.CodeLabsBuddyCanvas.read():{};
+    return {file:a.file||f.filename||'Not set',path:a.path||'Not set',repo:a.repo||'',
+      branch:a.source_branch||'',loadedAt:g.loadedAt||f.codeSearchSavedAt||'',savedFilename:f.filename||''};
   }
 
   function fullSourceOk(code,path){
@@ -188,7 +173,7 @@
 
     if(!window.CodeLabsBuddyCanvasSourceControl){
       loadHelper(
-        'assets/buddy-canvas-source-control-v112.js?v=cl-v127-source-control-hydrate',
+        'assets/buddy-canvas-source-control-v112.js?v=cl-v127-source-control-binding-1',
         'data-cl-source-control-v127'
       );
     }
@@ -271,43 +256,14 @@
     if(proof){
       proof.className=ok?'notice good':'notice warn';
 
-      proof.innerHTML=ok
-        ?'<b>Full source loaded:</b> '+i.path+
-          ' · '+chars(orig)+' chars · '+lines(orig)+' lines.'
-        :'<b>Source proof waiting:</b> load a complete file in File Lab or use Buddy Canvas Source Control.';
+      proof.textContent=ok
+        ?'Full source loaded: '+i.path+' · '+chars(orig)+' chars · '+lines(orig)+' lines.'
+        :'Source proof waiting: load a complete file in File Lab or use Buddy Canvas Source Control.';
     }
 
-    var existingRead=null;
-
-    try{
-      existingRead=window.CodeLabsBuddyCanvas&&window.CodeLabsBuddyCanvas.read;
-    }catch(e){}
-
-    window.CodeLabsBuddyCanvas={
-      read:function(){
-        var base={};
-
-        try{
-          base=existingRead?existingRead():{};
-        }catch(e){}
-
-        return Object.assign({},base,report());
-      },
-
-      source:function(){
-        return (q('#loadedCode')&&q('#loadedCode').value)||source();
-      },
-
-      fixed:function(){
-        return fixed();
-      },
-
-      state:function(){
-        return read();
-      },
-
-      proof:report
-    };
+    if(window.CodeLabsBuddyCanvas&&!window.CodeLabsBuddyCanvas.proof){
+      window.CodeLabsBuddyCanvas.proof=report;
+    }
   }
 
   function boot(){

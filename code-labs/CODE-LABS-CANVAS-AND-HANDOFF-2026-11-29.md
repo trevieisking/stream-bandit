@@ -1,0 +1,16 @@
+# Code Labs: source, draft handoff and local frame breaker
+Reviewed base: `cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d`. This is a draft frontend repair, not Writer approval or a production release.
+
+## What changed
+- **File continuity.** Previously a Canvas draft could survive an active-source switch and autosave under the newly selected file. Canvas now binds its editor and draft to repository, source ref, path and exact source. Automatic and explicit saves abort when the source changes. The old unsaved edit remains downloadable, rather than silently attaching to the new file. Stored drafts are restored only after their source SHA-256 matches.
+- **Next step.** Save draft and continue saves locally before opening the canonical next stage, Workflow Hub. The Hub no longer substitutes a previous Repo Desk target for the selected file. The same draft reaches Patch Desk and Preview + Test. Patch Desk refuses to save under a changed source. Preview renders in an isolated iframe with scripts permitted but without same-origin privileges. The handoff packet is a local review aid, never Writer authority.
+- **Connector roles.** GitHub read takes an explicit repository, ref and path, with a review-before-load step. Saved Files rechecks the authenticated owner and the exact project/file row before handing its stored bytes to Canvas. Canvas no longer performs background assistant-source database writes or falls back to a similarly named saved row. Browser-local work remains available independently of connector login; the status page explains the distinction instead of implying a live approval.
+- **Editing and media.** Find and replace one exact match, undo, restore source, and copy/download the candidate. Frame Breaker uses a selected local video and supports timed seek, approximate stepping at a selected rate, single PNG and six evenly spaced samples. No upload, external service or stored video; limits and cleanup are built in.
+- **Page check.** The GitHub Tracker guide previously failed to parse. Home/Setup navigation now connects in both directions, and the active link declares its current-page status. Route owners, numbered workflow, support pages, protected Writer, database schema, workflows, deployments and live data are unchanged.
+
+## Local evidence
+- All 42 HTML pages opened at desktop (1440px) and phone (390px) sizes: 84 loads, with external traffic blocked. No missing local assets, uncaught page exceptions or horizontal page overflow in the candidate smoke. This is a load and layout check, not a claim that every live privileged operation was exercised.
+- `node --test code-labs/tests/*.test.mjs`: 35 passing local contracts.
+- Chromium browser regressions cover Canvas edit/undo and same-file handoff through Hub, Patch Desk and isolated Preview, cross-file autosave rejection, and Frame Breaker with real WebM decoding and PNG downloads. Saved Files handoff was verified with an authenticated Supabase fixture, not a live mutation.
+- Both Forge read endpoints responded after reconnect; GitHub read exact repository source and Supabase listed available projects. This does not prove protected Writer or a real write path. No protected or production write was attempted.
+- Physical Android/Safari playback and authenticated production workflow paths were not exercised. No live service or permissions were changed.
