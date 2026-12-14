@@ -1,6 +1,12 @@
 # Stream Bandit Master Must-Follow Plan V7.13.101
 
+## 13 December owner recap: keep the streaming product intact
+
+Stream Bandit remains the streaming service with the Web Builder built in. Tidy navigation and separation without rebuilding what works. Social moves only after Chatternet proves a safe switch; preserve existing links, data and the working fallback in the meantime. The [deferred Web Builder check](https://github.com/trevieisking/stream-bandit/blob/docs/stream-bandit-creator-sites-roadmap/WEB-BUILDER-MANIFEST-V7-12-252.md#deferred-owner-boundary-and-publishing-recheck) covers the historical report about another account seeing a private page, plus the unresolved signed-in publishing test. This is a test backlog item, not evidence of a current live incident. Do not start that fix while Chatternet launch has priority.
+
 ## Buddy and Sativa coordinated checks
+
+**Current cadence (13 December, 18:28 UK):** every 10 minutes for the existing shared rotation; this supersedes the original 20-minute instruction below. Check the [shared handoff](https://github.com/trevieisking/stream-bandit/blob/docs/stream-bandit-creator-sites-roadmap/docs/CHATTERFRIENDS-AUDIT-ROTATION-AND-LANDING.md#buddy-and-sativa-coordinated-checks) for current priorities, avoid duplicate work, and keep one editor and one independent reviewer on a pinned change. No deadline to ship. For routine work, send a direct click-test link only once a verified change is online (13 December, 23:39 UK); log other outcomes quietly. This note does not change anyone’s schedule or release gates.
 
 **Code Labs source of truth:** [Code Labs Master Plan](code-labs/CODE-LABS-V1-PLAN.md#buddy-and-sativa-coordinated-checks). The optional Code Labz plan is not the release plan. The Code Labs review link is source-only unless an approved private preview is separately identified.
 
