@@ -1150,3 +1150,5 @@ Current guarded phone and restore draft heads are unchanged. The physical-device
 - **19:07 UK rotation:** skipped duplicate while the approved Chatternet drill was in progress. All five files restored and verified in a non-serving IONOS folder; removed it. Stream Bandit and other projects untouched; no live traffic change or launch-meter change.
 
 - **19:27 UK rotation:** Checked all four plans. Chatternet's [homepage-only rule](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/b74795b4400a74f160837aeb84d668cd965dd169/docs/CHATTERNET-WORKSPACE-CHECKPOINT.md) is draft-only and remains held for an authorised hosted check. Other lanes stayed read-only. No working route changed; Chatternet launch 5/8.
+
+- **19:37 UK rotation:** Checked all four project plans. Chatternet’s [homepage-only test passed and was rolled back](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/ab99c9ba00529604ada035af4932c75d6e57acc1/docs/CHATTERNET-WORKSPACE-CHECKPOINT.md); member routes stayed closed and Stream Bandit’s Social routes still answered. Launch remains 5/8. Other lanes stayed read-only; no new release.
