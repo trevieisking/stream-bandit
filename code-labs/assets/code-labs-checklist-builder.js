@@ -146,7 +146,9 @@ function report(){
   var s=state(),list=s.canonical_checklist&&s.canonical_checklist.items||[],result=overall(list),totals=counts(list),picked=selected();
   var lines=[
     'CODE LABS MASTER CHECKLIST',
-    'Browser summary: '+result,
+    'Current Master Plan: Not verified in this browser.',
+    'Imported checklist summary: '+result,
+    'Imported plan ID and revision: '+((s.canonical_checklist&&s.canonical_checklist.plan_id)||'Not loaded')+' / '+((s.canonical_checklist&&s.canonical_checklist.plan_revision)||'Not loaded'),
     'Authority: Local verification view only. This result cannot authorise Writer, merge, deployment or production use.',
     'Checklist ID: '+((s.canonical_checklist&&s.canonical_checklist.checklist_id)||'Not loaded'),
     'Checklist version: '+((s.canonical_checklist&&s.canonical_checklist.checklist_version)||'Not loaded'),
@@ -199,7 +201,7 @@ function renderCanonical(){
   var totals=counts(list),result=overall(list);
   var rows=list.map(function(item){return'<tr><td>'+esc(item.id)+'</td><td><b>'+esc(item.state)+'</b></td><td>'+esc(item.requirement)+'</td><td>'+esc(item.evidence)+'</td></tr>'}).join('');
   box.innerHTML=''
-    +'<div class="notice"><p><b>Browser summary: '+esc(result)+'</b> - PASS '+totals.PASS+', HOLD '+totals.HOLD+', BLOCK '+totals.BLOCK+', NOT RUN '+totals.NOT_RUN+', USER CHECK '+totals.USER_CHECK+'. This is not a promotion decision.</p></div>'
+    +'<div class="notice"><p><b>Imported checklist summary: '+esc(result)+'</b> - PASS '+totals.PASS+', HOLD '+totals.HOLD+', BLOCK '+totals.BLOCK+', NOT RUN '+totals.NOT_RUN+', USER CHECK '+totals.USER_CHECK+'. This is an imported record, not a promotion decision.</p></div>'
     +'<div style="overflow:auto"><table><thead><tr><th>#</th><th>State</th><th>Requirement</th><th>Evidence</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
 }
 function loadCanonical(){
@@ -208,7 +210,7 @@ function loadCanonical(){
     syncBinding(loadedChecklist);
     renderCanonical();
     save();
-    setStatus('Exact checklist loaded into local verification view','good');
+    setStatus('Checklist imported into this browser','good');
   }catch(error){
     loadedChecklist=null;
     renderCanonical();
@@ -248,7 +250,7 @@ function add(){
   var exact=document.createElement('section');
   exact.className='panel';
   exact.innerHTML=''
-    +'<h2>Exact Master Plan binding</h2>'
+    +'<h2>Master Plan reference</h2><p role="status" id="clCurrentPlanStatus">Current Master Plan: Not verified in this browser. Imported results are history. To check the latest version, load a fresh checklist for the original plan and reviewed pull request.</p>'
     +'<div class="grid2"><label>Plan ID<input id="clPlanId" placeholder="Owner-scoped plan record ID"></label><label>Plan revision<input id="clPlanRevision" placeholder="Exact revision"></label></div>'
     +'<label>Canonical plan hash<input id="clPlanHash" placeholder="Full SHA-256 hash"></label>'
     +'<div class="grid2"><label>Repository<input id="clChecklistRepository" placeholder="owner/repository"></label><label>Pull request<input id="clChecklistPr" placeholder="Exact PR number"></label></div>'
