@@ -1281,7 +1281,7 @@ Current guarded phone and restore draft heads are unchanged. The physical-device
 
 **15 Dec, 01:43 UK run · Buddy · Groups search live in Chatternet’s owner preview.** [Exact hosted source `8e29a75`](https://github.com/trevieisking/Chatterfriends-Chatternet/commit/8e29a75d2f7148586eefccf68f73aca55f720d60); tested fictional data at three widths and verified hosted bytes/locked signup. One guarded asset only, previous exact Feed filter asset retained for rollback. Trev notified once. Next preview check 02:03 UK.
 
-**15 Dec, 05:27 UK · Buddy · Routine portfolio check.** Nine plans and six draft heads reviewed. Chatternet #184 `b32f4953e9be04b2de3358012888df960bf14773` records the separate source review of Inbox and Sent; owner preview unchanged. Atlas v151 has no private preview, photo #226 open. Stream Bandit/Web Builder and Code Labs heads unchanged. No new live issue, release or storage action. Next: portfolio 05:37 UK; preview 05:43 UK.
+**15 Dec, 05:37 UK · Buddy · Routine portfolio check.** Nine plans and six exact draft heads unchanged, including Chatternet #184 `b32f4953e9be04b2de3358012888df960bf14773`. Atlas v151 still has no private preview and photo #226 remains open. No new live issue, release, Writer or storage action. Next: portfolio 05:47 UK; preview 05:43 UK.
 
 **15 Dec, 02:03 UK run · Buddy · Group post search live in Chatternet’s owner preview.** [Exact hosted source `026a906`](https://github.com/trevieisking/Chatterfriends-Chatternet/commit/026a9065eea9fee0a0ca1fe2cfe15b365cc81e55). Fictional phone and desktop checks passed; exact hosted bytes and locked signup verified. One guarded asset changed, exact previous asset retained. No Auth/data/permissions or other product changes. Next private preview check 02:23 UK.
 
