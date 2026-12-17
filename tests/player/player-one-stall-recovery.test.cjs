@@ -17,7 +17,7 @@ function harness(name){
   const run=inline.replace(/\}\)\(\);\s*$/,'globalThis.controls={install(v,h){video=v;hls=h;bindVideoRecovery();if(h)attachHlsRecovery()},tick:guardedStallRecovery,state:()=>({...recovery})};})();');
   vm.runInContext(run,ctx);
   const listeners={};
-  const v={paused:true,ended:false,seeking:false,readyState:1,currentTime:60,
+  const v={paused:true,ended:false,seeking:false,readyState:1,currentTime:60,duration:2000,
     buffered:{length:0},
     addEventListener(e,f){(listeners[e]??=[]).push(f)},
     emit(e){for(const fn of listeners[e]??[])fn()},
@@ -61,4 +61,14 @@ test('fatal recovery scheduled by an old source cannot act on a new player',()=>
   for(const fn of x.scheduled)fn();
   assert.deepEqual(replacement.starts,[]);
   assert.deepEqual(x.h.starts,[]);
+});
+
+test('a long pending seek retries the selected point once, without forcing Play or rewinding',()=>{
+  const x=harness(candidate);x.v.play();x.v.currentTime=1197;x.v.seeking=true;x.v.emit('seeking');
+  x.advance(7999);assert.deepEqual(x.h.starts,[]);
+  x.advance(1);assert.deepEqual(x.h.starts,[1197]);assert.equal(x.v.currentTime,1197);
+  x.v.emit('seeking');x.advance(22000);assert.deepEqual(x.h.starts,[1197]);
+  x.v.seeking=false;x.v.emit('seeked');x.v.currentTime=159;x.v.seeking=true;x.v.emit('seeking');
+  x.v.paused=true;x.v.emit('pause');x.advance(12000);
+  assert.deepEqual(x.h.starts,[1197]);assert.equal(x.v.paused,true);
 });
