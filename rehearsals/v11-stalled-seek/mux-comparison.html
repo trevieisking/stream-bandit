@@ -1,0 +1,39 @@
+<!doctype html><meta charset="utf-8"><title>V11 vs stock Mux Player: loopback comparison</title>
+<script src="package/dist/hls.min.js"></script><script src="package/dist/mux-player.js"></script>
+<script type="module">
+const params=new URLSearchParams(location.search);
+const mux=params.get('player')==='mux';
+const player = document.createElement(mux?'mux-player':'video');
+player.muted=true;
+player.controls=true;
+const src=new URL(params.get('quality')==='low'?'lo/index.m3u8':'master.m3u8',location.href).href;
+document.body.append(player);
+if (mux) {
+  player.setAttribute('disable-tracking','');
+  player.setAttribute('disable-cookies','');
+  player.setAttribute('prefer-playback','mse');
+  player.setAttribute('stream-type','on-demand');
+  player.src=src;
+} else {
+  const hls=new Hls({startLevel:params.get('quality')==='low'?0:1,maxBufferLength:4,maxMaxBufferLength:6});
+  hls.attachMedia(player);
+  hls.loadSource(src);
+}
+const until=async(fn,limit)=>{
+  const at=performance.now();
+  while(!fn()){
+    if(performance.now()-at>limit)throw Error('Timed out waiting for playback');
+    await new Promise(r=>setTimeout(r,20));
+  }
+};
+window.test=async(target)=>{
+  await player.play();
+  await until(()=>player.currentTime>=.2,5000);
+  const start=performance.now();
+  player.currentTime=target;
+  await until(()=>player.currentTime>=target+.12 && player.currentTime<target+1.5 && !player.seeking,9000);
+  const resumed=Math.round(performance.now()-start);
+  player.pause();
+  return resumed;
+};
+</script>
