@@ -1,5 +1,9 @@
 # Stream Bandit Master Must-Follow Plan V7.13.101
 
+## V11 · Persistent Mux test slot passed (22:20 UK check)
+
+[Exact SQL and Node rehearsal](https://github.com/trevieisking/stream-bandit/blob/47f1b55ff092cd62e28b90f219dbf5627d144875/rehearsals/v11-mux-test-upload/SLOT-REHEARSAL.md). Six isolated groups passed with disposable PostgreSQL and provider double. Conditional owner-scoped reserve accepted once, stale fence was denied, and an uncertain receipt persisted across reopening the database instead of calling Mux again. Signed URLs are not stored; the ordinary browser role has no ledger access. Local only, no hosted concurrency, no real provider action or production schema. Next safe stage: simulated generated clip from upload to validated ready asset and signed playback policy, proving exact receipt linkage and no foreign asset. Real upload/signing, complete integrated preview and live rollback remain gated.
+
 ## V11 · Test-only Mux upload gate staged (22:10 UK check)
 
 [Exact draft](https://github.com/trevieisking/stream-bandit/blob/2dd27465e6191953c670ba02e76abde0b61ebff0/rehearsals/v11-mux-test-upload/UPLOAD-REHEARSAL.md): four simulated-provider tests passed. Default off; designated active owner and exact HTTPS origin; fixed one-shot test slot; signed playback only; no duplicate allocation after an uncertain result. Provider returned URL must match the pinned storage bucket, expiry, signed/test flags and slot. It is not persisted. Do not use the production legacy uploader. Real scope-bound provider credentials, no-extra-cost readiness, official response readback and generated test clip verification remain open. No provider call or live changes. Next safe independent stage: prove the upload slot claim and fencing in a disposable database, then wire the client/provider boundary without credentials or user media.
