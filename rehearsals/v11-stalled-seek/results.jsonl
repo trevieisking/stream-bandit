@@ -1,0 +1,18 @@
+{"width":1366,"label":"baseline slow","ms":2540,"fallbacks":0,"auto":true,"paused":false,"lowBuffer":false}
+{"width":1366,"label":"candidate slow","ms":840,"fallbacks":1,"auto":true,"paused":false,"lowBuffer":true}
+{"width":1366,"label":"normal seek","ms":140,"fallbacks":0,"auto":true,"paused":false,"lowBuffer":false}
+{"width":1366,"label":"second seek cancels first","ms":280,"fallbacks":0,"auto":true,"paused":false,"lowBuffer":false}
+{"width":1366,"label":"paused seek stays paused","ms":2420,"fallbacks":0,"auto":true,"paused":true,"lowBuffer":false}
+{"width":1366,"label":"both slow: bounded fallback","ms":4940,"fallbacks":1,"auto":true,"paused":false,"lowBuffer":true}
+{"width":390,"label":"baseline slow","ms":2540,"fallbacks":0,"auto":true,"paused":false,"lowBuffer":false}
+{"width":390,"label":"candidate slow","ms":840,"fallbacks":1,"auto":true,"paused":false,"lowBuffer":true}
+{"width":390,"label":"normal seek","ms":163,"fallbacks":0,"auto":true,"paused":false,"lowBuffer":false}
+{"width":390,"label":"second seek cancels first","ms":300,"fallbacks":0,"auto":true,"paused":false,"lowBuffer":false}
+{"width":390,"label":"paused seek stays paused","ms":2420,"fallbacks":0,"auto":true,"paused":true,"lowBuffer":false}
+{"width":390,"label":"both slow: bounded fallback","ms":4980,"fallbacks":1,"auto":true,"paused":false,"lowBuffer":true}
+{"width":320,"label":"baseline slow","ms":2540,"fallbacks":0,"auto":true,"paused":false,"lowBuffer":false}
+{"width":320,"label":"candidate slow","ms":840,"fallbacks":1,"auto":true,"paused":false,"lowBuffer":true}
+{"width":320,"label":"normal seek","ms":141,"fallbacks":0,"auto":true,"paused":false,"lowBuffer":false}
+{"width":320,"label":"second seek cancels first","ms":280,"fallbacks":0,"auto":true,"paused":false,"lowBuffer":false}
+{"width":320,"label":"paused seek stays paused","ms":2420,"fallbacks":0,"auto":true,"paused":true,"lowBuffer":false}
+{"width":320,"label":"both slow: bounded fallback","ms":4958,"fallbacks":1,"auto":true,"paused":false,"lowBuffer":true}
