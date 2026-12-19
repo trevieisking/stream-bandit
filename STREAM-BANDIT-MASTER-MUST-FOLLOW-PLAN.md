@@ -1,5 +1,9 @@
 # Stream Bandit Master Must-Follow Plan V7.13.101
 
+## V11 · Paste an existing Mux link to finish the same entry
+
+[Owner's workflow and exact offline legacy replay](https://github.com/trevieisking/stream-bandit/blob/9569237f85582b8a6982d24a275176cff6e7c17d/docs/STREAM-BANDIT-V11-MEDIA-LIBRARY-MUX-CARRYOVER.md#owners-workflow-and-exact-legacy-form-replay). In the legacy fixture, Create Video inserted another row for the same pasted link, while Edit updated the existing row; the two URL fields per record are not two inserts. Carry a selected upload straight into one full editor in V11, retain hidden/draft match lookup, and never create a second published record implicitly. Keep details and destination choices together, preserving existing references. Current Deep Water records have different playback IDs, so the individual historical sequence is still unverified. No live changes.
+
 ## V11 · Confirmed Deep Water duplicate
 
 [Read-only evidence and duplicate-publish gate](https://github.com/trevieisking/stream-bandit/blob/0aca339557b425bc67be21913b95f7ec9655eec9/docs/STREAM-BANDIT-V11-MEDIA-LIBRARY-MUX-CARRYOVER.md#live-duplicate-example-deep-water-read-only-check-19-december-2026). Two published Deep Water (2026) records have different Mux playback IDs and existing playlist/collection references. Do not collapse by title alone, auto-attach an ambiguous source or delete provider media. Keep exact-source retries idempotent and require review when same title/year has a different playback ID. No live records were changed.
