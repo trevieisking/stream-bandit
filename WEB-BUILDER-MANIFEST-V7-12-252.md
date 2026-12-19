@@ -1,5 +1,10 @@
 # Web Builder Manifest V7.13.058
 
+## V11.0.001 · Build 002 · Watch plus Builder contact rehearsal
+
+[Exact numbered checkpoint](https://github.com/trevieisking/stream-bandit/tree/2fbf3f9e213b8387b6ba8bfe4ff0d2783adc0cc0/rehearsals/stream-bandit-v11.0.001-build-002/). Build 002 keeps Build 001 as a rollback and adds fictional owned site selection, draft save/preview separate from the public sample, and site-scoped host contact, inbox and reply. Browser fixtures passed at 320, 390 and 1366 CSS px including a second host and visitor denied from the other site's draft/inbox; Watch checks still pass. The fictional selector is not real authentication. Actual Builder adapters, remaining authoring tools, live account/theme/data isolation and the exact protected preview still need to be carried across and verified. V7 stays live until Trev accepts V11 and the tested cutover is approved. No deployment, real account, storage, database write or message sent.
+
+
 ## 19 December · Keep host contact through the Social cut
 
 The [Stream Bandit layout handoff](docs/STREAM-BANDIT-WATCH-STUDIO-LAYOUT-HANDOFF-20261219.md#1808-uk-clarification--keep-web-builder-host-contact) records the current shared sequence. The verified Stream Bandit Social retirement comes first; after that, Builder/Watch layout and Chatternet can advance as their own gates pass. Keep **site-specific contact with the host/operator**, existing form submissions/inbox and approved reply tools, plus assets, authoring, saved sites, access checks and Website-only / Website + Video routes. Do not keep the general social inbox merely to carry host messages. If the footer currently handles both, prove the correct host with two fictional site owners before disconnecting the social lane. Keep user colours and the Builder's own rail/projector and draft ownership. No messages, real forms, runtime or permissions were changed here.
