@@ -1,0 +1,35 @@
+{
+  "v7": "cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d",
+  "v11": "67245a548091fad71daf9933a0a52f822bdaf005",
+  "legacy": {
+    "index.html": "51281d8794e8d1745ccd7ef35fcbd5c31ab6c921",
+    "library-global-helpers-v7-4-8-test.html": "c174af0dca204a99203bce4f029bad0bfb060c25",
+    "manic-studio.html": "2278b2afb06e494e0320ab9eec092dc9cd4da5a5",
+    "web-builder-account-control-hub-v7-12-263-test.html": "d87a3bd3bee1b78b3be81ccb0853a7395aec29ad",
+    "continue-watching-global-helpers-v7-3-9-test.html": "0ca4c6441e64afb4f464451c0f0f3faf95ee4d91",
+    "manic-records.html": "711aa6dd4b4bc5c008eb4c4240bbfd2aa3f45c98",
+    "player-2-clean-machine-v7-12-58-test.html": "83dae003e06fa5ab8251a0160fff9bbe14789c44"
+  },
+  "candidate": {
+    "watch": {
+      "path": "stream-bandit-watch-v11.0.001-build-018-test.html",
+      "blob": "d3e0f478305f511db01ba99cd7d1cd5da9443fb3"
+    },
+    "library": {
+      "path": "stream-bandit-library-v11.0.001-build-018-test.html",
+      "blob": "abc6c2740b30f886bf22c82b7bbcabbc31646964"
+    },
+    "queue": {
+      "path": "stream-bandit-queue-v11.0.001-build-018-test.html",
+      "blob": "0f012138f1ebe8ad6b99a8577309a5ba5761a220"
+    },
+    "saved": {
+      "path": "stream-bandit-saved-v11.0.001-build-018-test.html",
+      "blob": "38b5270f89f0d2300b505ba62c5ddace7521d41c"
+    },
+    "studio": {
+      "path": "stream-bandit-studio-v11.0.001-build-018-test.html",
+      "blob": "59c2f95986609fe7de975bd17c7b021b8ad2de8b"
+    }
+  }
+}
