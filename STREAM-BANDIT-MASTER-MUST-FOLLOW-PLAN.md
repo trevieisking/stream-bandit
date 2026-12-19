@@ -1,5 +1,9 @@
 # Stream Bandit Master Must-Follow Plan V7.13.101
 
+## V11 page-by-page carryover
+
+[Separate Stream Bandit and Web Builder menu checklists](https://github.com/trevieisking/stream-bandit/blob/699542eb843945bb8b6628d932bdaf5e262c6fc1/rehearsals/stream-bandit-v11.0.001-build-005/MENU-CARRYOVER.md). [Build 005](https://github.com/trevieisking/stream-bandit/tree/699542eb843945bb8b6628d932bdaf5e262c6fc1/rehearsals/stream-bandit-v11.0.001-build-005/): Player 2’s own rail entry, filtered Library Play All, blue controls, queue order, navigation, native fullscreen/Picture-in-picture and final stop passed in isolated Chromium at 320, 390 and 1366px. Watch and Builder regressions passed at all three widths. Real providers, true device coverage and each Group Play hand-off are still open. Next: Playlists, then Channels, My Channel and Collections. V7 unchanged.
+
 ## V11.0.001 · Build 004 · Watch history and saved controls
 
 [Exact offline test build](https://github.com/trevieisking/stream-bandit/tree/5cf37cc264cf7b05bed9563096fcd763efb65393/rehearsals/stream-bandit-v11.0.001-build-004/). At 320, 390 and 1366 px, two fictional viewers in the same browser kept separate history and saves. Sign-out cleared a second open history tab, switching back resumed the first viewer’s playback, and the V7-shaped fixture was unchanged and not imported. Both viewers’ Like changes persisted across reload and displayed 0, 1 and 2 correctly in the fictional total. Builder still passed at all three widths. No deployment or real backend; the production sign-in, count contract and cached Back remain unverified. Next retained area: Player 2’s Play All queue and player controls, separate from Social and tested first with fictional media.
