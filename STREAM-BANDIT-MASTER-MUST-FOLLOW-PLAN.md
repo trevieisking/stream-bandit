@@ -1,5 +1,9 @@
 # Stream Bandit Master Must-Follow Plan V7.13.101
 
+## 19 December · Active Stream Bandit / Chatternet handoff
+
+Only the verified Social cut comes first; Stream Bandit layout work and Chatternet’s scoped connection then advance independently. See [exact cutover and design checks](docs/STREAM-BANDIT-WATCH-STUDIO-LAYOUT-HANDOFF-20261219.md#1805-uk-owner-decision--stream-bandit-social-retirement-first) and the [Builder host contact rule](WEB-BUILDER-MANIFEST-V7-12-252.md#19-december--keep-host-contact-through-the-social-cut). Keep every non-social feature and idea, account themes, Likes, Favourites, Watchlist and Share. Hide no access problem behind a menu change. Keep Social source/records and rollback; public signup and billing stay off. This is the governing order for the handoff, not a source-freeze override or deployment.
+
 ## Owner rule: no public Create account
 
 **Confirmed by Trev, 14 December 2026 at 23:27 UK.** Keep public self-registration off for Chatternet, Stream Bandit and any other Chatterfriends project that uses accounts. Do not expose a Create account page or button, or enable a working public signup endpoint. Until all required functionality, tests and master-plan acceptance checks are complete, any member must be individually approved by Trev and added through the existing controlled administrative process, as with Trev and Kayleigh. Existing sign-in is separate and stays intact. Even after all checks pass, enabling public registration is a separate owner decision, not an automatic consequence of staging or launch. This records policy only; it does not create accounts or authorize changes to authentication or access.
