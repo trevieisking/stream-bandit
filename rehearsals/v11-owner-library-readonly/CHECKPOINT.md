@@ -1,0 +1,7 @@
+# V11 private Library read-only canary
+
+Separate from the Build 018 fixture. Private preview only: existing owner account, public sign-up off, no branding/write/upload controls and no playback URLs. Browser sends credentials to the existing Supabase Auth project, not to this adapter; memory-only token; local sign-out. Server resolves the authenticated UUID, checks current active profile and existing owner RPC on each page, then retrieves only that owner's published titles, years and genre text using the user's bearer. Foreign or non-published rows fail closed even if the upstream returns unexpected results. No credential values, real accounts, catalogue rows or Mux assets are in this draft.
+
+Local Node assertions and Chromium at 320, 390, 1366px verify denial, field projection, no storage, no writes and local sign-out with fictional responses. Hosted actual owner sign-in is a separate check. Do not make the port public, add any second account to this preview without a separate authorised hosting route, or attach this to the public route. Preserve V7 and existing Mux/catalogue. Before public sign-up, verify a clean approved launch catalogue and protect playback at the provider, not merely by hiding it in the UI.
+
+Run with Node 22 and a publishable key: SB_URL, SB_PUBLISHABLE_KEY and PORT. Do not use service keys. Use the platform's private authenticated port. No new Supabase project, paid branch, schema write or Mux action is needed for the read-only check.
