@@ -58,7 +58,11 @@ try {
     assert.ok(nav.x>=article.x+article.width);
    }
    else assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   await p.getByRole('link',{name:'Powered by Stream Bandit',exact:true}).waitFor();
+   await p.goto(p.url()+'&plan=paid'); // unverified client plan text cannot remove branding
+   await p.getByRole('link',{name:'Powered by Stream Bandit',exact:true}).waitFor();
    await p.getByRole('link',{name:'View public sample contact'}).click();
+   await p.getByRole('link',{name:'Powered by Stream Bandit',exact:true}).waitFor();
    await p.getByRole('heading',{name:'Garden Film Club',exact:true}).waitFor();
    assert.equal(await p.getByText('Not the public description.',{exact:true}).count(),0);
    assert.equal(await p.getByText('Screening programme',{exact:true}).count(),0);
