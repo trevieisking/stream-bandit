@@ -1,5 +1,9 @@
 # Stream Bandit Master Must-Follow Plan V7.13.101
 
+## V11 · Longer owner-made Mux seek checks
+
+The owner's approved Pokémon Legends: Z-A Mega Evolution recording (32:50.58) played in the temporary Build 018-based V11 Mux test. This single cloud Chrome run reached playback at the start (about 0.56 s), progressed after jumping to the midpoint, then resumed near 32:44 (about 5.1 s from click to the seek/playing readiness signal) and reached the exact end with decoded 1280-pixel frames. This is a seek/finish pass for existing public playback on one connection, not 32 minutes uninterrupted, a network-disconnect test, a private signed-link test or the 3–4 hour release run. No media or credentials were uploaded, no profiles or catalogue rows changed, and no existing asset changed access.
+
 ## V11 · Real Mux smoke test with owner-approved Pokémon footage
 
 Owner explicitly authorised using their own Pokémon Legends: Z-A captures for testing. An existing already-public Darkrai battle recording (6m18s) played in Mux and then in a temporary, private Build 018-based V11 test page using HLS.js 1.7.5. The new test page does not share the sample movie's progress writes. Final browser run decoded actual video, advanced, skipped ahead and was paused. No upload, Mux access-policy change, personal-film playback, public website change or database write. Temporary URL and playback ID not included here.
