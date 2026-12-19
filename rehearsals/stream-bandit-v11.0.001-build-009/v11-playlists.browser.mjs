@@ -45,6 +45,7 @@ try{
    assert.equal(await p.getByLabel('Artwork',{exact:true}).inputValue(),'rose');
    assert.deepEqual(await p.locator('#playlistTitles li').allTextContents(),['Paper Moons','After the Rain']);
    await p.getByRole('link',{name:'Play All',exact:true}).click();
+   await p.locator('#queueItems button').first().waitFor();
    assert.deepEqual(await p.locator('#queueItems button').allTextContents(),['1. Paper Moons','2. After the Rain']);
    const queueURL=p.url();
    const playTab=await c.newPage();playTab.on('pageerror',e=>errors.push(e.message));await playTab.goto(queueURL);
