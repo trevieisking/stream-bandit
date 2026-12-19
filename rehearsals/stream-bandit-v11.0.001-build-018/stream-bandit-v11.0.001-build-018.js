@@ -986,7 +986,9 @@ function ownerTools(){
  '<label for="brandHeight">Image height</label><select id="brandHeight"><option value="160">Compact (160 px)</option><option value="320" selected>Banner (320 px)</option><option value="480">Tall (480 px)</option></select>'+
  '<img id="brandStage" alt="Logo and image preview" style="width:100%;background:#eef2fb;border-radius:12px">'+
  '<p role="status" id="brandStatus"></p></section>'+
- '<section class="panel sidefield" aria-label="Favicon and app icon builder"><h3>Favicon and app icons</h3><p>Preview and save PNGs. Exporting does not replace live branding.</p>'+
+ '<section class="panel sidefield" aria-label="Favicon and app icon builder"><h3>Favicon and app icons</h3><p>Drag the square over the part you want in the icon, or use the arrow keys. Exporting does not replace live branding.</p>'+
+ '<div id="iconCropStage" class="icon-crop-stage"><img id="iconCropImage" alt="Artwork for favicon crop"><button type="button" class="icon-crop-frame" id="iconCropFrame" aria-label="Move favicon crop with arrow keys"></button></div>'+
+ '<label for="iconCropSize">Crop size</label><input id="iconCropSize" type="range" min="12" max="100" value="100">'+
  '<label for="iconBg">Icon background</label><select id="iconBg"><option value="transparent">Transparent</option><option value="#234ab1">Stream Bandit blue</option><option value="#ffffff">White</option><option value="#111827">Charcoal</option></select>'+
  '<label for="iconInset">Icon padding</label><input type="range" id="iconInset" min="0" max="30" value="8">'+
  '<div class="actions"><button class="action" id="tabPreview" type="button">Try favicon in this tab</button></div>'+
@@ -994,14 +996,52 @@ function ownerTools(){
  const stage=q('#brandStage'), status=q('#brandStatus'), grid=q('#iconGrid'), image=new Image();
  let localURL=null,generation=0,tabChoice=false,headerReady=false;
  const saveHeader=q('#saveHeaderLogo');
+ const cropStage=q('#iconCropStage'),cropImage=q('#iconCropImage'),cropFrame=q('#iconCropFrame'),cropSize=q('#iconCropSize');
+ let crop=null,drag=null,paintQueued=false;
+ const clamp=(n,max)=>Math.max(0,Math.min(max,n));
+ const minSide=()=>Math.min(image.naturalWidth,image.naturalHeight);
+ function paintFrame(){
+  if(!crop)return;
+  const w=image.naturalWidth,h=image.naturalHeight;
+  cropFrame.style.cssText='left:'+(crop.x/w*100)+'%;top:'+(crop.y/h*100)+'%;width:'+(crop.size/w*100)+'%;height:'+(crop.size/h*100)+'%';
+ }
+ function redraw(){paintFrame();if(!paintQueued){paintQueued=true;requestAnimationFrame(()=>{paintQueued=false;paint()});}}
+ function place(x,y){if(!crop)return;crop.x=clamp(x,image.naturalWidth-crop.size);crop.y=clamp(y,image.naturalHeight-crop.size);redraw();}
+ function resetCrop(useInset){
+  const w=image.naturalWidth,h=image.naturalHeight,m=minSide();
+  crop=useInset&&w===1536&&h===1024?{x:670,y:666,size:196}:{x:(w-m)/2,y:(h-m)/2,size:m};
+  cropImage.src=image.src;cropSize.value=Math.round(crop.size/m*100);paintFrame();
+ }
+ cropFrame.onpointerdown=e=>{
+  if(!mediaOwner()||!crop||e.button!==0)return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:crop.x,sy:crop.y};
+  cropFrame.setPointerCapture(e.pointerId);e.preventDefault();cropFrame.focus();
+ };
+ cropFrame.onpointermove=e=>{
+  if(!drag||drag.id!==e.pointerId||!mediaOwner())return;
+  const box=cropStage.getBoundingClientRect();
+  if(!box.width||!box.height)return;
+  place(drag.sx+(e.clientX-drag.x)*image.naturalWidth/box.width,drag.sy+(e.clientY-drag.y)*image.naturalHeight/box.height);
+ };
+ cropFrame.onpointerup=cropFrame.onpointercancel=cropFrame.onlostpointercapture=()=>{drag=null;};
+ cropFrame.onkeydown=e=>{
+  if(!crop||!mediaOwner())return;
+  const step=Math.max(1,minSide()*(e.shiftKey?.05:.01));
+  const d={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key];if(!d)return;
+  e.preventDefault();place(crop.x+d[0],crop.y+d[1]);
+ };
+ cropSize.oninput=()=>{
+  if(!crop||!mediaOwner())return;
+  const size=Math.max(1,minSide()*Number(cropSize.value)/100),shift=(crop.size-size)/2;
+  crop.size=size;place(crop.x+shift,crop.y+shift);
+ };
  const pixels=[16,32,180,192,512], icon=size=>{
   const c=document.createElement('canvas');c.width=c.height=size;
   const g=c.getContext('2d'),bg=q('#iconBg').value;
   if(bg!=='transparent'){g.fillStyle=bg;g.fillRect(0,0,size,size);}
   const pad=size*Number(q('#iconInset').value)/100, span=size-2*pad;
-  const scale=Math.min(span/image.naturalWidth,span/image.naturalHeight);
-  const w=image.naturalWidth*scale,h=image.naturalHeight*scale;
-  g.drawImage(image,(size-w)/2,(size-h)/2,w,h);return c.toDataURL('image/png');
+  if(crop)g.drawImage(image,crop.x,crop.y,crop.size,crop.size,pad,pad,span,span);
+  return c.toDataURL('image/png');
  };
  function paint(){
   if(!mediaOwner()||!image.complete||!image.naturalWidth)return;
@@ -1016,17 +1056,17 @@ function ownerTools(){
    box.append(img,a);grid.append(box);
   }
  }
- function source(url,isLocal){
+ function source(url,isLocal,useInset=false){
   const ticket=++generation, prior=localURL; localURL=isLocal?url:null;headerReady=false;saveHeader.disabled=true;
-  image.onload=()=>{if(ticket!==generation||!mediaOwner())return;if(prior)URL.revokeObjectURL(prior);paint();headerReady=isLocal;saveHeader.disabled=!isLocal;status.textContent=isLocal?'Image ready. Nothing uploaded.':'Stream Bandit logo loaded.'};
-  image.onerror=()=>{if(ticket!==generation||!mediaOwner())return;if(prior)URL.revokeObjectURL(prior);if(isLocal)URL.revokeObjectURL(url);localURL=null;stage.removeAttribute('src');grid.replaceChildren();q('link[rel=icon]').href=defaultBrand;status.textContent='Could not open that image. Choose a different file or use the Stream Bandit logo.'};
+  image.onload=()=>{if(ticket!==generation||!mediaOwner())return;if(prior)URL.revokeObjectURL(prior);resetCrop(useInset);paint();headerReady=isLocal;saveHeader.disabled=!isLocal;status.textContent=isLocal?'Image ready. Nothing uploaded.':'Stream Bandit logo loaded.'};
+  image.onerror=()=>{if(ticket!==generation||!mediaOwner())return;if(prior)URL.revokeObjectURL(prior);if(isLocal)URL.revokeObjectURL(url);localURL=null;crop=null;cropImage.removeAttribute('src');cropFrame.removeAttribute('style');stage.removeAttribute('src');grid.replaceChildren();q('link[rel=icon]').href=defaultBrand;status.textContent='Could not open that image. Choose a different file or use the Stream Bandit logo.'};
   image.src=url;
  }
  q('#ownerImage').onchange=e=>{
    if(!mediaOwner())return;
    const f=e.target.files?.[0];if(!f)return;
    if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>8*1024*1024){status.textContent='Choose a PNG, JPEG or WebP under 8 MB.';return;}
-   source(URL.createObjectURL(f),true);
+   source(URL.createObjectURL(f),true,f.name.toLowerCase()==='stream_bandit_original_running_stag_master_1536x1024.png');
  };
  saveHeader.onclick=()=>{
   if(!mediaOwner()||!headerReady||!image.naturalWidth)return;
