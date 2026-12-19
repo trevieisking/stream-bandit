@@ -1,5 +1,9 @@
 # Web Builder Manifest V7.13.058
 
+## V11.0.001 · Build 003 · Builder pages and menus
+
+[Exact fictional checkpoint](https://github.com/trevieisking/stream-bandit/tree/008d145e2f6f910eebb0ebe28e0bd7ca6a47b163/rehearsals/stream-bandit-v11.0.001-build-003/). Studio can add and rename draft pages, reorder their menu links and hide links without publishing. Exact draft links retain their destination when renamed; the preview uses the saved menu layout and wraps on phones. Builder and Watch regressions passed in isolated Chromium at 320, 390 and 1366px. The public sample did not change. No live services, accounts or publishing were connected.
+
 ## V11.0.001 · Build 002 · Watch plus Builder contact rehearsal
 
 [Exact numbered checkpoint](https://github.com/trevieisking/stream-bandit/tree/2fbf3f9e213b8387b6ba8bfe4ff0d2783adc0cc0/rehearsals/stream-bandit-v11.0.001-build-002/). Build 002 keeps Build 001 as a rollback and adds fictional owned site selection, draft save/preview separate from the public sample, and site-scoped host contact, inbox and reply. Browser fixtures passed at 320, 390 and 1366 CSS px including a second host and visitor denied from the other site's draft/inbox; Watch checks still pass. The fictional selector is not real authentication. Actual Builder adapters, remaining authoring tools, live account/theme/data isolation and the exact protected preview still need to be carried across and verified. V7 stays live until Trev accepts V11 and the tested cutover is approved. No deployment, real account, storage, database write or message sent.
