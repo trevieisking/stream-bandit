@@ -1,5 +1,9 @@
 # Web Builder Manifest V7.13.058
 
+## V11 page-by-page carryover
+
+[Separate Stream Bandit and Web Builder menu checklists](https://github.com/trevieisking/stream-bandit/blob/699542eb843945bb8b6628d932bdaf5e262c6fc1/rehearsals/stream-bandit-v11.0.001-build-005/MENU-CARRYOVER.md). Use Web Builder’s own menu separately from the Stream Bandit rail. Keep its public preview, site-specific forms and host inbox separate from Stream Bandit Social. Check functions and exact permissions per destination before marking a page complete.
+
 ## V11.0.001 · Build 003 · Builder pages and menus
 
 [Exact fictional checkpoint](https://github.com/trevieisking/stream-bandit/tree/008d145e2f6f910eebb0ebe28e0bd7ca6a47b163/rehearsals/stream-bandit-v11.0.001-build-003/). Studio can add and rename draft pages, reorder their menu links and hide links without publishing. Exact draft links retain their destination when renamed; the preview uses the saved menu layout and wraps on phones. Builder and Watch regressions passed in isolated Chromium at 320, 390 and 1366px. The public sample did not change. No live services, accounts or publishing were connected.
