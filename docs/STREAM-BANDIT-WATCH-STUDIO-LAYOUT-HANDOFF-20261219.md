@@ -65,3 +65,7 @@ Removing links does not disconnect a route or “free” permissions. Inventory 
 ### 18:08 UK clarification · keep Web Builder host contact
 
 Keep the Builder's site-specific forms, submission inbox, and a route for users to contact the host/operator of the correct site. That is a Builder or support workflow, not the general social inbox. Preserve existing submission and reply workflows where verified; do not assume the current combined footer already provides a correctly scoped host contact. During the Social cut, prove that contact reaches only the correct site host (and the applicable platform support remains distinct), that hosts cannot see or answer another host's submissions, and that the existing forms and inbox survive. If a shared message component supports both workflows, separate those routes and access checks before pruning it. No actual form submissions or messages authorised by this note.
+
+### Buddy audit evidence · current checkpoint
+
+[Footer, Builder contact, Watch and pricing audit](STREAM-BANDIT-SOCIAL-CUT-BUDDY-AUDIT-20261219.md) identifies background Social requests on ordinary Watch pages and reproduces the Library **Updating…** label via an old detached button. Sativa’s independent route and shortcut review is pending. Source/rehearsal release gates stay in place.
