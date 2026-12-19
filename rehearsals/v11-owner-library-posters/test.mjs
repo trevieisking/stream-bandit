@@ -17,6 +17,19 @@ const service=makeLibrary({provider,key,transport:async (u,opts)=>{
  if(u.pathname==='/auth/v1/user')return Response.json(mode==='expired'?{}:{id},{status:mode==='expired'?401:200});
  if(u.pathname==='/rest/v1/sb_profiles')return Response.json([{id,account_status:mode==='inactive'?'suspended':'active'}]);
  if(u.pathname==='/rest/v1/rpc/sb_is_owner')return Response.json(mode!=='ordinary');
+ if(u.pathname==='/rest/v1/sb_watch_progress'){
+   assert.equal(u.searchParams.get('user_id'),'eq.'+id);
+   assert.equal(u.searchParams.get('finished'),'eq.false');
+   assert.equal(u.searchParams.get('progress_seconds'),'gt.0');
+   const other='82220fa2-fd03-404c-8fcf-44bf1770d35c';
+   return Response.json(mode==='no-progress'?[]:[{user_id:mode==='foreign-progress'?other:id,movie_id:posterId,progress_seconds:'104.25'},
+      {user_id:id,movie_id:other,progress_seconds:99}]);
+ }
+ if(u.pathname==='/rest/v1/sb_movies'&&u.searchParams.get('id')?.startsWith('in.')){
+   assert.equal(u.searchParams.get('owner_id'),'eq.'+id);
+   assert.equal(u.searchParams.get('status'),'eq.published');
+   return Response.json([{id:posterId,title:'Resume sample',owner_id:id,status:mode==='draft-progress'?'draft':'published',mux_url:'DO_NOT_EXPOSE'}]);
+ }
  if(u.pathname==='/rest/v1/sb_movies'&&u.searchParams.has('id')){
    return Response.json([{id:posterId,owner_id:mode==='other'?'82220fa2-fd03-404c-8fcf-44bf1770d35c':id,
      status:mode==='draft'?'draft':'published',thumbnail_url:mode==='foreign-url'?'https://external.test/a.png':provider+asset}]);
@@ -58,6 +71,15 @@ for(const [state,status,count] of [['ordinary',403,3],['other',404,4],['draft',4
  if(status===200){assert.deepEqual(art.body,png);assert.equal(art.headers['content-type'],'image/png');assert.match(art.headers['cache-control'],/no-store/)}
 }
 console.log('PASS: posters require the same active owner, cannot use supplied or other-host URLs, reject SVG, and do not expose media links.');
+for(const [mock,code] of [['good',200],['no-progress',200],['foreign-progress',502],['draft-progress',502],['ordinary',403],['inactive',403]]){
+  mode=mock; const response=await invoke('/api/continue','GET',token);
+  assert.equal(response.status,code);assert.match(response.headers['cache-control'],/no-store/);
+  if(mock==='good')assert.deepEqual(JSON.parse(response.body),{items:[{title:'Resume sample',seconds:104.25}]});
+  if(mock==='no-progress')assert.deepEqual(JSON.parse(response.body),{items:[]});
+}
+assert.equal((await invoke('/api/continue','GET')).status,401);
+assert.equal((await invoke('/api/continue?user_id='+id,'GET',token)).status,404);
+mode='good';
 const html=await invoke('/library');assert.match(html.body,/Private Library/);
 for(const x of ['/server.mjs','/.env','/test.mjs'])assert.equal((await invoke(x)).status,404);
 console.log('PASS: owner and active checks precede the scoped read; unpublished or foreign rows rejected; no media URLs, mutations or sensitive files served.');
@@ -85,6 +107,8 @@ try{for(const width of [320,390,1366]){
   await p.getByLabel('Password',{exact:true}).fill('fictional');
   await p.getByRole('button',{name:'Sign in',exact:true}).click();
   await p.getByRole('heading',{name:'Your titles',exact:true}).waitFor();
+  await p.getByRole('heading',{name:'Continue Watching',exact:true}).waitFor();
+  await p.getByText('Resume sample · 1:44',{exact:true}).waitFor();
   assert.equal(await p.locator('#items h3 img').count(),0);
   await p.locator('#items img').first().waitFor({state:'visible'});
   assert.match(await p.locator('#items img').first().getAttribute('src'),/^blob:/);
