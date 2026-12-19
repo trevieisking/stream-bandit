@@ -1,8 +1,13 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Private Library · Stream Bandit V11</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head>
 <body><header><strong>Stream Bandit V11</strong><span>Owner-only connection test</span></header><main>
-<h1>Private Library</h1><p>Sign in with your existing Stream Bandit account to check your catalogue. This page only reads titles, years, genres and available artwork. It doesn’t play, publish or change anything.</p>
+<h1>Private Library</h1><p>Sign in with your existing Stream Bandit account to check your catalogue. This page only reads titles, years, genres and available artwork. It shows your saved titles and lists too. It doesn’t play, publish or change anything.</p>
 <form id="login"><label>Email <input id="email" type="email" required autocomplete="username"></label><label>Password <input id="password" type="password" required autocomplete="current-password"></label><button id="enter" type="submit">Sign in</button></form>
 <p id="status" role="status"></p>
-<section id="library" hidden aria-labelledby="library-title"><section aria-labelledby="continue-title"><h2 id="continue-title">Continue Watching</h2><p id="continue-status" role="status"></p><ul id="continue-items"></ul></section><h2 id="library-title">Your titles</h2><div id="items"></div><div class="actions"><button id="back" type="button">Previous</button><button id="next" type="button">Next</button><button id="logout" type="button">Sign out of this test</button></div></section>
+<section id="library" hidden aria-labelledby="library-title"><section aria-labelledby="continue-title"><h2 id="continue-title">Continue Watching</h2><p id="continue-status" role="status"></p><ul id="continue-items"></ul></section><h2 id="library-title">Your titles</h2><div id="items"></div><div class="actions"><button id="back" type="button">Previous</button><button id="next" type="button">Next</button><button id="logout" type="button">Sign out of this test</button></div>
+<section aria-labelledby="account-title"><h2 id="account-title">Your saved titles and lists</h2>
+<div class="actions" aria-label="Choose a section">
+<button type="button" data-shelf="playlists">Playlists</button><button type="button" data-shelf="collections">Collections</button>
+<button type="button" data-shelf="watchlist">Watchlist</button><button type="button" data-shelf="favourites">Favourites</button><button type="button" data-shelf="likes">Likes</button>
+</div><p id="account-status" role="status"></p><div id="account-list"></div><div class="actions"><button type="button" id="account-previous" disabled>Previous saved page</button><button type="button" id="account-next" disabled>Next saved page</button></div></section></section>
 </main></body></html>
