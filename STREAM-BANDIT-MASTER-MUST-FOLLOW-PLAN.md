@@ -1,5 +1,11 @@
 # Stream Bandit Master Must-Follow Plan V7.13.101
 
+## V11.0.001 · Build 003 · Builder pages and menus
+
+[Exact fictional checkpoint](https://github.com/trevieisking/stream-bandit/tree/008d145e2f6f910eebb0ebe28e0bd7ca6a47b163/rehearsals/stream-bandit-v11.0.001-build-003/). Studio can add and rename draft pages, reorder their menu links and hide links without publishing. Exact draft links retain their destination when renamed; the preview uses the saved menu layout and wraps on phones. Builder and Watch regressions passed in isolated Chromium at 320, 390 and 1366px. The public sample did not change. No live services, accounts or publishing were connected.
+
+**Watch handover gate (open):** The [V7 progress reader](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/continue-watching-global-helpers-v7-3-9-test.html#L44-L52) uses browser-local movie history, not an account-scoped lookup. Test two fictional viewers switching in one browser: no inherited history, returning viewer can resume, no silent import of the old unattributed history, and V7 history remains untouched for rollback. Separately verify add/remove Like and reload counts; stable button layout is not count evidence.
+
 ## V11.0.001 · Build 002 · Watch plus Builder contact rehearsal
 
 [Exact numbered checkpoint](https://github.com/trevieisking/stream-bandit/tree/2fbf3f9e213b8387b6ba8bfe4ff0d2783adc0cc0/rehearsals/stream-bandit-v11.0.001-build-002/). Build 002 keeps Build 001 as a rollback and adds fictional owned site selection, draft save/preview separate from the public sample, and site-scoped host contact, inbox and reply. Browser fixtures passed at 320, 390 and 1366 CSS px including a second host and visitor denied from the other site's draft/inbox; Watch checks still pass. The fictional selector is not real authentication. Actual Builder adapters, remaining authoring tools, live account/theme/data isolation and the exact protected preview still need to be carried across and verified. V7 stays live until Trev accepts V11 and the tested cutover is approved. No deployment, real account, storage, database write or message sent.
