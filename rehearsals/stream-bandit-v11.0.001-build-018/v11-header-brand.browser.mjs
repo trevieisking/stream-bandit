@@ -6,7 +6,7 @@ const origin='https://v11-owner.test';
 const url=key=>origin+'/stream-bandit-'+key+'-v11.0.001-build-018-test.html';
 try{
  for(const width of [320,390,1366]){
-  const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
+  const context=await browser.newContext({viewport:{width,height:900},hasTouch:width<721,serviceWorkers:'block'});
   const errors=[],outbound=[];
   await context.route('**/*',async route=>{
     const u=new URL(route.request().url());
@@ -50,7 +50,21 @@ try{
      await p.waitForFunction(old=>[...document.querySelectorAll('#iconGrid a')].find(a=>a.textContent.includes('32 × 32'))?.getAttribute('href')!==old,initial);
      const afterDrag=await src();await crop.press('ArrowLeft');
      await p.waitForFunction(old=>[...document.querySelectorAll('#iconGrid a')].find(a=>a.textContent.includes('32 × 32'))?.getAttribute('href')!==old,afterDrag);
+     const previousNudge=await src();
+     const nudge=p.getByRole("button",{name:"Move crop right",exact:true});if(width<721)await nudge.tap();else await nudge.click();
+     await p.waitForFunction(old=>[...document.querySelectorAll('#iconGrid a')].find(a=>a.textContent.includes('32 × 32'))?.getAttribute('href')!==old,previousNudge);
      const size=p.getByLabel('Crop size');
+     await p.getByRole('button',{name:'Make crop larger',exact:true}).press('Space');
+     assert.equal(await size.inputValue(),'24');
+     await p.getByRole('button',{name:'Make crop smaller',exact:true}).click();
+     assert.equal(await size.inputValue(),'19');
+     await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+     const snapshot=await src();
+     const originalStyle=await crop.getAttribute('style');
+     await p.setViewportSize({width:width===320?480:320,height:900});
+     assert.equal(await crop.getAttribute('style'),originalStyle);
+     assert.ok((await src())===snapshot,"Exported crop must not change on resize");
+     await p.setViewportSize({width,height:900});
      await size.press('End');assert.equal(await size.inputValue(),'100');
      await size.press('Home');assert.equal(await size.inputValue(),'12');
      const bytes=Buffer.from((await src()).split(',')[1],'base64');assert.equal(bytes.readUInt32BE(16),32);assert.equal(bytes.readUInt32BE(20),32);
