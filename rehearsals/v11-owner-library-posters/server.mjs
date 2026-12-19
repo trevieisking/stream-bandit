@@ -1,3 +1,4 @@
+import {readAccount,validSection} from './read-account.mjs';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
@@ -61,10 +62,12 @@ export function makeLibrary({provider,key,transport=fetch}){
     return send(res,200,await readFile(new URL(name,import.meta.url)),types[name.split('.').at(-1)]);
    }
    if(url.pathname==='/config'&&!url.search)return send(res,200,{provider:base.origin,key});
+   const section=url.pathname.startsWith('/api/account/')?url.pathname.slice(13):null;
+   const joined=validSection(section)&&[...url.searchParams.keys()].every(k=>k==='page')&&url.searchParams.getAll('page').length<=1;
    const continuing=url.pathname==='/api/continue'&&!url.search;
    const posterId=url.pathname.startsWith('/api/poster/')?url.pathname.slice('/api/poster/'.length):null;
    if(posterId!==null?(!uuid.test(posterId)||!!url.search):
-    (!continuing&&(url.pathname!=='/api/library'||[...url.searchParams].some(([k])=>k!=='page')||url.searchParams.getAll('page').length>1)))return stop(res,404);
+    (!continuing&&!joined&&(url.pathname!=='/api/library'||[...url.searchParams].some(([k])=>k!=='page')||url.searchParams.getAll('page').length>1)))return stop(res,404);
    const token=(req.headers.authorization??'').match(/^Bearer ([\w.-]{20,4200})$/)?.[1];
    if(!token)return stop(res,401);
    const pageText=url.searchParams.get('page')??'0';
@@ -77,6 +80,9 @@ export function makeLibrary({provider,key,transport=fetch}){
    if(!profile.ok||profile.data?.length!==1||profile.data[0].id!==id||profile.data[0].account_status!=='active')return stop(res,403);
    const owner=await upstream(token,'/rest/v1/rpc/sb_is_owner',{},'POST');
    if(!owner.ok||owner.data!==true)return stop(res,403);
+   if(joined){
+    return send(res,200,await readAccount((path,params)=>upstream(token,path,params),id,section,page));
+   }
    if(continuing){
     // Reuse account-scoped V7 watch progress. No writes and no owner override.
     const progress=await upstream(token,'/rest/v1/sb_watch_progress',{
