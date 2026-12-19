@@ -1,5 +1,31 @@
 # Web Builder Manifest V7.13.058
 
+## 19 December · Keep host contact through the Social cut
+
+The [Stream Bandit layout handoff](docs/STREAM-BANDIT-WATCH-STUDIO-LAYOUT-HANDOFF-20261219.md#1808-uk-clarification--keep-web-builder-host-contact) records the current shared sequence. The verified Stream Bandit Social retirement comes first; after that, Builder/Watch layout and Chatternet can advance as their own gates pass. Keep **site-specific contact with the host/operator**, existing form submissions/inbox and approved reply tools, plus assets, authoring, saved sites, access checks and Website-only / Website + Video routes. Do not keep the general social inbox merely to carry host messages. If the footer currently handles both, prove the correct host with two fictional site owners before disconnecting the social lane. Keep user colours and the Builder's own rail/projector and draft ownership. No messages, real forms, runtime or permissions were changed here.
+
+## Deferred owner boundary and publishing recheck
+
+**13 December, 21:45–21:54 UK · owner report; recorded 14 December by Buddy.** A second signed-in account was previously able to see a page belonging to the first; it may already have been fixed. Do not treat reachable public entry pages as proof that private pages or signed-in publishing work correctly. Defer edits while Chatternet is the priority. When the Builder lane reopens, use two disposable accounts and one signed-out browser in an isolated rehearsal: each account can edit and preview only its own private draft, and an intentionally published fictional page is public through its intended route only. Record exact candidate and results for draft visibility and publishing separately; preserve existing sites and rollback. No attempt against live accounts or user pages, and no live fix claimed here.
+
+## Buddy and Sativa coordinated checks
+
+**Current cadence (13 December, 18:28 UK):** every 10 minutes for the existing shared rotation; this supersedes the original 20-minute instruction below. Check the [shared handoff](https://github.com/trevieisking/stream-bandit/blob/docs/stream-bandit-creator-sites-roadmap/docs/CHATTERFRIENDS-AUDIT-ROTATION-AND-LANDING.md#buddy-and-sativa-coordinated-checks) for current priorities, avoid duplicate work, and keep one editor and one independent reviewer on a pinned change. No deadline to ship. For routine work, send a direct click-test link only once a verified change is online (13 December, 23:39 UK); log other outcomes quietly. This note does not change anyone’s schedule or release gates.
+
+13 December 2026, 13:42 UK (UTC), owner decision; Buddy initial handoff. Every 20 minutes Buddy checks Chatternet, Stream Bandit / Web Builder, Lumiose Atlas and Code Labs. The previous 30-minute cadence is superseded for these lanes. Use the [shared work and review index](https://github.com/trevieisking/stream-bandit/blob/docs/stream-bandit-creator-sites-roadmap/docs/CHATTERFRIENDS-AUDIT-ROTATION-AND-LANDING.md#buddy-and-sativa-coordinated-checks) before picking work. This is a note for Sativa in the plans, not a change to Sativa's own schedule.
+
+**Stream Bandit / Web Builder.** Buddy owns route wiring, candidate fixes and exact checks. Sativa, please independently compare Watch → Library and the approved isolated Builder preview paths in [#599](https://github.com/trevieisking/stream-bandit/pull/599) (`fdfc6d6e6895f66c7a78190a521cc2ad84c9d0cb`), [#598](https://github.com/trevieisking/stream-bandit/pull/598) (`32b91c4816be2f444581ede39fb1cb931110f0cf`) and [#600](https://github.com/trevieisking/stream-bandit/pull/600) (`86314ecd028ff2c6cb876ee3dc9b53fb490ed367`) without publishing, uploading or letting preview write live data. Preserve existing navigation and user records; pin the last verified deployment separately from GitHub main.
+
+**Coordinate and record:** Before editing, check the latest owner and both reviewers' entries. Claim one narrow task; independently review a different case or an exact pinned candidate. After each change, update the relevant master plan with UK date/time, author, affected files, exact PR/commit, tests and what was not checked, draft/live status, next reviewer/link and last-known-good rollback. Verify readback and preserve existing URLs, permissions, working data and fallbacks. Keep unchanged checks quiet and summarised; never overwrite the other reviewer’s evidence.
+
+**Release and alerts:** Fix and test reversibly. Promote ordinary, already authorised fixes without another prompt only when exact evidence, independent checks, applicable device checks and rollback pass; verify the actual live result. Keep separately gated traffic switches, real account/access changes, DNS, schema, purchases/billing and Protected Writer held. Tell Trev only about verified live changes or independently confirmed user-facing breakage; keep working on safe items.
+
+## Owner access handoff — before account or settings work
+
+- Buddy first checks what existing authorised access can answer. If Trev is needed for Supabase, GitHub, IONOS or another service, name the exact service and page to open, what to look for, and whether the step is read-only. Ask for only the minimum redacted screenshot when it will answer the question; say what to leave untouched.
+- If a sign-in is needed, Buddy opens the verified service in the browser and hands control to Trev. Trev signs in directly on that site and returns control when ready. Never send passwords, one-time codes, recovery codes, API keys or magic links in chat or screenshots.
+- Signing in or sharing a screenshot is not approval to change settings, permissions, billing or live sites. Keep the project’s existing approval and release safeguards. Continue independent work while waiting when possible.
+
 Date: 2026-06-19
 
 Status: WEB BUILDER FINAL SCAN MAP / CURRENT OWNED ROUTES LOCKED / OLD SUPPORT ROUTES KEPT HIDDEN
