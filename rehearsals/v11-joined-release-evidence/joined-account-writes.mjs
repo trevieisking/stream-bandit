@@ -13,11 +13,11 @@ ${Object.entries(sections).map(([label,kind])=>'<button data-kind="'+kind+'">Add
 const client=`
 const q=s=>document.querySelector(s);
 const status=q('[role=status]'), inputs=q('#inputs'), movieId=inputs.dataset.movie;
-let revision=null,busy=false;
+let revision=null,busy=false,context;
 async function send(body){
  if(busy)return;busy=true;inputs.disabled=true;
  try{
-  const r=await fetch('/api/account/action',{method:'POST',headers:{'content-type':'application/json'},cache:'no-store',body:JSON.stringify({movieId,...body})});
+  const r=await fetch('/api/account/action',{method:'POST',headers:{'content-type':'application/json',...(context?{'x-v11-fixture-context':context}:{})},cache:'no-store',body:JSON.stringify({movieId,...body})});
   if(r.status===409){status.textContent='Position changed in another tab. Reload this test.';return;}
   if([401,403].includes(r.status)){status.textContent='Your fictional access ended.';return;}
   if(!r.ok){status.textContent='Not saved.';return;}
@@ -31,11 +31,11 @@ q('#progress').onclick=()=>void send({kind:'progress',expected:revision,seconds:
 try{
  const r=await fetch('/save-check/state',{cache:'no-store'});
  if(!r.ok)throw Error();
- const x=await r.json();revision=x.revision;q('#position').value=x.seconds;inputs.disabled=false;
+ const x=await r.json();revision=x.revision;context=x.context;q('#position').value=x.seconds;inputs.disabled=false;
 }catch{status.textContent='Sign in to the fictional Library first.';}
 `;
 
-export async function setupJoinedWrites({writesDir,pgliteModule,id,titleId,getSession,canWrite,send}){
+export async function setupJoinedWrites({writesDir,pgliteModule,id,titleId,getSession,canWrite,send,duration=92,seedSeconds=42,authContext=null}){
  const at=f=>pathToFileURL(resolve(writesDir,f)).href;
  const {makeAccountWrites,makePostgrestWrite}=await import(at('account-writes.mjs'));
  const {makeFence}=await import(at('progress-fence.mjs'));
@@ -52,7 +52,7 @@ export async function setupJoinedWrites({writesDir,pgliteModule,id,titleId,getSe
   if(table!==progress)await db.query(`insert into ${table}(user_id,movie_id) values ($1,$2)`,[other,titleId]);
  }
  const seed='2026-12-19T22:00:00.000Z';
- await db.query('insert into sb_watch_progress values ($1,$3,42,false,$4),($2,$3,17,false,$4)',[id,other,titleId,seed]);
+ await db.query('insert into sb_watch_progress values ($1,$3,$5,false,$4),($2,$3,17,false,$4)',[id,other,titleId,seed,seedSeconds]);
  const actor=async(token,run)=>db.transaction(async tx=>{
   // Check session inside the serialized transaction before running reads or writes.
   if(!canWrite(token))return null;
@@ -111,14 +111,19 @@ export async function setupJoinedWrites({writesDir,pgliteModule,id,titleId,getSe
    }
    if(path==='/save-check/state'&&req.method==='GET'){
     const row=(await read(token,progress))?.[0];if(!row)return json(res,403,{});
-    return json(res,200,{seconds:Number(row.progress_seconds),revision:new Date(row.last_watched_at).toISOString()});
+    return json(res,200,{seconds:Number(row.progress_seconds),revision:new Date(row.last_watched_at).toISOString(),finished:row.finished,movieId:titleId,...(authContext?{context:authContext(token)}:{})});
    }
    if(path!=='/api/account/action')return json(res,404,{});
    if(req.method!=='POST')return json(res,405,{});
    let body='';
    for await(const bytes of req){body+=bytes;if(body.length>512)return json(res,400,{});}
+   if(authContext){
+    let action;
+    try{action=JSON.parse(body);}catch{return json(res,400,{});}
+    if(action?.kind==='progress'&&token&&(!authContext(token)||req.headers['x-v11-fixture-context']!==authContext(token)))return json(res,403,{});
+   }
    const guard=makeAccountWrites({enabled:true,origin,
-    authorize:async(access,movieId)=>canWrite(access)&&movieId===titleId?{id,active:true,canUseTitle:true,duration:92}:null,
+    authorize:async(access,movieId)=>canWrite(access)&&movieId===titleId?{id,active:true,canUseTitle:true,duration}:null,
     perform:makePostgrestWrite({request}),progressFence:makeFence({request})});
    const result=await guard({method:req.method,path,requestOrigin:req.headers.origin,bearer:token?'Bearer '+token:undefined,body});
    return json(res,result.status,result.body);
