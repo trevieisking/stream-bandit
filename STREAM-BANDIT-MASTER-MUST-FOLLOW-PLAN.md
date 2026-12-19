@@ -1,5 +1,9 @@
 # Stream Bandit Master Must-Follow Plan V7.13.101
 
+## V11 · Test-only Mux upload gate staged (22:10 UK check)
+
+[Exact draft](https://github.com/trevieisking/stream-bandit/blob/2dd27465e6191953c670ba02e76abde0b61ebff0/rehearsals/v11-mux-test-upload/UPLOAD-REHEARSAL.md): four simulated-provider tests passed. Default off; designated active owner and exact HTTPS origin; fixed one-shot test slot; signed playback only; no duplicate allocation after an uncertain result. Provider returned URL must match the pinned storage bucket, expiry, signed/test flags and slot. It is not persisted. Do not use the production legacy uploader. Real scope-bound provider credentials, no-extra-cost readiness, official response readback and generated test clip verification remain open. No provider call or live changes. Next safe independent stage: prove the upload slot claim and fencing in a disposable database, then wire the client/provider boundary without credentials or user media.
+
 ## V11 · Continue Watching conflicts tested (22:00 UK check)
 
 [Exact fenced-write rehearsal](https://github.com/trevieisking/stream-bandit/blob/666051fc3b4ec140087e3be26ceccff2cede4685/rehearsals/v11-account-writes/PROGRESS-CONFLICTS.md): seven local test groups passed. The draft replaces unfenced progress upsert with conditional update against the previously read row and an insert that cannot replace an existing row. Duplicate create and a second writer using the same revision receive 409; another account and an intervening legacy write stay unchanged. No live write. The existing V7 writer is still unfenced and a V7 write made later is not covered; do not enable overlapping production writers. Remaining stages include isolated hosted data path and signed Mux. Next safe independent stage: draft owner-scoped Mux test upload gate using official test mode and fake provider tests; actual provider use requires verified isolated credentials and included usage.
