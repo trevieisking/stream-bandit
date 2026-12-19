@@ -1,5 +1,9 @@
 # Stream Bandit Master Must-Follow Plan V7.13.101
 
+## V11 · V7 route restoration passed locally
+
+[Exact rollback rehearsal](https://github.com/trevieisking/stream-bandit/blob/2c5f9655a2fa95179f9dc6f5b05daa7a5b364952/rehearsals/v11-v7-route-restore/ROUTE-RESTORE.md): seven original V7 GitHub files (plus root alias) matched their pinned blobs before and after a local V7 → V11 → V7 route switch. Five V11 entry documents served during the switch; unchanged Manic links and closed fixture-private route after rollback were verified. Not a production route flip, production auth/cache test or deployed V7 snapshot: deployed-byte verification, real-host rehearsal and access/expiry/signup precautions remain before promotion. No production site, database, Mux or records changed.
+
 ## V11 · Private playback browser adapter rehearsal
 
 [Exact browser rehearsal](https://github.com/trevieisking/stream-bandit/blob/25869216e9c61bf510452728b645a4eb2020b4ea/rehearsals/v11-mux-private-playback/BROWSER-LEASE.md): genuine decoding of generated HLS footage at 1366/390/320 Chromium, with simulated provider and simulated 60-second expiry. Active approved playback resumed at the same point; paused expiry detached the video, revoked access denied reload, and browser Back could not recover it. No user films, provider traffic, account changes or V7 changes. Signed Mux provider verification still requires a ready isolated signed test asset and trusted server-managed signer under the no-extra-cost rule. Browser rehearsal is not authorization to promote.
