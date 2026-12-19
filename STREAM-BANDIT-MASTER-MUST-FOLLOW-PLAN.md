@@ -1,5 +1,9 @@
 # Stream Bandit Master Must-Follow Plan V7.13.101
 
+## V11.0.001 · Build 004 · Watch history and saved controls
+
+[Exact offline test build](https://github.com/trevieisking/stream-bandit/tree/5cf37cc264cf7b05bed9563096fcd763efb65393/rehearsals/stream-bandit-v11.0.001-build-004/). At 320, 390 and 1366 px, two fictional viewers in the same browser kept separate history and saves. Sign-out cleared a second open history tab, switching back resumed the first viewer’s playback, and the V7-shaped fixture was unchanged and not imported. Both viewers’ Like changes persisted across reload and displayed 0, 1 and 2 correctly in the fictional total. Builder still passed at all three widths. No deployment or real backend; the production sign-in, count contract and cached Back remain unverified. Next retained area: Player 2’s Play All queue and player controls, separate from Social and tested first with fictional media.
+
 ## V11.0.001 · Build 003 · Builder pages and menus
 
 [Exact fictional checkpoint](https://github.com/trevieisking/stream-bandit/tree/008d145e2f6f910eebb0ebe28e0bd7ca6a47b163/rehearsals/stream-bandit-v11.0.001-build-003/). Studio can add and rename draft pages, reorder their menu links and hide links without publishing. Exact draft links retain their destination when renamed; the preview uses the saved menu layout and wraps on phones. Builder and Watch regressions passed in isolated Chromium at 320, 390 and 1366px. The public sample did not change. No live services, accounts or publishing were connected.
