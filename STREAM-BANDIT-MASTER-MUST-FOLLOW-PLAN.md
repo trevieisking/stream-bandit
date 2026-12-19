@@ -1,5 +1,9 @@
 # Stream Bandit Master Must-Follow Plan V7.13.101
 
+## V11 · Stall-only seek experiment: HOLD
+
+[Reproducible loopback experiment](https://github.com/trevieisking/stream-bandit/tree/14c57f1d2cc401d89348362f59687fd70dadfa60/rehearsals/v11-stalled-seek), Build 018 base, pinned HLS.js 1.7.5. Two full 18-case runs in Chromium at 1366, 390 and 320px; synthetic 32-second VOD. Only an active still-stalled seek after 700 ms can try the lower rendition once. Advances after seek: 2.54–2.56s baseline vs 0.84–0.86s candidate when the higher rendition alone was delayed. Regular seeks did not downgrade; paused seeks stayed paused; a second seek cancelled the first timer; automatic quality returned. Separate desktop both-slow comparison: 2.54s unchanged player vs 4.94s candidate, because cancelling the original fetch discarded a request that would have completed sooner. Do not integrate this candidate. Next: find a recovery that preserves progress on the original fetch or uses built-in adaptive behaviour safely, then prove it against both slow cases. Real signed playback, long continuous playback and Edge/device comparison are still open. V7, V11 preview, Mux and Supabase were unchanged.
+
 ## V11 · Late seek timing and candidate decision
 
 Same 32:50 owner-approved Mux recording, temporary V11 player, HLS.js 1.7.5. Native browser seeking/waiting/playing and HLS segment request/load/buffer timing measured in the page, without logging URLs or tokens. Baseline trials: middle played in 321/298 ms; late seek played in 2,099/726 ms and advanced at 4,346/1,252 ms. In the slow late run, the higher-quality segment did not complete before a lower-quality request roughly two seconds later, twice. In the faster baseline both higher-quality segments arrived quickly. These are only runs on one browser and network, not proof of a provider-wide cause.
