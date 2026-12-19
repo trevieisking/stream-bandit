@@ -25,6 +25,7 @@ try{
    await p.getByText('Official · read only',{exact:true}).waitFor();
    assert.equal(await p.getByRole('button',{name:'Save channel changes',exact:true}).count(),0);
    await p.getByRole('link',{name:'Play All',exact:true}).click();
+   await p.locator('#queueItems button').first().waitFor();
    assert.deepEqual(await p.locator('#queueItems button').allTextContents(),['1. Parallel Lines']);
    await p.getByRole('link',{name:'Back to channel'}).click();
    await p.getByLabel('Channel name',{exact:true}).fill('Harbour shorts');
@@ -62,6 +63,7 @@ try{
    await p.reload();await p.getByRole('heading',{name:'Second screening renamed',exact:true}).waitFor();
    await p.getByRole('link',{name:'Play All',exact:true}).click();
    const secondQueue=p.url();
+   await p.locator('#queueItems button').first().waitFor();
    assert.deepEqual(await p.locator('#queueItems button').allTextContents(),['1. Paper Moons']);
    await tab.goto(secondQueue);await tab.getByLabel('Queue sample video').waitFor();
    await p.goto(page('settings'));
