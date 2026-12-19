@@ -35,9 +35,26 @@ function loadPosters(list,access,revision){
  },{rootMargin:'100px'});
  for(const frame of list.keys())observer.observe(frame);
 }
+const resumeList=by('continue-items'), resumeStatus=by('continue-status');
+function formatPosition(seconds){const n=Math.floor(seconds);return (n>=3600?Math.floor(n/3600)+':'+String(Math.floor(n/60)%60).padStart(2,'0'):Math.floor(n/60))+':'+String(n%60).padStart(2,'0');}
+async function readContinue(access,rev){
+ resumeList.replaceChildren();resumeStatus.textContent='Checking your saved positions…';
+ const current=()=>access===token&&rev===generation;
+ try {
+  const r=await fetch('/api/continue',{cache:'no-store',credentials:'same-origin',headers:{authorization:'Bearer '+access}});
+  if(!current())return;
+  if(r.status===401||r.status===403){clear('Your access to this test ended.');return;}
+  if(!r.ok)throw Error();
+  const rows=await r.json();if(!current())return;
+  for(const row of rows.items){
+   const li=document.createElement('li');li.textContent=row.title+' · '+formatPosition(row.seconds);resumeList.append(li);
+  }
+  resumeStatus.textContent=rows.items.length?'Your saved positions. Playback is off in this test.':'No unfinished titles in this private catalogue.';
+ }catch{if(current())resumeStatus.textContent='Could not load Continue Watching.';}
+}
 function clear(message){
  generation++; token=null;page=0;busy=false;clearArt();items.replaceChildren();
- library.hidden=true;login.hidden=false;enter.disabled=false;by('password').value='';
+ resumeList.replaceChildren();resumeStatus.textContent='';library.hidden=true;login.hidden=false;enter.disabled=false;by('password').value='';
  status.textContent=message??'';
 }
 const allowedConfig=fetch('/config',{cache:'no-store',credentials:'same-origin'}).then(async res=>{
@@ -85,7 +102,7 @@ login.onsubmit=async e=>{
   if(!res.ok){clear('Could not sign in with those details.');return;}
   const result=await res.json();if(revision!==generation)return;
   if(typeof result.access_token!=='string'||!result.access_token)throw Error();
-  token=result.access_token;await readPage(0);
+  token=result.access_token;await readPage(0);if(token&&generation===revision)void readContinue(token,revision);
  }catch{if(revision===generation)clear('The sign-in service did not respond.');}
  finally{password='';}
 };
