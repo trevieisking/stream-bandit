@@ -36,6 +36,26 @@ try{
     const content=await p.getByRole('link',{name:'Save 32 × 32 PNG'}).getAttribute('href');
     await p.getByLabel('Choose logo or image').setInputFiles({name:'fictional-mark.png',mimeType:'image/png',buffer:Buffer.from(content.split(',')[1],'base64')});
     await p.getByText('Image ready. Nothing uploaded.',{exact:true}).waitFor();
+    if(process.env.MASTER_LOGO_PATH){
+     const png=await readFile(process.env.MASTER_LOGO_PATH);
+     await p.getByLabel('Choose logo or image').setInputFiles({name:'stream_bandit_original_running_stag_MASTER_1536x1024.png',mimeType:'image/png',buffer:png});
+     const crop=p.getByRole('button',{name:'Move favicon crop with arrow keys'});
+     await p.waitForFunction(()=>document.querySelector('#iconCropSize')?.value==='19');
+     const src=()=>p.getByRole('link',{name:'Save 32 × 32 PNG'}).getAttribute('href');
+     await p.waitForFunction(()=>document.querySelector('#iconGrid a')?.getAttribute('href')?.startsWith('data:image/png'));
+     assert.match(await crop.getAttribute('style'),/left: 43\.61/);
+     const initial=await src();
+     await crop.scrollIntoViewIfNeeded();const box=await crop.boundingBox();
+     await p.mouse.move(box.x+box.width/2,box.y+box.height/2);await p.mouse.down();await p.mouse.move(box.x+box.width/2+15,box.y+box.height/2-10,{steps:5});await p.mouse.up();
+     await p.waitForFunction(old=>[...document.querySelectorAll('#iconGrid a')].find(a=>a.textContent.includes('32 × 32'))?.getAttribute('href')!==old,initial);
+     const afterDrag=await src();await crop.press('ArrowLeft');
+     await p.waitForFunction(old=>[...document.querySelectorAll('#iconGrid a')].find(a=>a.textContent.includes('32 × 32'))?.getAttribute('href')!==old,afterDrag);
+     const size=p.getByLabel('Crop size');
+     await size.press('End');assert.equal(await size.inputValue(),'100');
+     await size.press('Home');assert.equal(await size.inputValue(),'12');
+     const bytes=Buffer.from((await src()).split(',')[1],'base64');assert.equal(bytes.readUInt32BE(16),32);assert.equal(bytes.readUInt32BE(20),32);
+    }
+
     const iconBefore=await p.locator('link[rel=icon]').getAttribute('href');
     await p.getByRole('button',{name:'Save as header logo'}).click();
     const custom=p.getByAltText('Custom header logo');
