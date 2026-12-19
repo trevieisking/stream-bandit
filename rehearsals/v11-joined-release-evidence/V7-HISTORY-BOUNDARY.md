@@ -4,9 +4,9 @@ Audited exact GitHub source cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d, not deploy
 
 | Exact path | Lines | Observed |
 |---|---:|---|
-| index.html | 84–93 | Primary Player 2, Library and Continue Watching links |
+| index.html | 61–63 | Primary Player 2, Library and Continue Watching links |
 | player-2-clean-machine-v7-12-58-test.html | 31,38 | Own playback events write browser key stream-bandit-progress-v6-73; no account progress write in this file |
-| player-one-global-helpers-v7-3-3-test.html | 34–70, script wiring below | Uses the continue/resume and watch-history helpers |
+| player-one-global-helpers-v7-3-3-test.html | 26 | Uses the continue/resume and watch-history helpers |
 | continue-resume-player-v6-73.js | 18,19,27 | Reads/writes browser progress |
 | watch-history-player-v6-74.js | 15–17 | Reads/writes browser history and progress |
 | continue-watching-global-helpers-v7-3-9-test.html | 45–72 | Browser progress plus catalogue reads; individual save controls are separate |
