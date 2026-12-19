@@ -988,6 +988,8 @@ function ownerTools(){
  '<p role="status" id="brandStatus"></p></section>'+
  '<section class="panel sidefield" aria-label="Favicon and app icon builder"><h3>Favicon and app icons</h3><p>Drag the square over the part you want in the icon, or use the arrow keys. Exporting does not replace live branding.</p>'+
  '<div id="iconCropStage" class="icon-crop-stage"><img id="iconCropImage" alt="Artwork for favicon crop"><button type="button" class="icon-crop-frame" id="iconCropFrame" aria-label="Move favicon crop with arrow keys"></button></div>'+
+ '<div class="actions icon-crop-controls" role="group" aria-label="Adjust crop without dragging">'+
+ [['left','←','Move crop left'],['up','↑','Move crop up'],['down','↓','Move crop down'],['right','→','Move crop right'],['smaller','−','Make crop smaller'],['larger','+','Make crop larger']].map(([id,icon,label])=>'<button type="button" class="action" data-crop-adjust="'+id+'" aria-label="'+label+'">'+icon+'</button>').join('')+'</div>'+
  '<label for="iconCropSize">Crop size</label><input id="iconCropSize" type="range" min="12" max="100" value="100">'+
  '<label for="iconBg">Icon background</label><select id="iconBg"><option value="transparent">Transparent</option><option value="#234ab1">Stream Bandit blue</option><option value="#ffffff">White</option><option value="#111827">Charcoal</option></select>'+
  '<label for="iconInset">Icon padding</label><input type="range" id="iconInset" min="0" max="30" value="8">'+
@@ -1034,6 +1036,15 @@ function ownerTools(){
   if(!crop||!mediaOwner())return;
   const size=Math.max(1,minSide()*Number(cropSize.value)/100),shift=(crop.size-size)/2;
   crop.size=size;place(crop.x+shift,crop.y+shift);
+ };
+ for(const b of root.querySelectorAll('[data-crop-adjust]'))b.onclick=()=>{
+  if(!crop||!mediaOwner())return;
+  const control=b.dataset.cropAdjust,step=Math.max(1,minSide()*.015);
+  const d={left:[-step,0],right:[step,0],up:[0,-step],down:[0,step]}[control];
+  if(d){place(crop.x+d[0],crop.y+d[1]);return;}
+  if(control==='smaller'||control==='larger'){
+   cropSize.value=Math.max(12,Math.min(100,Number(cropSize.value)+(control==='larger'?5:-5)));cropSize.oninput();
+  }
  };
  const pixels=[16,32,180,192,512], icon=size=>{
   const c=document.createElement('canvas');c.width=c.height=size;
