@@ -1,0 +1,5 @@
+# Browser playback + private link expiry
+
+Chromium 1366/390/320 passed using HLS.js 1.7.5 and generated MPEG-TS footage. The browser really decoded frames; Play, seek, renew at the same position, pause across expiry, denial after access removal and Back all passed. After expiry, the test waited for the element's decoder and active source to clear rather than using the old currentSrc string, which may linger after detachment. Paths point at a simulated provider route exclusively fulfilled by the harness; no Mux request, signing key, user media, database credentials or production deployment.
+
+Run with existing generated sample in sample/, hls.js installed from the lockfile and available Chromium/Playwright; see local-hls-smoke.mjs for the baseline fixture. The test page is an isolated thin wrapper. Not evidence of signed provider delivery, Safari native playback, deployed site integration, or cancellation of previously delivered media. Real test requires a signed test asset and a trusted isolated signer with verified included usage.
