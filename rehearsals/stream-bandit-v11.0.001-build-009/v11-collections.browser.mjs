@@ -45,6 +45,7 @@ try{
    assert.deepEqual(await p.locator('#collectionTitles li').allTextContents(),['Paper Moons','Parallel Lines']);
    await p.getByRole('link',{name:'Play All',exact:true}).click();
    const oldQueue=p.url();
+   await p.locator('#queueItems button').first().waitFor();
    assert.deepEqual(await p.locator('#queueItems button').allTextContents(),['1. Paper Moons','2. Parallel Lines']);
    const tab=await c.newPage();tab.on('pageerror',e=>errors.push(e.message));await tab.goto(oldQueue);
    await tab.getByLabel('Queue sample video').waitFor();
