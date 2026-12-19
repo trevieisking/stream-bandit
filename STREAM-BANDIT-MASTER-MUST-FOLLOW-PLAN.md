@@ -1,5 +1,9 @@
 # Stream Bandit Master Must-Follow Plan V7.13.101
 
+## V11 · Review Queue uses the same catalogue publisher
+
+[Deep Water read-only queue check](https://github.com/trevieisking/stream-bandit/blob/0a45b8d539c03694a94328d4cfefbf371bcbbeef/docs/STREAM-BANDIT-V11-MEDIA-LIBRARY-MUX-CARRYOVER.md#review-queue-check-for-deep-water). No retained submission matched its title or either playback ID, including archived entries. Approve Only in V7 does not publish, but Approve and Publish can independently write the movie record. Route that action through the unified Media Library publisher in V11 and retain approval-only, submission ownership, exact record receipt, and duplicate/retry protections. Neither live queue nor Library was changed.
+
 ## V11.0.001 · Build 014 · One Media Library workspace
 
 [Exact test build](https://github.com/trevieisking/stream-bandit/tree/001a488cc6703fe3eeffed13ead9c1b2aec0eb82/rehearsals/stream-bandit-v11.0.001-build-014/) · [Current menu checklist](https://github.com/trevieisking/stream-bandit/blob/001a488cc6703fe3eeffed13ead9c1b2aec0eb82/rehearsals/stream-bandit-v11.0.001-build-014/MENU-CARRYOVER.md). The owner-only fictional Media Library combines simulated Mux upload, existing-source lookup, the full editor, artwork and channel/playlist/collection choices. Exact Mux player/HLS matches reopened the original record; a different source for the same title/year was blocked for review. Ready was separate from publish, and a failed upload could retry without making a new record. Browser checks passed at 320, 390 and 1366px, including role change, separate catalogue view and targeted Watch/Search regressions. Actual server permissions, live upload and destinations, cross-device retries and the V7 cutover remain open. No live records, provider calls or Deep Water edits.
