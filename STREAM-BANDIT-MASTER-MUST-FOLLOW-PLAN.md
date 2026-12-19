@@ -1,5 +1,11 @@
 # Stream Bandit Master Must-Follow Plan V7.13.101
 
+## V11 · Private owner Library connection and playback acceptance
+
+[Exact read-only canary source](https://github.com/trevieisking/stream-bandit/tree/bc4c80b21c03ce2bc93e85684ecf8165c9e290b1/rehearsals/v11-owner-library-readonly/). Live private test: the existing owner signed in against the existing Supabase project; the permitted Library showed 30 title cards. Signed-out catalogue access returned HTTP 401 and Supabase Auth health returned HTTP 200. This verifies owner sign-in and the limited metadata read, not playback, the second tester, V7 cutover, or launch rights. Public signup, real uploads and playback links stayed out of the preview. Do not copy existing media to a public catalogue. No Mux or catalogue changes.
+
+Playback acceptance: use an authorised long HLS asset (or a generated continuous QA asset). Run a real-time 3–4 hour playback test against the exact release player, with an uninterrupted baseline separate from the seek/reconnect stress run. Record startup delay, total and longest rebuffer, late seek, position recovery, audio/video sync and clean ending. Report network profiles and distinguish an induced drop and normal startup from spontaneous stalls. Test short signed playback, reconnect and token renewal in staging before a long run. Do not spend on a long provider test without cost approval or count the short fixture, metadata connection, seeking to the end, or a loop as a long-run pass.
+
 ## V11.0.001 · Build 018 · Owner tools, direct upload entry and release gate
 
 [Exact tested build](https://github.com/trevieisking/stream-bandit/tree/c16c217fdb9f7381f3f36657b43c1f42dbd98bd0/rehearsals/stream-bandit-v11.0.001-build-018/). Trev approved the Build 017 layout and asked to keep it. Owner Tools now exposes local Logo/Image and Favicon/App Icon builders, with an obvious Upload video link in owner navigation and Settings. Tested at 320, 390 and 1366px with fictional data only. The local file is never transmitted. Remaining legacy Owner Group coverage stays open in the route checklist.
