@@ -101,6 +101,14 @@ export async function setupJoinedWrites({writesDir,pgliteModule,id,titleId,getSe
     return send(res,200,view(titleId),'text/html');
    }
    if(path==='/save-check/controller.mjs'&&req.method==='GET')return send(res,200,client,'text/javascript');
+   if(path==='/save-check/watch-state'&&req.method==='GET'){
+    const states={};
+    for(const [table,kind] of tables.map((t,i)=>[t,['like','favourite','watchlist'][i]])){
+     const rows=await read(token,table);if(!rows)return json(res,403,{});
+     states[kind]=rows.length===1;
+    }
+    return json(res,200,{movieId:titleId,states});
+   }
    if(path==='/save-check/state'&&req.method==='GET'){
     const row=(await read(token,progress))?.[0];if(!row)return json(res,403,{});
     return json(res,200,{seconds:Number(row.progress_seconds),revision:new Date(row.last_watched_at).toISOString()});
