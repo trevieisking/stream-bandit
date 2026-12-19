@@ -1,5 +1,11 @@
 # Stream Bandit Master Must-Follow Plan V7.13.101
 
+## V11 · Late seek timing and candidate decision
+
+Same 32:50 owner-approved Mux recording, temporary V11 player, HLS.js 1.7.5. Native browser seeking/waiting/playing and HLS segment request/load/buffer timing measured in the page, without logging URLs or tokens. Baseline trials: middle played in 321/298 ms; late seek played in 2,099/726 ms and advanced at 4,346/1,252 ms. In the slow late run, the higher-quality segment did not complete before a lower-quality request roughly two seconds later, twice. In the faster baseline both higher-quality segments arrived quickly. These are only runs on one browser and network, not proof of a provider-wide cause.
+
+Candidate briefly chose the lowest level during a seek, then released to automatic. Late playback resumed in 94/102 ms, but the two candidate middle jumps resumed in 3,944/107 ms; one lowest-level request took about 3.85 seconds. Do not ship a blanket quality downgrade, and do not attribute any observed gain solely to the candidate given warm CDN/cache conditions and small samples. Keep the existing player unchanged. Next: compare a bounded recovery only after a seek remains stalled, verify no mid-seek regression and automatic-quality restoration; run signed lease expiry and separate uninterrupted endurance checks. Nothing changed on the live site, in Mux or in Supabase.
+
 ## V11 · Longer owner-made Mux seek checks
 
 The owner's approved Pokémon Legends: Z-A Mega Evolution recording (32:50.58) played in the temporary Build 018-based V11 Mux test. This single cloud Chrome run reached playback at the start (about 0.56 s), progressed after jumping to the midpoint, then resumed near 32:44 (about 5.1 s from click to the seek/playing readiness signal) and reached the exact end with decoded 1280-pixel frames. This is a seek/finish pass for existing public playback on one connection, not 32 minutes uninterrupted, a network-disconnect test, a private signed-link test or the 3–4 hour release run. No media or credentials were uploaded, no profiles or catalogue rows changed, and no existing asset changed access.
