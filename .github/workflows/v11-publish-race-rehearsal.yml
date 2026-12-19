@@ -1,0 +1,44 @@
+name: V11 duplicate publish race (rehearsal only)
+on:
+  push:
+    branches: [rehearsal/v11-two-publish-paths]
+    paths: ['.github/workflows/v11-publish-race-rehearsal.yml', 'rehearsals/v11-two-publish-paths/**']
+permissions:
+  contents: read
+jobs:
+  native-postgres-rehearsal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    services:
+      fixture:
+        image: postgres:17
+        env:
+          POSTGRES_DB: v11_publish_rehearsal
+          POSTGRES_PASSWORD: disposable-fixture
+        ports: ['15432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d v11_publish_rehearsal"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 15
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: '15432'
+      PGUSER: postgres
+      PGPASSWORD: disposable-fixture
+      PGDATABASE: v11_publish_rehearsal
+    steps:
+      - name: Fetch this exact rehearsal commit
+        run: |
+          git init .
+          git remote add origin https://github.com/trevieisking/stream-bandit.git
+          git fetch --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - name: Ensure a local psql client is available
+        run: |
+          if ! command -v psql >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends postgresql-client
+          fi
+      - name: Prove the two publishing operations overlap
+        run: bash rehearsals/v11-two-publish-paths/native-concurrency.sh
