@@ -73,3 +73,5 @@
 .builder-platform-credit{display:flex;justify-content:flex-end;margin-block:1rem;font-size:.85rem}.builder-platform-credit a{color:var(--ink);font-weight:750}
 
 .icon-crop-stage{position:relative;width:min(100%,30rem);overflow:hidden;border-radius:.7rem;line-height:0;background:#eef2fb}.icon-crop-stage img{display:block;width:100%;height:auto;pointer-events:none}.icon-crop-frame{position:absolute;padding:0;background:transparent;border:2px solid #fff;outline:1px solid #153b8a;box-shadow:0 0 0 200vmax rgba(0,0,0,.45);cursor:move;touch-action:none}.icon-crop-frame:focus-visible{outline:3px solid #65d7ff;outline-offset:2px}
+
+.icon-crop-controls .action{min-width:44px;min-height:44px;font-size:1.13rem}
