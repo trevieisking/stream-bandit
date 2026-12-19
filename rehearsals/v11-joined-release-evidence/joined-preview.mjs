@@ -1,3 +1,4 @@
+import {connectNativeResume} from './joined-native-resume.mjs';
 import {connectWatchHtml,connectWatchScript} from './joined-watch-bridge.mjs';
 import {setupJoinedWrites} from './joined-account-writes.mjs';
 import {makeJoinedPlayback} from './joined-playback.mjs';
@@ -18,14 +19,16 @@ const send=(res,code,body,type='text/plain')=>{
   'x-frame-options':'DENY'});
  res.end(body);
 };
-export async function launchJoinedFixture({visualDir,accountDir,playbackDir,hlsFile,writesDir,pgliteModule,connectVisualSaves=false}){
+export async function launchJoinedFixture({visualDir,accountDir,playbackDir,hlsFile,writesDir,pgliteModule,connectVisualSaves=false,connectPlayerResume=false}){
  const shelfTitle={id:titleId,title:sampleTitle,owner_id:id,status:'published',year:'2026',genres:['Fixture']};
  const {makeLibrary}=await import(pathToFileURL(resolve(accountDir,'server.mjs')).href);
  let active=true;
  const sessions=new Set();
+ const contexts=new Map();
  const cookieName='sb_v11_rehearsal';
  const getSession=req=>req.headers.cookie?.split(';').map(x=>x.trim()).find(x=>x.startsWith(cookieName+'='))?.slice(cookieName.length+1);
- const writes=writesDir?await setupJoinedWrites({writesDir,pgliteModule,id,titleId,getSession,send,canWrite:token=>active&&sessions.has(token)}):null;
+ const writes=writesDir?await setupJoinedWrites({writesDir,pgliteModule,id,titleId,getSession,send,duration:connectPlayerResume?8:92,seedSeconds:connectPlayerResume?1.25:42,authContext:connectPlayerResume?(token=>contexts.get(token)):null,canWrite:token=>active&&sessions.has(token)}):null;
+ if(connectPlayerResume&&(!writes||!connectVisualSaves))throw Error('Native resume requires the connected disposable Watch rehearsal.');
  if(connectVisualSaves&&!writes)throw Error('Connected Watch rehearsal requires the disposable database.');
  const playback=playbackDir&&hlsFile?makeJoinedPlayback({playbackDir,hlsFile,send,getSession,canPlay:id=>active&&sessions.has(id)}):null;
  const transport=async(u,options)=>{
@@ -69,7 +72,10 @@ export async function launchJoinedFixture({visualDir,accountDir,playbackDir,hlsF
     const ext=name.split('.').at(-1);
     let bytes=await readFile(resolve(visualDir,name));
     if(connected&&ext==='html')bytes=connectWatchHtml(bytes.toString());
-    if(connected&&name==='stream-bandit-v11.0.001-build-018.js')bytes=connectWatchScript(bytes.toString());
+    if(connected&&name==='stream-bandit-v11.0.001-build-018.js'){
+     bytes=connectWatchScript(bytes.toString());
+     if(connectPlayerResume)bytes=connectNativeResume(bytes);
+    }
     return send(res,200,bytes,types[ext]);
    }
    if(path==='/library'&&!url.search){
@@ -106,7 +112,7 @@ export async function launchJoinedFixture({visualDir,accountDir,playbackDir,hlsF
   if(u.pathname!=='/auth/v1/token'&&u.pathname!=='/auth/v1/logout')return handle(req,res);
   if(req.method!=='POST'||req.headers.origin!==origin||req.headers.apikey!==key)return send(res,403,'Not available');
   if(u.pathname==='/auth/v1/logout'){
-   const bearer=req.headers.authorization?.slice(7);sessions.delete(bearer);
+   const bearer=req.headers.authorization?.slice(7);sessions.delete(bearer);contexts.delete(bearer);
    if(bearer&&getSession(req)===bearer)res.setHeader('set-cookie',cookieName+'=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0');
    return send(res,204,'');
   }
@@ -115,7 +121,7 @@ export async function launchJoinedFixture({visualDir,accountDir,playbackDir,hlsF
    for await(const p of req){body+=p;if(body.length>256)return send(res,400,'Invalid fixture request');}
    const x=JSON.parse(body);
    if(!active||x.email!=='owner@example.test'||x.password!=='fictional-only')return send(res,401,'Fictional account only');
-   const token=randomUUID();sessions.add(token);
+   const token=randomUUID();sessions.add(token);if(connectPlayerResume)contexts.set(token,randomUUID());
    if(playback||writes)res.setHeader('set-cookie',cookieName+'='+token+'; Path=/; HttpOnly; SameSite=Strict');
    return send(res,200,JSON.stringify({access_token:token}),'application/json');
   }catch{return send(res,400,'Invalid fixture request');}
