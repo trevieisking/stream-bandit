@@ -568,3 +568,9 @@ Stop and ask before:
 - Make every production write action visible in an audit trail.
 - Use test branches and pull requests before merge.
 - Merge only after user testing says pass or the change is a plan-only update.
+
+## 19 December 2026 — Tracker handoff target stays pinned (draft)
+
+- Reproduced against the delivered Tracker assets: Auto Fill wrote into the PR Bridge box, and the Bridge's five-second refresh replaced it. When the saved fictional context changed, the displayed target switched branch and file in the same tab without a deliberate refresh. This is not evidence of a real misdirected write.
+- Draft repair: Auto Fill and PR Bridge have separate output boxes. The Bridge pins its displayed request at load and changes it only through **Refresh saved fix**. If the saved repo, base, branch, path, action, content or notes change, copy, local save and fallback navigation are withheld until explicit refresh. Tracker PR details and Protected Writer prerequisites are unchanged.
+- Nine isolated JavaScript fixture checks passed: initial target, separate output, exact copy, immediate mismatch guard, timer warning without replacement, deliberate refresh, local save with existing PR preserved, changed candidate content, and read-only warning. The fixture executes the fetched asset code with fake DOM, storage, timers and clipboard; no GitHub write operation is exercised. Real browser, exact-head CI and promotion checks remain open. No deployment. Rollback before promotion: close the draft; after any future promotion, revert the draft's code and Tracker cache-tag changes together.
