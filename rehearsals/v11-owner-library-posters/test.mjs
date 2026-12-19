@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {makeLibrary} from './server.mjs';
 const provider='https://fixture.supabase.co',key='sb_publishable_fixture',id='75186ccc-6494-4eb1-a97a-f30cbd68fed1';
 const token='fictional.session.token.42',posterId='ddbda0b5-34fb-4cf7-b26c-5a49df2accf7';
+const secondId='25307e29-2574-4da1-87c9-09ea39a3c933', groupId='3ca13f0c-7517-4871-9166-c3343ab96a49';
 const asset='/storage/v1/object/public/stream-bandit-images/fixture.png';
 const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l3sAAAAASUVORK5CYII=','base64');
 const calls=[];
@@ -17,6 +18,20 @@ const service=makeLibrary({provider,key,transport:async (u,opts)=>{
  if(u.pathname==='/auth/v1/user')return Response.json(mode==='expired'?{}:{id},{status:mode==='expired'?401:200});
  if(u.pathname==='/rest/v1/sb_profiles')return Response.json([{id,account_status:mode==='inactive'?'suspended':'active'}]);
  if(u.pathname==='/rest/v1/rpc/sb_is_owner')return Response.json(mode!=='ordinary');
+ if(/^\/rest\/v1\/sb_(watchlist|favourites|likes)$/.test(u.pathname)){
+   assert.equal(u.searchParams.get('user_id'),'eq.'+id);
+   return Response.json([{user_id:mode==='foreign-saved'?secondId:id,movie_id:posterId}]);
+ }
+ if(u.pathname==='/rest/v1/sb_playlists'||u.pathname==='/rest/v1/sb_collections'){
+   const k=u.pathname.endsWith('playlists')?'owner_id':'created_by';
+   assert.equal(u.searchParams.get(k),'eq.'+id);
+   return Response.json([{id:groupId,name:'Sample list',[k]:mode==='foreign-list'?secondId:id}]);
+ }
+ if(u.pathname==='/rest/v1/sb_playlist_movies'||u.pathname==='/rest/v1/sb_collection_movies'){
+   const k=u.pathname.endsWith('playlist_movies')?'playlist_id':'collection_id';
+   assert.equal(u.searchParams.get(k),'eq.'+groupId);assert.match(u.searchParams.get('order'),/^sort_order.asc/);
+   return Response.json([{[k]:mode==='foreign-link'?secondId:groupId,movie_id:secondId,sort_order:1},{[k]:groupId,movie_id:posterId,sort_order:2}]);
+ }
  if(u.pathname==='/rest/v1/sb_watch_progress'){
    assert.equal(u.searchParams.get('user_id'),'eq.'+id);
    assert.equal(u.searchParams.get('finished'),'eq.false');
@@ -28,7 +43,9 @@ const service=makeLibrary({provider,key,transport:async (u,opts)=>{
  if(u.pathname==='/rest/v1/sb_movies'&&u.searchParams.get('id')?.startsWith('in.')){
    assert.equal(u.searchParams.get('owner_id'),'eq.'+id);
    assert.equal(u.searchParams.get('status'),'eq.published');
-   return Response.json([{id:posterId,title:'Resume sample',owner_id:id,status:mode==='draft-progress'?'draft':'published',mux_url:'DO_NOT_EXPOSE'}]);
+   const rows=[{id:posterId,title:'Resume sample',owner_id:id,status:mode==='draft-progress'?'draft':'published',mux_url:'DO_NOT_EXPOSE'}];
+   if(u.searchParams.get('id').includes(secondId)&&!u.searchParams.get('id').includes('82220fa2'))rows.push({id:secondId,title:'First in list',owner_id:id,status:'published'});
+   return Response.json(rows);
  }
  if(u.pathname==='/rest/v1/sb_movies'&&u.searchParams.has('id')){
    return Response.json([{id:posterId,owner_id:mode==='other'?'82220fa2-fd03-404c-8fcf-44bf1770d35c':id,
@@ -80,6 +97,21 @@ for(const [mock,code] of [['good',200],['no-progress',200],['foreign-progress',5
 assert.equal((await invoke('/api/continue','GET')).status,401);
 assert.equal((await invoke('/api/continue?user_id='+id,'GET',token)).status,404);
 mode='good';
+for(const section of ['watchlist','favourites','likes','playlists','collections']){
+ mode='good';
+ assert.equal((await invoke('/api/account/'+section)).status,401);
+ const r=await invoke('/api/account/'+section+'?page=0','GET',token);assert.equal(r.status,200);
+ const items=JSON.parse(r.body).items;
+ if(['playlists','collections'].includes(section))assert.deepEqual(items,[{title:'Sample list',titles:['First in list','Resume sample'],truncated:false}]);
+ else assert.deepEqual(items,[{title:'Resume sample'}]);
+ assert.doesNotMatch(r.body,/owner_id|DO_NOT_EXPOSE/);
+}
+for(const [state,section,code] of [['foreign-list','playlists',502],['foreign-link','collections',502],['foreign-saved','likes',502],['ordinary','watchlist',403],['inactive','playlists',403]]){
+ mode=state;assert.equal((await invoke('/api/account/'+section,'GET',token)).status,code);
+}
+mode='good';
+for(const suffix of ['likes?owner=other','playlists?page=0&page=1','app_metadata','__proto__'])assert.equal((await invoke('/api/account/'+suffix,'GET',token)).status,404);
+console.log('PASS: account previews read own saves and preserve playlist/collection order; other accounts, draft media and extra URL parameters are denied.');
 const html=await invoke('/library');assert.match(html.body,/Private Library/);
 for(const x of ['/server.mjs','/.env','/test.mjs'])assert.equal((await invoke(x)).status,404);
 console.log('PASS: owner and active checks precede the scoped read; unpublished or foreign rows rejected; no media URLs, mutations or sensitive files served.');
@@ -109,6 +141,11 @@ try{for(const width of [320,390,1366]){
   await p.getByRole('heading',{name:'Your titles',exact:true}).waitFor();
   await p.getByRole('heading',{name:'Continue Watching',exact:true}).waitFor();
   await p.getByText('Resume sample · 1:44',{exact:true}).waitFor();
+  for(const name of ['Playlists','Collections','Watchlist','Favourites','Likes']){
+   await p.getByRole('button',{name,exact:true}).click();
+   const expected=['Playlists','Collections'].includes(name)?'First in list':'Resume sample';
+   await p.locator('#account-list').getByText(expected,{exact:true}).waitFor();
+  }
   assert.equal(await p.locator('#items h3 img').count(),0);
   await p.locator('#items img').first().waitFor({state:'visible'});
   assert.match(await p.locator('#items img').first().getAttribute('src'),/^blob:/);
