@@ -1,0 +1,7 @@
+# V11 Build 017: One publication, independently retryable links
+
+Chromium at 320, 390 and 1366 pixels with embedded PostgreSQL and fictional accounts only. The published metadata snapshot chooses the channel, playlist and collection. The server uses the original publication receipt and current operator and destination permissions to resolve the exact catalogue record. Each Link action writes only that association, can be safely replayed after a lost response and never invokes Publish. An unavailable playlist leaves the channel and collection alone; retry works after the target is enabled. Reload shows the committed links. The Review Queue operator cannot manage another editor's links even if approval reused the same video. The test verifies one unchanged catalogue record, unchanged publication receipt/request records, three unique links, no outbound traffic, and rejection after publisher access is removed.
+
+Re-run `v11-catalogue-links.browser.mjs` and `v11-publisher-screens.browser.mjs` with Playwright Chromium and PGlite. The SQL files are disposable fixtures, not migrations. This does not yet wire real viewer pages, handle changes to linked destinations, or grant edit authority for an existing entry first published by Review Queue.
+
+No live release, credentials, production accounts, data, Mux or Supabase changes. Keep V7 untouched. Next: compare real channel, playlist and collection permissions and wire authorised viewer readback in a disposable rehearsal before any hosted write.
