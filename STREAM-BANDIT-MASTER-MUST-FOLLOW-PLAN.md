@@ -1,5 +1,9 @@
 # Stream Bandit Master Must-Follow Plan V7.13.101
 
+## V11 · Publish once: disposable PostgreSQL proof
+
+[Exact offline publisher and tests](https://github.com/trevieisking/stream-bandit/tree/93590f93d029780dcadde6c2da8b2d741cda201f/rehearsals/v11-publish-once-contract/). A stable retry returns the same outcome, an exact verified source reuses its catalogue row without overwriting details, and a matching title/year with a different source stays in review. The fixture database enforces unique source identity. Publishing and its receipt roll back together if the receipt write fails. Current permission, ownership, draft revision and readiness are checked. This used embedded PostgreSQL over one session: real two-session concurrency, Media Library/Review Queue server wiring, real provider verification and destination retries are open release gates. No live database or Deep Water changes.
+
 ## V11 · Catalogue publishing receipt
 
 [Deep Water database followback](https://github.com/trevieisking/stream-bandit/blob/e58e128171632b811bf7b3f985950298b7790a59/docs/STREAM-BANDIT-V11-MEDIA-LIBRARY-MUX-CARRYOVER.md#database-provenance-followback-for-deep-water) confirmed insert times but not the originating screen or person. Require the unified server-side publisher to record actor, entry point, action, time, exact row and relevant provider/submission references in a restricted receipt, with one stable request ID for retries. Do not infer provenance for old data. No changes to the live catalogue or schema.
