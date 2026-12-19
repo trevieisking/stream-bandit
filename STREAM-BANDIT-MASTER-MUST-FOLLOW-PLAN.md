@@ -1,5 +1,9 @@
 # Stream Bandit Master Must-Follow Plan V7.13.101
 
+## V11 · Confirmed Deep Water duplicate
+
+[Read-only evidence and duplicate-publish gate](https://github.com/trevieisking/stream-bandit/blob/0aca339557b425bc67be21913b95f7ec9655eec9/docs/STREAM-BANDIT-V11-MEDIA-LIBRARY-MUX-CARRYOVER.md#live-duplicate-example-deep-water-read-only-check-19-december-2026). Two published Deep Water (2026) records have different Mux playback IDs and existing playlist/collection references. Do not collapse by title alone, auto-attach an ambiguous source or delete provider media. Keep exact-source retries idempotent and require review when same title/year has a different playback ID. No live records were changed.
+
 ## V11 · One Media Library workspace
 
 [Verified source comparison and carryover plan](https://github.com/trevieisking/stream-bandit/blob/9c1dfa046c8255b43502c437295b6b1a0738353a/docs/STREAM-BANDIT-V11-MEDIA-LIBRARY-MUX-CARRYOVER.md). Combine the Library Editor and Mux Manager menus into one owner/admin Media Library workspace in V11. Mux still uploads and processes video; Supabase holds the catalogue. Choose upload or existing source, edit metadata once, and publish explicitly before linking eligible destinations. Keep the viewer’s Library, V7 and other workflows unchanged. No live operations run. Next stage is a fictional combined workspace, then protected verification before any cutover.
