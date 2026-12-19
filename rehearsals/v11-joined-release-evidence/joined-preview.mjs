@@ -1,3 +1,4 @@
+import {setupJoinedWrites} from './joined-account-writes.mjs';
 import {makeJoinedPlayback} from './joined-playback.mjs';
 import {randomUUID} from 'node:crypto';
 import {createServer} from 'node:http';
@@ -16,13 +17,14 @@ const send=(res,code,body,type='text/plain')=>{
   'x-frame-options':'DENY'});
  res.end(body);
 };
-export async function launchJoinedFixture({visualDir,accountDir,playbackDir,hlsFile}){
+export async function launchJoinedFixture({visualDir,accountDir,playbackDir,hlsFile,writesDir,pgliteModule}){
  const shelfTitle={id:titleId,title:sampleTitle,owner_id:id,status:'published',year:'2026',genres:['Fixture']};
  const {makeLibrary}=await import(pathToFileURL(resolve(accountDir,'server.mjs')).href);
  let active=true;
  const sessions=new Set();
  const cookieName='sb_v11_rehearsal';
  const getSession=req=>req.headers.cookie?.split(';').map(x=>x.trim()).find(x=>x.startsWith(cookieName+'='))?.slice(cookieName.length+1);
+ const writes=writesDir?await setupJoinedWrites({writesDir,pgliteModule,id,titleId,getSession,send,canWrite:token=>active&&sessions.has(token)}):null;
  const playback=playbackDir&&hlsFile?makeJoinedPlayback({playbackDir,hlsFile,send,getSession,canPlay:id=>active&&sessions.has(id)}):null;
  const transport=async(u,options)=>{
   if(u.origin!==provider||!sessions.has(options.headers.authorization?.slice(7)))return Response.json({}, {status:401});
@@ -31,10 +33,16 @@ export async function launchJoinedFixture({visualDir,accountDir,playbackDir,hlsF
    case '/rest/v1/sb_profiles': return Response.json([{id,account_status:active?'active':'suspended'}]);
    case '/rest/v1/rpc/sb_is_owner': return Response.json(true);
    case '/rest/v1/sb_movies': return Response.json([shelfTitle]);
-   case '/rest/v1/sb_watch_progress': return Response.json([{user_id:id,movie_id:titleId,progress_seconds:42}]);
+   case '/rest/v1/sb_watch_progress': {
+    const rows=writes?await writes.read(options.headers.authorization.slice(7),'sb_watch_progress'):[{user_id:id,movie_id:titleId,progress_seconds:42}];
+    return rows?Response.json(rows.filter(r=>!r.finished)):Response.json({}, {status:403});
+   }
    case '/rest/v1/sb_likes':
    case '/rest/v1/sb_favourites':
-   case '/rest/v1/sb_watchlist': return Response.json([{user_id:id,movie_id:titleId}]);
+   case '/rest/v1/sb_watchlist': {
+    const rows=writes?await writes.read(options.headers.authorization.slice(7),u.pathname.split('/').at(-1)):[{user_id:id,movie_id:titleId}];
+    return rows?Response.json(rows):Response.json({}, {status:403});
+   }
    case '/rest/v1/sb_playlists':
    case '/rest/v1/sb_collections': return Response.json([]);
    default: return Response.json({}, {status:404});
@@ -49,8 +57,9 @@ export async function launchJoinedFixture({visualDir,accountDir,playbackDir,hlsF
    const url=new URL(req.url,'http://localhost');
    const path=url.pathname;
    if(playback&&(path==='/playback'||path.startsWith('/playback/')))return await playback.route(req,res,url,origin);
+   if(writes&&(path==='/save-check'||path.startsWith('/save-check/')||path==='/api/account/action'))return await writes.route(req,res,url,origin);
    if(req.method!=='GET')return send(res,405,'Read-only fixture');
-   if(path==='/'&&!url.search)return send(res,200,'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stream Bandit V11 rehearsal</title><main><h1>Stream Bandit V11 rehearsal</h1><p>Local fictional data only. No live account, writes or Mux access.</p><ul><li><a href="/ui/'+entry+'">Open V11 Watch</a></li><li><a href="/library">Open fictional Library</a></li>'+(playback?'<li><a href="/playback">Open generated playback test</a></li>':'')+'</ul></main>','text/html');
+   if(path==='/'&&!url.search)return send(res,200,'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stream Bandit V11 rehearsal</title><main><h1>Stream Bandit V11 rehearsal</h1><p>Local fictional data only. No live accounts, real writes or Mux access.</p><ul><li><a href="/ui/'+entry+'">Open V11 Watch</a></li><li><a href="/library">Open fictional Library</a></li>'+(playback?'<li><a href="/playback">Open generated playback test</a></li>':'')+(writes?'<li><a href="/save-check">Open fictional save controls</a></li>':'')+'</ul></main>','text/html');
    if(path.startsWith('/ui/')){
     const name=path.slice(4);
     if(!files.has(name))return send(res,404,'Not available');
@@ -100,11 +109,11 @@ export async function launchJoinedFixture({visualDir,accountDir,playbackDir,hlsF
    const x=JSON.parse(body);
    if(!active||x.email!=='owner@example.test'||x.password!=='fictional-only')return send(res,401,'Fictional account only');
    const token=randomUUID();sessions.add(token);
-   if(playback)res.setHeader('set-cookie',cookieName+'='+token+'; Path=/; HttpOnly; SameSite=Strict');
+   if(playback||writes)res.setHeader('set-cookie',cookieName+'='+token+'; Path=/; HttpOnly; SameSite=Strict');
    return send(res,200,JSON.stringify({access_token:token}),'application/json');
   }catch{return send(res,400,'Invalid fixture request');}
  });
  await new Promise((ok,reject)=>server.listen(0,'127.0.0.1',ok).once('error',reject));
  origin='http://127.0.0.1:'+server.address().port;
- return {origin,advance(){playback?.advance();},revoke(){active=false;},close(){server.closeAllConnections();return new Promise(ok=>server.close(ok));}};
+ return {origin,advance(){playback?.advance();},revoke(){active=false;},fixtureSentinel(){return writes?.sentinel();},async close(){server.closeAllConnections();await new Promise(ok=>server.close(ok));await writes?.close();}};
 }
