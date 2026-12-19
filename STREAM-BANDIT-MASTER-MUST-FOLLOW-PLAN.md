@@ -1,5 +1,9 @@
 # Stream Bandit Master Must-Follow Plan V7.13.101
 
+## V11 · Private link expiry rehearsal
+
+[Exact local rehearsal](https://github.com/trevieisking/stream-bandit/blob/eaceb2519f9fda7b022e83a7a5a2f58de573fcfd/rehearsals/v11-mux-private-playback/LEASE-EXPIRY.md): seven controller cases and existing guard suite passed with simulated time and a mock provider/player. Only the approved viewer gets a new lease and can resume at the same point. Paused/expired and offline paths clear the old source; revoked access is denied; concurrent requests coalesce and stale loads cannot attach after close or expiry. This is not player integration or actual provider evidence. Next: real HLS adapter, browser pause/seek/reconnect and signed asset test under the no-extra-cost rule. Prior issued URLs may remain valid to their expiry. No live changes.
+
 ## V11 · Fresh-browser smoke test passed
 
 [Build 018 clean-browser receipt](https://github.com/trevieisking/stream-bandit/blob/05782900e49a6b4cc8fb3e2fce1607e87e750b4e/rehearsals/v11-stalled-seek/CLEAN-BROWSER.md): in a fresh single-tab desktop Chromium context the exact player HTML/JS/CSS played 60.74 seconds continuously on a generated 92-second MP4, paused, sought while paused, resumed, skipped near the end, and completed naturally. No browser or outbound request errors. Trev separately reported three completed films on the current player with only one short self-recovering pause. His ordinary Edge tests stay separate, with no requirement to clear browser data or close his tabs. Fresh-browser signed Mux and uninterrupted long-form V11 delivery remain open; nothing was promoted.
