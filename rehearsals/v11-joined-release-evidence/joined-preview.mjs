@@ -1,3 +1,4 @@
+import {makeJoinedPlayback} from './joined-playback.mjs';
 import {randomUUID} from 'node:crypto';
 import {createServer} from 'node:http';
 import {readFile,readdir} from 'node:fs/promises';
@@ -15,11 +16,14 @@ const send=(res,code,body,type='text/plain')=>{
   'x-frame-options':'DENY'});
  res.end(body);
 };
-export async function launchJoinedFixture({visualDir,accountDir}){
+export async function launchJoinedFixture({visualDir,accountDir,playbackDir,hlsFile}){
  const shelfTitle={id:titleId,title:sampleTitle,owner_id:id,status:'published',year:'2026',genres:['Fixture']};
  const {makeLibrary}=await import(pathToFileURL(resolve(accountDir,'server.mjs')).href);
  let active=true;
  const sessions=new Set();
+ const cookieName='sb_v11_rehearsal';
+ const getSession=req=>req.headers.cookie?.split(';').map(x=>x.trim()).find(x=>x.startsWith(cookieName+'='))?.slice(cookieName.length+1);
+ const playback=playbackDir&&hlsFile?makeJoinedPlayback({playbackDir,hlsFile,send,getSession,canPlay:id=>active&&sessions.has(id)}):null;
  const transport=async(u,options)=>{
   if(u.origin!==provider||!sessions.has(options.headers.authorization?.slice(7)))return Response.json({}, {status:401});
   switch(u.pathname){
@@ -44,8 +48,9 @@ export async function launchJoinedFixture({visualDir,accountDir}){
   try{
    const url=new URL(req.url,'http://localhost');
    const path=url.pathname;
+   if(playback&&(path==='/playback'||path.startsWith('/playback/')))return await playback.route(req,res,url,origin);
    if(req.method!=='GET')return send(res,405,'Read-only fixture');
-   if(path==='/'&&!url.search)return send(res,200,'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stream Bandit V11 rehearsal</title><main><h1>Stream Bandit V11 rehearsal</h1><p>Local fictional data only. No live account, writes or Mux access.</p><ul><li><a href="/ui/'+entry+'">Open V11 Watch</a></li><li><a href="/library">Open fictional Library</a></li></ul></main>','text/html');
+   if(path==='/'&&!url.search)return send(res,200,'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stream Bandit V11 rehearsal</title><main><h1>Stream Bandit V11 rehearsal</h1><p>Local fictional data only. No live account, writes or Mux access.</p><ul><li><a href="/ui/'+entry+'">Open V11 Watch</a></li><li><a href="/library">Open fictional Library</a></li>'+(playback?'<li><a href="/playback">Open generated playback test</a></li>':'')+'</ul></main>','text/html');
    if(path.startsWith('/ui/')){
     const name=path.slice(4);
     if(!files.has(name))return send(res,404,'Not available');
@@ -68,7 +73,7 @@ export async function launchJoinedFixture({visualDir,accountDir}){
     const source=await readFile(resolve(accountDir,'app.js'),'utf8');
     const expr="!/^https:\\/\\/[a-z0-9]+\\.supabase\\.co$/.test(x.provider)";
     if(source.split(expr).length!==2)throw Error('Unexpected auth configuration contract');
-    return send(res,200,source.replace(expr,"x.provider!==''").replace("let password=by('password').value;","let password='fictional-only';").replace('Checking your existing Stream Bandit sign-in…','Checking the fictional owner…'),'text/javascript');
+    return send(res,200,source.replace(expr,"x.provider!==''").replaceAll("credentials:'omit'","credentials:'same-origin'").replace("let password=by('password').value;","let password='fictional-only';").replace('Checking your existing Stream Bandit sign-in…','Checking the fictional owner…'),'text/javascript');
    }
    if(path==='/style.css'||path==='/api/library'||path==='/api/continue'||path.startsWith('/api/account/')||path.startsWith('/api/poster/'))return await account(req,res);
    return send(res,404,'Not available');
@@ -84,17 +89,22 @@ export async function launchJoinedFixture({visualDir,accountDir}){
   const u=new URL(req.url,origin);
   if(u.pathname!=='/auth/v1/token'&&u.pathname!=='/auth/v1/logout')return handle(req,res);
   if(req.method!=='POST'||req.headers.origin!==origin||req.headers.apikey!==key)return send(res,403,'Not available');
-  if(u.pathname==='/auth/v1/logout'){sessions.delete(req.headers.authorization?.slice(7));return send(res,204,'');}
+  if(u.pathname==='/auth/v1/logout'){
+   const bearer=req.headers.authorization?.slice(7);sessions.delete(bearer);
+   if(bearer&&getSession(req)===bearer)res.setHeader('set-cookie',cookieName+'=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0');
+   return send(res,204,'');
+  }
   let body='';
   try{
    for await(const p of req){body+=p;if(body.length>256)return send(res,400,'Invalid fixture request');}
    const x=JSON.parse(body);
    if(!active||x.email!=='owner@example.test'||x.password!=='fictional-only')return send(res,401,'Fictional account only');
    const token=randomUUID();sessions.add(token);
+   if(playback)res.setHeader('set-cookie',cookieName+'='+token+'; Path=/; HttpOnly; SameSite=Strict');
    return send(res,200,JSON.stringify({access_token:token}),'application/json');
   }catch{return send(res,400,'Invalid fixture request');}
  });
  await new Promise((ok,reject)=>server.listen(0,'127.0.0.1',ok).once('error',reject));
  origin='http://127.0.0.1:'+server.address().port;
- return {origin,revoke(){active=false;},close(){server.closeAllConnections();return new Promise(ok=>server.close(ok));}};
+ return {origin,advance(){playback?.advance();},revoke(){active=false;},close(){server.closeAllConnections();return new Promise(ok=>server.close(ok));}};
 }
