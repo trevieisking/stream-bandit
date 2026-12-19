@@ -1,0 +1,11 @@
+# V11 publish-once contract · disposable database test
+
+This is an offline publishing contract paired with the Build 014 user-interface rehearsal. Do not run it against Stream Bandit’s live Supabase project. It creates fixture tables and a fixture role in an isolated embedded PostgreSQL database; it does not deploy or change any real data.
+
+`publisher.sql` models one internal publication service for Media Library / Review Queue. A trusted backend must establish the real actor and verified provider identity before calling it; those integrations are not in this fixture. Readiness is distinct from publication. Retrying the same request returns its original result; a new request for the same verified identity returns the existing catalogue record without changing its metadata. A matching normalised title/year from a different source returns a review outcome, not a second published entry. Exact-source uniqueness is enforced at the database. The title/year lock coordinates only writers using this service; switching or disabling other write routes is mandatory before production cutover.
+
+A receipt records actor, entry point, request, draft and resulting row. The receipt and catalogue insert succeed or roll back together. No raw source URL or credential is logged. Legacy Deep Water rows are not altered.
+
+Tested with PGlite 0.6.3: `node publisher.test.mjs` (resolve `@electric-sql/pglite` or set `PGLITE_MODULE`). Checks cover stable retries, exact-source duplicates using different title text, same-title/year review, role and draft denial, stale/unready draft denial, permission changes before replay, deliberately failed receipt rollback and clean retry, and unique source enforcement on insert.
+
+The embedded engine uses one session. The test submits a pair of requests together but does **not** certify independent database connections, actual browser-to-server calls, Supabase permissions, Mux readiness, public Library delivery, or destination link retries. Before release run two real concurrent connections to a protected disposable database and repeat both entry paths (Media Library / Review Queue) against the shared publisher. Keep live V7 writes and data unchanged until that cutover is separately approved and tested.
