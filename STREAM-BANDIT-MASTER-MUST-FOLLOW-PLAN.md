@@ -76,6 +76,10 @@ This owner decision controls placement and rebuild order wherever the older chec
 
 **Delivery order after the source freeze is cleared:** verify audiences and working flows against the recorded source; test the slimmer navigation privately using the existing pages, accounts and role rules; then switch one verified entry point at a time with its old link and rollback accounted for. Keep the old implementation wherever replacement evidence is incomplete. No live changes, signup, checkout, payments, data copy or ownership changes authorized by this note.
 
+### 19 December · Watch and Web Builder layout handoff
+
+[Exact first-slice checklist](docs/STREAM-BANDIT-WATCH-STUDIO-LAYOUT-HANDOFF-20261219.md) records Trev's collapsible icon rail, tidier feeds/library/details, unchanged user colours and preservation of every existing function. First private visual acceptance: Watch / Library once the source-audit hold clears; Builder keeps its own rail and draft-access gate. No live changes.
+
 ### Visual rehearsal direction — the colourful video shop
 
 - **Watch:** make it feel like opening a bright indie video shop. Lead with one illustrated entrance, then use short shelves such as Continue Watching, Channels and Playlists that connect to the real eligible catalogue. Keep the existing Stream Bandit logo and one compact left tray. Black stays behind the actual player, not on every page.
