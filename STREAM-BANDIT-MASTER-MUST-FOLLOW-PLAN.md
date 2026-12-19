@@ -1,5 +1,9 @@
 # Stream Bandit Master Must-Follow Plan V7.13.101
 
+## V11 · One Media Library workspace
+
+[Verified source comparison and carryover plan](https://github.com/trevieisking/stream-bandit/blob/9c1dfa046c8255b43502c437295b6b1a0738353a/docs/STREAM-BANDIT-V11-MEDIA-LIBRARY-MUX-CARRYOVER.md). Combine the Library Editor and Mux Manager menus into one owner/admin Media Library workspace in V11. Mux still uploads and processes video; Supabase holds the catalogue. Choose upload or existing source, edit metadata once, and publish explicitly before linking eligible destinations. Keep the viewer’s Library, V7 and other workflows unchanged. No live operations run. Next stage is a fictional combined workspace, then protected verification before any cutover.
+
 ## V11.0.001 · Build 013 · Visual header search and About
 
 [Exact test build](https://github.com/trevieisking/stream-bandit/tree/a0e130f320d2d8c8e0db94d270cb699a985f789e/rehearsals/stream-bandit-v11.0.001-build-013/) · [Menu checklist](https://github.com/trevieisking/stream-bandit/blob/a0e130f320d2d8c8e0db94d270cb699a985f789e/rehearsals/stream-bandit-v11.0.001-build-013/MENU-CARRYOVER.md). Header typing shows title thumbnails, genre, year, rating and runtime before submitting. Keyboard navigation, Escape and the exact Details path work; the header does not show private playlists or drafts. About preserves help links and nine contact choices as draft-only forms. The support address, mail draft construction and closing/focus behavior were checked without opening email or sending anything. Targeted About and Search suites passed in Chromium at 320, 390 and 1366px. Real artwork, provider/policy connections and production auth remain open; V7 is unchanged. Next: map the protected Library Editor and then move its permitted operations through a separate fictional test.
