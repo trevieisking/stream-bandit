@@ -52,8 +52,41 @@ async function readContinue(access,rev){
   resumeStatus.textContent=rows.items.length?'Your saved positions. Playback is off in this test.':'No unfinished titles in this private catalogue.';
  }catch{if(current())resumeStatus.textContent='Could not load Continue Watching.';}
 }
+const shelfList=by('account-list'),shelfStatus=by('account-status'),shelfPrevious=by('account-previous'),shelfNext=by('account-next');
+let shelfAbort=null,shelf=null,shelfPage=0;
+function clearShelf(){shelfAbort?.abort();shelfAbort=null;shelf=null;shelfPage=0;shelfList.replaceChildren();shelfStatus.textContent='';shelfPrevious.disabled=shelfNext.disabled=true;}
+async function readShelf(section,n){
+ const access=token,rev=generation;if(!access)return;
+ shelfAbort?.abort();shelfAbort=new AbortController();const signal=shelfAbort.signal;
+ shelfStatus.textContent='Checking your saved titles…';shelfList.replaceChildren();shelfPrevious.disabled=shelfNext.disabled=true;
+ const current=()=>!signal.aborted&&token===access&&generation===rev;
+ try{
+  const r=await fetch('/api/account/'+section+'?page='+n,{cache:'no-store',credentials:'same-origin',headers:{authorization:'Bearer '+access},signal});
+  if(!current())return;
+  if(r.status===401||r.status===403){clear('Your access to this test ended.');return;}
+  if(!r.ok)throw Error();
+  const data=await r.json();if(!current())return;
+  shelf=section;shelfPage=n;
+  for(const item of data.items){
+   const row=document.createElement('article'),label=document.createElement('h3');label.textContent=item.title;row.append(label);
+   if(item.titles){
+    const list=document.createElement('ol');
+    for(const title of item.titles){const li=document.createElement('li');li.textContent=title;list.append(li);}
+    if(!item.titles.length){const li=document.createElement('li');li.textContent='No titles in this private catalogue.';list.append(li);}
+    if(item.truncated){const more=document.createElement('p');more.textContent='Showing the first 50 entries in this test.';row.append(more);}
+    row.append(list);
+   }
+   shelfList.append(row);
+  }
+  shelfStatus.textContent=data.items.length?'Page '+(n+1)+' · Read-only test':'No matching entries in this private catalogue.';
+  shelfPrevious.disabled=n===0;shelfNext.disabled=!data.hasNext;
+ }catch{if(current())shelfStatus.textContent='This list could not be loaded. Select it again to retry.';}
+}
+for(const button of document.querySelectorAll('[data-shelf]'))button.addEventListener('click',()=>void readShelf(button.dataset.shelf,0));
+shelfPrevious.onclick=()=>{if(shelf&&shelfPage>0)void readShelf(shelf,shelfPage-1);};
+shelfNext.onclick=()=>{if(shelf)void readShelf(shelf,shelfPage+1);};
 function clear(message){
- generation++; token=null;page=0;busy=false;clearArt();items.replaceChildren();
+ generation++; token=null;page=0;busy=false;clearArt();clearShelf();items.replaceChildren();
  resumeList.replaceChildren();resumeStatus.textContent='';library.hidden=true;login.hidden=false;enter.disabled=false;by('password').value='';
  status.textContent=message??'';
 }
