@@ -1,0 +1,105 @@
+/* Stream Bandit V11 Watch slice. Fictional local adapter. No network calls. */
+'use strict';
+(async()=>{
+const q=s=>document.querySelector(s), root=q('#content'), view=document.body.dataset.view;
+const file=id=>'stream-bandit-'+id+'-v11.0.001-build-003-test.html';
+const href=(id,values={})=>file(id)+(Object.keys(values).length?'?'+new URLSearchParams(values):'');
+const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const key='stream-bandit-v11-fixture-001';
+function get(k,otherwise){try{return JSON.parse(localStorage.getItem(key+':'+k))??otherwise}catch{return otherwise}}
+function put(k,v){try{localStorage.setItem(key+':'+k,JSON.stringify(v));return true}catch{return false}}
+const ready='fixture-viewer-v11';
+const movieList=[
+ {id:'blue-hour',title:'The Blue Hour',f:'Drama',rating:'12',year:2026,mins:94,art:'linear-gradient(135deg,#233b71,#326daa 66%,#71d3d8)',desc:'A night-shift photographer follows the last light across a coastal town.'},
+ {id:'after-the-rain',title:'After the Rain',f:'Documentary',rating:'PG',year:2025,mins:52,art:'linear-gradient(120deg,#174a56,#497d83 58%,#e3ac65)',desc:'An unhurried journey through the coast after a summer storm.'},
+ {id:'parallel-lines',title:'Parallel Lines',f:'Science fiction',rating:'12',year:2026,mins:102,art:'linear-gradient(120deg,#332767,#7649a2 63%,#d39dd0)',desc:'Two strangers receive the same message twelve hours apart.'},
+ {id:'paper-moons',title:'Paper Moons',f:'Animation',rating:'U',year:2024,mins:76,art:'linear-gradient(130deg,#8c3159,#bf5b66 55%,#edb766)',desc:'A tiny paper moon learns how to find its way home.'},
+ {id:'last-tram',title:'The Last Tram',f:'Drama',rating:'PG',year:2024,mins:84,art:'linear-gradient(130deg,#45382f,#865f55 53%,#ecac79)',desc:'The final tram of the evening takes an unexpected route.'}
+];
+const movies=new Map(movieList.map(m=>[m.id,m]));
+const kinds={watchlist:{icon:'◇',label:'Watchlist',table:'sb_watchlist'},favourites:{icon:'☆',label:'Favourite',table:'sb_favourites'},likes:{icon:'♡',label:'Like',table:'sb_likes'}};
+const allowedTables=new Set(Object.values(kinds).map(k=>k.table));
+function state(){return get('signed',true)===true}
+function req(table){
+ if(!allowedTables.has(table))throw Error('This fixture only connects to the local save adapter.');
+ return {
+  select(field){return {eq(key,value){return {async limit(){if(field!=='movie_id'||key!=='user_id'||value!==ready||!state())return {data:[]};return {data:get(table,[]).map(movie_id=>({movie_id}))}}}}}},
+  async insert(row){if(!state()||row.user_id!==ready||!movies.has(row.movie_id))return {error:{message:'Save unavailable'}};const ids=get(table,[]);if(!put(table,[...new Set([...ids,row.movie_id])]))return {error:{message:'Browser storage unavailable'}};return {data:null}},
+  delete(){return {eq(key,value){return {async eq(k,id){if(key!=='user_id'||value!==ready||k!=='movie_id'||!state())return {error:{message:'Save unavailable'}};if(!put(table,get(table,[]).filter(x=>x!==id)))return {error:{message:'Browser storage unavailable'}};return {data:null}}}}}}
+ };
+}
+window.supabase={createClient(url){
+ if(url!=='fixture:stream-bandit-v11')throw Error('External connections are disabled for this test.');
+ return {from:req,auth:{async getUser(){return {data:{user:state()?{id:ready}:null}}}}};
+}};
+const core=window.StreamBanditCoreSavesV675;
+const pageNav=[['watch','◉','Watch'],['library','▦','Library'],['saved','◇','Saved'],['studio','✦','Creator Studio'],['settings','⚙','Appearance']];
+const currentNav=view==='details'||view==='player'?'library':view.startsWith('site-')?'studio':view;
+const rail=q('#rail'),menu=q('#menu'),scrim=q('#scrim'),phone=matchMedia('(max-width:720px)');
+rail.innerHTML='<a class="brand" href="'+file('watch')+'"><svg class="mark" aria-hidden="true" viewBox="0 0 42 42"><path fill="currentColor" d="M15 21 8 8l3-2 5 7 1-8h3l-1 13h4L22 5h3l1 8 5-7 3 2-7 13 2 4-8 11-8-11 2-4Z"/></svg><span class="railLabel">Stream Bandit</span></a><nav class="nav">'+pageNav.map(([id,ico,label])=>'<a href="'+file(id)+'" aria-label="'+label+'" '+(id===currentNav?'aria-current="page"':'')+'><span class="ico" aria-hidden="true">'+ico+'</span><span class="railLabel">'+label+'</span></a>').join('')+'</nav>';
+let phoneOpen=false, compact=get('rail','expanded')==='compact';
+function railState(){document.body.dataset.rail=compact?'compact':'expanded';rail.setAttribute('aria-hidden',String(phone.matches&&!phoneOpen));rail.inert=phone.matches&&!phoneOpen;scrim.hidden=!(phone.matches&&phoneOpen);menu.setAttribute('aria-expanded',String(phone.matches?phoneOpen:!compact))}
+function closeRail(){phoneOpen=false;railState();menu.focus();}
+menu.onclick=()=>{if(phone.matches){phoneOpen=!phoneOpen;railState();if(phoneOpen)rail.querySelector('nav a').focus()}else{compact=!compact;put('rail',compact?'compact':'expanded');railState()}};
+scrim.onclick=closeRail;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&phone.matches&&phoneOpen){e.preventDefault();closeRail()}});
+phone.addEventListener('change',()=>{phoneOpen=false;railState()});
+const palettes={harbour:['#234ab1','#5439a8','#f3f6fe'],orchard:['#22603e','#3a6659','#f1f8ef'],rose:['#9e295b','#7b356a','#fff3fa']};
+function theme(){const vals=palettes[get('palette','harbour')]??palettes.harbour;for(const [i,k] of ['--accent','--accent2','--paper'].entries())document.documentElement.style.setProperty(k,vals[i]);}
+theme();railState();
+function artwork(m){return '<div class="poster" aria-hidden="true" style="--art:'+m.art+'"><span>'+esc(m.f)+'</span></div>'}
+function saves(m){return '<div class="saves" aria-label="Save '+esc(m.title)+'">'+Object.entries(kinds).map(([k,d])=>'<button class="save" type="button" data-which="'+k+'" data-movie="'+m.id+'" aria-pressed="'+core.isSaved(k,m.id)+'"><span aria-hidden="true">'+d.icon+'</span> '+d.label+'</button>').join('')+'</div><p class="reply" role="status" data-status></p>'}
+function card(m){return '<article class="card" data-title-card="'+m.id+'">'+artwork(m)+'<div class="cardbody"><h3><a href="'+href('details',{id:m.id})+'">'+esc(m.title)+'</a></h3><p class="muted small">'+m.year+' · '+m.mins+' min · '+m.rating+'</p><div class="actions"><a class="button" href="'+href('details',{id:m.id})+'">Details</a><a class="button primary" href="'+href('player',{id:m.id})+'">Play</a></div>'+saves(m)+'</div></article>'}
+function cards(list){return list.length?'<div class="cards">'+list.map(card).join('')+'</div>':'<p class="mutebox">No titles to show here yet.</p>'}
+function intro(tag,title,body){return '<section class="intro"><div><p class="eyebrow">'+tag+'</p><h2>'+title+'</h2><p class="muted">'+body+'</p></div></section>'}
+function progress(){return get('progress',{})}
+function lastList(){return Object.keys(progress()).filter(id=>movies.has(id)).sort((a,b)=>progress()[b].when-progress()[a].when).map(id=>movies.get(id))}
+function home(){const newest=movieList[0],keep=lastList().filter(m=>!progress()[m.id].ended);
+ root.innerHTML='<section class="hero"><div><p class="eyebrow">Featured tonight · Fictional catalogue</p><h2>'+newest.title+'</h2><p>'+newest.desc+'</p><div class="actions"><a class="button primary" href="'+href('player',{id:newest.id})+'">Play sample</a><a class="button secondary" href="'+href('details',{id:newest.id})+'">View details</a></div></div></section>'+
+ (keep.length?'<section class="sectionhead"><h2>Continue watching</h2></section>'+cards(keep):'')+
+ '<section class="sectionhead"><div><h2>Discover the Library</h2><p class="muted">A small fictional selection to try the new Watch controls.</p></div><a class="button" href="'+file('library')+'">Browse all titles</a></section>'+cards(movieList.slice(0,4));}
+function catalogue(){root.innerHTML=intro('Watch / Browse','Library','Find a title, open Details or save it for later.')+
+ '<div class="filters"><label class="filtersearch">Search titles<input id="query" type="search" placeholder="Title, genre or description"></label><label>Genre<select id="genre" aria-label="Genre"><option>All genres</option>'+[...new Set(movieList.map(m=>m.f))].sort().map(x=>'<option>'+esc(x)+'</option>').join('')+'</select></label><label>Sort<select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="az">Title A–Z</option></select></label><button id="reset" type="button" class="action">Clear filters</button></div><p class="muted small" id="shown" role="status"></p><div id="results"></div>';
+ const p=new URLSearchParams(location.search);q('#query').value=p.get('q')||'';if([...q('#genre').options].some(o=>o.value===p.get('genre')))q('#genre').value=p.get('genre');if(p.get('sort')==='az')q('#sort').value='az';
+ const render=()=>{const t=q('#query').value.toLowerCase().trim(),g=q('#genre').value,s=q('#sort').value;
+ const rows=movieList.filter(m=>(g==='All genres'||m.f===g)&&(m.title+' '+m.f+' '+m.desc).toLowerCase().includes(t))
+ .sort((a,b)=>s==='az'?a.title.localeCompare(b.title):b.year-a.year);
+ q('#shown').textContent=rows.length+' '+(rows.length===1?'title':'titles')+' shown';q('#results').innerHTML=cards(rows);
+ const url=new URL(location.href);for(const [k,v] of [['q',q('#query').value],['genre',g==='All genres'?'':g],['sort',s==='az'?'az':'']])v?url.searchParams.set(k,v):url.searchParams.delete(k);
+ history.replaceState(null,'',url);};
+ q('#query').oninput=render;q('#genre').onchange=render;q('#sort').onchange=render;q('#reset').onclick=()=>{q('#query').value='';q('#genre').value='All genres';q('#sort').value='new';render();q('#query').focus()};render();}
+function backLibrary(){return '<p><a href="'+file('library')+'">← Back to Library</a></p>'}
+function details(m){root.innerHTML=backLibrary()+intro('Watch / Details',esc(m.title),'Fictional title · '+m.year+' · '+m.rating+' · '+m.mins+' minutes')+
+ '<section class="panel detail" data-title-card="'+m.id+'">'+artwork(m)+'<div class="sidefield"><p>'+esc(m.desc)+'</p><div class="actions"><a class="button primary" href="'+href('player',{id:m.id})+'">▶ Play sample</a><button class="action" type="button" id="share">Copy title link</button></div><p hidden id="shareFallback"><label>Public sample title address <input readonly id="shareSelect"></label></p>'+saves(m)+'</div></section>';
+ q('#share').onclick=async()=>{const url=new URL(href('details',{id:m.id}),location.href).href, status=q('[data-status]');try{await navigator.clipboard.writeText(url);status.textContent='Title link copied.'}catch{q('#shareFallback').hidden=false;q('#shareSelect').value=url;q('#shareSelect').select();status.textContent='Copy the selected title link.'}}}
+function player(m){root.innerHTML='<p><a href="'+href('details',{id:m.id})+'">← Title details</a></p>'+intro('Watch / Player',esc(m.title),'Generated test video. No Mux account or real media is connected.')+
+ '<section class="panel"><video controls playsinline preload="metadata" class="watchvideo" aria-label="Fictional sample video"></video><div class="actions"><button class="action" id="restart" type="button">Start from beginning</button></div></section>';
+ const video=q('video');video.src=window.StreamBanditV11TestClip;
+ video.addEventListener('loadedmetadata',()=>{const p=progress()[m.id];if(p&&!p.ended&&p.time<video.duration-.25)video.currentTime=p.time;});
+ const save=()=>{const p=progress();p[m.id]={time:video.currentTime,ended:video.ended,when:Date.now()};put('progress',p);};
+ video.addEventListener('playing',save);video.addEventListener('pause',save);video.addEventListener('ended',save);window.addEventListener('pagehide',()=>{if(video.currentTime>0)save()},{once:true});
+ q('#restart').onclick=()=>{video.currentTime=0;save();};}
+function shelf(){const tabs=[['watchlist','Watchlist'],['favourites','Favourites'],['likes','Likes'],['continue','Continue watching'],['history','History']];
+ const choice=new URLSearchParams(location.search).get('tab');const active=tabs.some(([id])=>id===choice)?choice:'watchlist';
+ const data=active==='history'?lastList():active==='continue'?lastList().filter(m=>!progress()[m.id].ended):movieList.filter(m=>core.isSaved(active,m.id));
+ root.innerHTML=intro('Watch / Personal','Saved & history','Your saves and playback progress are separate from Social.')+'<nav class="actions" aria-label="Saved sections">'+tabs.map(([id,label])=>'<a class="button '+(id===active?'primary':'')+'" '+(id===active?'aria-current="page"':'')+' href="'+href('saved',{tab:id})+'">'+label+'</a>').join('')+'</nav><p class="small muted" style="margin:1rem 0">'+(active in kinds&&!state()?'Use the fictional viewer in Appearance to test saved lists.':data.length+' titles in this section.')+'</p>'+cards(data);}
+function settings(){root.innerHTML=intro('Account / Local test','Appearance','Choose a sample colour. Settings here never affect your live account.')+'<section class="panel sidefield"><h3>Colour theme</h3><label for="palette">Sample palette</label><select id="palette"><option value="harbour">Harbour blue</option><option value="orchard">Orchard green</option><option value="rose">Rose purple</option></select><p id="pref" role="status" class="muted"></p><h3>Fictional viewer</h3><p id="sign" role="status"></p><button id="auth" type="button" class="action"></button></section>';
+ q('#palette').value=get('palette','harbour');q('#palette').onchange=()=>{if(put('palette',q('#palette').value)){theme();q('#pref').textContent='Sample colour saved.'}};
+ const show=()=>{q('#sign').textContent=state()?'Fictional viewer is active.':'Fictional viewer is signed out.';q('#auth').textContent=state()?'Sign out of fixture':'Use fictional viewer'};
+ q('#auth').onclick=async()=>{put('signed',!state());await core.init();show()};show();}
+function studio(){root.innerHTML=intro('Creator / Migration checkpoint','Creator Studio','The owned Builder controls are next in V11. Nothing is connected or submitted from this page.')+'<section class="panel sidefield"><h3>Capabilities tracked for V11</h3><ul class="safe-list"><li>Owned sites, editor canvas, preview and deliberate publish</li><li>Menus, header/footer, site assets and theme</li><li>Site-host contact, forms and each owner’s submission inbox</li><li>Website-only and Website + Video, with the existing access rules</li></ul><p class="mutebox">Builder tools are not yet ported into this checkpoint. Existing V7 Builder pages are not changed.</p></section>';}
+function retired(){root.innerHTML=intro('Legacy route / Test only','Social is no longer available here','This neutral rehearsal screen does not sign out the fictional Watch account.')+'<a class="button" href="'+file('watch')+'">Return to Stream Bandit</a>'}
+try{await core.init()}catch{root.innerHTML='<p class="mutebox">The local fixture could not start. No live data was loaded.</p>';return}
+const id=new URLSearchParams(location.search).get('id'),item=movies.get(id);
+if(view==='watch')home();else if(view==='library')catalogue();else if(view==='saved')shelf();else if(view==='settings')settings();else if(['studio','site-preview','site-contact','site-inbox'].includes(view)&&window.StreamBanditV11BuilderFixture)window.StreamBanditV11BuilderFixture.render(view,root);else if(view==='studio')studio();else if(view==='retired')retired();else if(item&&view==='details')details(item);else if(item&&view==='player')player(item);else root.innerHTML=intro('Watch','Title unavailable','No fictional title matches this address.')+backLibrary();
+root.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-which]');if(!b||b.disabled)return;
+ const m=movies.get(b.dataset.movie),kind=b.dataset.which;
+ const status=b.closest('[data-title-card]')?.querySelector('[data-status]');
+ if(!m||!Object.hasOwn(kinds,kind)||!status)return;
+ b.disabled=true;status.textContent='Updating…';
+ try{await core.toggle(kind,m.id);const on=core.isSaved(kind,m.id);b.setAttribute('aria-pressed',String(on));status.textContent=(on?'Added to ':'Removed from ')+kinds[kind].label+'.';}
+ catch(err){status.textContent=err.message||'Could not save this title.'}
+ finally{b.disabled=false;}
+});
+})();
