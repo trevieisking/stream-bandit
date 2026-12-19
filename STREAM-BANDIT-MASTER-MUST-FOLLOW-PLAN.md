@@ -83,7 +83,7 @@ This owner decision controls placement and rebuild order wherever the older chec
 
 **18:00 UK clarification:** [Social cut and Pricing Matrix/access cross-check](docs/STREAM-BANDIT-WATCH-STUDIO-LAYOUT-HANDOFF-20261219.md#1800-uk-owner-decision--no-social-feed-in-stream-bandits-end-state). Keep Likes, Favourites, Watchlist and public-title Share; move the actual social experience to Chatternet only after verified handoff. Keep pricing informational; a paid plan must never confer Admin or Owner access.
 
-**18:05 UK sequence update:** [Retire Stream Bandit Social first](docs/STREAM-BANDIT-WATCH-STUDIO-LAYOUT-HANDOFF-20261219.md#1805-uk-owner-decision--stream-bandit-social-retirement-first), then verify and connect Chatternet’s scoped social functions, then polish Watch and Builder. The first cut requires direct-route and already-open-tab checks, not just hidden links. Social records and all non-social functionality stay. The source-audit and release gates still apply.
+**18:05 UK sequence update:** [Retire Stream Bandit Social first](docs/STREAM-BANDIT-WATCH-STUDIO-LAYOUT-HANDOFF-20261219.md#1805-uk-owner-decision--stream-bandit-social-retirement-first), then choose the next verified Chatternet connection or Watch/Builder layout slice independently; there is no fixed order between them. Keep site-specific host contact and the Builder Form Inbox separate from the retired social inbox. The first cut requires direct-route and already-open-tab checks, not just hidden links. Social records and all non-social functionality stay. The source-audit and release gates still apply.
 
 ### Visual rehearsal direction — the colourful video shop
 
