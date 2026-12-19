@@ -960,14 +960,27 @@ function mediaLibrary(){
  if(q('#mediaRetry'))q('#mediaRetry').onclick=()=>update({assetState:'processing'},'Sample upload retried on the same entry.');
 
 }
+const headerLogoKey=actorKey('media-owner','header-logo');
+function renderHeaderLogo(){
+ const top=q('.top-right');if(!top)return;
+ if(!q('#platformHeaderBrand')){
+  const brand=document.createElement('a');brand.id='platformHeaderBrand';brand.className='platform-header-brand';brand.href=file('watch');brand.textContent='Stream Bandit';top.append(brand);
+ }
+ let mark=q('#customHeaderLogo');
+ const stored=mediaOwner()?get(headerLogoKey,null):null;
+ const image=typeof stored==='string'&&stored.length<150000&&/^data:image\/png;base64,[a-zA-Z0-9+/=]+$/.test(stored)?stored:null;
+ if(!image){mark?.remove();return;}
+ if(!mark){mark=document.createElement('img');mark.alt='Custom header logo';mark.id='customHeaderLogo';top.append(mark);}
+ mark.src=image;
+}
 function ownerTools(){
  if(!mediaOwner()){root.innerHTML=intro('Owner workspace','Owner Tools are locked','Choose the fictional media owner in Settings for this preview.');return;}
  root.innerHTML=intro('Owner / Fictional test','Owner Tools','Build and preview Stream Bandit artwork without changing the live site.')+
  '<div class="actions"><a class="button primary" href="'+file('media-library')+'">Upload video</a><a class="button" href="'+file('review-queue')+'">Review Queue</a></div>'+
  '<section class="panel sidefield" aria-label="Logo and Image Builder"><h3>Logo and Image Builder</h3>'+
- '<p>Use the Stream Bandit stag, or choose a PNG, JPEG or WebP from your device. Files stay in this tab.</p>'+
+ '<p>Use the Stream Bandit stag, or choose a PNG, JPEG or WebP from your device. Choose “Save as header logo” to keep it in this browser. Stream Bandit branding stays.</p>'+
  '<label for="ownerImage">Choose logo or image</label><input type="file" id="ownerImage" accept="image/png,image/jpeg,image/webp">'+
- '<div class="actions"><button class="action" id="brandReset" type="button">Use Stream Bandit logo</button></div>'+
+ '<div class="actions"><button class="action primary" id="saveHeaderLogo" type="button" disabled>Save as header logo</button><button class="action" id="clearHeaderLogo" type="button">Remove custom header logo</button><button class="action" id="brandReset" type="button">Use Stream Bandit logo</button></div>'+
  '<label for="brandFit">Image fit</label><select id="brandFit"><option value="contain">Contain whole image</option><option value="cover">Cover and crop</option></select>'+
  '<label for="brandPosition">Image position</label><select id="brandPosition"><option value="center">Centre</option><option value="left">Left</option><option value="right">Right</option><option value="top">Top</option><option value="bottom">Bottom</option></select>'+
  '<label for="brandHeight">Image height</label><select id="brandHeight"><option value="160">Compact (160 px)</option><option value="320" selected>Banner (320 px)</option><option value="480">Tall (480 px)</option></select>'+
@@ -979,7 +992,8 @@ function ownerTools(){
  '<div class="actions"><button class="action" id="tabPreview" type="button">Try favicon in this tab</button></div>'+
  '<div class="actions" id="iconGrid"></div></section>';
  const stage=q('#brandStage'), status=q('#brandStatus'), grid=q('#iconGrid'), image=new Image();
- let localURL=null,generation=0,tabChoice=false;
+ let localURL=null,generation=0,tabChoice=false,headerReady=false;
+ const saveHeader=q('#saveHeaderLogo');
  const pixels=[16,32,180,192,512], icon=size=>{
   const c=document.createElement('canvas');c.width=c.height=size;
   const g=c.getContext('2d'),bg=q('#iconBg').value;
@@ -1003,8 +1017,8 @@ function ownerTools(){
   }
  }
  function source(url,isLocal){
-  const ticket=++generation, prior=localURL; localURL=isLocal?url:null;
-  image.onload=()=>{if(ticket!==generation||!mediaOwner())return;if(prior)URL.revokeObjectURL(prior);paint();status.textContent=isLocal?'Image ready. Nothing uploaded.':'Stream Bandit logo loaded.'};
+  const ticket=++generation, prior=localURL; localURL=isLocal?url:null;headerReady=false;saveHeader.disabled=true;
+  image.onload=()=>{if(ticket!==generation||!mediaOwner())return;if(prior)URL.revokeObjectURL(prior);paint();headerReady=isLocal;saveHeader.disabled=!isLocal;status.textContent=isLocal?'Image ready. Nothing uploaded.':'Stream Bandit logo loaded.'};
   image.onerror=()=>{if(ticket!==generation||!mediaOwner())return;if(prior)URL.revokeObjectURL(prior);if(isLocal)URL.revokeObjectURL(url);localURL=null;stage.removeAttribute('src');grid.replaceChildren();q('link[rel=icon]').href=defaultBrand;status.textContent='Could not open that image. Choose a different file or use the Stream Bandit logo.'};
   image.src=url;
  }
@@ -1013,6 +1027,22 @@ function ownerTools(){
    const f=e.target.files?.[0];if(!f)return;
    if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>8*1024*1024){status.textContent='Choose a PNG, JPEG or WebP under 8 MB.';return;}
    source(URL.createObjectURL(f),true);
+ };
+ saveHeader.onclick=()=>{
+  if(!mediaOwner()||!headerReady||!image.naturalWidth)return;
+  try{
+   const c=document.createElement('canvas'),scale=Math.min(1,288/image.naturalWidth,96/image.naturalHeight);
+   c.width=Math.max(1,Math.round(image.naturalWidth*scale));c.height=Math.max(1,Math.round(image.naturalHeight*scale));
+   c.getContext('2d').drawImage(image,0,0,c.width,c.height);
+   const png=c.toDataURL('image/png');
+   if(png.length>=150000||!put(headerLogoKey,png))throw Error();
+   renderHeaderLogo();status.textContent='Header logo saved in this browser. The favicon is unchanged.';
+  }catch{status.textContent='That header logo could not be saved. Try a simpler image.';}
+ };
+ q('#clearHeaderLogo').onclick=()=>{
+  if(!mediaOwner())return;
+  if(put(headerLogoKey,null)){renderHeaderLogo();status.textContent='Custom header logo removed. Stream Bandit branding stays.'}
+  else status.textContent='The header logo could not be removed.';
  };
  q('#brandReset').onclick=()=>{if(!mediaOwner())return;q('#ownerImage').value='';tabChoice=false;q('link[rel=icon]').href=defaultBrand;source(defaultBrand,false);};
  for(const id of ['brandFit','brandPosition','brandHeight','iconBg','iconInset'])q('#'+id).oninput=paint;
@@ -1110,7 +1140,7 @@ function refreshViewer(){
  if(invalidated)return;
  invalidated=true;
  const video=q('video');if(video)video.pause();
- root.replaceChildren();
+ root.replaceChildren();renderHeaderLogo();
  if(view==='search'&&actor()!==pageActor)location.replace(file('search'));else location.reload();
 }
 window.addEventListener('storage',e=>{
@@ -1118,7 +1148,8 @@ window.addEventListener('storage',e=>{
 });
 window.addEventListener('pageshow',()=>{if(actor()!==pageActor)refreshViewer()});
 try{await core.init()}catch{root.innerHTML='<p class="mutebox">The local fixture could not start. No live data was loaded.</p>';return}
-headerSearch();
+headerSearch();renderHeaderLogo();
+window.addEventListener('storage',e=>{if(e.key===key+':'+headerLogoKey)renderHeaderLogo()});
 const id=new URLSearchParams(location.search).get('id'),item=movies.get(id);
 if(view==='watch')home();else if(view==='library')catalogue();else if(view==='saved')shelf();else if(view==='queue')queuePlayer();else if(view==='my-channel')myChannel();else if(view==='collections'){collections();window.addEventListener('storage',e=>{if(e.key===key+':'+collectionKey)collections()});}else if(view==='channels'){channels();window.addEventListener('storage',e=>{if(e.key===key+':'+channelKey)channels()});}else if(view==='playlists'){playlists();window.addEventListener('storage',e=>{if(e.key===key+':'+playlistKey)playlists()});}else if(view==='settings')settings();else if(view==='about')about();else if(view==='owner')ownerTools();else if(view==='media-library')mediaLibrary();else if(view==='review-queue')reviewQueueRehearsal();else if(view==='search')globalSearch();else if(view==='genres'){genres();window.addEventListener('storage',e=>{if(e.key===key+':'+genreKey)genres()});}else if(['studio','site-preview','site-contact','site-inbox'].includes(view)&&window.StreamBanditV11BuilderFixture)window.StreamBanditV11BuilderFixture.render(view,root);else if(view==='studio')studio();else if(view==='retired')retired();else if(item&&view==='details')details(item);else if(item&&view==='player')player(item);else root.innerHTML=intro('Watch','Title unavailable','No fictional title matches this address.')+backLibrary();
 root.addEventListener('click',async e=>{
