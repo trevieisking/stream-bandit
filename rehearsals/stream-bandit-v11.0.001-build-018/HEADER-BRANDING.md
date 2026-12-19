@@ -7,3 +7,5 @@ Chromium 320/390/1366: selected and saved the test logo across navigation and re
 ## Favicon crop
 
 Square starts at the center for ordinary images and on the existing small inset for the named 1536 × 1024 master. Drag with a pointer, move with arrow keys, or adjust Crop size; favicon tab preview and five exports use the same selection. The header still uses the whole image. Tested with the actual supplied master at Chromium 320, 390 and 1366px. The original PNG remains untouched in the owner's saved files and is not committed to this public repo or published. To re-run exact-asset assertions locally, set MASTER_LOGO_PATH to the authorized master and run v11-header-brand.browser.mjs.
+
+Tap/click arrow buttons and crop-size −/+ controls provide a non-drag option. With the authorized master, real Chromium tap emulation at 320/390 and desktop click/keyboard passed. Resizing between phone viewport widths preserved both the source-relative square and the exact exported 32px PNG. True-size 16/32px thumbnails are in the existing export row. The earlier hosted preview remains pinned; this improvement is staged on this branch only.
