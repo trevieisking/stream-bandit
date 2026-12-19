@@ -1,5 +1,9 @@
 # Stream Bandit Master Must-Follow Plan V7.13.101
 
+## V11 · Fresh-browser smoke test passed
+
+[Build 018 clean-browser receipt](https://github.com/trevieisking/stream-bandit/blob/05782900e49a6b4cc8fb3e2fce1607e87e750b4e/rehearsals/v11-stalled-seek/CLEAN-BROWSER.md): in a fresh single-tab desktop Chromium context the exact player HTML/JS/CSS played 60.74 seconds continuously on a generated 92-second MP4, paused, sought while paused, resumed, skipped near the end, and completed naturally. No browser or outbound request errors. Trev separately reported three completed films on the current player with only one short self-recovering pause. His ordinary Edge tests stay separate, with no requirement to clear browser data or close his tabs. Fresh-browser signed Mux and uninterrupted long-form V11 delivery remain open; nothing was promoted.
+
 ## V11 · Stock Mux comparison, one tab
 
 [Evidence and exact test](https://github.com/trevieisking/stream-bandit/blob/1a11b0717a9edcddbe3a18a814ec670dd2466c9e/rehearsals/v11-stalled-seek/MUX-COMPARISON.md). Same generated stream with one clean tab at a time, no external requests. With a 2.4s hold on the higher-quality chunk, stock Mux resumed around 2.42s and the unchanged V11-style HLS baseline around 2.55s; the lower-only test resumed quickly when its source was healthy and slower when it was delayed. Both auto players missed the 9s deadline under an artificial 12s upper-rendition hold. This is not a reproduction of Trev's Edge incident and not a test of Mux delivery. Preserve normal quality; target the long stuck spinner and any need to manually press Play. Compare one tab in Edge and Chromium first, use multiple tabs only as a separate stress condition, verify bounded recovery at the intended point, and keep the current player unchanged pending signed and uninterrupted playback tests.
