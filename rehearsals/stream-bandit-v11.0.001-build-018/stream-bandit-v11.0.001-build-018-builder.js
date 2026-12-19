@@ -90,19 +90,21 @@ function pageManager(d){
  const control=(p,action,label,disabled=false)=>'<button type="button" class="action" '+(action==='edit'?'id="edit-'+p.slug+'" ':'')+'data-page-action="'+action+'" data-slug="'+p.slug+'" aria-label="'+label+' '+escape(p.title)+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
  return '<section class="panel sidefield page-manager"><h3>Pages &amp; menu</h3><p class="muted">Add pages to the draft, then choose what appears in the site menu.</p><ol class="page-order">'+d.pages.map((p,i)=>'<li><strong>'+escape(p.title)+'</strong> <span class="muted">'+(p.inMenu?'In menu':'Hidden from menu')+'</span><div class="actions">'+control(p,'edit','Edit')+control(p,'up','Move up',i===0)+control(p,'down','Move down',i===d.pages.length-1)+'</div></li>').join('')+'</ol><form id="pageForm" class="sidefield"><label>Page title <input id="pageTitle" maxlength="60" required></label><label>Page content <textarea id="pageBody" maxlength="650" required></textarea></label><label class="page-tick"><input type="checkbox" id="pageInMenu" checked> Show page in site menu</label><div class="actions"><button class="action primary" id="pageSubmit">Add draft page</button><button type="button" class="action" id="pageCancel" hidden>Cancel page edit</button></div></form><p role="status" id="pageStatus" tabindex="-1"></p></section>';
 }
+// Draft previews have no server-verified branding-removal entitlement.
+const platformCredit=()=>'<footer class="builder-platform-credit"><a href="'+link('watch')+'">Powered by Stream Bandit</a></footer>';
 function preview(root){
  const s=own(target);if(!s)return safeUnavailable(root,'site-preview');const d=draft(s);
  const page=d.pages.find(p=>p.slug===currentPage);
  const routes=[{slug:'home',title:'Home'},...d.pages.filter(p=>p.inMenu)];
  const menu=routes.map(p=>'<a class="button" '+(currentPage===p.slug?'aria-current="page" ':'')+'href="'+pageLink(s.id,p.slug)+'">'+escape(p.title)+'</a>').join('');
  const content=currentPage==='home'?'<h3>'+escape(d.title)+'</h3><p>'+escape(d.description)+'</p>':page?'<h3>'+escape(page.title)+'</h3><p class="draft-copy">'+escape(page.body)+'</p>':'<h3>Draft page unavailable</h3><p>That page is not part of this draft.</p>';
- root.innerHTML=bar('Draft preview','Only the fictional owner can open this draft.')+'<section class="panel sidefield"><p class="tag">Menu: '+escape(d.nav)+'</p><div class="site-layout site-menu-'+d.nav+'"><nav class="site-draft-menu" aria-label="Site draft navigation">'+menu+'</nav><article class="site-draft-copy">'+content+'</article></div><div class="actions">'+btn(link('studio',s.id),'Editor')+btn(link('site-contact',s.id),'View public sample contact')+'</div></section>';
+ root.innerHTML=bar('Draft preview','Only the fictional owner can open this draft.')+'<section class="panel sidefield"><p class="tag">Menu: '+escape(d.nav)+'</p><div class="site-layout site-menu-'+d.nav+'"><nav class="site-draft-menu" aria-label="Site draft navigation">'+menu+'</nav><article class="site-draft-copy">'+content+'</article></div><div class="actions">'+btn(link('studio',s.id),'Editor')+btn(link('site-contact',s.id),'View public sample contact')+'</div></section>'+platformCredit();
 
 }
 function contact(root){
  const s=pub(target);if(!s)return safeUnavailable(root,'site-contact');
  root.innerHTML=bar(s.title,s.description)+'<section class="panel sidefield"><h3>Contact this site’s host</h3><form id="contactForm" class="sidefield"><label>Message <textarea id="contactBody" required maxlength="250"></textarea></label><button class="action primary">Send fictional note</button></form><p id="contactStatus" role="status"></p>'+
- (viewActor()==='visitor'?'<h3>Your sample thread</h3><ul class="safe-list">'+tickets(s.id).filter(t=>t.actor==='visitor').map(t=>'<li>'+escape(t.body)+(t.reply?'<p>Host reply: '+escape(t.reply)+'</p>':'')+'</li>').join('')+'</ul>':'')+note+'<div>'+back()+'</div></section>';
+ (viewActor()==='visitor'?'<h3>Your sample thread</h3><ul class="safe-list">'+tickets(s.id).filter(t=>t.actor==='visitor').map(t=>'<li>'+escape(t.body)+(t.reply?'<p>Host reply: '+escape(t.reply)+'</p>':'')+'</li>').join('')+'</ul>':'')+note+'<div>'+back()+'</div></section>'+platformCredit();
  q(root,'#contactForm').onsubmit=e=>{
   e.preventDefault();const body=text(q(root,'#contactBody').value,250);if(!body)return;
   const list=tickets(s.id);const actor=viewActor();if(!write('contact:'+s.id,[...list,{id:Date.now()+':'+list.length,actor,body,reply:''}])){q(root,'#contactStatus').textContent='Nothing saved.';return}
