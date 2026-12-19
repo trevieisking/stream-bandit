@@ -1,5 +1,9 @@
 # Stream Bandit Master Must-Follow Plan V7.13.101
 
+## V11 · Header logo and favicon crop staged
+
+[Exact private test source](https://github.com/trevieisking/stream-bandit/blob/409372d67565b870ac9710f4c767e303167a291d/rehearsals/stream-bandit-v11.0.001-build-018/HEADER-BRANDING.md). Owner Tools adds a separate Save as header logo action and keeps it across pages and reloads in this test browser; the in-tab favicon preview does not change it. Favicon crop starts on the small stag badge for the supplied 1536 × 1024 master; pointer, keyboard and size slider can adjust it. Tested actual master and verified artifact dimensions at 320/390/1366. The supplied master remains untouched in the owner's saved files and isn't in the public repository. The Stream Bandit identity remains visible, and the Web Builder test's free/unknown draft and public sample keep the footer credit. No paid entitlement is presumed. Exact draft served on a temporary private HTTPS preview; normal fixture account only. Shared brand storage, live entitlement checks, real signed Mux and rollback are still separate launch gates. No promotion or live data change.
+
 ## V11 · V7 route restoration passed locally
 
 [Exact rollback rehearsal](https://github.com/trevieisking/stream-bandit/blob/2c5f9655a2fa95179f9dc6f5b05daa7a5b364952/rehearsals/v11-v7-route-restore/ROUTE-RESTORE.md): seven original V7 GitHub files (plus root alias) matched their pinned blobs before and after a local V7 → V11 → V7 route switch. Five V11 entry documents served during the switch; unchanged Manic links and closed fixture-private route after rollback were verified. Not a production route flip, production auth/cache test or deployed V7 snapshot: deployed-byte verification, real-host rehearsal and access/expiry/signup precautions remain before promotion. No production site, database, Mux or records changed.
