@@ -1,5 +1,9 @@
 # Stream Bandit Master Must-Follow Plan V7.13.101
 
+## V11.0.001 · Build 006 · Playlists and Player 2
+
+[Exact test build](https://github.com/trevieisking/stream-bandit/tree/cd69327cdc0b8d61fd1a3ab26db1e1bea8daf242/rehearsals/stream-bandit-v11.0.001-build-006/) · [Current menu checklist](https://github.com/trevieisking/stream-bandit/blob/cd69327cdc0b8d61fd1a3ab26db1e1bea8daf242/rehearsals/stream-bandit-v11.0.001-build-006/MENU-CARRYOVER.md). Owner create/edit/delete, fictional artwork and visibility, add/remove, and ordered Play All all passed offline at 320, 390 and 1366 px. Another fictional viewer could open the public list but could not edit it. The private/deleted queue was denied, and a removed title cleared from an open queue without removing it from Library. Both players, Watch and Builder regressions passed. Real backend entitlements, owner media, artwork URLs, and protected hosting remain open. V7 was untouched. Next: Channels, then My Channel and Collections.
+
 ## V11 page-by-page carryover
 
 [Separate Stream Bandit and Web Builder menu checklists](https://github.com/trevieisking/stream-bandit/blob/699542eb843945bb8b6628d932bdaf5e262c6fc1/rehearsals/stream-bandit-v11.0.001-build-005/MENU-CARRYOVER.md). [Build 005](https://github.com/trevieisking/stream-bandit/tree/699542eb843945bb8b6628d932bdaf5e262c6fc1/rehearsals/stream-bandit-v11.0.001-build-005/): Player 2’s own rail entry, filtered Library Play All, blue controls, queue order, navigation, native fullscreen/Picture-in-picture and final stop passed in isolated Chromium at 320, 390 and 1366px. Watch and Builder regressions passed at all three widths. Real providers, true device coverage and each Group Play hand-off are still open. Next: Playlists, then Channels, My Channel and Collections. V7 unchanged.
