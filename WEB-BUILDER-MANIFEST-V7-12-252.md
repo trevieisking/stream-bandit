@@ -1,5 +1,9 @@
 # Web Builder Manifest V7.13.058
 
+## 19 December · Keep host contact through the Social cut
+
+The [Stream Bandit layout handoff](docs/STREAM-BANDIT-WATCH-STUDIO-LAYOUT-HANDOFF-20261219.md#1808-uk-clarification--keep-web-builder-host-contact) records the current shared sequence. The verified Stream Bandit Social retirement comes first; after that, Builder/Watch layout and Chatternet can advance as their own gates pass. Keep **site-specific contact with the host/operator**, existing form submissions/inbox and approved reply tools, plus assets, authoring, saved sites, access checks and Website-only / Website + Video routes. Do not keep the general social inbox merely to carry host messages. If the footer currently handles both, prove the correct host with two fictional site owners before disconnecting the social lane. Keep user colours and the Builder's own rail/projector and draft ownership. No messages, real forms, runtime or permissions were changed here.
+
 ## Deferred owner boundary and publishing recheck
 
 **13 December, 21:45–21:54 UK · owner report; recorded 14 December by Buddy.** A second signed-in account was previously able to see a page belonging to the first; it may already have been fixed. Do not treat reachable public entry pages as proof that private pages or signed-in publishing work correctly. Defer edits while Chatternet is the priority. When the Builder lane reopens, use two disposable accounts and one signed-out browser in an isolated rehearsal: each account can edit and preview only its own private draft, and an intentionally published fictional page is public through its intended route only. Record exact candidate and results for draft visibility and publishing separately; preserve existing sites and rollback. No attempt against live accounts or user pages, and no live fix claimed here.
