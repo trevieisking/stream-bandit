@@ -1,5 +1,9 @@
 # Stream Bandit Master Must-Follow Plan V7.13.101
 
+## V11 · Private playback browser adapter rehearsal
+
+[Exact browser rehearsal](https://github.com/trevieisking/stream-bandit/blob/25869216e9c61bf510452728b645a4eb2020b4ea/rehearsals/v11-mux-private-playback/BROWSER-LEASE.md): genuine decoding of generated HLS footage at 1366/390/320 Chromium, with simulated provider and simulated 60-second expiry. Active approved playback resumed at the same point; paused expiry detached the video, revoked access denied reload, and browser Back could not recover it. No user films, provider traffic, account changes or V7 changes. Signed Mux provider verification still requires a ready isolated signed test asset and trusted server-managed signer under the no-extra-cost rule. Browser rehearsal is not authorization to promote.
+
 ## V11 · Existing owner account readback passed
 
 The owner signed into the locked HTTPS preview running the [exact joined draft](https://github.com/trevieisking/stream-bandit/commit/052eb16021dcb576131ca36545a47dee2aa695ed). In that same authenticated browser session, visible Library cards and artwork loaded, Continue Watching showed saved positions, and Playlists, Collections, Watchlist, Favourites and Likes each rendered live rows without an error. This is an owner readback, not proof all rows match V7 or that another account is isolated on the hosted path. No personal titles or account identifiers recorded. Signed playback, write operations, normal viewer isolation and rollback remain unverified; V7 was not changed. Continue to hold live promotion.
