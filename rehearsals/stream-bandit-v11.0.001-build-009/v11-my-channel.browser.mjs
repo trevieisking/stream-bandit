@@ -39,6 +39,7 @@ try{
    await p.getByLabel('Search your videos').fill('animation');
    assert.deepEqual(await p.locator('#myVideoList li').allTextContents(),['Paper Moons']);
    await p.getByRole('link',{name:'Play All shown videos',exact:true}).click();
+   await p.locator('#queueItems button').first().waitFor();
    assert.deepEqual(await p.locator('#queueItems button').allTextContents(),['1. Paper Moons']);
    assert.equal(await p.getByText('Tide cinema',{exact:true}).count(),1);
    const privateQueue=p.url(),tab=await c.newPage();tab.on('pageerror',e=>errors.push(e.message));
