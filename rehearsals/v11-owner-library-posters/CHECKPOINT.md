@@ -1,0 +1,3 @@
+# V11 owner Library artwork
+
+Extends the verified private, read-only library. Only known Stream Bandit Storage PNG/JPEG/WebP poster paths may be fetched, after the active owner's verified session and exact published movie ownership are checked. Unknown, missing, unsupported, unavailable or oversized artwork stays a placeholder. Browser uses authenticated image requests, no playback paths, object URL cleanup on page change and sign-out, and no persistent cache. No Mux, album, catalogue or auth configuration writes. Local Node and Chromium tests at 320, 390 and 1366 pixels. Real owner artwork visibility requires signing into the hosted update; no personal catalogue copied here.
