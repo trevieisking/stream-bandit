@@ -1,5 +1,9 @@
 # Stream Bandit Master Must-Follow Plan V7.13.101
 
+## V11.0.001 · Build 014 · One Media Library workspace
+
+[Exact test build](https://github.com/trevieisking/stream-bandit/tree/001a488cc6703fe3eeffed13ead9c1b2aec0eb82/rehearsals/stream-bandit-v11.0.001-build-014/) · [Current menu checklist](https://github.com/trevieisking/stream-bandit/blob/001a488cc6703fe3eeffed13ead9c1b2aec0eb82/rehearsals/stream-bandit-v11.0.001-build-014/MENU-CARRYOVER.md). The owner-only fictional Media Library combines simulated Mux upload, existing-source lookup, the full editor, artwork and channel/playlist/collection choices. Exact Mux player/HLS matches reopened the original record; a different source for the same title/year was blocked for review. Ready was separate from publish, and a failed upload could retry without making a new record. Browser checks passed at 320, 390 and 1366px, including role change, separate catalogue view and targeted Watch/Search regressions. Actual server permissions, live upload and destinations, cross-device retries and the V7 cutover remain open. No live records, provider calls or Deep Water edits.
+
 ## V11 · Paste an existing Mux link to finish the same entry
 
 [Owner's workflow and exact offline legacy replay](https://github.com/trevieisking/stream-bandit/blob/9569237f85582b8a6982d24a275176cff6e7c17d/docs/STREAM-BANDIT-V11-MEDIA-LIBRARY-MUX-CARRYOVER.md#owners-workflow-and-exact-legacy-form-replay). In the legacy fixture, Create Video inserted another row for the same pasted link, while Edit updated the existing row; the two URL fields per record are not two inserts. Carry a selected upload straight into one full editor in V11, retain hidden/draft match lookup, and never create a second published record implicitly. Keep details and destination choices together, preserving existing references. Current Deep Water records have different playback IDs, so the individual historical sequence is still unverified. No live changes.
