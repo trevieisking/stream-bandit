@@ -1,5 +1,9 @@
 # Stream Bandit Master Must-Follow Plan V7.13.101
 
+## V11 · Generated clip reaches the signed path in rehearsal (22:30 UK check)
+
+[Exact integrated test](https://github.com/trevieisking/stream-bandit/blob/4f50468c509afeb7511025f1dc89695e96f4d9cc/rehearsals/v11-mux-test-upload/FIXTURE-FLOW.md): 4-second generated MP4 went through server-only transfer, processing and signed-ready validation using mock Mux; nine groups passed, including scope mismatch, non-test/public/long asset, revoked viewer and no repeat after uncertain transfer. Durable ledger exposes only the exact issued upload receipt to its server-side owner flow; no upload URL returned to browser. This is not provider integration. Actual Mux signing still blocked on verifying an isolated environment/credential and included use. Next safe stage: implement a fail-closed, no-retry provider transport and verify it entirely with a local provider double, or proceed to hosted account isolation without real writes if a verified test account becomes available. Nothing live changed.
+
 ## V11 · Persistent Mux test slot passed (22:20 UK check)
 
 [Exact SQL and Node rehearsal](https://github.com/trevieisking/stream-bandit/blob/47f1b55ff092cd62e28b90f219dbf5627d144875/rehearsals/v11-mux-test-upload/SLOT-REHEARSAL.md). Six isolated groups passed with disposable PostgreSQL and provider double. Conditional owner-scoped reserve accepted once, stale fence was denied, and an uncertain receipt persisted across reopening the database instead of calling Mux again. Signed URLs are not stored; the ordinary browser role has no ledger access. Local only, no hosted concurrency, no real provider action or production schema. Next safe stage: simulated generated clip from upload to validated ready asset and signed playback policy, proving exact receipt linkage and no foreign asset. Real upload/signing, complete integrated preview and live rollback remain gated.
