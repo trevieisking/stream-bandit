@@ -1,5 +1,9 @@
 # Stream Bandit Master Must-Follow Plan V7.13.101
 
+## V11 · Catalogue publishing receipt
+
+[Deep Water database followback](https://github.com/trevieisking/stream-bandit/blob/e58e128171632b811bf7b3f985950298b7790a59/docs/STREAM-BANDIT-V11-MEDIA-LIBRARY-MUX-CARRYOVER.md#database-provenance-followback-for-deep-water) confirmed insert times but not the originating screen or person. Require the unified server-side publisher to record actor, entry point, action, time, exact row and relevant provider/submission references in a restricted receipt, with one stable request ID for retries. Do not infer provenance for old data. No changes to the live catalogue or schema.
+
 ## V11 · Review Queue uses the same catalogue publisher
 
 [Deep Water read-only queue check](https://github.com/trevieisking/stream-bandit/blob/0a45b8d539c03694a94328d4cfefbf371bcbbeef/docs/STREAM-BANDIT-V11-MEDIA-LIBRARY-MUX-CARRYOVER.md#review-queue-check-for-deep-water). No retained submission matched its title or either playback ID, including archived entries. Approve Only in V7 does not publish, but Approve and Publish can independently write the movie record. Route that action through the unified Media Library publisher in V11 and retain approval-only, submission ownership, exact record receipt, and duplicate/retry protections. Neither live queue nor Library was changed.
