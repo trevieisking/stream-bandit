@@ -61,9 +61,10 @@ export function makeLibrary({provider,key,transport=fetch}){
     return send(res,200,await readFile(new URL(name,import.meta.url)),types[name.split('.').at(-1)]);
    }
    if(url.pathname==='/config'&&!url.search)return send(res,200,{provider:base.origin,key});
+   const continuing=url.pathname==='/api/continue'&&!url.search;
    const posterId=url.pathname.startsWith('/api/poster/')?url.pathname.slice('/api/poster/'.length):null;
    if(posterId!==null?(!uuid.test(posterId)||!!url.search):
-    (url.pathname!=='/api/library'||[...url.searchParams].some(([k])=>k!=='page')||url.searchParams.getAll('page').length>1))return stop(res,404);
+    (!continuing&&(url.pathname!=='/api/library'||[...url.searchParams].some(([k])=>k!=='page')||url.searchParams.getAll('page').length>1)))return stop(res,404);
    const token=(req.headers.authorization??'').match(/^Bearer ([\w.-]{20,4200})$/)?.[1];
    if(!token)return stop(res,401);
    const pageText=url.searchParams.get('page')??'0';
@@ -76,6 +77,25 @@ export function makeLibrary({provider,key,transport=fetch}){
    if(!profile.ok||profile.data?.length!==1||profile.data[0].id!==id||profile.data[0].account_status!=='active')return stop(res,403);
    const owner=await upstream(token,'/rest/v1/rpc/sb_is_owner',{},'POST');
    if(!owner.ok||owner.data!==true)return stop(res,403);
+   if(continuing){
+    // Reuse account-scoped V7 watch progress. No writes and no owner override.
+    const progress=await upstream(token,'/rest/v1/sb_watch_progress',{
+     select:'user_id,movie_id,progress_seconds',user_id:'eq.'+id,finished:'eq.false',
+     progress_seconds:'gt.0',order:'last_watched_at.desc.nullslast,movie_id.asc',limit:50
+    });
+    if(!progress.ok||!Array.isArray(progress.data)||progress.data.length>50||progress.data.some(r=>r?.user_id!==id||!uuid.test(r.movie_id??'')))return stop(res,502);
+    const positions=new Map();
+    for(const r of progress.data){
+     const n=typeof r.progress_seconds==='number'?r.progress_seconds:typeof r.progress_seconds==='string'&&/^\d+(?:\.\d+)?$/.test(r.progress_seconds)?Number(r.progress_seconds):NaN;
+     if(Number.isFinite(n)&&n>0&&n<86400&&!positions.has(r.movie_id))positions.set(r.movie_id,n);
+    }
+    if(!positions.size)return send(res,200,{items:[]});
+    const visible=await upstream(token,'/rest/v1/sb_movies',{select:'id,title,owner_id,status',
+     id:'in.('+[...positions.keys()].join(',')+')',owner_id:'eq.'+id,status:'eq.published',limit:50});
+    if(!visible.ok||!Array.isArray(visible.data)||visible.data.length>50||visible.data.some(x=>!positions.has(x?.id)||x.owner_id!==id||x.status!=='published'))return stop(res,502);
+    const titles=new Map(visible.data.map(x=>[x.id,clean(x.title,180)||'Untitled']));
+    return send(res,200,{items:[...positions].filter(([movie])=>titles.has(movie)).slice(0,10).map(([movie,seconds])=>({title:titles.get(movie),seconds}))});
+   }
    if(posterId!==null){
     const result=await upstream(token,'/rest/v1/sb_movies',{
      select:'id,owner_id,status,thumbnail_url',id:'eq.'+posterId,owner_id:'eq.'+id,status:'eq.published',limit:2
