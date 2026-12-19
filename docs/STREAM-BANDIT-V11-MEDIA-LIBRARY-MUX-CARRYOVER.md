@@ -1,0 +1,28 @@
+# V11 Media Library: one owner workspace, two services
+
+Decision, 19 December 2026: replace the two V11 admin entrances with a single **Media Library** workspace. Keep the existing viewer-facing Library separate. Mux remains the video upload and processing service; Supabase remains the catalogue. Do not change the V7 entrances, provider wiring or data to do this.
+
+## What already exists
+
+| Surface | Verified in source |
+| --- | --- |
+| [Mux Manager · V7.12.308](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/mux-manager-global-helpers-v7-10-7-test.html) | Creates a Mux Direct Upload slot through the server function, sends the video file to Mux via UpChunk, checks processing, and provides HLS/player/thumbnail details. An asset can be saved in a browser-local list. A separate Publish / Attach action finds or creates a Supabase movie record and can attach it to a channel, playlist or collection, reporting individual warnings. It also has a Supabase poster uploader and can recover a stale catalogue link. |
+| [Supabase Library Editor · V7.12.279](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/supabase-library-home-header-form-fix-v7-12-34-test.html) | Owner/admin-gated browse, search, missing-metadata filters, record create/edit/verify, playback URL/source fields, poster upload and verified catalogue-row deletion. The video field links an existing source; it does **not** transfer a video file to Mux. Both screens use the existing Supabase image bucket for posters. Its delete removes the catalogue row, not the underlying video or storage object. |
+| [Mux upload Edge Function](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/supabase/functions/mux-create-direct-upload/index.ts) | The Stream Bandit project's function is listed as ACTIVE version 11. Read-only comparison of the deployed entrypoint with the pinned repository entrypoint matched. Its create/status handlers check the current signed-in admin/owner server-side. The deployed upload path requests public playback. A usable-looking playback URL alone is not proof of a ready or private asset. The same function has a separate music-track removal operation, not a generic Library delete. |
+
+The comparison covered the default-branch source and the deployed function definition, not an end-to-end live upload, provider billing, current catalogue rows, or a production permission trial. Nothing invoked an operational upload/status/deletion endpoint. No real media, account data, database or provider settings were changed.
+
+## One workflow, not two catalogue writers
+
+1. **List and edit:** Put the owner’s catalogue list, filters, status, artwork, support for existing source URLs and full metadata in Media Library. Use one record editor and one poster action shared by both input paths. Keep the richer Library Editor fields (including rating, age rating, trailer, runtime, credits, tags and visibility). Do not overwrite existing metadata with an upload default or guess targets.
+2. **Upload video or link an existing source:** In the same workspace, choose **Upload video to Mux** or **Link existing source**. Mux is an optional path, not a required step for an existing source. Choose a file and start the upload deliberately. Keep provider credentials server-side. Keep Mux's existing processing and ready state distinct from saving details.
+3. **Review and publish deliberately:** Show what will change before **Publish to Library**. Reuse the exact intended row only when the asset identity is confirmed; duplicate or ambiguous matches require a choice. No title-only automatic attachment. Never infer publication from finishing an upload. Attach only to explicitly selected eligible destinations. If a destination fails, report the partial result and retry only that attachment; do not create another video/row.
+4. **Separate visibility and removal:** Track processing/ready separately from draft/published/hidden. A public playback ID does not become private when a catalogue row is hidden. Private/signed delivery needs its own approved path; keep it outside this first merge. Start V11 with no destructive provider action. A later, explicit removal panel must distinguish hide, remove catalogue row, and delete media, with affected references checked first.
+5. **Cutover:** Keep V7 accessible to authorised roles until V11 is accepted. Prove permissions on the server for each operation, not from button visibility or a paid tier. Test rollback and leave viewing, existing Mux assets, Music/track actions, submissions, Web Builder and Chatternet unaffected.
+
+## Next test, fictional only
+
+- Open the unified workspace as a fictional owner; an ordinary or signed-out viewer gets no owner UI/data. Shelf, Library and Global Search continue to be viewer-facing.
+- Use a generated clip and simulate upload, processing, provider error/retry and ready. Check the linked-source path does not create an upload. A late callback for a different upload must not update the selected title.
+- Save metadata before ready without exposing it to viewers. Publish explicitly after ready, double-submit safely, verify only one matching catalogue row, and retry a failed attachment independently. Keep one shared poster action. Prove changing catalogue visibility leaves provider media untouched.
+- Verify existing real adapter/role and media access separately under approved protected conditions, before any production route switch. No uploads, publication, permissions change, paid resources or purge are authorised by this audit.
