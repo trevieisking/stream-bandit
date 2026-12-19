@@ -1,5 +1,10 @@
 # Stream Bandit Master Must-Follow Plan V7.13.101
 
+## V11.0.001 · Build 002 · Watch plus Builder contact rehearsal
+
+[Exact numbered checkpoint](https://github.com/trevieisking/stream-bandit/tree/2fbf3f9e213b8387b6ba8bfe4ff0d2783adc0cc0/rehearsals/stream-bandit-v11.0.001-build-002/). Build 002 keeps Build 001 as a rollback and adds fictional owned site selection, draft save/preview separate from the public sample, and site-scoped host contact, inbox and reply. Browser fixtures passed at 320, 390 and 1366 CSS px including a second host and visitor denied from the other site's draft/inbox; Watch checks still pass. The fictional selector is not real authentication. Actual Builder adapters, remaining authoring tools, live account/theme/data isolation and the exact protected preview still need to be carried across and verified. V7 stays live until Trev accepts V11 and the tested cutover is approved. No deployment, real account, storage, database write or message sent.
+
+
 ## 19 December · Active Stream Bandit / Chatternet handoff
 
 Only the verified Social cut comes first; Stream Bandit layout work and Chatternet’s scoped connection then advance independently. See [exact cutover and design checks](docs/STREAM-BANDIT-WATCH-STUDIO-LAYOUT-HANDOFF-20261219.md#1805-uk-owner-decision--stream-bandit-social-retirement-first) and the [Builder host contact rule](WEB-BUILDER-MANIFEST-V7-12-252.md#19-december--keep-host-contact-through-the-social-cut). Keep every non-social feature and idea, account themes, Likes, Favourites, Watchlist and Share. Hide no access problem behind a menu change. Keep Social source/records and rollback; public signup and billing stay off. This is the governing order for the handoff, not a source-freeze override or deployment.
