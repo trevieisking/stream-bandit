@@ -1,5 +1,11 @@
 # Stream Bandit Master Must-Follow Plan V7.13.101
 
+## V11 · Real Mux smoke test with owner-approved Pokémon footage
+
+Owner explicitly authorised using their own Pokémon Legends: Z-A captures for testing. An existing already-public Darkrai battle recording (6m18s) played in Mux and then in a temporary, private Build 018-based V11 test page using HLS.js 1.7.5. The new test page does not share the sample movie's progress writes. Final browser run decoded actual video, advanced, skipped ahead and was paused. No upload, Mux access-policy change, personal-film playback, public website change or database write. Temporary URL and playback ID not included here.
+
+This is the real provider baseline using public delivery, not signed entitlement or a full-length test. Next: run a real signed fixture, deliberately cross a lease expiry on pause/seek/reconnect, confirm authorised resume at the same position and prevent new leases for revoked viewers, and distinguish already-issued lease lifetime from revocation. Then run the separate authorised 3–4 hour test.
+
 ## V11 · Library artwork and private playback rehearsal
 
 [Artwork checkpoint](https://github.com/trevieisking/stream-bandit/tree/daf1b158a8a92f5f2c5d631fb2d7c060c8c7c636/rehearsals/v11-owner-library-posters/): local Chromium verified owner-only poster read, placeholders and clearing at sign-out. Hosted private artwork build is available; owner reported seeing existing duplicate titles. No catalogue edits or deduplication. [Playback evidence](https://github.com/trevieisking/stream-bandit/blob/2f323814d8a73b3c7a67129bd469d7c16c0859f5/rehearsals/v11-mux-private-playback/PLAYBACK-EVIDENCE.md): exact V11 player shell decoded generated HLS and resumed following a seek at 390 and 1366px. The documented Mux demo manifest answered an HTTP client, but local Chromium did not load it. Mark live Mux Playback OPEN. The server guard test denies the wrong origin/account, unavailable/incorrect asset, public or non-test IDs, and removed access; it requests a short lease through Mux's SDK only for the exact signed test asset. Not deployed. Existing Mux environments observed were Stream Bandit Production and Chatternet Video Rehearsal; neither was changed. Next verify a separate V11 signed test asset and server-managed credentials before real provider playback. No public routes or personal films were added.
