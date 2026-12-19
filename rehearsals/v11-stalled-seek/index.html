@@ -1,0 +1,25 @@
+<!doctype html><title>V11 isolated seek test</title>
+<video muted controls></video>
+<script src="package/dist/hls.min.js"></script>
+<script type="module">
+import {guardSeek} from './seek-recovery.js';
+const v = document.querySelector('video');
+const h = new Hls({startLevel:1,maxBufferLength:4,maxMaxBufferLength:6});
+const logs=window.logs=[];
+const disabled = location.search.includes('baseline');
+if (!disabled) { const dispose=guardSeek(h,v,data=>logs.push(['fallback',performance.now(),data])); window.addEventListener('pagehide',dispose,{once:true}); }
+for (const key of ['FRAG_LOADING','FRAG_LOADED','FRAG_BUFFERED']) h.on(Hls.Events[key],(_,o)=>logs.push([key,performance.now(),o.frag.level,o.frag.sn]));
+h.loadSource('master.m3u8');
+h.attachMedia(v);
+window.measure = async (target, paused, second) => {
+  if(!paused) await v.play();
+  else { await v.play(); v.pause(); }
+  const begin=performance.now(); v.currentTime=target;
+  if(second) setTimeout(()=>{v.currentTime=second},150);
+  const goal=second||target;
+  await new Promise((pass,fail)=>{
+    const t=setInterval(()=>{if(!v.seeking && (paused ? Math.abs(v.currentTime-goal)<.15 : v.currentTime>=goal+.12 && v.currentTime<=goal+1.5)) {clearInterval(t);pass()} else if(performance.now()-begin>5000){clearInterval(t);fail(new Error(JSON.stringify(logs)));}},20);
+  });
+  return {ms:Math.round(performance.now()-begin),paused:v.paused,position:v.currentTime,auto:h.autoLevelEnabled,logs:logs.filter(x=>x[1]>=begin)};
+};
+</script>
