@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Stream Bandit Social retirement rehearsal · V7.13.102 · Build 001</title>
+<style>
+:root{color-scheme:light;--ink:#192842;--muted:#445675;--blue:#1d49b6;--line:#dce5f5;--bg:#eef3fb;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+header{background:#213b80;color:#fff;padding:1.25rem max(1rem,calc((100vw - 56rem)/2));}header h1{margin:.4rem 0 0;font-size:clamp(1.55rem,5vw,2.35rem);line-height:1.15}
+header p{margin:.3rem 0 0}.eyebrow{color:#e2ecff;font-size:.9rem;font-weight:700}
+main{max-width:58rem;margin:auto;padding:1rem;display:grid;gap:1rem}
+section{background:var(--white);padding:1.15rem;border:1px solid var(--line);border-radius:1rem}
+h2{margin:0;font-size:1.3rem}li+li{margin-top:.25rem}p{margin:.5rem 0}.muted{color:var(--muted)}
+a{color:var(--blue)}button,.button{font:inherit;font-weight:700;display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;padding:.5rem .9rem;border:1px solid var(--blue);border-radius:.6rem;background:#fff;color:var(--blue);text-decoration:none}
+button,.button,a{cursor:pointer}button.primary{background:var(--blue);color:white}:focus-visible{outline:3px solid #b54e00;outline-offset:3px}
+.actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.8rem}ul{padding-left:1.3rem}code{overflow-wrap:anywhere}
+.art{height:auto;max-width:100%;width:16rem;display:block;margin:.7rem 0;border-radius:.7rem}.pill{display:inline-block;background:#edf3ff;padding:.2rem .65rem;border-radius:99px;font-weight:700}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">STREAM BANDIT · V7.13.102 · BUILD 001</div><h1>Social retirement rehearsal</h1><p>Fictional test page. No live accounts, messages, images or database connection.</p></header>
+<main>
+<section id="controls">
+<h2>Run the check</h2>
+<p>Open the old Social tab and Watch in separate tabs in the same browser. Then come back here and simulate retirement.</p>
+<div class="actions"><button type="button" id="reset">Reset test</button><a class="button" target="_blank" rel="noopener" href="?case=003">Open old Social tab</a><a class="button" target="_blank" rel="noopener" href="?case=watch">Open Watch tab</a><button type="button" class="primary" id="retire">Simulate Social retirement</button></div>
+<p role="status" id="status" class="pill">Preparing the simulation…</p>
+</section>
+<section id="bookmarks">
+<h2>Check the old addresses</h2><p class="muted">These are simulations of the addresses, not links to live pages. Open 002 and 003 separately.</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="?case=001">Feed 001 · usual address</a></li>
+<li><a target="_blank" rel="noopener" href="?case=002">Feed 002 · alias with no tracked page file</a></li>
+<li><a target="_blank" rel="noopener" href="?case=003">Feed 003 · separate old page</a></li>
+<li><a target="_blank" rel="noopener" href="?case=groups">Groups · bookmark</a></li>
+<li><a target="_blank" rel="noopener" href="?case=friends">Friends · bookmark</a></li>
+<li><a target="_blank" rel="noopener" href="?case=profile">Profile · bookmark</a></li>
+</ul>
+</section>
+<section id="watch" hidden><h2>Watch</h2><p class="pill">Fictional Stream Bandit session active</p><p role="status" id="watchStatus"></p><div class="actions"><button type="button" id="library">Open sample Library</button><a class="button" href="?case=home">Return to test controls</a></div></section>
+<section id="social" hidden><p class="muted">Bookmark case: <strong id="caseName"></strong></p><h2 id="rtitle"></h2><div id="post"></div><div class="actions" id="backActions"><a class="button" href="?case=watch">Return to Stream Bandit</a><a class="button" href="?case=home">Test controls</a></div></section>
+<section><h2>Expected result</h2><p>The old Social tab loses the fictional post and photo. A fresh bookmark, Refresh and Back show the same unavailable screen after retirement. Watch still opens its sample Library. This does not verify the live Stream Bandit website.</p></section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), key='sb-retirement-fictional-v7-13-102-build-001';
+const labels=Object.freeze({'001':'Feed 001 (canonical)','002':'Feed 002 (alias-only in source)','003':'Feed 003 (separate old document)','groups':'Groups','friends':'Friends','profile':'Social Profile'});
+const requested=new URLSearchParams(location.search).get('case')||'home';
+const active=requested==='watch'||Object.hasOwn(labels,requested)?requested:'home';
+let usable=true;
+function state(){try{return localStorage.getItem(key)==='retired'?'retired':'open';}catch{usable=false;return 'unknown';}}
+function set(value){try{localStorage.setItem(key,value);}catch{usable=false;}render();}
+function clear(){$('post').replaceChildren();}
+function render(){
+ const v=state();
+ $('controls').hidden=active!=='home';$('bookmarks').hidden=active!=='home';
+ $('watch').hidden=active!=='watch';$('social').hidden=!Object.hasOwn(labels,active);
+ $('retire').disabled=!usable||v==='retired';
+ $('status').textContent=v==='unknown'?'Browser storage is unavailable. Open this test in a normal browser window to run the two-tab check.':v==='retired'?'Simulation: Social retired':'Simulation: Social available';
+ if($('social').hidden)return;
+ $('caseName').textContent=labels[active];
+ clear();
+ if(v==='unknown'){$('rtitle').textContent='Simulation unavailable';return;}
+ if(v==='retired'){$('rtitle').textContent='Social is no longer available here';return;}
+ if(active==='002'){$('rtitle').textContent='Baseline: no separate Feed 002 page file';return;}
+ $('rtitle').textContent='Fictional Social page';
+ const post=document.createElement('article'), title=document.createElement('p'), art=document.createElement('img');
+ title.textContent='Fictional garden post. This content should disappear when retired.';
+ art.className='art';art.alt='Fictional Social photo';art.width=240;art.height=128;
+ art.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 128"><rect width="240" height="128" fill="#d6e3fb"/><path d="M0 95Q55 53 105 96T240 79V128H0Z" fill="#4a9367"/><circle cx="178" cy="38" r="20" fill="#e7a346"/></svg>');
+ post.append(title,art);$('post').append(post);
+}
+$('reset').onclick=()=>set('open');$('retire').onclick=()=>set('retired');
+$('library').onclick=()=>{$('watchStatus').textContent='Sample Library available';};
+window.addEventListener('storage',e=>{if(e.key===key||e.key===null)render();});
+window.addEventListener('pagehide',clear);
+window.addEventListener('pageshow',render);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();else render();});
+render();
+</script>
+</body>
+</html>
