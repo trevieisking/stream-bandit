@@ -1,0 +1,286 @@
+/* Stream Bandit V11 Watch slice. Fictional local adapter. No network calls. */
+'use strict';
+(async()=>{
+const q=s=>document.querySelector(s), root=q('#content'), view=document.body.dataset.view;
+const file=id=>'stream-bandit-'+id+'-v11.0.001-build-006-test.html';
+const href=(id,values={})=>file(id)+(Object.keys(values).length?'?'+new URLSearchParams(values):'');
+const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const key='stream-bandit-v11-fixture-006';
+function get(k,otherwise){try{return JSON.parse(localStorage.getItem(key+':'+k))??otherwise}catch{return otherwise}}
+function put(k,v){try{localStorage.setItem(key+':'+k,JSON.stringify(v));return true}catch{return false}}
+const viewers=['film-fan-a','film-fan-b'];
+const actor=()=>{const id=get('viewer',viewers[0]);return viewers.includes(id)?id:null};
+const pageActor=actor();
+let invalidated=false;
+const actorKey=(id,name)=>'viewer:'+id+':'+name;
+const actorRows=(id,name)=>get(actorKey(id,name),[]);
+const sameViewer=id=>!invalidated&&id!==null&&id===actor();
+const movieList=[
+ {id:'blue-hour',title:'The Blue Hour',f:'Drama',rating:'12',year:2026,mins:94,art:'linear-gradient(135deg,#233b71,#326daa 66%,#71d3d8)',desc:'A night-shift photographer follows the last light across a coastal town.'},
+ {id:'after-the-rain',title:'After the Rain',f:'Documentary',rating:'PG',year:2025,mins:52,art:'linear-gradient(120deg,#174a56,#497d83 58%,#e3ac65)',desc:'An unhurried journey through the coast after a summer storm.'},
+ {id:'parallel-lines',title:'Parallel Lines',f:'Science fiction',rating:'12',year:2026,mins:102,art:'linear-gradient(120deg,#332767,#7649a2 63%,#d39dd0)',desc:'Two strangers receive the same message twelve hours apart.'},
+ {id:'paper-moons',title:'Paper Moons',f:'Animation',rating:'U',year:2024,mins:76,art:'linear-gradient(130deg,#8c3159,#bf5b66 55%,#edb766)',desc:'A tiny paper moon learns how to find its way home.'},
+ {id:'last-tram',title:'The Last Tram',f:'Drama',rating:'PG',year:2024,mins:84,art:'linear-gradient(130deg,#45382f,#865f55 53%,#ecac79)',desc:'The final tram of the evening takes an unexpected route.'}
+];
+const movies=new Map(movieList.map(m=>[m.id,m]));
+const kinds={watchlist:{icon:'◇',label:'Watchlist',table:'sb_watchlist'},favourites:{icon:'☆',label:'Favourite',table:'sb_favourites'},likes:{icon:'♡',label:'Like',table:'sb_likes'}};
+const allowedTables=new Set(Object.values(kinds).map(k=>k.table));
+function state(){return actor()!==null}
+function req(table){
+ if(!allowedTables.has(table))throw Error('This fixture only connects to the local save adapter.');
+ return {
+  select(field){return {eq(key,value){return {async limit(){if(field!=='movie_id'||key!=='user_id'||!sameViewer(value))return {data:[]};return {data:actorRows(value,table).map(movie_id=>({movie_id}))}}}}}},
+  async insert(row){if(!sameViewer(row.user_id)||!movies.has(row.movie_id))return {error:{message:'Save unavailable'}};const ids=actorRows(row.user_id,table);if(!put(actorKey(row.user_id,table),[...new Set([...ids,row.movie_id])]))return {error:{message:'Browser storage unavailable'}};return {data:null}},
+  delete(){return {eq(key,value){return {async eq(k,id){if(key!=='user_id'||!sameViewer(value)||k!=='movie_id')return {error:{message:'Save unavailable'}};if(!put(actorKey(value,table),actorRows(value,table).filter(x=>x!==id)))return {error:{message:'Browser storage unavailable'}};return {data:null}}}}}}
+ };
+}
+window.supabase={createClient(url){
+ if(url!=='fixture:stream-bandit-v11')throw Error('External connections are disabled for this test.');
+ return {from:req,auth:{async getUser(){return {data:{user:actor()?{id:actor()}:null}}}}};
+}};
+const core=window.StreamBanditCoreSavesV675;
+const pageNav=[['watch','◉','Watch'],['library','▦','Library'],['playlists','☷','Playlists'],['queue','▶','Player 2'],['saved','◇','Saved'],['studio','✦','Creator Studio'],['settings','⚙','Appearance']];
+const currentNav=view==='details'||view==='player'?'library':view.startsWith('site-')?'studio':view;
+const rail=q('#rail'),menu=q('#menu'),scrim=q('#scrim'),phone=matchMedia('(max-width:720px)');
+rail.innerHTML='<a class="brand" href="'+file('watch')+'"><svg class="mark" aria-hidden="true" viewBox="0 0 42 42"><path fill="currentColor" d="M15 21 8 8l3-2 5 7 1-8h3l-1 13h4L22 5h3l1 8 5-7 3 2-7 13 2 4-8 11-8-11 2-4Z"/></svg><span class="railLabel">Stream Bandit</span></a><nav class="nav">'+pageNav.map(([id,ico,label])=>'<a href="'+file(id)+'" aria-label="'+label+'" '+(id===currentNav?'aria-current="page"':'')+'><span class="ico" aria-hidden="true">'+ico+'</span><span class="railLabel">'+label+'</span></a>').join('')+'</nav>';
+let phoneOpen=false, compact=get('rail','expanded')==='compact';
+function railState(){document.body.dataset.rail=compact?'compact':'expanded';rail.setAttribute('aria-hidden',String(phone.matches&&!phoneOpen));rail.inert=phone.matches&&!phoneOpen;scrim.hidden=!(phone.matches&&phoneOpen);menu.setAttribute('aria-expanded',String(phone.matches?phoneOpen:!compact))}
+function closeRail(){phoneOpen=false;railState();menu.focus();}
+menu.onclick=()=>{if(phone.matches){phoneOpen=!phoneOpen;railState();if(phoneOpen)rail.querySelector('nav a').focus()}else{compact=!compact;put('rail',compact?'compact':'expanded');railState()}};
+scrim.onclick=closeRail;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&phone.matches&&phoneOpen){e.preventDefault();closeRail()}});
+phone.addEventListener('change',()=>{phoneOpen=false;railState()});
+const palettes={harbour:['#234ab1','#5439a8','#f3f6fe'],orchard:['#22603e','#3a6659','#f1f8ef'],rose:['#9e295b','#7b356a','#fff3fa']};
+function theme(){const vals=palettes[get('palette','harbour')]??palettes.harbour;for(const [i,k] of ['--accent','--accent2','--paper'].entries())document.documentElement.style.setProperty(k,vals[i]);}
+theme();railState();
+function artwork(m){return '<div class="poster" aria-hidden="true" style="--art:'+m.art+'"><span>'+esc(m.f)+'</span></div>'}
+function likeTotal(id){return viewers.filter(v=>actorRows(v,kinds.likes.table).includes(id)).length}
+function countText(id){const n=likeTotal(id);return n+' '+(n===1?'like':'likes')+' · test total'}
+function saves(m){return '<div class="saves" aria-label="Save '+esc(m.title)+'">'+Object.entries(kinds).map(([k,d])=>'<button class="save" type="button" data-which="'+k+'" data-movie="'+m.id+'" aria-pressed="'+core.isSaved(k,m.id)+'"><span aria-hidden="true">'+d.icon+'</span> '+d.label+'</button>').join('')+'</div><p class="muted small" data-like-total="'+m.id+'">'+countText(m.id)+'</p><p class="reply" role="status" data-status></p>'}
+function card(m){return '<article class="card" data-title-card="'+m.id+'">'+artwork(m)+'<div class="cardbody"><h3><a href="'+href('details',{id:m.id})+'">'+esc(m.title)+'</a></h3><p class="muted small">'+m.year+' · '+m.mins+' min · '+m.rating+'</p><div class="actions"><a class="button" href="'+href('details',{id:m.id})+'">Details</a><a class="button primary" href="'+href('player',{id:m.id})+'">Play</a></div>'+saves(m)+'</div></article>'}
+function cards(list){return list.length?'<div class="cards">'+list.map(card).join('')+'</div>':'<p class="mutebox">No titles to show here yet.</p>'}
+function intro(tag,title,body){return '<section class="intro"><div><p class="eyebrow">'+tag+'</p><h2>'+title+'</h2><p class="muted">'+body+'</p></div></section>'}
+function progress(){return sameViewer(pageActor)?get(actorKey(pageActor,'progress'),{}):{}}
+function lastList(){return Object.keys(progress()).filter(id=>movies.has(id)).sort((a,b)=>progress()[b].when-progress()[a].when).map(id=>movies.get(id))}
+function home(){const newest=movieList[0],keep=lastList().filter(m=>!progress()[m.id].ended);
+ root.innerHTML='<section class="hero"><div><p class="eyebrow">Featured tonight · Fictional catalogue</p><h2>'+newest.title+'</h2><p>'+newest.desc+'</p><div class="actions"><a class="button primary" href="'+href('player',{id:newest.id})+'">Play sample</a><a class="button secondary" href="'+href('details',{id:newest.id})+'">View details</a></div></div></section>'+
+ (keep.length?'<section class="sectionhead"><h2>Continue watching</h2></section>'+cards(keep):'')+
+ '<section class="sectionhead"><div><h2>Discover the Library</h2><p class="muted">A small fictional selection to try the new Watch controls.</p></div><a class="button" href="'+file('library')+'">Browse all titles</a></section>'+cards(movieList.slice(0,4));}
+function catalogue(){root.innerHTML=intro('Watch / Browse','Library','Find a title, open Details or save it for later.')+
+ '<div class="filters"><label class="filtersearch">Search titles<input id="query" type="search" placeholder="Title, genre or description"></label><label>Genre<select id="genre" aria-label="Genre"><option>All genres</option>'+[...new Set(movieList.map(m=>m.f))].sort().map(x=>'<option>'+esc(x)+'</option>').join('')+'</select></label><label>Sort<select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="az">Title A–Z</option></select></label><button id="reset" type="button" class="action">Clear filters</button></div><p class="muted small" id="shown" role="status"></p><div class="actions"><a id="playAll" class="button primary" href="'+file('queue')+'">Play All shown titles</a></div><div id="results"></div>';
+ const p=new URLSearchParams(location.search);q('#query').value=p.get('q')||'';if([...q('#genre').options].some(o=>o.value===p.get('genre')))q('#genre').value=p.get('genre');if(p.get('sort')==='az')q('#sort').value='az';
+ const render=()=>{const t=q('#query').value.toLowerCase().trim(),g=q('#genre').value,s=q('#sort').value;
+ const rows=movieList.filter(m=>(g==='All genres'||m.f===g)&&(m.title+' '+m.f+' '+m.desc).toLowerCase().includes(t))
+ .sort((a,b)=>s==='az'?a.title.localeCompare(b.title):b.year-a.year);
+ q('#shown').textContent=rows.length+' '+(rows.length===1?'title':'titles')+' shown';q('#results').innerHTML=cards(rows);q('#playAll').hidden=!rows.length;q('#playAll').href=href('queue',{list:rows.map(m=>m.id).join(',')});
+ const url=new URL(location.href);for(const [k,v] of [['q',q('#query').value],['genre',g==='All genres'?'':g],['sort',s==='az'?'az':'']])v?url.searchParams.set(k,v):url.searchParams.delete(k);
+ history.replaceState(null,'',url);};
+ q('#query').oninput=render;q('#genre').onchange=render;q('#sort').onchange=render;q('#reset').onclick=()=>{q('#query').value='';q('#genre').value='All genres';q('#sort').value='new';render();q('#query').focus()};render();}
+function backLibrary(){return '<p><a href="'+file('library')+'">← Back to Library</a></p>'}
+function details(m){root.innerHTML=backLibrary()+intro('Watch / Details',esc(m.title),'Fictional title · '+m.year+' · '+m.rating+' · '+m.mins+' minutes')+
+ '<section class="panel detail" data-title-card="'+m.id+'">'+artwork(m)+'<div class="sidefield"><p>'+esc(m.desc)+'</p><div class="actions"><a class="button primary" href="'+href('player',{id:m.id})+'">▶ Play sample</a><button class="action" type="button" id="share">Copy title link</button></div><p hidden id="shareFallback"><label>Public sample title address <input readonly id="shareSelect"></label></p>'+saves(m)+'</div></section>';
+ q('#share').onclick=async()=>{const url=new URL(href('details',{id:m.id}),location.href).href, status=q('[data-status]');try{await navigator.clipboard.writeText(url);status.textContent='Title link copied.'}catch{q('#shareFallback').hidden=false;q('#shareSelect').value=url;q('#shareSelect').select();status.textContent='Copy the selected title link.'}}}
+function player(m){root.innerHTML='<p><a href="'+href('details',{id:m.id})+'">← Title details</a></p>'+intro('Watch / Player',esc(m.title),'Generated test video. No Mux account or real media is connected.')+
+ '<section class="panel"><video controls playsinline preload="metadata" class="watchvideo" aria-label="Fictional sample video"></video><div class="actions"><button class="action" id="restart" type="button">Start from beginning</button></div></section>';
+ const video=q('video');video.src=window.StreamBanditV11TestClip;
+ video.addEventListener('loadedmetadata',()=>{const p=progress()[m.id];if(p&&!p.ended&&p.time<video.duration-.25)video.currentTime=p.time;});
+ const save=()=>{if(!sameViewer(pageActor))return;const p=progress();p[m.id]={time:video.currentTime,ended:video.ended,when:Date.now()};put(actorKey(pageActor,'progress'),p);};
+ video.addEventListener('playing',save);video.addEventListener('pause',save);video.addEventListener('ended',save);window.addEventListener('pagehide',()=>{if(video.currentTime>0)save()},{once:true});
+ q('#restart').onclick=()=>{video.currentTime=0;save();};}
+const playlistKey='playlists';
+const paletteCovers={harbour:'Harbour blue',orchard:'Orchard green',rose:'Rose purple'};
+function allPlaylists(){return get(playlistKey,[
+ {id:'weekend-screening',owner:'film-fan-a',name:'Weekend screening',description:'Two fictional titles for the weekend.',cover:'harbour',public:true,items:['after-the-rain','blue-hour'],rev:0}
+]);}
+function visiblePlaylist(id){return state()?allPlaylists().find(p=>p.id===id&&(p.owner===actor()||p.public)):null}
+function canManagePlaylists(){return sameViewer(pageActor)&&pageActor==='film-fan-a'} // synthetic access rule, not a real plan
+function playlists(){
+ const params=new URLSearchParams(location.search), chosen=params.get('id');
+ const visible=state()?allPlaylists().filter(p=>p.owner===actor()||p.public):[];
+ const active=chosen?visiblePlaylist(chosen):visible[0];
+ const link=(p,label)=>'<a class="button" href="'+href('playlists',{id:p.id})+'" '+(active?.id===p.id?'aria-current="page"':'')+'>'+esc(label)+'</a>';
+ const field=(id,label,content)=>'<label for="'+id+'">'+label+'</label>'+content;
+ const own=active&&canManagePlaylists()&&active.owner===actor();
+ const create=canManagePlaylists()&&visible.filter(p=>p.owner===actor()).length<4;
+ const editor=(p)=>'<form id="playlistEditor" class="sidefield">'+
+ field('listName','Playlist name','<input id="listName" maxlength="64" required value="'+esc(p?.name??'')+'">')+
+ field('listDescription','Description','<textarea id="listDescription" maxlength="240">'+esc(p?.description??'')+'</textarea>')+
+ field('listCover','Artwork','<select id="listCover">'+Object.entries(paletteCovers).map(([k,v])=>'<option value="'+k+'" '+(k===(p?.cover??'harbour')?'selected':'')+'>'+v+'</option>').join('')+'</select>')+
+ field('listVisibility','Visibility','<select id="listVisibility"><option value="private">Private · only you</option><option value="public" '+(p?.public?'selected':'')+'>Public · fictional viewers</option></select>')+
+ '<button type="submit" class="action primary">'+(p?'Save playlist changes':'Create playlist')+'</button></form>';
+ const options=m=>'<option value="'+m.id+'">'+esc(m.title)+'</option>';
+ const formItems=own?'<section class="panel sidefield"><h3>Manage titles</h3>'+
+ '<form id="attachTitle" class="sidefield">'+field('attachChoice','Title to add','<select id="attachChoice">'+movieList.filter(m=>!active.items.includes(m.id)).map(options).join('')+'</select>')+'<button class="action" '+(active.items.length>=movieList.length?'disabled':'')+'>Add title</button></form>'+
+ '<form id="removeTitle" class="sidefield">'+field('removeChoice','Title to remove','<select id="removeChoice">'+active.items.map(id=>movies.get(id)).filter(Boolean).map(options).join('')+'</select>')+'<button class="action" '+(!active.items.length?'disabled':'')+'>Remove title</button></form>'+
+ '<details><summary>Delete playlist</summary><p>Deletes this fictional list and its links, not the titles in Library.</p><button type="button" id="confirmListDelete" class="action">Confirm delete playlist</button></details></section>':'';
+ const titleList=active?.items.map(id=>movies.get(id)).filter(Boolean)??[];
+ root.innerHTML=intro('Group Play','Playlists','Browse fictional public playlists and manage your own.')+
+ (!state()?'<p class="mutebox">Use a fictional viewer in Appearance to open Playlists.</p>':
+ '<div class="queue-grid"><div class="sidefield"><section class="panel sidefield"><h3>Browse playlists</h3><label for="listSearch">Search playlists</label><input id="listSearch" type="search"><ul id="browseLists" class="queue-list"></ul></section>'+
+ (active?'<section class="panel sidefield" data-playlist="'+active.id+'"><p class="small muted">'+(active.public?'Public test playlist':'Private test playlist')+' · '+esc(paletteCovers[active.cover])+'</p><h3>'+esc(active.name)+'</h3><p>'+esc(active.description)+'</p>'+
+ (titleList.length?'<ol id="playlistTitles">'+titleList.map(m=>'<li><a href="'+href('details',{id:m.id})+'">'+esc(m.title)+'</a></li>').join('')+'</ol><div><a class="button primary" href="'+href('queue',{playlist:active.id})+'">Play All</a></div>':'<p>No playable titles in this playlist yet.</p>')+'</section>':
+ '<p class="mutebox">'+(chosen==='new'?'Choose a name and visibility to create your list.':chosen?'Playlist unavailable.':'No playlists to show.')+'</p>')+
+ formItems+'</div><div class="sidefield">'+(own?'<section class="panel sidefield"><h3>Edit playlist</h3>'+editor(active)+'</section>':'')+
+ (create?'<section class="panel sidefield"><h3>New playlist</h3>'+(own?'<a class="button" href="'+href('playlists',{id:'new'})+'">New playlist</a>':editor(null))+'</section>':!canManagePlaylists()?'<p class="mutebox">This fictional viewer can browse public playlists but cannot change them.</p>':'<p class="mutebox">The fictional four-playlist limit has been reached.</p>')+'</div></div>')+
+ '<p id="playlistStatus" role="status" tabindex="-1"></p>';
+ if(!state())return;
+ function report(message){q('#playlistStatus').textContent=message;q('#playlistStatus').focus();}
+ function showMatches(){
+  const needle=q('#listSearch').value.trim().toLowerCase();
+  q('#browseLists').innerHTML=visible.filter(p=>(p.name+' '+p.description).toLowerCase().includes(needle)).map(p=>'<li>'+link(p,p.name)+'</li>').join('')||'<li>No matching playlists.</li>';
+ }
+ q('#listSearch').oninput=showMatches;showMatches();
+ function change(edit,done){
+  if(!canManagePlaylists()){report('Playlist changes are unavailable to this viewer.');return;}
+  const all=allPlaylists(), latest=active?all.find(p=>p.id===active.id&&p.owner===actor()):null;
+  if(active&&(!latest||latest.rev!==active.rev)){report('This playlist changed. Reopen it before editing.');return;}
+  const result=edit(all,latest);
+  if(typeof result==='string'){report(result);return;}
+  if(!put(playlistKey,result.rows)){report('Playlist changes were not saved.');return;}
+  history.replaceState(null,'',href('playlists',result.id?{id:result.id}:{}));playlists();report(done);
+ }
+ if(q('#playlistEditor'))q('#playlistEditor').onsubmit=e=>{
+  e.preventDefault();const name=q('#listName').value.trim().slice(0,64),description=q('#listDescription').value.trim().slice(0,240),cover=q('#listCover').value;
+  if(!name||!Object.hasOwn(paletteCovers,cover)){report('Enter a name and choose sample artwork.');return;}
+  const pub=q('#listVisibility').value==='public';
+  change((rows,old)=>{
+   if(!old&&rows.filter(p=>p.owner===actor()).length>=4)return 'The fictional playlist limit has been reached.';
+   const next={id:old?.id??('list-'+crypto.randomUUID()),owner:actor(),name,description,cover,public:pub,items:old?.items??[],rev:(old?.rev??0)+1};
+   return {id:next.id,rows:old?rows.map(p=>p.id===old.id?next:p):[...rows,next]};
+  },own?'Playlist updated.':'Playlist created.');
+ };
+ function itemChange(id,adding){
+  change((rows,old)=>{
+   if(!old||!movies.has(id)||old.items.includes(id)===adding)return 'This title cannot be changed in the playlist.';
+   const next={...old,items:adding?[...old.items,id]:old.items.filter(m=>m!==id),rev:old.rev+1};
+   return {id:next.id,rows:rows.map(p=>p.id===old.id?next:p)};
+  },adding?'Title added.':'Title removed.');
+ }
+ if(own){
+  q('#attachTitle').onsubmit=e=>{e.preventDefault();itemChange(q('#attachChoice').value,true)};
+  q('#removeTitle').onsubmit=e=>{e.preventDefault();itemChange(q('#removeChoice').value,false)};
+  q('#confirmListDelete').onclick=()=>change((rows,old)=>old?{rows:rows.filter(p=>p.id!==old.id)}:'Playlist unavailable.','Playlist deleted.');
+ }
+}
+function queuePlayer(){
+ const params=new URLSearchParams(location.search);
+ const playlistId=params.get('playlist'), fromPlaylist=playlistId?visiblePlaylist(playlistId):null;
+ if(playlistId&&!fromPlaylist){root.innerHTML='<a class="button" href="'+file('playlists')+'">Back to Playlists</a>'+intro('Group Play','Playlist unavailable','This playlist is no longer available to this viewer.');return;}
+ const ids=fromPlaylist?fromPlaylist.items.filter(id=>movies.has(id)):params.has('list')?[...new Set(params.get('list').split(',').slice(0,40).filter(id=>movies.has(id)))]:movieList.map(m=>m.id);
+ if(!ids.length){root.innerHTML=backLibrary()+intro('Watch / Play All','Queue is empty','Choose titles in Library to start a new queue.');return;}
+ let index=Math.max(0,ids.indexOf(params.get('id'))), mediaId=null;
+ let audio=null,source=null,gain=null;
+ const volume=()=>Number(q('#queueVolume').value), status=message=>{q('#queueStatus').textContent=message};
+ root.innerHTML=(fromPlaylist?'<p><a href="'+href('playlists',{id:fromPlaylist.id})+'">← Back to playlist</a></p>':backLibrary())+intro('Watch / Play All','Player 2',fromPlaylist?esc(fromPlaylist.name):'Play a fictional queue without changing the single-title player.')+
+ '<div class="queue-grid"><section class="panel sidefield"><p class="eyebrow" id="queuePosition"></p><h3 id="queueTitle"></h3><p id="queueDesc"></p>'+
+ '<div class="queue-stage"><video controls playsinline preload="metadata" aria-label="Queue sample video"></video></div>'+
+ '<div class="queue-controls sidefield"><div class="actions"><button type="button" class="action" id="queuePrev">Previous</button><button type="button" class="action" id="queuePlay">Play</button><button type="button" class="action" id="queueNext">Next</button>'+
+ '<button type="button" class="action" id="queueBack10">Back 10 seconds</button><button type="button" class="action" id="queueForward10">Forward 10 seconds</button><button type="button" class="action" id="queueFullscreen">Fullscreen</button><button type="button" class="action" id="queuePiP">Picture-in-picture</button></div>'+
+ '<div class="actions"><label>Volume <input id="queueVolume" type="range" min="0" max="1" step=".05" value="1"></label><label for="queueBoost">Audio boost</label><select id="queueBoost"><option value="1">Normal 100%</option><option value="1.5">150%</option><option value="2">200%</option><option value="3">300%</option><option value="4">400%</option></select></div></div>'+
+ '<div class="actions"><a class="button" id="queueDetails">Title details</a></div><p id="queueStatus" role="status"></p></section>'+
+ '<aside class="panel"><h3>Up next</h3><ol class="queue-list" id="queueItems"></ol></aside></div>';
+ const video=q('video'), stage=q('.queue-stage');
+ const list=q('#queueItems');
+ ids.forEach((id,i)=>{
+  const li=document.createElement('li'), b=document.createElement('button');
+  b.type='button';b.className='button';b.textContent=(i+1)+'. '+movies.get(id).title;
+  b.onclick=()=>load(i,!video.paused&&i!==index);li.append(b);list.append(li);
+ });
+ function save(){
+  if(!sameViewer(pageActor)||!mediaId||mediaId!==ids[index]||!video.currentTime)return;
+  const p=progress();p[mediaId]={time:video.currentTime,ended:video.ended,when:Date.now()};put(actorKey(pageActor,'progress'),p);
+ }
+ function load(i,play=false){
+  if(i<0||i>=ids.length||invalidated)return;
+  if(mediaId===ids[i])return;
+  save();mediaId=null;
+  video.pause(); index=i; const m=movies.get(ids[i]);
+  q('#queueTitle').textContent=m.title;q('#queueDesc').textContent=m.desc;
+  q('#queuePosition').textContent='Title '+(i+1)+' of '+ids.length;
+  q('#queuePrev').disabled=i===0;q('#queueNext').disabled=i===ids.length-1;
+  q('#queueDetails').href=href('details',{id:m.id});q('#queuePlay').textContent='Play';
+  Array.from(list.children).forEach((li,j)=>li.firstChild.setAttribute('aria-current',String(i===j)));
+  const url=new URL(location.href);url.searchParams.set('id',m.id);history.replaceState(null,'',url);
+  status(''); const to=m.id;
+  video.onloadedmetadata=()=>{
+   if(ids[index]!==to||invalidated)return;
+   mediaId=to;
+   const previous=progress()[to];
+   if(previous&&!previous.ended&&previous.time<video.duration-.25)video.currentTime=previous.time;
+   if(play)video.play().catch(()=>{if(mediaId===to)status('Press Play to continue.')});
+  };
+  video.src=window.StreamBanditV11TestClip;
+ }
+ video.addEventListener('play',()=>{q('#queuePlay').textContent='Pause'});
+ video.addEventListener('pause',()=>{q('#queuePlay').textContent='Play';save()});
+ video.addEventListener('ended',()=>{
+  if(mediaId!==ids[index]||invalidated)return;
+  save();if(index<ids.length-1)load(index+1,true);else status('End of queue.');
+ });
+ video.addEventListener('error',()=>status('This sample could not play. Choose another title or return to Library.'));
+ window.addEventListener('pagehide',save,{once:true});
+ q('#queuePrev').onclick=()=>load(index-1,!video.paused);
+ q('#queueNext').onclick=()=>load(index+1,!video.paused);
+ q('#queuePlay').onclick=()=>{if(video.paused)video.play().catch(()=>status('This sample could not start.'));else video.pause()};
+ const seek=n=>{if(Number.isFinite(video.duration))video.currentTime=Math.max(0,Math.min(video.duration,video.currentTime+n))};
+ q('#queueBack10').onclick=()=>seek(-10);q('#queueForward10').onclick=()=>seek(10);
+ q('#queueVolume').oninput=()=>{video.volume=volume()};
+ q('#queueFullscreen').onclick=async()=>{try{if(!stage.requestFullscreen)throw Error();await stage.requestFullscreen()}catch{status('Fullscreen is unavailable in this browser.')}};
+ q('#queuePiP').onclick=async()=>{try{if(!document.pictureInPictureEnabled||!video.requestPictureInPicture)throw Error();await video.requestPictureInPicture()}catch{status('Picture-in-picture is unavailable in this browser.')}};
+ q('#queueBoost').onchange=async()=>{
+  try{
+   if(!audio){
+    const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)throw Error();
+    audio=new Audio();source=audio.createMediaElementSource(video);gain=audio.createGain();source.connect(gain);gain.connect(audio.destination);
+   }
+   await audio.resume();gain.gain.value=Number(q('#queueBoost').value);status('Audio boost set to '+q('#queueBoost').selectedOptions[0].textContent+'.');
+  }catch{q('#queueBoost').value='1';status('Audio boost is unavailable in this browser.')}
+ };
+ if(fromPlaylist){
+  const check=()=>{const latest=visiblePlaylist(fromPlaylist.id);if(!latest||latest.rev!==fromPlaylist.rev)refreshViewer()};
+  window.addEventListener('storage',e=>{if(e.key===key+':'+playlistKey)check()});
+  window.addEventListener('pageshow',check);
+ }
+ load(index);
+}
+function shelf(){const tabs=[['watchlist','Watchlist'],['favourites','Favourites'],['likes','Likes'],['continue','Continue watching'],['history','History']];
+ const choice=new URLSearchParams(location.search).get('tab');const active=tabs.some(([id])=>id===choice)?choice:'watchlist';
+ const data=active==='history'?lastList():active==='continue'?lastList().filter(m=>!progress()[m.id].ended):movieList.filter(m=>core.isSaved(active,m.id));
+ root.innerHTML=intro('Watch / Personal','Saved & history','Your saves and playback progress are separate from Social.')+'<nav class="actions" aria-label="Saved sections">'+tabs.map(([id,label])=>'<a class="button '+(id===active?'primary':'')+'" '+(id===active?'aria-current="page"':'')+' href="'+href('saved',{tab:id})+'">'+label+'</a>').join('')+'</nav><p class="small muted" style="margin:1rem 0">'+(!state()?'Use the fictional viewer in Appearance to test saved lists.':data.length+' titles in this section.')+'</p>'+cards(data);}
+function settings(){root.innerHTML=intro('Account / Local test','Appearance','Choose a sample colour. Settings here never affect your live account.')+'<section class="panel sidefield"><h3>Colour theme</h3><label for="palette">Sample palette</label><select id="palette"><option value="harbour">Harbour blue</option><option value="orchard">Orchard green</option><option value="rose">Rose purple</option></select><p id="pref" role="status" class="muted"></p><h3>Fictional viewer</h3><label for="viewer">Fictional Watch viewer</label><select id="viewer"><option value="film-fan-a">Viewer A</option><option value="film-fan-b">Viewer B</option><option value="signed-out">Signed out</option></select><p id="sign" role="status"></p></section>';
+ q('#palette').value=get('palette','harbour');q('#palette').onchange=()=>{if(put('palette',q('#palette').value)){theme();q('#pref').textContent='Sample colour saved.'}};
+ const select=q('#viewer'),sign=q('#sign');
+ select.value=actor()??'signed-out';
+ sign.textContent=state()?'Using '+select.selectedOptions[0].textContent+'.':'Signed out of the Watch fixture.';
+ select.onchange=()=>{if(put('viewer',select.value)){location.reload()}else{select.value=actor()??'signed-out';sign.textContent='The viewer was not changed.'}};
+}
+function studio(){root.innerHTML=intro('Creator / Migration checkpoint','Creator Studio','The owned Builder controls are next in V11. Nothing is connected or submitted from this page.')+'<section class="panel sidefield"><h3>Capabilities tracked for V11</h3><ul class="safe-list"><li>Owned sites, editor canvas, preview and deliberate publish</li><li>Menus, header/footer, site assets and theme</li><li>Site-host contact, forms and each owner’s submission inbox</li><li>Website-only and Website + Video, with the existing access rules</li></ul><p class="mutebox">Builder tools are not yet ported into this checkpoint. Existing V7 Builder pages are not changed.</p></section>';}
+function retired(){root.innerHTML=intro('Legacy route / Test only','Social is no longer available here','This neutral rehearsal screen does not sign out the fictional Watch account.')+'<a class="button" href="'+file('watch')+'">Return to Stream Bandit</a>'}
+function refreshViewer(){
+ if(invalidated)return;
+ invalidated=true;
+ const video=q('video');if(video)video.pause();
+ root.replaceChildren();
+ location.reload();
+}
+window.addEventListener('storage',e=>{
+ if(e.key===key+':viewer'&&actor()!==pageActor)refreshViewer();
+});
+window.addEventListener('pageshow',()=>{if(actor()!==pageActor)refreshViewer()});
+try{await core.init()}catch{root.innerHTML='<p class="mutebox">The local fixture could not start. No live data was loaded.</p>';return}
+const id=new URLSearchParams(location.search).get('id'),item=movies.get(id);
+if(view==='watch')home();else if(view==='library')catalogue();else if(view==='saved')shelf();else if(view==='queue')queuePlayer();else if(view==='playlists'){playlists();window.addEventListener('storage',e=>{if(e.key===key+':'+playlistKey)playlists()});}else if(view==='settings')settings();else if(['studio','site-preview','site-contact','site-inbox'].includes(view)&&window.StreamBanditV11BuilderFixture)window.StreamBanditV11BuilderFixture.render(view,root);else if(view==='studio')studio();else if(view==='retired')retired();else if(item&&view==='details')details(item);else if(item&&view==='player')player(item);else root.innerHTML=intro('Watch','Title unavailable','No fictional title matches this address.')+backLibrary();
+root.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-which]');if(!b||b.disabled)return;
+ const m=movies.get(b.dataset.movie),kind=b.dataset.which;
+ const status=b.closest('[data-title-card]')?.querySelector('[data-status]');
+ if(!m||!Object.hasOwn(kinds,kind)||!status)return;
+ b.disabled=true;status.textContent='Updating…';
+ try{await core.toggle(kind,m.id);if(invalidated)return;const on=core.isSaved(kind,m.id);
+ for(const button of root.querySelectorAll('[data-which="'+kind+'"][data-movie="'+m.id+'"]'))button.setAttribute('aria-pressed',String(on));
+ if(kind==='likes')for(const count of root.querySelectorAll('[data-like-total="'+m.id+'"]'))count.textContent=countText(m.id);
+ status.textContent=(on?'Added to ':'Removed from ')+kinds[kind].label+'.';}
+ catch(err){status.textContent=err.message||'Could not save this title.'}
+ finally{b.disabled=false;}
+});
+})();
