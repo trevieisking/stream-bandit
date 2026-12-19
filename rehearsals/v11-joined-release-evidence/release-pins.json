@@ -1,0 +1,8 @@
+{
+ "visual":{"path":"rehearsals/stream-bandit-v11.0.001-build-018","commit":"976b44657df16e99db6bc1b1bb5f94ffc1a70753","tested":"V11 menu, Continue Watching, branding, favicon and Web Builder fixture"},
+ "realOwnerReadOnly":{"path":"rehearsals/v11-owner-library-posters","commit":"052eb16021dcb576131ca36545a47dee2aa695ed","tested":"Existing signed-in owner readback, no writes or playback"},
+ "accountWrites":{"path":"rehearsals/v11-account-writes","commit":"666051fc3b4ec140087e3be26ceccff2cede4685","tested":"Disposable PostgreSQL fixture, no production writer"},
+ "privatePlayer":{"path":"rehearsals/v11-mux-private-playback","commit":"25869216e9c61bf510452728b645a4eb2020b4ea","tested":"Browser generated HLS lease rehearsal, no real Mux"},
+ "muxProvider":{"path":"rehearsals/v11-mux-test-upload","commit":"b1d75c6756d76ec3aa869248439547a9c1153948","tested":"Provider double and disposable PostgreSQL only"},
+ "rollback":{"path":"rehearsals/v11-v7-route-restore","commit":"2c5f9655a2fa95179f9dc6f5b05daa7a5b364952","tested":"Byte-exact local routes, not production routing"}
+}
