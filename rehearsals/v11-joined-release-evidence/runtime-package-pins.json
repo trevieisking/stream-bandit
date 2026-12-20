@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "pins": {
+    "visual": {
+      "path": "rehearsals/stream-bandit-v11.0.001-build-018",
+      "revision": "976b44657df16e99db6bc1b1bb5f94ffc1a70753"
+    },
+    "account": {
+      "path": "rehearsals/v11-owner-library-posters",
+      "revision": "052eb16021dcb576131ca36545a47dee2aa695ed"
+    },
+    "writes": {
+      "path": "rehearsals/v11-account-writes",
+      "revision": "666051fc3b4ec140087e3be26ceccff2cede4685"
+    },
+    "playback": {
+      "path": "rehearsals/v11-mux-private-playback",
+      "revision": "25869216e9c61bf510452728b645a4eb2020b4ea"
+    },
+    "joined": {
+      "path": "rehearsals/v11-joined-release-evidence",
+      "revision": "e9301e493a4e17acffa4c55f1cadfc7a1aa28a0d"
+    }
+  },
+  "vendor": "hls.js@1.7.5",
+  "files": {
+    "visual/stream-bandit-about-v11.0.001-build-018-test.html": "ca7b9ed2cf4128175e2bbc668657c65de9a726b34d605bc9d50e97b3d11c78cf",
+    "visual/stream-bandit-channels-v11.0.001-build-018-test.html": "88f4654d8f15491740988bff96237194db00e9833f7f0c9ff4e03ac1380bf2fa",
+    "visual/stream-bandit-collections-v11.0.001-build-018-test.html": "42f2992de141b028455b82bde67f298f841c749154cc5151a28c23b1717d7129",
+    "visual/stream-bandit-details-v11.0.001-build-018-test.html": "48a666c65bfda86f79407aae889bc7bf54df69544a4fcf80e5adad2bcd040a8f",
+    "visual/stream-bandit-genres-v11.0.001-build-018-test.html": "791e961794320f485b28612c708e88ae4e70063fb5069bf4604726ad1bf47228",
+    "visual/stream-bandit-library-v11.0.001-build-018-test.html": "98c9a306f5059da7791a4df6962d4031221e881967b81c1274425559729ea434",
+    "visual/stream-bandit-media-library-v11.0.001-build-018-test.html": "f3fbd6e92b2900c9cf4ab401c497cda64e420edeb0434358aff0d51a0d2ee73f",
+    "visual/stream-bandit-my-channel-v11.0.001-build-018-test.html": "c4f46a6359eb53a6eea2efa0a0ddecaf8cab4502004a70b03ad3fcd257b297b7",
+    "visual/stream-bandit-owner-v11.0.001-build-018-test.html": "ee6986f00a3d531308b30961193f02764354d03686d23c2f13531e2fd181fce6",
+    "visual/stream-bandit-player-v11.0.001-build-018-test.html": "499449fd55655b086b995673c8e3562a2b0f503a26418adbedf67f228270c30e",
+    "visual/stream-bandit-playlists-v11.0.001-build-018-test.html": "69e989cfd29f5c6e4c92a6b1bcb8a5ce9e15fd9e15ba5e931e2a00c31894c98f",
+    "visual/stream-bandit-queue-v11.0.001-build-018-test.html": "adb486d5bc61afd73160d5f7c2cd09a39a64b21d9e3c6d98090e0ead146d1016",
+    "visual/stream-bandit-retired-v11.0.001-build-018-test.html": "957dda1aebce71bab261f7cb5b77d5bba0f7d0a7cdd31749234710e22da1b0c3",
+    "visual/stream-bandit-review-queue-v11.0.001-build-018-test.html": "d6e911ec2d7d838f22ccbec62a49686519f67199956af0ce36086357ab93c49d",
+    "visual/stream-bandit-saved-v11.0.001-build-018-test.html": "0e7fbc01ec4ec791d56f7791bd85c4159e1f4043b81ebeb789924b63d774765e",
+    "visual/stream-bandit-search-v11.0.001-build-018-test.html": "236d758307a3e8951da1ea9bd5c79a4cf00ca9c0649a080afa9d6a2a84c6296d",
+    "visual/stream-bandit-settings-v11.0.001-build-018-test.html": "596e403e54a0114c25ee0a6877a3b46724bca183f43c41f23a22f952054fdfd3",
+    "visual/stream-bandit-site-contact-v11.0.001-build-018-test.html": "f97ccd53c07ad53bdc19cad77b9ac04c86689ccb957adf1b0f315e45b38cfd9e",
+    "visual/stream-bandit-site-inbox-v11.0.001-build-018-test.html": "6071b1e25f7fda110bf5ac990292e2171d3a677818dc770752321eb48de36632",
+    "visual/stream-bandit-site-preview-v11.0.001-build-018-test.html": "87b68da7f99e611d2d157324c320f859621eab31bcf9821ef54858391ed6060f",
+    "visual/stream-bandit-studio-v11.0.001-build-018-test.html": "5ab649f6a927f1ced6dae93bd442ec328181023053395a0a47bebfa34498cae3",
+    "visual/stream-bandit-v11.0.001-build-018-builder.js": "0aaf1119a8e8777bee10856bc4414941d4f70735a2d89f305dc4001158e99ffd",
+    "visual/stream-bandit-v11.0.001-build-018-clip.js": "d21dde8d6fbea57cc7e7594ef3b0daef94831f50761dca14fda353e4055e9d68",
+    "visual/stream-bandit-v11.0.001-build-018-saves.js": "4356b310cbe9c35f3ca53d610c09b559c18eb52fe2258ea8b8cbc411a1c460c9",
+    "visual/stream-bandit-v11.0.001-build-018.css": "27036b3bbe3861824fd2e842a0d77fddb96584bb61fd540ab52a4b8c227081ba",
+    "visual/stream-bandit-v11.0.001-build-018.js": "6094b46321ddea8df9b696c4d1b9bca3f0f5c969e7375b6f1e1d85c63658f727",
+    "visual/stream-bandit-watch-v11.0.001-build-018-test.html": "daaafdbc616496257802bc6813b0152f85627a7bf374e137eef0a57ae1b7a943",
+    "account/app.js": "a82904c6d3aeb83bdb998212842b3b614a3a607002a88af96cf6386a5254172d",
+    "account/index.html": "057e6f16a224deaf8364eb51f4f03ec0c294bd537e76d0cc0185da63fe9175a1",
+    "account/read-account.mjs": "0d7f6629fc3e3f005437f4aa3b06ac93c81f495099ba241d5594cf7a30b094c6",
+    "account/server.mjs": "b5faa351c184b09b103844a136b8ef4f90816bdccc44de6d9d0156eaf27d0828",
+    "account/style.css": "27b40eb9f704119d9e41923f3e371276364f411f37bbdb7541e9b89b17106133",
+    "writes/account-writes.mjs": "45ff2b6526f936e78dec828fb00333c5350056a9093da3d708fd1896f58d0214",
+    "writes/progress-fence.mjs": "5ec2384b192a10bdd6f86686c2f940fda3ea9b546eaf907cdff033aa062868e9",
+    "playback/hls-lease-player.mjs": "a728f3f90bb67ce67466a04637760751e28e4986d4586f1f730aa8f5cfc15518",
+    "playback/lease-session.mjs": "20095a8634786bba347a9b601d7bca0900dedced437a3738fd1a3492bad5ee48",
+    "joined/joined-preview.mjs": "f615d6a0aa3404f2e8edcb5c0c853b1ceb9fef92ae495e6d9db96dcdcb3b33e8",
+    "joined/joined-preview.browser.mjs": "9416785c81455f301aaa4c4ac562ab4b3b87cc01eb19a76afc65c9107d6a8814",
+    "joined/joined-playback.mjs": "4d27059c3a69df51b402acbff113a0cb57079dafa4d5d3619bf69cc550b07bba",
+    "joined/joined-playback.browser.mjs": "cbd2e3f557f67d6709b81711397c2a8d09f6c72579b25ef27f5d5cb930eb87e7",
+    "joined/joined-account-writes.mjs": "a66a03dc84b430c640f2afecea3171effb6df499d00674b118d5a49ccbeb3855",
+    "joined/joined-account-writes.browser.mjs": "fcfb74991a05a779dca19ddabf9bac3df2a4b635c296b2f389f07c47c5214139",
+    "joined/joined-watch-bridge.mjs": "d2fac15713a3400264472f79983480ce9f3e8366504a865914f183c29a32ff04",
+    "joined/joined-watch-bridge.browser.mjs": "4a8b143e37da74e27d15c9476a165f4da964eabe7fa153585867723efae5de8d",
+    "joined/joined-native-resume.mjs": "356e86a5a4a9c551a5e4305c7ae6efd830061ad71eb13009109412df317a6ead",
+    "joined/joined-native-resume.browser.mjs": "022fb092b04d78d0bc3518cb9656793529c011f6c7940550f8d9345daa0c7666",
+    "joined/joined-tab-session.mjs": "6a0eba45e142c9f11813b53b15bdcb597581415d30cd37db014ecafade0eef30",
+    "joined/joined-tab-session.browser.mjs": "6867f1e52a158601ff484bd1cd43ef2a6175347b93b30cf7a949531639c2c27a",
+    "joined/two-way-tabs.browser.mjs": "ef0c05c1233af495c6ed614bc22aab3b0fa098b181052b80df9c6eb30c190aca",
+    "vendor/dist/hls.min.js": "99a4302fc2142d36c221ab34a88a0804efe1f4670b4420da8e2a712f4f77d85a",
+    "vendor/LICENSE": "ca8773cf798c7ed997d4dd7c8e23c348699f8d5b7462636694cc14de6cda12db"
+  }
+}
