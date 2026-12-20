@@ -18,7 +18,7 @@ export function makeBrowse({projectUrl,anonKey,fetcher=fetch}){
   if(auth.length>8192||!bearer.test(auth))return reply(401,{ok:false});
   if(!anonKey||projectUrl!==PROJECT)return reply(503,{ok:false});
   const params=new URL(request.url).searchParams,scope=params.get('scope'),id=params.get('id');
-  if(!['details','genres','collections','saved'].includes(scope)||[...params.keys()].some(k=>!['scope','id'].includes(k))||params.getAll('scope').length!==1||params.getAll('id').length>1||(scope==='details'?!uuid.test(id??''):id!==null))return reply(400,{ok:false});
+  if(!['details','genres','collections','saved','channels','my-channel','playlists','search'].includes(scope)||[...params.keys()].some(k=>!['scope','id'].includes(k))||params.getAll('scope').length!==1||params.getAll('id').length>1||(scope==='details'?!uuid.test(id??''):id!==null))return reply(400,{ok:false});
   const headers={apikey:anonKey,authorization:auth,accept:'application/json','cache-control':'no-store'};
   const call=(path,options={})=>fetcher(projectUrl+path,{headers,signal:AbortSignal.timeout(5500),redirect:'error',...options});
   const rows=async(table,params,cap)=>{
@@ -47,6 +47,27 @@ export function makeBrowse({projectUrl,anonKey,fetcher=fetch}){
    if(data.some(r=>r.length>500||r.some(x=>!uuid.test(x.movie_id??''))))throw Error('limit');
    return Object.fromEntries(['watchlist','favourites','likes'].map((k,i)=>[k,[...new Set(data[i].map(x=>x.movie_id))]]));
   };
+  const channelRows=async(uid,onlyOwn=false)=>{
+   const r=await rows('sb_channels',{select:'id,name,description,owner_id,is_official',order:'created_at.desc.nullslast,id.asc',limit:'101',...(onlyOwn?{owner_id:'eq.'+uid}:{})},101);
+   if(r.length>100||r.some(x=>!uuid.test(x.id??'')))throw Error('limit');
+   return r.filter(x=>!onlyOwn||x.owner_id===uid).map(x=>({id:x.id,name:clean(x.name,200),description:clean(x.description,3000),own:x.owner_id===uid,official:x.is_official===true}));
+  };
+  const playlistRows=async(uid,onlyOwn=false)=>{
+   const r=await rows('sb_playlists',{select:'id,name,description,owner_id,is_public',order:'created_at.desc.nullslast,id.asc',limit:'101',...(onlyOwn?{owner_id:'eq.'+uid}:{or:'(owner_id.eq.'+uid+',is_public.eq.true)'})},101);
+   if(r.length>100||r.some(x=>!uuid.test(x.id??'')))throw Error('limit');
+   return r.filter(x=>x.owner_id===uid||!onlyOwn&&x.is_public===true).map(x=>({id:x.id,name:clean(x.name,200),description:clean(x.description,3000),own:x.owner_id===uid,public:x.is_public===true}));
+  };
+  const linkedMovies=async(filter={})=>{
+   const r=await rows('sb_movies',{select:fields+',channel_id,owner_id',status:'eq.published',order:'created_at.desc.nullslast,id.asc',limit:'201',...filter},201);
+   if(r.length>200||r.some(m=>!uuid.test(m?.id??'')||typeof m.title!=='string'))throw Error('limit');
+   return r;
+  };
+  const playlistLinks=async(playlists,rawMovies)=>{
+   const ids=new Set(rawMovies.map(x=>x.id));
+   const r=playlists.length?await rows('sb_playlist_movies',{select:'playlist_id,movie_id,sort_order',playlist_id:'in.('+playlists.map(x=>x.id).join(',')+')',order:'sort_order.asc.nullslast,movie_id.asc',limit:'1001'},1001):[];
+   if(r.length>1000)throw Error('limit');
+   return playlists.map(p=>({...p,items:r.filter(x=>x.playlist_id===p.id&&ids.has(x.movie_id)).map(x=>x.movie_id)}));
+  };
   try{
    const first=await verify();if(first.status!==200)return reply(first.status,{ok:false});
    let result;
@@ -64,9 +85,28 @@ export function makeBrowse({projectUrl,anonKey,fetcher=fetch}){
     const links=r.length?await rows('sb_collection_movies',{select:'collection_id,movie_id,sort_order',collection_id:'in.('+r.map(x=>x.id).join(',')+')',order:'sort_order.asc.nullslast,movie_id.asc',limit:'1001'},1001):[];
     if(links.length>1000)throw Error('limit');
     result={collections:r.map(x=>({id:x.id,name:clean(x.name,200),description:clean(x.description,3000),own:x.created_by===first.uid,items:links.filter(l=>l.collection_id===x.id&&ids.has(l.movie_id)).map(l=>l.movie_id)})),movies:m};
-   }else {
+   }else if(scope==='saved'){
     const [s,m]=await Promise.all([saved(first.uid),movies()]);
     result={saved:Object.fromEntries(Object.entries(s).map(([k,v])=>[k,v.filter(id=>m.some(x=>x.id===id))])),movies:m.filter(x=>Object.values(s).some(v=>v.includes(x.id)))};
+   }else if(scope==='channels'){
+    const [channels,m]=await Promise.all([channelRows(first.uid),linkedMovies()]);
+    result={channels:channels.map(c=>({...c,items:m.filter(x=>x.channel_id===c.id).map(x=>x.id)})),movies:m.map(movie)};
+   }else if(scope==='playlists'){
+    const [playlists,m]=await Promise.all([playlistRows(first.uid),linkedMovies()]);
+    result={playlists:await playlistLinks(playlists,m),movies:m.map(movie)};
+   }else if(scope==='my-channel'){
+    const [profile,channels,playlists,m]=await Promise.all([
+     rows('sb_profiles',{select:'id,display_name,username,channel_name,channel_about',id:'eq.'+first.uid,limit:'2'},2),channelRows(first.uid,true),playlistRows(first.uid,true),linkedMovies({owner_id:'eq.'+first.uid})
+    ]);
+    if(profile.length!==1||profile[0].id!==first.uid)return reply(403,{ok:false});
+    const p=profile[0],own=m.filter(x=>x.owner_id===first.uid);
+    result={profile:{name:clean(p.channel_name||p.display_name||p.username,200)||'My Channel',about:clean(p.channel_about,3000)},channels:channels.map(c=>({...c,items:own.filter(x=>x.channel_id===c.id).map(x=>x.id)})),playlists:await playlistLinks(playlists,own),movies:own.map(movie)};
+   }else if(scope==='search'){
+    const [m,channels,playlists,coll,genres]=await Promise.all([
+     movies(),channelRows(first.uid),playlistRows(first.uid),rows('sb_collections',{select:'id,name,description',order:'created_at.desc.nullslast,id.asc',limit:'101'},101),rows('sb_genres',{select:'name,slug,description',is_active:'eq.true',order:'sort_order.asc.nullslast,name.asc',limit:'201'},201)
+    ]);
+    if(coll.length>100||genres.length>200||coll.some(x=>!uuid.test(x.id??'')))throw Error('limit');
+    result={movies:m,channels,playlists,collections:coll.map(c=>({id:c.id,name:clean(c.name,200),description:clean(c.description,3000)})),genres:genres.filter(g=>typeof g.name==='string'&&typeof g.slug==='string').map(g=>({name:clean(g.name,100),slug:clean(g.slug,120),description:clean(g.description,2000)}))};
    }
    const final=await verify();if(final.status!==200||final.uid!==first.uid)return reply(final.status===200?403:final.status,{ok:false});
    return reply(200,{ok:true,...result});
