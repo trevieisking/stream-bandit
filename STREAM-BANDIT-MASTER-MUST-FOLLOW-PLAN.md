@@ -25,6 +25,9 @@ This rule applies to all subsequent V11 rollout drafts. The [V11 pilot handoff](
 | **11.002.004** | Form Designer and owned Inbox | Configurable fields, required inputs, preview receipt and site-scoped review. |
 | **11.002.005** | Account, access and support | Private settings/access controls and links to creator help and policy, without opening public signup. |
 
+**Build evidence, 20 December:** 11.002.001 and 11.002.002 passed the offline browser rehearsal at 320, 390 and 1366 pixels. My Channel and the existing owner review page have separate links into the fixture; the old owner queue remains unchanged in behavior. Tested pending intake, two isolated creator queues and submitters, delegated review without publish, separate approval and publication, decline, archive preserving published media, and no network calls. Fixture only: no account, upload, API or production access verified. Standalone HTML SHA-256 `ea5e5a0c4913dd2cde512e4ee7daba6a2f462f8ae48c5b50bd45901630e9a8e2`. Private source/test overlay retained for later wiring. Next prototype: 11.002.003 Creator Studio page lifecycle.
+
+
 These are reserved build labels, not proof of completion. Existing signed-playback, progress and upload checks stay separate from these UI prototypes. No real Builder wiring, pricing, permission or public promotion change follows from this note.
 
 ### V7 versus V11: non-social parity, 20 December
