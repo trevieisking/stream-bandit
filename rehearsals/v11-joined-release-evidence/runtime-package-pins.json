@@ -7,7 +7,7 @@
     },
     "account": {
       "path": "rehearsals/v11-owner-library-posters",
-      "revision": "052eb16021dcb576131ca36545a47dee2aa695ed"
+      "revision": "9e11394a343d0522307cf937457b7e5bf88d3362"
     },
     "writes": {
       "path": "rehearsals/v11-account-writes",
@@ -51,10 +51,10 @@
     "visual/stream-bandit-v11.0.001-build-018.css": "27036b3bbe3861824fd2e842a0d77fddb96584bb61fd540ab52a4b8c227081ba",
     "visual/stream-bandit-v11.0.001-build-018.js": "6094b46321ddea8df9b696c4d1b9bca3f0f5c969e7375b6f1e1d85c63658f727",
     "visual/stream-bandit-watch-v11.0.001-build-018-test.html": "daaafdbc616496257802bc6813b0152f85627a7bf374e137eef0a57ae1b7a943",
-    "account/app.js": "a82904c6d3aeb83bdb998212842b3b614a3a607002a88af96cf6386a5254172d",
+    "account/app.js": "ad171705c34560ec851983708321eaf625d3af68dff12d6b132fe7338b12f313",
     "account/index.html": "057e6f16a224deaf8364eb51f4f03ec0c294bd537e76d0cc0185da63fe9175a1",
-    "account/read-account.mjs": "0d7f6629fc3e3f005437f4aa3b06ac93c81f495099ba241d5594cf7a30b094c6",
-    "account/server.mjs": "b5faa351c184b09b103844a136b8ef4f90816bdccc44de6d9d0156eaf27d0828",
+    "account/read-account.mjs": "5cca4b27989a75a6dbf417379ee99a113d17a5e79d55306d95ac273b07d70057",
+    "account/server.mjs": "dd6c6b97be88b01e4d75cf5f17b2265a565881d994eab28b8d2a33f36e6ac8a4",
     "account/style.css": "27b40eb9f704119d9e41923f3e371276364f411f37bbdb7541e9b89b17106133",
     "writes/account-writes.mjs": "45ff2b6526f936e78dec828fb00333c5350056a9093da3d708fd1896f58d0214",
     "writes/progress-fence.mjs": "5ec2384b192a10bdd6f86686c2f940fda3ea9b546eaf907cdff033aa062868e9",
