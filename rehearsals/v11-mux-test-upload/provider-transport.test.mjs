@@ -20,7 +20,7 @@ function rig(over={}){
   if(q.method==='POST'){
    assert.deepEqual(JSON.parse(q.body),opts);
    if(over.dropPost)throw Error('Fixture network failure, may have been applied');
-   return Response.json({data:{id:'FixtureUpload1',url:over.badUrl?'https://unapproved.invalid/':sig}});
+   return Response.json({data:{id:'FixtureUpload1',url:over.badUrl?'https://unapproved.invalid/':sig, test:true,status:'waiting',timeout:60,cors_origin:origin,new_asset_settings:{...opts.new_asset_settings},...over.receipt}});
   }
   if(q.method==='PUT'){
    assert(!('authorization' in q.headers));assert.equal(q.credentials,'omit');assert.equal(q.redirect,'error');assert.deepEqual(q.body,approved);
@@ -63,4 +63,24 @@ test('strict scoped reads and short video lease only',async()=>{
  await assert.rejects(x.provider.readAsset('../different'));
  await assert.rejects(x.provider.sign('FixturePlayback',{type:'video',expiration:'1h'}));
  assert.equal(await x.provider.sign('FixturePlayback',{type:'video',expiration:'60s'}),'fixture-token');assert.equal(x.signs.length,1);
+});
+
+test('no upload bytes without an explicit waiting signed-only test receipt',async()=>{
+ const altered=[
+  {test:undefined,new_asset_settings:{...opts.new_asset_settings,test:undefined}},
+  {test:false},{new_asset_settings:{...opts.new_asset_settings,test:false}},
+  {new_asset_settings:{...opts.new_asset_settings,playback_policies:['signed','public']}},
+  {new_asset_settings:{...opts.new_asset_settings,passthrough:'different-slot'}},
+  {cors_origin:'https://wrong.invalid'},{status:'asset_created'},{timeout:3600},
+  {new_asset_settings:undefined}
+ ];
+ for(const receipt of altered){
+  const x=rig({receipt});await assert.rejects(x.provider.create(opts));
+  assert.equal(await x.provider.transfer({url:sig,body:approved,contentType:'video/mp4',redirect:'error'}),false);
+  assert.equal(x.calls.filter(q=>q.method==='PUT').length,0);
+ }
+ for(const receipt of [{test:undefined},{new_asset_settings:{...opts.new_asset_settings,test:undefined}}]){
+  const x=rig({receipt});await x.provider.create(opts);
+  assert.equal(await x.provider.transfer({url:sig,body:approved,contentType:'video/mp4',redirect:'error'}),true);
+ }
 });

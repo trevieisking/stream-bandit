@@ -59,7 +59,13 @@ export function makeIsolatedMuxTransport({
   // The actual provider request is the fixed server object, not the supplied object.
   if(JSON.stringify(options)!==JSON.stringify(expected)||!await verifiedTestMode())throw err();
   const created=await api('/video/v1/uploads','POST',expected);
-  if(!muxId.test(created.id??'')||!target(created.url,created.id))throw err();
+  // No bytes leave the server unless Mux confirms the free, signed-only receipt.
+  const received=created.new_asset_settings;
+  if(created.status!=='waiting'||created.cors_origin!==origin||created.timeout!==60||
+     (created.test!==true&&received?.test!==true)||created.test===false||received?.test===false||
+     !Array.isArray(received?.playback_policies)||received.playback_policies.length!==1||
+     received.playback_policies[0]!=='signed'||received.passthrough!==fixtureSlot||
+     !muxId.test(created.id??'')||!target(created.url,created.id))throw err();
   urls.clear();
   urls.set(created.url,{id:created.id,until:now()+45000});
   return created;
