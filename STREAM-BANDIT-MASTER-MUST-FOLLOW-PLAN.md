@@ -11,6 +11,22 @@
 
 This rule applies to all subsequent V11 rollout drafts. The [V11 pilot handoff](https://github.com/trevieisking/stream-bandit/blob/10483ab26c64f1e6251a72ff18f106134786e437/rehearsals/v11-joined-release-evidence/worker-mux/PILOT-HANDOFF.md) carries the same contract. This records the architecture; it is not a provider connection or a release approval. Production remains **HOLD**.
 
+### V11 build and page numbering
+
+**Owner direction, 20 December:** Use **Stream Bandit 11.002.001** format for new page prototypes: **11** is the product version, **002** is the three-digit build number, and **001** is the three-digit page number. Keep the page number fixed as that page is revised; increase the build number for each new attempt on that page. If a page hits build **999** without a pass, stop and review the blocker and last working build; do not wrap to 000, assign a false pass or replace the working page. Record the exact source commit, proof and rollback beside each build, not in the number itself.
+
+“Site version 14” is the hosting service's saved revision of the existing **V11** prototype, not a new product version. Preserve earlier **V11.0.001 Build 018** labels, links and approved files as historical evidence. The new convention is forward-only and does not authorize a deployment or rename.
+
+| Reserved first build | Prototype to review | Initial scope |
+| --- | --- | --- |
+| **11.002.001** | Submit Video | Creator-facing submit overlay, Rules and own submission status. |
+| **11.002.002** | Review Queue | Protected review preview with pending, approve, decline and archive; explicit publication separate and disabled in the fixture. |
+| **11.002.003** | Creator Studio page lifecycle | Per-site header/footer, brand assets, page arrangement, saved draft, preview and distinct Publish/restore controls. Preserve the already-approved Library and player work. |
+| **11.002.004** | Form Designer and owned Inbox | Configurable fields, required inputs, preview receipt and site-scoped review. |
+| **11.002.005** | Account, access and support | Private settings/access controls and links to creator help and policy, without opening public signup. |
+
+These are reserved build labels, not proof of completion. Existing signed-playback, progress and upload checks stay separate from these UI prototypes. No real Builder wiring, pricing, permission or public promotion change follows from this note.
+
 ### V7 versus V11: non-social parity, 20 December
 
 **Evidence and scope.** Read-only browser review of the current V7.13.108 Home and its primary non-social feature routes, then the matching connected V11 Build 018 pages. Compare the [V7 canonical route registry](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/stream-bandit-route-registry-v7-13-001.js), the pinned [V11 Build 018 source](https://github.com/trevieisking/stream-bandit/tree/c16c217fdb9f7381f3f36657b43c1f42dbd98bd0/rehearsals/stream-bandit-v11.0.001-build-018) and the [prior current-route source inventory](docs/STREAM-BANDIT-SOURCE-AUDIT-CURRENT-CLOSEOUT-16.md). A title or control in a browser shell is presence only, not a signed-in runtime pass. Some V7 owner routes stayed gated; their roles and writes were not tested. The connected V11 browser serves private preview Site v13; the approved Creator work was saved in Site v14 but not deployed. Both are still Stream Bandit V11. The older V7 homepage is not a replacement design. No sign-in/sign-out retest, live writes, or change to either build.
