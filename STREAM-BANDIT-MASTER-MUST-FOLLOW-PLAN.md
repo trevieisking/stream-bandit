@@ -272,6 +272,13 @@ Only the verified Social cut comes first; Stream Bandit layout work and Chattern
 
 **19 December 2026, 18:14–18:17 UK · Sativa · read-only source audit.** Checked [Stream Bandit main at `cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d`](https://github.com/trevieisking/stream-bandit/commit/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d) against the pinned [Stream Bandit layout handoff](https://github.com/trevieisking/stream-bandit/blob/114861ca640648b2e45c06311bcc72b740422ffa/docs/STREAM-BANDIT-WATCH-STUDIO-LAYOUT-HANDOFF-20261219.md#1805-uk-owner-decision--stream-bandit-social-retirement-first) and [Chatternet cutover](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/4d7c093ce68f51657f8702b05676147ebf0d1c46/docs/SHARED-SOCIAL-CUTOVER.md#19-december--current-cross-project-cutover). Inspected the shared header and search, landing and music pages, account wrapper and fallback, the pinned route tree and registry, and the direct Social pages. Offline check only for the Account Settings HTML rewrite. Hosting, real accounts, live data and browser behaviour were not tested.
 
+### V7 retirement after verified V11 cutover
+
+- **Keep V7. Do not delete its source, tagged history or prior builds.** Preserve the exact deployed V7 revision and rollback configuration. Do not lock or alter current V7 traffic while V11 remains on hold. The main Stream Bandit address becomes V11 only after release checks and rollback rehearsal pass.
+- **After V11 is live and verified, retire the public V7 pages into a permanent owner-only archive.** Enforce verified owner access at the hosting/server boundary, not via a hidden menu or JavaScript overlay. Old public V7 bookmarks should show a locked-page notice with a link to current Stream Bandit. The archive must not serve V7 HTML, private assets or protected data to signed-out visitors, ordinary members or non-owner staff. Do not change access rules for V11 or unrelated products.
+- Use the V7 route inventory as a starting point, not as the full retirement scope. Include all V7 pages, Social-era routes, test pages, aliases, alternate public origins and direct paths. Remove legacy copies from public **serving** without deleting their Git history; a public GitHub repo's source remains public unless handled separately. At cutover, check owner access, signed-out/member/non-owner admin denial, old bookmarks, refresh and cache behavior, and unaffected V11 access. Note the limits for copies already downloaded. Verify that the archived revision is still a usable rollback target without broadly reopening old URLs.
+
+
 ### 1. Menu and search
 
 
