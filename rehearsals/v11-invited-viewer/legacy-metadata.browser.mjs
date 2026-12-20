@@ -3,9 +3,10 @@ import {readFile} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import {randomUUID} from 'node:crypto';
 import {resolve} from 'node:path';
+import {makeProtectedLegacyPlayer} from './protected-legacy-player.mjs';
 import {makeProtectedLegacyMetadata,renderProtectedLegacyShell} from './legacy-metadata.mjs';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE??'playwright-core');
-const fork=process.env.V7_LEGACY_DIR;
+const fork=process.env.V7_LEGACY_DIR,withPlayback=Boolean(process.env.V7_GENERATED_HLS_DIR);
 const files={library:'library-global-helpers-v7-4-8-test.html',resume:'continue-watching-global-helpers-v7-3-9-test.html'};
 const pages={};
 for(const [k,v] of Object.entries(files))pages[k]=renderProtectedLegacyShell(await readFile(resolve(fork,v)),k);
@@ -16,9 +17,15 @@ const own={id:'01226e8c-2120-45f2-abad-d02d0d12d414',title:'Protected sample cat
 const escape=s=>s.replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 try{
  for(const width of [320,390,1366]){
-  const sessions=new Map();
+  const sessions=new Map();let time=Date.now();
+  const playback=makeProtectedLegacyPlayer({fixtureMode:withPlayback,approvedId:own.id,now:()=>time,
+   sourceDir:process.env.V7_GENERATED_HLS_DIR,playerDir:process.env.V7_PLAYER_DIR,hlsFile:process.env.V7_HLS_JS,
+   authorize:async key=>{
+    const viewer=sessions.get(key);
+    return {allowed:viewer?.active===true&&viewer.id===alpha,binding:viewer?.binding,resumeSeconds:2.5};
+   }});
   const read=makeProtectedLegacyMetadata({
-   rehearsalOnly:true,identify:async session=>sessions.get(session),
+   rehearsalOnly:true,fixturePlaybackId:withPlayback?own.id:null,identify:async session=>sessions.get(session),
    readPublic:async id=>[publicCard].filter(r=>!id||id===r.id),
    readPrivate:async (id,detail)=>[...(id===alpha?[own]:[]),publicCard].filter(r=>!detail||detail===r.id).map(r=>({...r,viewer:id})),
    readResume:async id=>id===alpha?[{...own,viewer:id,seconds:17.25,finished:false}]:[]
@@ -40,6 +47,7 @@ try{
      sessions.set(id,{id:url.search==="?viewer=beta"?beta:alpha,active:true,binding:randomUUID()});
      res.setHeader('set-cookie','fixture='+id+'; Path=/; HttpOnly; SameSite=Strict');return send(204);
     }
+    if(withPlayback&&(p==='/safe-player'||p.startsWith('/protected-player/')))return await playback(req,res,url,origin,cookie);
     if(p==='/protected-legacy-client.mjs')return send(200,await readFile(new URL('protected-legacy-client.mjs',import.meta.url)),'text/javascript');
     if(p==='/')return send(200,pages.library);
     if(p==='/resume')return send(200,pages.resume);
@@ -79,21 +87,47 @@ try{
    assert.equal(await heading(peer,own.title).count(),0);
    await p.locator('#localSearch').fill('protected');
    await heading(p,publicCard.title).waitFor({state:'hidden'});
-   const paused=p.getByRole('button',{name:'Play unavailable'});
-   assert.ok(await paused.isDisabled());
+   if(withPlayback)assert.match(await p.getByRole('link',{name:'Play sample',exact:true}).getAttribute('href'),/^\/safe-player\?id=[a-f0-9-]+$/);
+   else assert.ok(await p.getByRole('button',{name:'Play unavailable'}).isDisabled());
    await p.getByRole('link',{name:'Details',exact:true}).click();
    await p.getByText('Playback is paused for this rehearsal.',{exact:true}).waitFor();
    assert.equal((await other.request.get(p.url())).status(),404);
    await p.goto(origin+'/resume');await p.getByText('Resume position: 17 seconds',{exact:true}).waitFor();
    await peer.goto(origin+'/resume');await peer.getByText('No saved positions to show.',{exact:true}).waitFor();
    assert.doesNotMatch(await p.content(),/DO_NOT_SEND|&src=/);
-   for(const s of sessions.values())if(s.id===alpha)s.active=false;
-   await p.evaluate(()=>window.dispatchEvent(new Event('focus')));
+   if(withPlayback){
+    await p.getByRole('link',{name:'Resume sample',exact:true}).click();
+    await p.getByRole('heading',{name:'Protected Player rehearsal'}).waitFor();
+    assert.equal((await peer.request.get(p.url()+'&src=legacy-source')).status(),404);
+    await peer.goto(p.url());await peer.getByRole('button',{name:'Play sample',exact:true}).click();
+    await peer.getByText('Sign in with playback access to watch this sample.',{exact:true}).waitFor();
+    const [manifest]=await Promise.all([
+     p.waitForResponse(r=>new URL(r.url()).pathname.endsWith('/media/index.m3u8')&&r.ok()),
+     p.getByRole('button',{name:'Play sample',exact:true}).click()
+    ]);
+    await p.getByText('Playing the protected sample.',{exact:true}).waitFor();
+    await p.waitForFunction(()=>{const v=document.querySelector('video');return v.videoWidth>0&&v.currentTime>2.48;});
+    assert.equal((await other.request.get(manifest.url())).status(),403);
+    time+=60001;
+    assert.equal((await ctx.request.get(manifest.url())).status(),403);
+    await p.evaluate(()=>window.dispatchEvent(new Event('focus')));
+    await p.getByText('Playback access ended.',{exact:true}).waitFor();
+    assert.ok(await p.locator('video').evaluate(v=>!v.hasAttribute('src')&&!v.srcObject));
+    await p.getByRole('button',{name:'Play sample',exact:true}).click();
+    await p.getByText('Playing the protected sample.',{exact:true}).waitFor();
+    for(const s of sessions.values())if(s.id===alpha)s.active=false;
+    await p.evaluate(()=>window.dispatchEvent(new Event('focus')));
+    await p.getByText('Playback access ended.',{exact:true}).waitFor();
+    await p.goto(origin+'/resume');
+   }else{
+    for(const s of sessions.values())if(s.id===alpha)s.active=false;
+    await p.evaluate(()=>window.dispatchEvent(new Event('focus')));
+   }
    await p.getByText('Sign in again to check your access.',{exact:true}).waitFor();
    assert.equal(await p.getByText('Resume position: 17 seconds').count(),0);
    assert.deepEqual([...external,...errors],[]);
    assert.ok(!paths.some(p=>p.includes('/rest/v1/')||p.includes('/player-one')));
-   console.log('PASS '+width+'px: pinned V7 layout, approved public cards, own protected Library/resume/details, hidden raw source, paused playback, withdrawal on return.');
+   console.log('PASS '+width+'px: pinned V7 layout, approved public cards, own protected Library/resume/details, hidden raw source, '+(withPlayback?'protected playback/expiry':'paused playback')+', withdrawal on return.');
   }finally{await ctx.close();await other.close();server.closeAllConnections();await new Promise(ok=>server.close(ok));}
  }
 }finally{await browser.close();}
