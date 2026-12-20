@@ -5,6 +5,7 @@ const token='fictional.session.token.42',posterId='ddbda0b5-34fb-4cf7-b26c-5a49d
 const secondId='25307e29-2574-4da1-87c9-09ea39a3c933', groupId='3ca13f0c-7517-4871-9166-c3343ab96a49';
 const asset='/storage/v1/object/public/stream-bandit-images/fixture.png';
 const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l3sAAAAASUVORK5CYII=','base64');
+const itemsForPaging=Array.from({length:121},(_,i)=>({movie_id:'f11b0000-0000-4000-9000-'+String(i+1).padStart(12,'0'),sort_order:Math.floor(i/3)}));
 const calls=[];
 let mode='good';
 const service=makeLibrary({provider,key,transport:async (u,opts)=>{
@@ -30,6 +31,7 @@ const service=makeLibrary({provider,key,transport:async (u,opts)=>{
  if(u.pathname==='/rest/v1/sb_playlist_movies'||u.pathname==='/rest/v1/sb_collection_movies'){
    const k=u.pathname.endsWith('playlist_movies')?'playlist_id':'collection_id';
    assert.equal(u.searchParams.get(k),'eq.'+groupId);assert.match(u.searchParams.get('order'),/^sort_order.asc/);
+   if(mode==='paged')return Response.json(itemsForPaging.slice(Number(u.searchParams.get('offset')),Number(u.searchParams.get('offset'))+Number(u.searchParams.get('limit'))).map(x=>({...x,[k]:groupId})));
    return Response.json([{[k]:mode==='foreign-link'?secondId:groupId,movie_id:secondId,sort_order:1},{[k]:groupId,movie_id:posterId,sort_order:2}]);
  }
  if(u.pathname==='/rest/v1/sb_watch_progress'){
@@ -43,6 +45,10 @@ const service=makeLibrary({provider,key,transport:async (u,opts)=>{
  if(u.pathname==='/rest/v1/sb_movies'&&u.searchParams.get('id')?.startsWith('in.')){
    assert.equal(u.searchParams.get('owner_id'),'eq.'+id);
    assert.equal(u.searchParams.get('status'),'eq.published');
+   if(mode==='paged'&&u.searchParams.get('id').includes('f11b0000')){
+    const ids=u.searchParams.get('id').slice(4,-1).split(',');
+    return Response.json(ids.map(k=>({id:k,title:'Paged Title '+Number(k.slice(-12)),owner_id:id,status:'published'})).reverse());
+   }
    const rows=[{id:posterId,title:'Resume sample',owner_id:id,status:mode==='draft-progress'?'draft':'published',mux_url:'DO_NOT_EXPOSE'}];
    if(u.searchParams.get('id').includes(secondId)&&!u.searchParams.get('id').includes('82220fa2'))rows.push({id:secondId,title:'First in list',owner_id:id,status:'published'});
    return Response.json(rows);
@@ -154,7 +160,23 @@ try{for(const width of [320,390,1366]){
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await p.getByRole('button',{name:'Next',exact:true}).click();
   await p.getByText(/Page 2 · 50 titles/).waitFor();
+  mode='paged';
+  for(const name of ['Playlists','Collections']){
+   await p.getByRole('button',{name,exact:true}).click();
+   await p.getByText('Paged Title 1',{exact:true}).waitFor();
+   await p.getByRole('button',{name:'Next list entries',exact:true}).click();
+   await p.getByText('Paged Title 51',{exact:true}).waitFor();
+   assert.equal(await p.getByText('Paged Title 1',{exact:true}).count(),0);
+   await p.getByRole('button',{name:'Next list entries',exact:true}).click();
+   await p.getByText('Paged Title 121',{exact:true}).waitFor();
+   assert.equal(await p.getByRole('button',{name:'Next list entries',exact:true}).isEnabled(),false);
+   await p.getByRole('button',{name:'Previous list entries',exact:true}).click();
+   await p.getByText('Paged Title 51',{exact:true}).waitFor();
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
+  mode='good';
   await p.getByRole('button',{name:'Sign out of this test'}).click();
+  assert.equal(await p.getByText('Paged Title 51',{exact:true}).count(),0);
   await p.getByText('Signed out of this test.',{exact:true}).waitFor();
   assert.equal(await p.locator('#items article').count(),0);
   assert.deepEqual(network,['/auth/v1/token?grant_type=password','/auth/v1/logout?scope=local']);

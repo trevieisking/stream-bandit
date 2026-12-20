@@ -63,7 +63,11 @@ export function makeLibrary({provider,key,transport=fetch}){
    }
    if(url.pathname==='/config'&&!url.search)return send(res,200,{provider:base.origin,key});
    const section=url.pathname.startsWith('/api/account/')?url.pathname.slice(13):null;
-   const joined=validSection(section)&&[...url.searchParams.keys()].every(k=>k==='page')&&url.searchParams.getAll('page').length<=1;
+   const selectedList=url.searchParams.get('list');
+   const listSections=section==='playlists'||section==='collections';
+   const joined=validSection(section)&&[...url.searchParams.keys()].every(k=>k==='page'||k==='list')&&
+    url.searchParams.getAll('page').length<=1&&url.searchParams.getAll('list').length<=1&&
+    (selectedList===null||(listSections&&uuid.test(selectedList)));
    const continuing=url.pathname==='/api/continue'&&!url.search;
    const posterId=url.pathname.startsWith('/api/poster/')?url.pathname.slice('/api/poster/'.length):null;
    if(posterId!==null?(!uuid.test(posterId)||!!url.search):
@@ -81,7 +85,7 @@ export function makeLibrary({provider,key,transport=fetch}){
    const owner=await upstream(token,'/rest/v1/rpc/sb_is_owner',{},'POST');
    if(!owner.ok||owner.data!==true)return stop(res,403);
    if(joined){
-    return send(res,200,await readAccount((path,params)=>upstream(token,path,params),id,section,page));
+    return send(res,200,await readAccount((path,params)=>upstream(token,path,params),id,section,page,selectedList));
    }
    if(continuing){
     // Reuse account-scoped V7 watch progress. No writes and no owner override.

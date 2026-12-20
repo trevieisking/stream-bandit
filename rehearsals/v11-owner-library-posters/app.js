@@ -73,8 +73,34 @@ async function readShelf(section,n){
     const list=document.createElement('ol');
     for(const title of item.titles){const li=document.createElement('li');li.textContent=title;list.append(li);}
     if(!item.titles.length){const li=document.createElement('li');li.textContent='No titles in this private catalogue.';list.append(li);}
-    if(item.truncated){const more=document.createElement('p');more.textContent='Showing the first 50 entries in this test.';row.append(more);}
     row.append(list);
+    if(item.truncated&&item.listId){
+     let itemPage=0;
+     const controls=document.createElement('div'), previous=document.createElement('button'), next=document.createElement('button'), message=document.createElement('p');
+     controls.className='actions';
+     previous.type=next.type='button';previous.textContent='Previous list entries';next.textContent='Next list entries';previous.disabled=true;
+     message.setAttribute('role','status');message.textContent='List entries page 1';
+     const go=async page=>{
+      const canPrevious=!previous.disabled,canNext=!next.disabled;
+      previous.disabled=next.disabled=true;
+      message.textContent='Checking list entries…';
+      try{
+       const url='/api/account/'+section+'?'+new URLSearchParams({page:String(page),list:item.listId});
+       const reply=await fetch(url,{cache:'no-store',credentials:'same-origin',headers:{authorization:'Bearer '+access},signal});
+       if(!current()||!row.isConnected)return;
+       if(reply.status===401||reply.status===403){clear('Your access to this test ended.');return;}
+       if(!reply.ok)throw Error();
+       const chunk=await reply.json();if(!current()||!row.isConnected)return;
+       if(chunk.page!==page||!Array.isArray(chunk.titles))throw Error();
+       itemPage=page;list.replaceChildren();
+       for(const title of chunk.titles){const li=document.createElement('li');li.textContent=title;list.append(li);}
+       message.textContent='List entries page '+(page+1)+(chunk.titles.length?'':' · No visible titles.');
+       previous.disabled=page===0;next.disabled=!chunk.hasNext;
+      }catch{if(current()&&row.isConnected){list.replaceChildren();message.textContent='Could not load those entries. Try again.';previous.disabled=!canPrevious;next.disabled=!canNext;}}
+     };
+     previous.onclick=()=>void go(itemPage-1);next.onclick=()=>void go(itemPage+1);
+     controls.append(previous,next);row.append(controls,message);
+    }
    }
    shelfList.append(row);
   }

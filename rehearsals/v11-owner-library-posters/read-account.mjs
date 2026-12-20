@@ -20,8 +20,28 @@ async function titles(get,owner,ids) {
  if(rows.some(m=>!expected.has(m?.id)||m.owner_id!==owner||m.status!=='published'))throw Error('Catalogue scope changed');
  return new Map(rows.map(m=>[m.id,text(m.title,180)||'Untitled']));
 }
-export async function readAccount(get,owner,section,page=0){
+const ENTRY_PAGE_SIZE=50;
+async function readListItems(get,owner,junction,fk,id,page){
+ const links=await list(get,junction,{select:fk+',movie_id,sort_order',[fk]:'eq.'+id,
+  order:'sort_order.asc.nullslast,movie_id.asc',offset:page*ENTRY_PAGE_SIZE},ENTRY_PAGE_SIZE+1);
+ if(links.some(l=>l?.[fk]!==id||!idOk(l.movie_id)))throw Error('List contents scope changed');
+ const ids=[...new Set(links.slice(0,ENTRY_PAGE_SIZE).map(l=>l.movie_id))], byId=await titles(get,owner,ids);
+ return {titles:ids.filter(id=>byId.has(id)).map(id=>byId.get(id)),hasNext:links.length>ENTRY_PAGE_SIZE&&page<99};
+}
+export async function readAccount(get,owner,section,page=0,selectedList=null){
  if(!idOk(owner)||!validSection(section)||!Number.isInteger(page)||page<0||page>99)throw Error('Invalid account view');
+ if(selectedList!==null){
+  if(!Object.hasOwn(groups,section)||!idOk(selectedList))throw Error('Invalid list view');
+  const [table,ownership,junction,fk]=groups[section];
+  const verify=async()=> {
+   const rows=await list(get,table,{select:'id,'+ownership,id:'eq.'+selectedList,[ownership]:'eq.'+owner},2);
+   if(rows.length!==1||rows[0]?.id!==selectedList||rows[0]?.[ownership]!==owner)throw Error('List unavailable');
+  };
+  await verify();
+  const items=await readListItems(get,owner,junction,fk,selectedList,page);
+  await verify();
+  return {page,...items};
+ }
  if(Object.hasOwn(save,section)){
   const rows=await list(get,save[section],{select:'user_id,movie_id',user_id:'eq.'+owner,order:'created_at.desc.nullslast,movie_id.asc',offset:page*24},25);
   if(rows.some(r=>r?.user_id!==owner||!idOk(r.movie_id)))throw Error('Saved scope changed');
@@ -32,10 +52,8 @@ export async function readAccount(get,owner,section,page=0){
  const rows=await list(get,table,{select:'id,name,'+ownership,[ownership]:'eq.'+owner,order:'updated_at.desc.nullslast,id.asc',offset:page*8},9);
  if(rows.some(r=>r?.[ownership]!==owner||!idOk(r.id)))throw Error('List scope changed');
  const items=await Promise.all(rows.slice(0,8).map(async row=>{
-  const links=await list(get,junction,{select:fk+',movie_id,sort_order',[fk]:'eq.'+row.id,order:'sort_order.asc.nullslast,movie_id.asc'},51);
-  if(links.some(l=>l?.[fk]!==row.id||!idOk(l.movie_id)))throw Error('List contents scope changed');
-  const ids=[...new Set(links.slice(0,50).map(l=>l.movie_id))],byId=await titles(get,owner,ids);
-  return {title:text(row.name,160)||'Untitled list',titles:ids.filter(id=>byId.has(id)).map(id=>byId.get(id)),truncated:links.length>50};
+  const {titles,hasNext}=await readListItems(get,owner,junction,fk,row.id,0);
+  return {title:text(row.name,160)||'Untitled list',titles,truncated:hasNext,...(hasNext?{listId:row.id}:{})};
  }));
  return {items,hasNext:rows.length===9&&page<99};
 }
