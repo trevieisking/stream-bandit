@@ -1,0 +1,7 @@
+# V11 joined Storage browser rehearsal
+
+Verified against the extracted combined archive at `9b278cec4759254bfac0ad341328c5edc41d55dc` and the Storage route at `22cf3cd331f5f5b04027c9fdb30b6d42fc3dbff5`. A temporary generated-image test panel on the private Library page renders a 16px generated PNG read back from the local fixture. This is not the Build 018 production-style header logo control, final owner editor, favicon, or shared branding backend.
+
+**PASS in Chromium 131 at 320, 390 and 1366 CSS px.** A clean signed-out visitor could not read the image. A fictional signed-in owner could open the Library, write and decode the generated logo and play the generated private clip. Checking the logo after disconnect removed it and revoked the old blob URL while the Library remained visible. Reconnect loaded its exact stored sample again. Sign-out hid the Library, removed the image and denied a new protected read. No browser overflow, page errors or outside requests.
+
+Run `node joined-storage.browser.mjs` with `V11_PACKAGE_DIR` pointing to a disposable extracted package and the existing Chromium/Playwright/PGlite module settings. The launcher verifies the original source digest and writes a temporary companion module for the test only. The test checks teardown on an explicit recheck, not instantaneous remote cache invalidation. Real Supabase Storage, Mux, private HTTPS hosting and promotion remain unverified. No real asset or production site was touched.
