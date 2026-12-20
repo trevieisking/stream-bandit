@@ -10,7 +10,7 @@
 | Owner lists and catalogue | `9e11394a343d0522307cf937457b7e5bf88d3362` | Long playlists and collections, saved views and sign-out pass with generated records. Previous hosted read-only owner evidence belongs to `052eb16021dcb576131ca36545a47dee2aa695ed` only. |
 | Mux test upload and playback | `203e4ca71c68a578ecb4c537b135ae6e5692d5ff` | 18 Node/PGlite checks and two browser-width checks with a simulated provider; verified dedicated development environment only. No real upload or signer verification. |
 | Play All transition and source freshness | `0c444f2b432196d3f9e5b47d811ba41a973161e3` | 15 companion cases on the packaged layout at three widths, with generated media. Adapter is not deployed. |
-| Switching and rollback | `db16aa624edc0f569b29f9003a28ea3712cee0a4c` | Local route and stale-tab drill only; repeat on exact protected HTTPS candidate with privacy intact. |
+| Switching and rollback | `72105ed81c330ab847d6f2cb30b6d75550a3c4e9` | Local route and stale-tab drill only; repeat on exact protected HTTPS candidate with privacy intact. |
 
 ## Exact GitHub check
 
