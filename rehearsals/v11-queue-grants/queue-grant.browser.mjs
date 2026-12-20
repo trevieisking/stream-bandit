@@ -12,11 +12,12 @@ const topics=['The Blue Hour','The Last Tram','Paper Moons'];
 const files=new Set([queue,prefix+'.js',prefix+'.css',prefix+'-clip.js',prefix+'-saves.js']);
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE,args:['--no-sandbox','--disable-background-networking']});
 try{
- for(const width of [390,1366]){
-  for(const way of ['normal','next','ended']){
+ for(const width of [320,390,1366]){
+  for(const way of ['normal','next','ended','late','expired']){
    const c=await browser.newContext({viewport:{width,height:850},serviceWorkers:'block'});
    const page=await c.newPage();page.setDefaultTimeout(7000);
    const granted=[],loaded=[],errors=[],unexpected=[];let denied=false;
+   let releaseLate,sawLate;const pendingLate=new Promise(resolve=>{releaseLate=resolve});const lateStarted=new Promise(resolve=>{sawLate=resolve});
    page.on('pageerror',e=>errors.push(e.message));
    try{
     const allowed=new Map();
@@ -28,7 +29,8 @@ try{
       const id=name.split('/').at(-1);assert(ids.includes(id));granted.push(id);
       if(id===ids[1]&&denied)return r.fulfill({status:403,body:'Unavailable'});
       const ticket='generated-fixture-'+granted.length;
-      allowed.set(ticket,id);return data({title:id,media:'/fixture/media/'+id+'?ticket='+ticket,expiresAt:Date.now()+20000});
+      if(way==='late'&&id===ids[1]){sawLate();await pendingLate;}
+      allowed.set(ticket,id);return data({title:id,media:'/fixture/media/'+id+'?ticket='+ticket,expiresAt:Date.now()+(way==='expired'&&id===ids[1]?-1:20000)});
      }
      if(name.startsWith('fixture/media/')){
       const id=name.split('/').at(-1);loaded.push(id);
@@ -48,14 +50,24 @@ try{
     const button=name=>page.getByRole('button',{name,exact:true});
     const blue=await button('Next').evaluate(e=>getComputedStyle(e).backgroundColor);assert.equal(blue,'rgb(24, 81, 173)');
     await waitMedia(ids[0]);assert.deepEqual(granted,[ids[0]]);
-    denied=way!=='normal';
-    if(way==='next')await button('Next').click();
+    denied=way==='next'||way==='ended';
+    if(way==='next'||way==='expired'||way==='late')await button('Next').click();
     else{
      await button('Play').click();
      await page.waitForFunction(()=>!document.querySelector('video').paused);
      await video.evaluate(v=>{v.currentTime=v.duration-.14;});
     }
-    if(denied){
+    if(way==='late'){
+     await lateStarted;
+     assert.equal(await video.getAttribute('src'),null);
+     assert.equal(await button('Play').isDisabled(),true);
+     await buttons.nth(2).click();await waitMedia(ids[2]);
+     releaseLate();
+     await button('Play').click();
+     await page.waitForFunction(()=>{const v=document.querySelector('video');return v&&!v.paused&&v.currentTime>.15;});
+     assert.deepEqual(granted,ids);
+     assert(!loaded.includes(ids[1]));assert.equal(await page.locator('#queueTitle').textContent(),topics[2]);
+    }else if(denied||way==='expired'){
      await speak.getByText('This title is unavailable. Choose another title.',{exact:true}).waitFor();
      assert.equal(await video.getAttribute('src'),null);
      assert.deepEqual(await video.evaluate(v=>[v.paused,v.readyState,v.currentTime]),[true,0,0]);
@@ -71,7 +83,7 @@ try{
     assert.equal(await button('Next').evaluate(e=>getComputedStyle(e).backgroundColor),blue);
     assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
     console.log('PASS '+width+'px '+way+' · per-title check, correct source, unchanged blue controls');
-   }finally{await c.close();}
+   }finally{releaseLate();await c.close();}
   }
  }
 }finally{await browser.close();}

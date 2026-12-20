@@ -1,8 +1,8 @@
 // No published page uses this compose helper. Test-only adapter for pinned Build 018.
 import {createHash} from 'node:crypto';
-const pin='bd223731aebdafbf7e87ed8a0556fd1bb6339acc36f16d8a2d6730a1224370c1';
+const pins=new Set(['bd223731aebdafbf7e87ed8a0556fd1bb6339acc36f16d8a2d6730a1224370c1','6094b46321ddea8df9b696c4d1b9bca3f0f5c969e7375b6f1e1d85c63658f727']);
 export function stitchQueue(source){
- if(createHash('sha256').update(source).digest('hex')!==pin)throw Error('Build 018 source pin changed.');
+ if(!pins.has(createHash('sha256').update(source).digest('hex')))throw Error('Build 018 source pin changed.');
  const begin=source.indexOf('function queuePlayer(){'),end=source.indexOf('function shelf(){',begin);
  let q=source.slice(begin,end);
  const change=(from,to)=>{if(q.split(from).length!==2)throw Error('Fixture insertion point changed.');q=q.replace(from,to);};
