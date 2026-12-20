@@ -298,6 +298,8 @@ Only the verified Social cut comes first; Stream Bandit layout work and Chattern
 
 **Build order:** first reuse the existing V11 player route and connect a single authorized signed Mux clip. Keep single-title, queue and Creator Studio entry points distinct, using the same playback and save behaviors where they overlap. Bring over only missing controls after comparing the register; no third player or duplicate fixture, no direct-source links, no live V7 change. Then verify real queue handoff, account progress, accessibility effects and rollback on the exact candidate. Keep release promotion on hold; none of the fixture rows clears it.
 
+**23:35 UK — prototype before Sol:** Finish the full V11 prototype and bring back the missing player controls before Trevor forwards a full wiring handoff to Sol. Treat any earlier handoff as a saved draft, not a request to begin now. Real Mux is still an outstanding provider connection, not a prototype pass. For Play All, the player must receive the entire eligible playlist in its displayed order, starting at the selected item where applicable; verify Up Next, automatic advance, last-item stop and returning to the original playlist. Reuse the queue work that already passes offline; don't replace it with a first-title link or create a separate system.
+
 ### V7 retirement after verified V11 cutover
 
 - **Keep V7. Do not delete its source, tagged history or prior builds.** Preserve the exact deployed V7 revision and rollback configuration. Do not lock or alter current V7 traffic while V11 remains on hold. The main Stream Bandit address becomes V11 only after release checks and rollback rehearsal pass.
