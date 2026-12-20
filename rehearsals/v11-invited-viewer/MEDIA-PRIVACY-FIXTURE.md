@@ -12,7 +12,7 @@ previously exposed public playback URL.
 
 PGlite PASS: signed-out guest sees only public-approved cards; no raw media
 or poster references; owner and invited viewer see authorized titles only;
-other viewer and expired membership cannot see the private title or markers;
+other viewer and withdrawn membership cannot see the private title or markers;
 existing resume rows are unchanged. A deliberately failed transaction
 restored the old snapshot, proving the DDL is transactional and illustrating
 why an operational rollback must **not** reactivate the old grants.
