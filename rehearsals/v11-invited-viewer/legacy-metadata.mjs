@@ -23,7 +23,7 @@ const project=(row)=>{
   genres:Array.isArray(row.genres)?row.genres.slice(0,8).map(x=>clean(x,40)).filter(Boolean):[],
   description:clean(row.description,300)};
 };
-export function makeProtectedLegacyMetadata({rehearsalOnly=false,identify,readPublic,readPrivate,readResume}={}){
+export function makeProtectedLegacyMetadata({rehearsalOnly=false,fixturePlaybackId=null,identify,readPublic,readPrivate,readResume}={}){
  const valid=rehearsalOnly===true&&[identify,readPublic,readPrivate,readResume].every(x=>typeof x==='function');
  return async ({path,method,session}={})=>{
   if(!valid)return output(503);
@@ -41,7 +41,12 @@ export function makeProtectedLegacyMetadata({rehearsalOnly=false,identify,readPu
    if(!user&&raw.some(r=>r?.publicApproved!==true))return output(502);
    if(detail&&(raw.length>1||raw.some(r=>r?.id!==detail)))return output(502);
    const items=raw.filter(r=>!resume||r.finished===false&&Number.isFinite(r.seconds)&&r.seconds>0&&r.seconds<86400)
-    .map(r=>resume?{...project(r),seconds:r.seconds}:project(r));
+    .map(r=>{
+     const o=project(r);
+     if(resume)o.seconds=r.seconds;
+     if(user&&r.id===fixturePlaybackId)o.canPlay=true;
+     return o;
+   });
    if(user){
     const current=await identify(session);
     if(current?.active!==true||current.id!==user.id||current.binding!==user.binding)return output(403);
