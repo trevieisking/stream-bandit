@@ -1,5 +1,16 @@
 # Stream Bandit Master Must-Follow Plan V7.13.101
 
+## V11 · Required setup: website controls, Supabase enforcement, server-only keys
+
+**Owner decision · 20 December 2026.** Keep the server-side setup that worked in Stream Bandit, with separate responsibilities:
+
+1. **Website:** Members manage their own preferences and privacy choices within the options the owner allows. The Owner area manages access and restrictions; Admin and delegated tools only expose actions explicitly granted. A paid plan, hidden menu, owner-page URL or preview sign-in is not permission.
+2. **Supabase:** Auth verifies each account. Database policies and Edge Functions enforce access to records, Storage and protected actions. Recheck current rights on every protected request, including from an already-open tab, and audit privileged changes. Keep account preferences separate from owner-controlled permissions.
+3. **Secrets:** Store the Mux API credentials and playback signing private key in [Supabase Edge Function Secrets](https://supabase.com/docs/guides/functions/secrets), where the server-side functions read them at runtime. Elevated Supabase credentials also stay server-side. Only the Supabase publishable key and the user's own session are used in the browser for Supabase access. Never put secret values in function source, ordinary database tables, GitHub, browser code, chat or logs. Reuse the server-side pattern from V7, not its public playback mode for private media.
+4. **Media and release:** Mux handles video; Supabase holds the catalogue and artwork and makes the access decision before the server issues a short-lived signed link for private playback. Verify the exact private candidate with a generated clip, isolated test credentials, an explicit no-extra-cost check and teardown. Confirm owner/member/revocation boundaries and rollback before exposing real data or switching V7. The hosting gate does not replace Stream Bandit’s own sign-in.
+
+This rule applies to all subsequent V11 rollout drafts. The [V11 pilot handoff](https://github.com/trevieisking/stream-bandit/blob/10483ab26c64f1e6251a72ff18f106134786e437/rehearsals/v11-joined-release-evidence/worker-mux/PILOT-HANDOFF.md) carries the same contract. This records the architecture; it is not a provider connection or a release approval. Production remains **HOLD**.
+
 ## V11 · Actual V7 history source checked (23:00 UK check)
 
 [Exact source and policy audit](https://github.com/trevieisking/stream-bandit/blob/091386fb9615954e21acc77ec1477fb9f09aac9d/rehearsals/v11-joined-release-evidence/V7-HISTORY-BOUNDARY.md): the selected V7 GitHub Player 1/2 paths write browser-local progress, not `sb_watch_progress` in the inspected paths. Continue Watching and History read those local keys plus catalogue data. Do not automatically import their unscoped browser entries into V11 accounts. The earlier shared-writer fixture was a safety model, not proof V7's selected pages currently write the same database row. Production account progress table still allows authenticated own-row writes and has no release-fencing trigger; audit hosted bytes and any other writers before enabling V11 save writes. Next safe step: package the joined private integration around the already-proven owner readback and isolated save/stream fixtures; no live promotion or changes.
