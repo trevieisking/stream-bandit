@@ -8,3 +8,9 @@
 Run `node --test controls.test.mjs`. The static preview uses fictional roles, no storage, no network services and no real account operation. Serve the folder as static files for UI review. Neither the policy evaluator nor this preview is a deployed authorization boundary.
 
 The local UI interaction test uses jsdom 26.1.0: `node --test controls.test.mjs settings-preview.test.mjs` after installing it in a disposable folder.
+
+## Persisted sharing acceptance
+
+The demo's effective-choice mask is only a display rule. If the underlying saved audience is retained, restoring an option can re-expose it unless the server invalidates old consent. Do not use the demo evaluator as a persisted read guard. The owner granting an option and the member choosing to share must remain two distinct events.
+
+Run `node --test sharing-lifecycle.test.mjs` for the [disposable SQLite test](https://github.com/trevieisking/stream-bandit/blob/a4f7d0feabc41217ec1261c7c56106ead167f346/rehearsals/v11-joined-release-evidence/settings-and-access/sharing-lifecycle.test.mjs). Three local tests cover a fresh connection after revoke and restore, stale-form denial, fail-closed legacy consent, and unaffected dark mode and separate account. The model atomically advances the account's sharing generation whenever its grant actually changes. An invited read requires the current grant, consent for the current generation, and the viewer's own invitation in a single query; a fresh opt-in is conditional on that current generation. For production, cover every path that can invalidate sharing (including platform switches, account restrictions, and other supported audience modes), use verified identities and permissions, and test the exact hosted settings and read path before enabling it. This is not a migration or a change to production privacy policy.
