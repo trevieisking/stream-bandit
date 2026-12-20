@@ -32,8 +32,13 @@ function paint(){
   if(view==='resume')append(b,'p','Resume position: '+Math.floor(x.seconds)+' seconds');
   const a=append(b,'a','Details','btn primary');
   a.href='/safe-details?id='+encodeURIComponent(x.id);
-  const p=append(b,'button',view==='resume'?'Resume unavailable':'Play unavailable','btn');
-  p.type='button';p.disabled=true;
+  if(x.canPlay===true){
+   const p=append(b,'a',view==='resume'?'Resume sample':'Play sample','btn');
+   p.href='/safe-player?id='+encodeURIComponent(x.id);
+  }else{
+   const p=append(b,'button',view==='resume'?'Resume unavailable':'Play unavailable','btn');
+   p.type='button';p.disabled=true;
+  }
  }
 }
 function clear(){epoch++;busy?.abort();busy=null;rows=[];post($('grid'));post($('stats'));post($('stateBox'));}
