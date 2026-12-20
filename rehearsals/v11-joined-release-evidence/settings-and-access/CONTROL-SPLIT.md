@@ -1,0 +1,10 @@
+# Stream Bandit V11 control split (draft)
+
+- **My settings:** Appearance, text size, captions, and privacy choices belong to each person. They may choose only the options allowed for their account. Turning a sharing option off narrows access; nobody can grant themselves a new privilege or change someone else's preferences.
+- **Owner controls:** An owner sets allowed features and account restrictions; a delegated reviewer gets only their explicitly granted review tool. Billing and public sign-up remain closed. Owner upload retains the current V11 owner-only boundary, and only the separate hosted checks may enable it. The owner and delegated identities must be resolved on the server, not from a plan name, the browser, a hidden menu or the page URL.
+- **Preserve current workflows:** Use the legacy dashboard as the source for account operations, and use its account-write RPC only after reviewing exact permissions. Do not copy the old pricing preview as a security rule and do not import the 183-switch prototype as live controls. Only expose tested operations. Social controls belong to Chatternet's separate owner area.
+- **Acceptance:** Bind every guard to current server role and per-resource policy; revoke access on the next protected request even in an already open tab. Verify preference persistence independently with a separate authorized account and do not let revocation impact another owner/control. A saved preference must not override a restriction; widening an account's options does not itself opt the user in. Account actions are rechecked and audited server-side before any status or role change. Preserve V7, the existing database, and checkout/signup locks.
+
+Run `node --test controls.test.mjs`. The static preview uses fictional roles, no storage, no network services and no real account operation. Serve the folder as static files for UI review. Neither the policy evaluator nor this preview is a deployed authorization boundary.
+
+The local UI interaction test uses jsdom 26.1.0: `node --test controls.test.mjs settings-preview.test.mjs` after installing it in a disposable folder.

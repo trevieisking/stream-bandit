@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stream Bandit V11 · Settings and Access Draft</title>
+<style>
+:root{font:100%/1.5 system-ui;color:#15162b;background:#f5f6ff;accent-color:#4c35b2}*{box-sizing:border-box}body{max-width:58rem;margin:auto;padding:clamp(.75rem,4vw,2rem)}h1{line-height:1.15;margin:.5rem 0}h2{margin:0}a{color:#32268a}header{border-radius:1.25rem;background:linear-gradient(110deg,#ded6ff,#d8edff,#ddf9e4);padding:1.25rem;color:#22184a}.badge{font-size:.8rem;font-weight:700;letter-spacing:.04em}.columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1rem;margin-top:1rem}section{background:#fff;border-radius:1rem;padding:1rem;border:1px solid #d9d9ef;min-width:0}label{display:block;margin:.8rem 0 .3rem;font-weight:650}select,button{font:inherit;border:1px solid #797197;border-radius:.55rem;min-height:2.75rem;max-width:100%;padding:.45rem .65rem;background:#fff;color:#16152b}button{background:#403095;color:#fff;font-weight:700;width:100%;margin-top:.7rem}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #29394a;outline-offset:3px}.check{display:flex;gap:.55rem;align-items:center;min-height:2.75rem}.check input{width:1.15rem;height:1.15rem}.status{color:#33266c;font-weight:700}[hidden]{display:none!important}
+</style>
+<body>
+<header><span class="badge">STREAM BANDIT · V11 PRIVATE DESIGN DRAFT</span><h1>Settings and access</h1><p>Try the split on fictional accounts. Nothing is saved to Stream Bandit.</p></header>
+<main>
+<label for="view-as">Preview as</label>
+<select id="view-as"><option value="member">Member</option><option value="owner">Owner</option><option value="reviewer">Delegated reviewer</option><option value="signedout">Signed out</option></select>
+<div class="columns">
+<section aria-labelledby="your-heading"><h2 id="your-heading">My settings</h2><p>Make Stream Bandit work the way you like.</p>
+<form id="personal">
+<label for="theme">Appearance</label><select id="theme"><option value="system">Use device setting</option><option value="light">Light</option><option value="dark">Dark</option></select>
+<label for="text-size">Text size</label><select id="text-size"><option value="standard">Standard</option><option value="large">Large</option><option value="extra-large">Extra large</option></select>
+<label class="check"><input id="captions" type="checkbox"> Prefer captions</label>
+<label for="audience">My channel visibility</label><select id="audience" aria-describedby="audience-note"></select>
+<p id="audience-note">Your owner controls which sharing options are available. You choose from those options.</p>
+<button>Save test preferences</button>
+</form><p id="personal-closed" hidden>Sign in to use your settings.</p><p id="saved" class="status" role="status"></p>
+</section>
+<section aria-labelledby="access-heading"><h2 id="access-heading">What I can use</h2><p>Access is set by the owner. It doesn’t change when you edit your preferences.</p>
+<ul><li id="watch"></li><li id="upload"></li><li id="review"></li></ul></section>
+<section id="owner-panel" hidden aria-labelledby="owner-heading"><h2 id="owner-heading">Owner controls</h2><p>Test one change on the sample member, then switch back to see what they can do.</p>
+<label class="check"><input id="invite" type="checkbox" checked> Let the sample member choose invite-only visibility</label>
+<label class="check"><input id="block-watch" type="checkbox"> Restrict viewing for the sample member</label>
+<p class="status" id="owner-changed" role="status"></p><p>Account role changes, signup and billing are not available in this draft.</p></section>
+</div>
+</main><script type="module" src="settings-preview.mjs"></script>
+</body></html>
