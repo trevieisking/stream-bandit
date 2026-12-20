@@ -21,8 +21,8 @@ function factory() {
     return Response.json([{ id:fixtureId, account_status:state.status }]);
   }});
   const request = ({url = origin + path, method = "POST", from = origin, token = "Bearer fixture.owner.session",
-    body, env = bindings, ctx} = {}) => worker.fetch(new Request(url, {
-    method, headers: { ...(from ? { origin: from } : {}), authorization: token }, body
+    body, duplex, env = bindings, ctx} = {}) => worker.fetch(new Request(url, {
+    method, headers: { ...(from ? { origin: from } : {}), authorization: token }, body, duplex
   }), env, ctx);
   return { request, state };
 }
@@ -61,4 +61,14 @@ test("Site reachability is not an app session; results are never cached", async 
   assert.equal(deny.status,403);
   assert.deepEqual(await deny.json(),{ready:false});
   assert.equal(r.state.calls.length,5);
+});
+
+test("empty POST represented as a stream is accepted; a nonempty stream is rejected", async () => {
+  const r = factory();
+  const empty = new ReadableStream({start(controller) { controller.close(); }});
+  const data = new ReadableStream({start(controller) { controller.enqueue(new Uint8Array([1])); controller.close(); }});
+  const send = (body) => r.request({body, duplex:"half"});
+  assert.equal((await send(empty)).status,200);
+  assert.equal((await send(data)).status,400);
+  assert.equal(r.state.calls.length,3);
 });
