@@ -1,3 +1,4 @@
+import {guardNativeTabs,guardLibraryTabs} from './joined-tab-session.mjs';
 import {connectNativeResume} from './joined-native-resume.mjs';
 import {connectWatchHtml,connectWatchScript} from './joined-watch-bridge.mjs';
 import {setupJoinedWrites} from './joined-account-writes.mjs';
@@ -19,7 +20,7 @@ const send=(res,code,body,type='text/plain')=>{
   'x-frame-options':'DENY'});
  res.end(body);
 };
-export async function launchJoinedFixture({visualDir,accountDir,playbackDir,hlsFile,writesDir,pgliteModule,connectVisualSaves=false,connectPlayerResume=false}){
+export async function launchJoinedFixture({visualDir,accountDir,playbackDir,hlsFile,writesDir,pgliteModule,connectVisualSaves=false,connectPlayerResume=false,guardTabs=false}){
  const shelfTitle={id:titleId,title:sampleTitle,owner_id:id,status:'published',year:'2026',genres:['Fixture']};
  const {makeLibrary}=await import(pathToFileURL(resolve(accountDir,'server.mjs')).href);
  let active=true;
@@ -28,6 +29,7 @@ export async function launchJoinedFixture({visualDir,accountDir,playbackDir,hlsF
  const cookieName='sb_v11_rehearsal';
  const getSession=req=>req.headers.cookie?.split(';').map(x=>x.trim()).find(x=>x.startsWith(cookieName+'='))?.slice(cookieName.length+1);
  const writes=writesDir?await setupJoinedWrites({writesDir,pgliteModule,id,titleId,getSession,send,duration:connectPlayerResume?8:92,seedSeconds:connectPlayerResume?1.25:42,authContext:connectPlayerResume?(token=>contexts.get(token)):null,canWrite:token=>active&&sessions.has(token)}):null;
+ if(guardTabs&&!connectPlayerResume)throw Error('Tab guard requires the joined native rehearsal.');
  if(connectPlayerResume&&(!writes||!connectVisualSaves))throw Error('Native resume requires the connected disposable Watch rehearsal.');
  if(connectVisualSaves&&!writes)throw Error('Connected Watch rehearsal requires the disposable database.');
  const playback=playbackDir&&hlsFile?makeJoinedPlayback({playbackDir,hlsFile,send,getSession,canPlay:id=>active&&sessions.has(id)}):null;
@@ -61,6 +63,11 @@ export async function launchJoinedFixture({visualDir,accountDir,playbackDir,hlsF
   try{
    const url=new URL(req.url,'http://localhost');
    const path=url.pathname;
+   if(guardTabs&&path==='/session/check'){
+    const token=getSession(req), header=req.headers.authorization;
+    const allowed=req.method==='GET'&&!url.search&&active&&sessions.has(token)&&(!header||header==='Bearer '+token);
+    return send(res,allowed?200:403,allowed?JSON.stringify({context:contexts.get(token)}):'{}','application/json');
+   }
    if(playback&&(path==='/playback'||path.startsWith('/playback/')))return await playback.route(req,res,url,origin);
    if(writes&&(path==='/save-check'||path.startsWith('/save-check/')||path==='/api/account/action'))return await writes.route(req,res,url,origin);
    if(req.method!=='GET')return send(res,405,'Read-only fixture');
@@ -75,6 +82,7 @@ export async function launchJoinedFixture({visualDir,accountDir,playbackDir,hlsF
     if(connected&&name==='stream-bandit-v11.0.001-build-018.js'){
      bytes=connectWatchScript(bytes.toString());
      if(connectPlayerResume)bytes=connectNativeResume(bytes);
+     if(guardTabs)bytes=guardNativeTabs(bytes);
     }
     return send(res,200,bytes,types[ext]);
    }
@@ -92,7 +100,8 @@ export async function launchJoinedFixture({visualDir,accountDir,playbackDir,hlsF
     return send(res,200,JSON.stringify({provider:'',key}),'application/json');
    }
    if(path==='/app.js'&&!url.search){
-    const source=await readFile(resolve(accountDir,'app.js'),'utf8');
+    let source=await readFile(resolve(accountDir,'app.js'),'utf8');
+    if(guardTabs)source=guardLibraryTabs(source);
     const expr="!/^https:\\/\\/[a-z0-9]+\\.supabase\\.co$/.test(x.provider)";
     if(source.split(expr).length!==2)throw Error('Unexpected auth configuration contract');
     return send(res,200,source.replace(expr,"x.provider!==''").replaceAll("credentials:'omit'","credentials:'same-origin'").replace("let password=by('password').value;","let password='fictional-only';").replace('Checking your existing Stream Bandit sign-in…','Checking the fictional owner…'),'text/javascript');
