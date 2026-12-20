@@ -15,7 +15,8 @@ const expected='7450cb67fb67072d5e7510367c00c6fd00832a026d613e9cddeaa73452fb0d56
 const logicalOrigin='https://v11-intake-fixture.invalid',expectedOwner='75186ccc-6494-4eb1-a97a-f30cbd68fed1',fixtureSlot='ddbda0b5-34fb-4cf7-b26c-5a49df2accf7';
 const environment='FictionalV11Mux',organization='FictionalOrg42',uploadBucket='video-storage-fixture-uploads';
 const uploadId='FixtureUpload11',assetId='FixtureAsset222',playId='FixturePlayback33';
-const providerUpload='https://storage.googleapis.com/'+uploadBucket+'/'+uploadId+'?Signature=fixture&Expires=60';
+const approvedMuxUploadOrigin='https://v11-rehearsal-upload-fixture.mux.com'; // only the transport double sees this host
+const providerUpload=approvedMuxUploadOrigin+'/'+uploadBucket+'/'+uploadId+'?Signature=fixture&Expires=60';
 const headerCookie='sb_intake_fixture';
 const callsLimit=500;
 const html=`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -78,7 +79,7 @@ export async function startBrowserMuxIntake({clipFile,playerDir,hlsFile,pgliteMo
  const verifyOwner=async access=>({id:expectedOwner,role:'owner',active:sessions.has(access)});
  const provider=makeIsolatedMuxTransport({enabled:true,isolatedUseReviewed:true,expectedEnvironmentId:environment,expectedOrganizationId:organization,
   blockedEnvironmentIds:['ProductionFixture','OtherProjectFixture'],expectedPermissions:['video:read','video:write'],
-  origin:logicalOrigin,fixtureSlot,uploadBucket,approvedClipDigest:expected,tokenId:'fictional_only_key',tokenSecret:'fictional_only_secret',
+  origin:logicalOrigin,fixtureSlot,uploadBucket,approvedMuxUploadOrigin,approvedClipDigest:expected,tokenId:'fictional_only_key',tokenSecret:'fictional_only_secret',
   signing:{environmentId:environment,async signPlaybackId(id){if(id!==playId)throw Error();mutators.sign++;return randomUUID();}},
   fetcher:async(url,req)=>{
    if(++accesses>callsLimit)throw Error('Fixture call budget exhausted');
@@ -107,7 +108,7 @@ export async function startBrowserMuxIntake({clipFile,playerDir,hlsFile,pgliteMo
    mutators.external++;throw Error('Unexpected request to fictional provider');
   }
  });
- const flow=makeFixtureFlow({enabled:true,origin:logicalOrigin,expectedOwner,fixtureSlot,uploadBucket,fixture,approvedDigest:expected,verifyOwner,provider,slots,makePlaybackGuard:makeMuxRehearsal});
+ const flow=makeFixtureFlow({enabled:true,origin:logicalOrigin,expectedOwner,fixtureSlot,uploadBucket,approvedMuxUploadOrigin,fixture,approvedDigest:expected,verifyOwner,provider,slots,makePlaybackGuard:makeMuxRehearsal});
  const send=(res,status,body='',type='text/plain')=>{
   res.writeHead(status,{'content-type':type,'cache-control':'private, no-store','referrer-policy':'no-referrer','x-content-type-options':'nosniff'});res.end(body);
  };
