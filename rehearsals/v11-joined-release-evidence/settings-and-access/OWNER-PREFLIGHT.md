@@ -1,0 +1,9 @@
+# V11 owner readiness: local PASS, hosted not run
+
+The V7 Mux function is a reference for the location of secrets, not its privilege rules. Read-only Stream Bandit database metadata confirmed that `sb_is_owner()` and `sb_is_admin()` both return booleans and can be called by signed-in app users. Neither checks the active account status. V11's owner-only readiness handler verifies the real app identity with Supabase Auth, asks the database for a strict owner result with that same session, and reads only the matching profile ID and account status under the caller's permissions. It does not infer roles from plans or browser values. See [Supabase Edge Function auth](https://supabase.com/docs/guides/functions/auth).
+
+The handler is off by default. It uses only a publishable key and the caller's session, and returns a non-cacheable readiness boolean. It does not issue an upload slot, query Mux, mint a playback URL, or authorize a later operation. It isn't a substitute for checking permissions at the point of every protected save, allocation or signing operation. The reads are separate requests; do not use this result as a transactional guarantee against a concurrent permission change.
+
+Run `node --test owner-preflight.test.mjs`. Seven local checks passed through the request handler with fictional Supabase responses. No credentials, real account records, media, deployments or production changes.
+
+Next safe check: wire this read-only check behind the existing private preview with no Mux credentials. Verify the hosted origin and Supabase session separately. With the exact hosted candidate, prove an active owner is accepted, a signed-out visitor and a signed-in non-owner are denied, and the result is never cached across requests. Use an isolated fixture for suspension and revocation, not changes to live accounts. Until those checks and rollback pass, keep the upload switch off.
