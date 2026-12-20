@@ -1,10 +1,11 @@
+import {publicArtwork} from './artwork.mjs';
 // Isolated V11 rehearsal. Authorize using the actual caller and existing RLS.
 // Never use service-role credentials, write rows, or return media URLs.
 const ORIGIN='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site';
 const UUID=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const BEARER=/^Bearer [\w-]+\.[\w-]+\.[\w-]+$/;
 const PAGE=50;
-const fields='id,title,description,year,rating,age_rating,runtime_text,genres';
+const fields='id,title,description,year,rating,age_rating,runtime_text,genres,thumbnail_url';
 const clean=(v,n)=>typeof v==='string'?v.slice(0,n):'';
 const common={'cache-control':'private, no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer','vary':'Origin'};
 const cors={'access-control-allow-origin':ORIGIN,'access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'authorization, apikey, content-type','access-control-max-age':'300'};
@@ -52,7 +53,7 @@ export function makeRead({projectUrl,anonKey,fetcher=fetch}){
    const final=await verify();
    if(final!==200)return reply(final,{ok:false,...(final===503?{stage}:{})});
    return reply(200,{ok:true,items:rows.slice(0,PAGE).map(x=>({
-    id:x.id,title:clean(x.title,240),description:clean(x.description,3000),year:clean(x.year,24),rating:clean(x.age_rating||x.rating,32),runtime:clean(x.runtime_text,64),genres:Array.isArray(x.genres)?x.genres.filter(g=>typeof g==='string').slice(0,12).map(g=>clean(g,80)):[]
+    id:x.id,title:clean(x.title,240),description:clean(x.description,3000),year:clean(x.year,24),rating:clean(x.age_rating||x.rating,32),runtime:clean(x.runtime_text,64),artwork:publicArtwork(x.thumbnail_url),genres:Array.isArray(x.genres)?x.genres.filter(g=>typeof g==='string').slice(0,12).map(g=>clean(g,80)):[]
    })),next:rows.length>PAGE?Number(offset)+PAGE:null});
   }catch{return reply(503,{ok:false,stage});}
  };
