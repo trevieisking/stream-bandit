@@ -1,0 +1,7 @@
+# V11 private host adapter rehearsal
+
+This draft layers a Fetch Request/Response adapter over the owner-only read routes of PR #609, exact parent 4cb126467cbf7f1e8d7581b885595e9bf7b830d4. It is not a deployable Worker, and the existing Builder Preview is unchanged. The adapter handles only /v11/api/ reads. Root, sign-in, connection controls, uploads and playback are not provided by it.
+
+The portable account adapter derives from the earlier pinned Node account read handler (SHA-256 dd6c6b97be88b01e4d75cf5f17b2265a565881d994eab28b8d2a33f36e6ac8a4), removing the Node listener, static/config handlers and Node Buffer usage. The same read-account helper and parent coordinator are used. A production integration should extract this shared read implementation rather than maintain two.
+
+Run node --test worker-entry.test.mjs from this directory. Six isolated suites passed with fictional providers, including separate catalogue and poster gates, exact PNG bytes, rejection of missing credentials, disconnection during a response, foreign-row isolation, hidden control routes, and no-store headers. Mux here is a simulated readiness flag only, not playback. The fallback existing preview source checkout remains unverified. The release still needs the real host runtime, verified per-request authorization and connection configuration, combined real provider playback and a safe rollback. In-memory counters from the coordinator are not a cross-isolate revocation mechanism. Do not connect any existing real account, keys or private media on the basis of this rehearsal.
