@@ -1,0 +1,9 @@
+# Private preview owner route: local PASS
+
+Mount `wrapPreviewOwnerRoute` around the reviewed existing private Builder worker only. It forwards all other paths unchanged. The only added entry point is a same-origin, no-body POST at `/v11/api/owner-preflight`. The Site audience is enforced by the hosting platform, separately from Supabase identity. The request must carry an existing Stream Bandit access token in its Authorization header, never in a URL. The route serves no sign-in form, can do no writes and will not return an upload or playback link. Responses are not cached.
+
+Server configuration: exact approved private HTTPS origin supplied by the entry point; `SBV11_SUPABASE_URL` and the existing `SBV11_SUPABASE_PUBLISHABLE_KEY` only. Leave `SBV11_OWNER_PREFLIGHT_ENABLED` unset by default. Never wire this through the live V7 address, use a Site identity in place of a Stream Bandit session, or copy a Mux or elevated Supabase key into the preview.
+
+Local evidence: `node --test owner-preflight.test.mjs preview-owner-route.test.mjs` passed 11 tests with fictional Auth/API. A separate local composition against the previously hosted locked rehearsal bundle confirmed byte-for-byte equality of the three original Builder assets, the unchanged locked V11 marker, and a 503 from the new route before any provider calls without configuration. Private Builder source is not committed here.
+
+Hosted owner/non-owner proof is still open. Preserve the current hosting audience, prove that audience rejection occurs before the added route, and use only independently authorized app sessions. Test own active owner, signed-in non-owner, signed out, no configuration, and restoration of the original Builder version. No production settings, keys, accounts, storage or Mux changed. Upload remains off; V7 untouched.
