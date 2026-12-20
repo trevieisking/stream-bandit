@@ -95,6 +95,12 @@ export function makeIsolatedMuxTransport({
  };
  return {verifiedTestMode,create,transfer,
   readUpload:id=>read('uploads',id),readAsset:id=>read('assets',id),
+  async readSigningKey(id){
+   if(!muxId.test(id??'')||!await verifiedTestMode())throw err();
+   const meta=await api('/system/v1/signing-keys/'+id);
+   if(meta.id!==id)throw err();
+   return {id};
+  },
   async sign(id,options){
    if(!muxId.test(id??'')||options?.type!=='video'||options?.expiration!=='60s'||!await verifiedTestMode())throw err();
    try{return await signing.signPlaybackId(id,{type:'video',expiration:'60s'});}catch{throw err();}
