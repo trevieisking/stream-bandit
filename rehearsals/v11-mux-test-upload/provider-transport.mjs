@@ -1,5 +1,6 @@
 // Server-only Mux transport for the V11 isolated test. No real credentials in fixtures.
 import {createHash} from 'node:crypto';
+import {makeUploadTarget,validPinnedMuxUploadOrigin} from './upload-target.mjs';
 const API='https://api.mux.com';
 const muxId=/^[A-Za-z0-9]{5,128}$/;
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -20,11 +21,12 @@ async function readResponse(r){
 }
 export function makeIsolatedMuxTransport({
  enabled=false,isolatedUseReviewed=false,expectedEnvironmentId,expectedOrganizationId,blockedEnvironmentIds=[],
- expectedPermissions=[],origin,fixtureSlot,uploadBucket,approvedClipDigest,tokenId,tokenSecret,
+ expectedPermissions=[],origin,fixtureSlot,uploadBucket,approvedMuxUploadOrigin=null,approvedClipDigest,tokenId,tokenSecret,
  signing,fetcher=fetch,now=Date.now
 }){
  const verifiedOrigin=(()=>{try{const u=new URL(origin);return u.protocol==='https:'&&u.origin===origin;}catch{return false;}})();
- const valid=enabled===true&&isolatedUseReviewed===true&&verifiedOrigin&&uuid.test(fixtureSlot??'')&&
+ const verifiedDestination=approvedMuxUploadOrigin===null?fetcher!==fetch:validPinnedMuxUploadOrigin(approvedMuxUploadOrigin);
+ const valid=enabled===true&&isolatedUseReviewed===true&&verifiedOrigin&&verifiedDestination&&uuid.test(fixtureSlot??'')&&
   muxId.test(expectedEnvironmentId??'')&&muxId.test(expectedOrganizationId??'')&&Array.isArray(blockedEnvironmentIds)&&blockedEnvironmentIds.length>0&&
   !blockedEnvironmentIds.includes(expectedEnvironmentId)&&Array.isArray(expectedPermissions)&&expectedPermissions.includes('video:read')&&
   expectedPermissions.every(p=>typeof p==='string'&&/^video:[a-z]+$/.test(p))&&
@@ -50,13 +52,7 @@ export function makeIsolatedMuxTransport({
     Array.isArray(d.permissions)&&JSON.stringify([...d.permissions].sort())===JSON.stringify([...expectedPermissions].sort());
   }catch{return false;}
  }
- function target(url,uploadId){
-  try{
-   const u=new URL(url);return u.origin==='https://storage.googleapis.com'&&!u.username&&!u.password&&!u.hash&&
-    u.pathname==='/'+uploadBucket+'/'+uploadId&&
-    ((u.searchParams.has('Signature')&&u.searchParams.has('Expires'))||(u.searchParams.has('X-Goog-Signature')&&u.searchParams.has('X-Goog-Expires')));
-  }catch{return false;}
- }
+ const target=makeUploadTarget({bucket:uploadBucket,approvedMuxUploadOrigin});
  async function create(options){
   const expected={timeout:60,cors_origin:origin,test:true,new_asset_settings:{
    test:true,playback_policies:['signed'],video_quality:'basic',passthrough:fixtureSlot}};
