@@ -1,14 +1,15 @@
+import {publicArtwork} from './artwork.mjs';
 const ORIGIN='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site';
 const PROJECT='https://xzxqfrvqdgkzwujbkdbk.supabase.co';
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const bearer=/^Bearer [\w-]+\.[\w-]+\.[\w-]+$/;
-const fields='id,title,description,year,rating,age_rating,runtime_text,genres,director,cast_text,tags';
+const fields='id,title,description,year,rating,age_rating,runtime_text,genres,director,cast_text,tags,thumbnail_url';
 const cors={'access-control-allow-origin':ORIGIN,'access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'authorization, apikey, content-type','access-control-max-age':'300'};
 const base={'cache-control':'private, no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer','vary':'Origin'};
 const reply=(status,body,allow=true)=>Response.json(body,{status,headers:{...base,...(allow?cors:{})}});
 const clean=(v,max)=>typeof v==='string'?v.trim().slice(0,max):'';
 const strings=x=>Array.isArray(x)?x.filter(v=>typeof v==='string').slice(0,40).map(v=>clean(v,100)).filter(Boolean):[];
-const movie=m=>({id:m.id,title:clean(m.title,240),description:clean(m.description,12000),year:clean(m.year,24),rating:clean(m.age_rating||m.rating,32),runtime:clean(m.runtime_text,64),genres:strings(m.genres),director:clean(m.director,1000),cast:clean(m.cast_text,3000),tags:strings(m.tags)});
+const movie=m=>({id:m.id,title:clean(m.title,240),description:clean(m.description,12000),year:clean(m.year,24),rating:clean(m.age_rating||m.rating,32),runtime:clean(m.runtime_text,64),genres:strings(m.genres),artwork:publicArtwork(m.thumbnail_url),director:clean(m.director,1000),cast:clean(m.cast_text,3000),tags:strings(m.tags)});
 export function makeBrowse({projectUrl,anonKey,fetcher=fetch}){
  return async request=>{
   if(request.headers.get('origin')!==ORIGIN)return reply(403,{ok:false},false);
@@ -48,14 +49,14 @@ export function makeBrowse({projectUrl,anonKey,fetcher=fetch}){
    return Object.fromEntries(['watchlist','favourites','likes'].map((k,i)=>[k,[...new Set(data[i].map(x=>x.movie_id))]]));
   };
   const channelRows=async(uid,onlyOwn=false)=>{
-   const r=await rows('sb_channels',{select:'id,name,description,owner_id,is_official',order:'created_at.desc.nullslast,id.asc',limit:'101',...(onlyOwn?{owner_id:'eq.'+uid}:{})},101);
+   const r=await rows('sb_channels',{select:'id,name,description,owner_id,is_official,image_url,avatar_url',order:'created_at.desc.nullslast,id.asc',limit:'101',...(onlyOwn?{owner_id:'eq.'+uid}:{})},101);
    if(r.length>100||r.some(x=>!uuid.test(x.id??'')))throw Error('limit');
-   return r.filter(x=>!onlyOwn||x.owner_id===uid).map(x=>({id:x.id,name:clean(x.name,200),description:clean(x.description,3000),own:x.owner_id===uid,official:x.is_official===true}));
+   return r.filter(x=>!onlyOwn||x.owner_id===uid).map(x=>({id:x.id,name:clean(x.name,200),description:clean(x.description,3000),own:x.owner_id===uid,official:x.is_official===true,artwork:publicArtwork(x.image_url),avatar:publicArtwork(x.avatar_url)}));
   };
   const playlistRows=async(uid,onlyOwn=false)=>{
-   const r=await rows('sb_playlists',{select:'id,name,description,owner_id,is_public',order:'created_at.desc.nullslast,id.asc',limit:'101',...(onlyOwn?{owner_id:'eq.'+uid}:{or:'(owner_id.eq.'+uid+',is_public.eq.true)'})},101);
+   const r=await rows('sb_playlists',{select:'id,name,description,owner_id,is_public,image_url',order:'created_at.desc.nullslast,id.asc',limit:'101',...(onlyOwn?{owner_id:'eq.'+uid}:{or:'(owner_id.eq.'+uid+',is_public.eq.true)'})},101);
    if(r.length>100||r.some(x=>!uuid.test(x.id??'')))throw Error('limit');
-   return r.filter(x=>x.owner_id===uid||!onlyOwn&&x.is_public===true).map(x=>({id:x.id,name:clean(x.name,200),description:clean(x.description,3000),own:x.owner_id===uid,public:x.is_public===true}));
+   return r.filter(x=>x.owner_id===uid||!onlyOwn&&x.is_public===true).map(x=>({id:x.id,name:clean(x.name,200),description:clean(x.description,3000),own:x.owner_id===uid,public:x.is_public===true,artwork:publicArtwork(x.image_url)}));
   };
   const linkedMovies=async(filter={})=>{
    const r=await rows('sb_movies',{select:fields+',channel_id,owner_id',status:'eq.published',order:'created_at.desc.nullslast,id.asc',limit:'201',...filter},201);
@@ -79,12 +80,12 @@ export function makeBrowse({projectUrl,anonKey,fetcher=fetch}){
     if(r.length>200)throw Error('limit');
     result={genres:r.filter(x=>typeof x.name==='string'&&typeof x.slug==='string').map(x=>({name:clean(x.name,100),slug:clean(x.slug,120),description:clean(x.description,2000)})),movies:m};
    }else if(scope==='collections'){
-    const [r,m]=await Promise.all([rows('sb_collections',{select:'id,name,description,created_by',order:'created_at.desc.nullslast,id.asc',limit:'101'},101),movies()]);
+    const [r,m]=await Promise.all([rows('sb_collections',{select:'id,name,description,created_by,image_url',order:'created_at.desc.nullslast,id.asc',limit:'101'},101),movies()]);
     if(r.length>100||r.some(x=>!uuid.test(x.id??'')))throw Error('limit');
     const ids=new Set(m.map(x=>x.id));
     const links=r.length?await rows('sb_collection_movies',{select:'collection_id,movie_id,sort_order',collection_id:'in.('+r.map(x=>x.id).join(',')+')',order:'sort_order.asc.nullslast,movie_id.asc',limit:'1001'},1001):[];
     if(links.length>1000)throw Error('limit');
-    result={collections:r.map(x=>({id:x.id,name:clean(x.name,200),description:clean(x.description,3000),own:x.created_by===first.uid,items:links.filter(l=>l.collection_id===x.id&&ids.has(l.movie_id)).map(l=>l.movie_id)})),movies:m};
+    result={collections:r.map(x=>({id:x.id,name:clean(x.name,200),description:clean(x.description,3000),own:x.created_by===first.uid,artwork:publicArtwork(x.image_url),items:links.filter(l=>l.collection_id===x.id&&ids.has(l.movie_id)).map(l=>l.movie_id)})),movies:m};
    }else if(scope==='saved'){
     const [s,m]=await Promise.all([saved(first.uid),movies()]);
     result={saved:Object.fromEntries(Object.entries(s).map(([k,v])=>[k,v.filter(id=>m.some(x=>x.id===id))])),movies:m.filter(x=>Object.values(s).some(v=>v.includes(x.id)))};
@@ -96,11 +97,11 @@ export function makeBrowse({projectUrl,anonKey,fetcher=fetch}){
     result={playlists:await playlistLinks(playlists,m),movies:m.map(movie)};
    }else if(scope==='my-channel'){
     const [profile,channels,playlists,m]=await Promise.all([
-     rows('sb_profiles',{select:'id,display_name,username,channel_name,channel_about',id:'eq.'+first.uid,limit:'2'},2),channelRows(first.uid,true),playlistRows(first.uid,true),linkedMovies({owner_id:'eq.'+first.uid})
+     rows('sb_profiles',{select:'id,display_name,username,channel_name,channel_about,avatar_url,banner_url',id:'eq.'+first.uid,limit:'2'},2),channelRows(first.uid,true),playlistRows(first.uid,true),linkedMovies({owner_id:'eq.'+first.uid})
     ]);
     if(profile.length!==1||profile[0].id!==first.uid)return reply(403,{ok:false});
     const p=profile[0],own=m.filter(x=>x.owner_id===first.uid);
-    result={profile:{name:clean(p.channel_name||p.display_name||p.username,200)||'My Channel',about:clean(p.channel_about,3000)},channels:channels.map(c=>({...c,items:own.filter(x=>x.channel_id===c.id).map(x=>x.id)})),playlists:await playlistLinks(playlists,own),movies:own.map(movie)};
+    result={profile:{name:clean(p.channel_name||p.display_name||p.username,200)||'My Channel',about:clean(p.channel_about,3000),artwork:publicArtwork(p.banner_url),avatar:publicArtwork(p.avatar_url)},channels:channels.map(c=>({...c,items:own.filter(x=>x.channel_id===c.id).map(x=>x.id)})),playlists:await playlistLinks(playlists,own),movies:own.map(movie)};
    }else if(scope==='search'){
     const [m,channels,playlists,coll,genres]=await Promise.all([
      movies(),channelRows(first.uid),playlistRows(first.uid),rows('sb_collections',{select:'id,name,description',order:'created_at.desc.nullslast,id.asc',limit:'101'},101),rows('sb_genres',{select:'name,slug,description',is_active:'eq.true',order:'sort_order.asc.nullslast,name.asc',limit:'201'},201)
