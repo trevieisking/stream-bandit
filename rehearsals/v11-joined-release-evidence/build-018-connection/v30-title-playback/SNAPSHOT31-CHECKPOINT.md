@@ -1,0 +1,21 @@
+# Stream Bandit V11 — 21 December 2026, snapshot 31 candidate
+
+Exact baseline: saved and deployed private snapshot 30, source `c9f1b437294c6af0c5ea3a671910d3597bce8b30`. Candidate saved snapshot 31, source `b49c07525d809f5c8c257ce1925f24cd29938bc4`, archive SHA256 `a81a1795360f6ae53eb2dd82c76db581a27508500a993886761265187da1a545`, not deployed at checkpoint. Existing exact site preserved. No rebuild, no V7 / Chatternet / DNS / role / plan changes.
+
+## Real provider evidence
+- Owner authorized exactly two pre-existing owned Pokémon gameplay clips. Mux Production: both ready 1080p, approximately 1m50 and 2m15. Dashboard showed $0 delivery charges and $0 overage for the current cycle. Existing assets reused; one additional signed playback ID per selected asset confirmed. Legacy public IDs still intact, therefore the underlying legacy paths are NOT globally private. V11 never falls back to them.
+- One separate new Production V11 signing key stored in Supabase Edge Function Secrets (no credential material in this branch). Existing Mux production token and Development pilot credentials unchanged. No new upload; no re-encoding. No automatic pilot recreation.
+- Two corresponding owner-scoped rows inserted in existing sb_movies with status=draft, signed-only references, no featured/public publication. Read-only count confirms 33 published, 2 new draft rows. Existing RLS publicly selects published rows only; admin management remains existing. New endpoint checks exact active owner, per-row ownership for draft, approved ID binding, Mux environment + asset + signed policy, unsigned denial, and rechecks account + catalogue row before signing. The owner separately approved enabling only these two bindings. New isolated function sb-v11-title-playback v1 deployed. The function does not modify Mux or any history.
+
+## Candidate details
+- Source patch contains the editable changes; generated account-script and signed-player modules / hashes are in the exact saved Site source commit. Kept V30 blue controls, card layout, save labels, Details-only tags and Cast section. Private drafts are listed separately; no ordinary published Library entries falsely made eligible. Existing owner reads and saves unchanged.
+- Player uses validated 120s Production signed URLs, requests renewal before expiry while active, clears on hide/sign-out, uses no public fallback. Existing Development pilot uses old 60s grant but cannot recreate/upload from candidate. Ordered rehearsal queue plus existing read-only group sources passed into same player. End advances to next item with separate authorization; blocked autoplay surfaces Play; no skip on denial; last stops; Back returns source queue. History write not wired yet.
+
+## Evidence classes
+- LOCAL PASS: 14 endpoint tests with fictional identities, fixture assets, generated RSA key, owner checks, revocation, exact row status/ownership, scope, public-only/unsigned denial, signed binding and ordered list. 12 local exact page responses / owner gate / inline CSP hash checks. JavaScript syntax checks.
+- LOCAL NOT RUN: attempted Chromium local HLS decoding; installed launcher lacks browser binary. No media playback pass or physical-device pass claimed.
+- HOSTED OPEN: deploy snapshot 31 only with owner approval, actual signed endpoint info / play, seek, refresh or reconnect, independent denied viewer, two real titles transition and final stop, quality switch if exposed. No actual production playback confirmed yet.
+- CONTINUE: account-backed save and resume separate from existing reads and test without real account history mutation; full filtered Library Play All; Creator Studio/Library Editor, creator submissions + Review Queue, site-owned inbox, Accessibility/Privacy/Owner. No social.
+
+## Rollback
+Keep saved deployed snapshot 30, re-deploy only after owner approval if necessary. Disable `SB_V11_PROD_PLAYBACK_ENABLED` to lock new V11 endpoint; keep original V7 URLs and credentials untouched. If owner authorizes cleanup, remove only the exact two draft rows and their added signed IDs (never legacy IDs); revoke only the new separate V11 signing key and remove its new secrets after confirming no dependent sessions. No migrations or public deployment. No watch history changed.
