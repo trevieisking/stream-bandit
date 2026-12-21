@@ -1,0 +1,120 @@
+--- a/dist/server/library-account.js
++++ b/dist/server/library-account.js
+@@ -45,7 +45,7 @@
+  for(const [value,label] of [['new','Newest first'],['az','Title A–Z']]){const opt=make('option',label);opt.value=value;sort.append(opt);}
+  genreLabel.append(genre);sortLabel.append(sort);
+  filters.append(queryLabel,genreLabel,sortLabel,button('Clear filters','action',()=>{query.value='';genre.value='';sort.value='new';render();}));
+- const shown=make('p','','muted small');shown.setAttribute('role','status');
++ const shown=make('p','','muted small');shown.setAttribute('role','status');const allShown=make('a','Play All shown titles','button primary');allShown.hidden=true;const filtersFromUrl=()=>new URLSearchParams(location.search);if(filtersFromUrl().get('sort')==='az')sort.value='az';
+  const lock=make('p','Your saved lists use your existing Stream Bandit account. Signed Play checks your account and title permissions.','muted small');
+  const results=make('div','','cards'), more=button('Load more titles','button',()=>void readPage(next));more.hidden=true;
+  const pilotPanel=make('section','','panel sidefield');pilotPanel.hidden=true;
+@@ -72,7 +72,7 @@
+    pilotPanel.append(make('h3',m.title),make('p','Private signed playback check · not a published Library entry','muted small'),actions);pilotPanel.hidden=false;
+   }catch{}
+  }
+- browse.append(filters,shown,lock,signedPanel,pilotPanel,results,more);
++ browse.append(filters,shown,allShown,lock,signedPanel,pilotPanel,results,more);
+  root.replaceChildren(group,account,browse);root.hidden=false;
+  // Route this page’s existing header search into the real catalogue, never the fictional rows.
+  const old=document.querySelector('.header-search');
+@@ -105,16 +105,16 @@
+  function resumeView(){
+   if(document.hidden)return;
+   const saved=loadSession();
+-  if(saved){holdSession(saved.token,saved.until);void readPage(0);}
++  if(saved){holdSession(saved.token,saved.until);query.value=filtersFromUrl().get('q')?.slice(0,120)||'';sort.value=filtersFromUrl().get('sort')==='az'?'az':'new';void readPage(0);}
+   else if(token&&expiresAt>Date.now()){void readPage(0);}
+   else if(token||form.hidden){clearSession('This private session has ended. Please sign in again.');}
+  }
+- function conceal(){signedPanel.hidden=true;signedPanel.replaceChildren();pilotPanel.hidden=true;pilotPanel.replaceChildren();items=[];next=null;results.replaceChildren();browse.hidden=true;more.hidden=true;shown.textContent='';query.value='';genre.replaceChildren();artwork.hidden=true;artworkStatus.hidden=true;}
++ function conceal(){allShown.hidden=true;allShown.removeAttribute('href');signedPanel.hidden=true;signedPanel.replaceChildren();pilotPanel.hidden=true;pilotPanel.replaceChildren();items=[];next=null;results.replaceChildren();browse.hidden=true;more.hidden=true;shown.textContent='';query.value='';genre.replaceChildren();artwork.hidden=true;artworkStatus.hidden=true;}
+  function clearSession(message){
+   generation++;controller?.abort();controller=null;clearTimeout(expiry);expiry=null;
+   let old=token||loadSession()?.token;token=null;expiresAt=0;forgetSession();localLogout(old);checking=false;activeRead=false;saving=false;conceal();password.value='';form.hidden=false;sign.disabled=false;logout.hidden=true;retry.hidden=true;title.textContent='Sign in to Stream Bandit';status.textContent=message;
+  }
+- function updateGenres(){const prev=genre.value;genre.replaceChildren();for(const [value,label] of [['','All genres'],...[...new Set(items.flatMap(m=>m.genres))].sort().map(g=>[g,g])]){const o=make('option',label);o.value=value;genre.append(o);}if([...genre.options].some(o=>o.value===prev))genre.value=prev;}
++ function updateGenres(){const prev=genre.value||filtersFromUrl().get('genre')||'';genre.replaceChildren();for(const [value,label] of [['','All genres'],...[...new Set(items.flatMap(m=>m.genres))].sort().map(g=>[g,g])]){const o=make('option',label);o.value=value;genre.append(o);}if([...genre.options].some(o=>o.value===prev))genre.value=prev;}
+  const saveKinds=[['watchlist','Watchlist'],['favourites','Favourite'],['likes','Like']];
+  const saveCall=(body,access,signal)=>fetch(project+'/functions/v1/sb-v11-saves',{method:'POST',headers:{apikey:key,authorization:'Bearer '+access,'content-type':'application/json'},body:JSON.stringify(body),credentials:'omit',cache:'no-store',redirect:'error',signal});
+  const parseSaved=(data,ids)=>{if(!data?.ok||!saveKinds.every(([k])=>Array.isArray(data.saved?.[k])&&data.saved[k].every(id=>ids.includes(id))))throw Error('saved');return data.saved;};
+@@ -151,6 +151,8 @@
+   const rows=items.filter(m=>(!g||m.genres.includes(g))&&[m.title,m.description,m.year,...movieLabels(m)].join(' ').toLowerCase().includes(t));
+   if(sort.value==='az')rows.sort((a,b)=>a.title.localeCompare(b.title));
+   shown.textContent=rows.length+' of '+items.length+' loaded titles'+(next!==null?' · more available':'');
++  const filterState={...(query.value?{q:query.value.slice(0,120)}:{}),...(genre.value?{genre:genre.value}:{}),...(sort.value==='az'?{sort:'az'}:{})};const current=new URL(location.href);for(const k of ['q','genre','sort'])current.searchParams.delete(k);for(const [k,v]of Object.entries(filterState))current.searchParams.set(k,v);history.replaceState(null,'',current);
++  allShown.hidden=!rows.length||rows.length>200;allShown.removeAttribute('href');if(rows.length>200)shown.textContent+=' · Filter to at most 200 titles for Player 2 (nothing silently omitted).';else if(rows.length)allShown.href='stream-bandit-queue-v11.0.001-build-018-test.html?'+new URLSearchParams({source:'library',list:rows.map(m=>m.id).join(','),...filterState});
+   results.replaceChildren();
+   for(const m of rows){
+    const card=make('article','','card v11-aligned-card'),art=poster(m);
+--- a/dist/server/browse-account.js
++++ b/dist/server/browse-account.js
+@@ -17,6 +17,11 @@
+  const slug=s=>norm(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const matches=(m,q)=>[m.title,m.description,m.year,...movieLabels(m)].some(s=>norm(s).includes(norm(q)));
+  const locked=label=>{const b=make('button',label,'button');b.type='button';b.disabled=true;b.style.cursor='not-allowed';b.title='Not connected yet';return b;};
++ async function verifiedLibraryList(params,project,key,access,signal){
++ const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i,ids=(params.get('list')||'').split(',');if(!ids.length||ids.length>200||new Set(ids).size!==ids.length||!ids.every(x=>uuid.test(x))||params.getAll('list').length!==1)throw Error('queue');
++ const found=new Map();let offset=0;for(let p=0;p<20;p++){const r=await fetch(project+'/functions/v1/sb-v11-library-read?offset='+offset,{method:'POST',headers:{apikey:key,authorization:'Bearer '+access},credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(25000)])});if(!r.ok)throw Error('queue');const d=await r.json();if(!d.ok||!Array.isArray(d.items))throw Error('queue');for(const m of d.items)if(ids.includes(m.id)&&typeof m.title==='string')found.set(m.id,m);if(found.size===ids.length)break;if(d.next!==offset+50)break;offset=d.next;}
++ if(found.size!==ids.length)throw Error('queue-changed');return ids.map(x=>found.get(x));
++ }
+  const queueScopes=new Set(['playlists','collections','channels']);
+  const queueParams=new URLSearchParams(location.search);
+  const queueSource=queueParams.get('source'),queueGroup=queueParams.get('group');
+@@ -239,6 +244,9 @@
+   const session=readSession();if(!session){showMessage('Sign in to your existing Stream Bandit account to open this page.');return;}
+   const gen=generation;controller=new AbortController();timer=setTimeout(()=>{conceal();showMessage('This private session has expired. Sign in again.');},session.until-Date.now());
+   root.replaceChildren(panel(make('p','Checking your account and loading real '+scope+'…','muted')));root.hidden=false;
++  if(scope==='queue'&&queueSource==='library'&&queueParams.getAll('source').length===1&&[...queueParams.keys()].every(k=>['source','list','q','genre','sort'].includes(k))){
++   try{const ordered=await verifiedLibraryList(queueParams,project,key,session.token,controller.signal);if(gen!==generation||document.hidden||readSession()?.token!==session.token)return;const list=make('ol');for(const m of ordered){const li=make('li');li.append(link(m.title,page('details',{id:m.id})));list.append(li);}const query=Object.fromEntries([...queueParams].filter(([k])=>['q','genre','sort'].includes(k))),all=Object.fromEntries(queueParams);root.replaceChildren(link('← Back to Library',page('library',query)),intro('Player 2','Library queue','All shown titles · original order'),panel(make('h3','Up next'),list,link('Play All',page('player',{...all,id:ordered[0].id}),'button primary'),make('p','Every title requires separate signed authorization. Playback stops if a title is unavailable.','muted small')));}catch{if(gen===generation)showMessage('The exact Library queue is no longer available. Return to Library and choose the list again.');}return;
++  }
+   if(scope==='queue'&&queueSource==='rehearsal'&&queueParams.getAll('source').length===1&&[...queueParams.keys()].length===1){
+    try{const r=await signedCall({action:'list'},session,controller.signal);if(gen!==generation||document.hidden||readSession()?.token!==session.token)return;if(!r.ok){showMessage('Private rehearsal queue unavailable.');return;}const data=await r.json();if(!data.ok||!Array.isArray(data.movies)||!data.movies.every(m=>m.rehearsal===true&&uuid.test(m.id)&&typeof m.title==='string'))throw Error('queue');const list=make('ol');for(const m of data.movies){const li=make('li');li.append(link(m.title,page('details',{id:m.id})));list.append(li);}const first=data.movies[0];root.replaceChildren(link('← Back to Library',page('library')),intro('Player 2','Private owner playback rehearsal','Unpublished titles · source order'),panel(make('h3','Up next'),list,...(first?[link('Play All',page('player',{id:first.id,source:'rehearsal'}),'button primary')]:[make('p','No approved titles.')])));}catch{if(gen===generation)showMessage('Private rehearsal queue unavailable.');}return;
+   }
+--- a/dist/server/signed-pilot-player.js
++++ b/dist/server/signed-pilot-player.js
+@@ -6,13 +6,18 @@
+  const readSession=()=>{try{const s=JSON.parse(sessionStorage.getItem(sessionKey)||'null');return s&&typeof s.token==='string'&&s.token.length<=8185&&/^[\w-]+\.[\w-]+\.[\w-]+$/.test(s.token)&&Number.isFinite(s.until)&&s.until>Date.now()&&s.until<=Date.now()+15*60*1000?s:null;}catch{return null;}};
+  function clear(){revision++;controller?.abort();controller=null;clearTimeout(timer);clearTimeout(renewTimer);loaded=false;if(hls){hls.destroy();hls=null;}if(video){video.pause();video.removeAttribute('src');video.load();}video=null;tokenUntil=0;root.replaceChildren();root.hidden=true;}
+  function message(text){root.innerHTML=intro('Watch / Player','Private playback',esc(text))+backLibrary();root.hidden=false;}
+- const call=(action,id,s,signal)=>fetch(project+'/functions/v1/'+(id==='pilot'?'sb-v11-playback':'sb-v11-title-playback'),{method:'POST',headers:{apikey:apiKey,authorization:'Bearer '+s.token,'content-type':'application/json'},body:JSON.stringify(action==='list'?{action}:{action,id}),credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(35000)])});
++ const call=(action,id,s,signal,extra={})=>fetch(project+'/functions/v1/'+(id==='pilot'?'sb-v11-playback':'sb-v11-title-playback'),{method:'POST',headers:{apikey:apiKey,authorization:'Bearer '+s.token,'content-type':'application/json'},body:JSON.stringify(action==='list'?{action}:{action,id,...(action==='progress-save'?extra:{})}),credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(35000)])});
+  const valid=(m,id)=>m?.ok===true&&m.id===id&&typeof m.title==='string'&&m.title.length>0&&m.title.length<=240&&Number.isFinite(m.duration)&&m.duration>0&&m.duration<=(id==='pilot'?10.1:86400);
+  const stageMessage=r=>r.status===401||r.status===403?'This Stream Bandit account is not authorized for this private title.':r.status===404?'This title is not eligible for signed V11 playback yet.':'Signed playback is unavailable. No public or sample video was used.';
+  const header=q('.header-search');if(header){const copy=header.cloneNode(true);header.replaceWith(copy);copy.querySelector('.quick-matches')?.remove();const input=copy.querySelector('input');input?.removeAttribute('aria-controls');copy.addEventListener('submit',e=>{e.preventDefault();location.href=href('search',input?.value?{q:input.value}:{});});}
++ async function verifiedLibraryList(params,project,key,access,signal){
++ const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i,ids=(params.get('list')||'').split(',');if(!ids.length||ids.length>200||new Set(ids).size!==ids.length||!ids.every(x=>uuid.test(x))||params.getAll('list').length!==1)throw Error('queue');
++ const found=new Map();let offset=0;for(let p=0;p<20;p++){const r=await fetch(project+'/functions/v1/sb-v11-library-read?offset='+offset,{method:'POST',headers:{apikey:key,authorization:'Bearer '+access},credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(25000)])});if(!r.ok)throw Error('queue');const d=await r.json();if(!d.ok||!Array.isArray(d.items))throw Error('queue');for(const m of d.items)if(ids.includes(m.id)&&typeof m.title==='string')found.set(m.id,m);if(found.size===ids.length)break;if(d.next!==offset+50)break;offset=d.next;}
++ if(found.size!==ids.length)throw Error('queue-changed');return ids.map(x=>found.get(x));
++ }
+  async function open(auto=false){
+-  clear();if(document.hidden)return;const params=new URLSearchParams(location.search),id=params.get('id'),isPilot=id==='pilot',rehearsalQueue=params.get('source')==='rehearsal',groupScope=['playlists','channels','collections'].includes(params.get('source'))?params.get('source'):null,group=params.get('group');
+-  if((!isPilot&&!uuid.test(id??''))||params.getAll('id').length!==1||(rehearsalQueue&&isPilot)||(groupScope&&(!uuid.test(group??'')||isPilot))||(params.has('source')&&!rehearsalQueue&&!groupScope)){message('Choose a title from your Library or Player 2.');return;}
++  clear();if(document.hidden)return;const params=new URLSearchParams(location.search),id=params.get('id'),isPilot=id==='pilot',libraryQueue=params.get('source')==='library',rehearsalQueue=params.get('source')==='rehearsal',groupScope=['playlists','channels','collections'].includes(params.get('source'))?params.get('source'):null,group=params.get('group');
++  if((!isPilot&&!uuid.test(id??''))||params.getAll('id').length!==1||(rehearsalQueue&&isPilot)||(groupScope&&(!uuid.test(group??'')||isPilot))||(libraryQueue&&isPilot)||(params.has('source')&&!rehearsalQueue&&!groupScope&&!libraryQueue)){message('Choose a title from your Library or Player 2.');return;}
+   const s=readSession();if(!s){message('Sign in through Library to use your private player.');return;}
+   controller=new AbortController();const rev=revision,signal=controller.signal;
+   const active=()=>rev===revision&&!document.hidden&&readSession()?.token===s.token;
+@@ -20,6 +25,7 @@
+   message('Checking your account and signed playback…');
+   try{
+    let ordered=null,backToQueue=null;
++   if(libraryQueue){ordered=await verifiedLibraryList(params,project,apiKey,s.token,signal);backToQueue=href('queue',Object.fromEntries([...params].filter(([k])=>['source','list','q','genre','sort'].includes(k))));}
+    if(rehearsalQueue){const r=await call('list','',s,signal);if(!active())return;if(!r.ok){message(stageMessage(r));return;}const d=await r.json();if(!Array.isArray(d.movies)||!d.ok||!d.movies.every(m=>m.rehearsal===true&&uuid.test(m.id)&&typeof m.title==='string'))throw Error('queue');ordered=d.movies;backToQueue=href('queue',{source:'rehearsal'});}
+    if(groupScope){const r=await fetch(project+'/functions/v1/sb-v11-browse-read?'+new URLSearchParams({scope:groupScope}),{method:'POST',headers:{apikey:apiKey,authorization:'Bearer '+s.token},credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(25000)])});if(!active())return;if(!r.ok){message(stageMessage(r));return;}const d=await r.json(),g=d[groupScope]?.find(x=>x.id===group),movies=new Map((d.movies||[]).map(m=>[m.id,m])),ids=g?.items;if(!d.ok||!Array.isArray(ids))throw Error('queue');ordered=[...new Set(ids.filter(x=>uuid.test(x)&&movies.has(x)))].map(x=>movies.get(x));backToQueue=href('queue',{source:groupScope,group});}
+    if(ordered&&(!ordered.length||!ordered.some(x=>x.id===id))){message('This title is not in your available queue.');return;}
+@@ -30,6 +36,14 @@
+    const report=text=>{if(active())q('#singleStatus').textContent=text;};const play=q('#singlePlay');const usable=()=>active()&&media.isConnected&&loaded&&Date.now()<tokenUntil;
+    bindBlueMedia('single',media,q('.queue-stage'),report,usable);
+    let busy=false,resumeAt=0,selectedQuality=-1,ended=false;
++   let positionEnabled=m.positionEnabled===true,positionBusy=false,storedPosition=null;
++   let positionSave=null,positionStatus=null,positionResume=null;
++   const formatPosition=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
++   const statusPosition=text=>{if(active()&&positionStatus)positionStatus.textContent=text;};
++   const syncPosition=()=>{if(!positionEnabled)return;positionSave.disabled=positionBusy||!usable()||!Number.isFinite(media.currentTime)||media.currentTime<=0;positionResume.hidden=!storedPosition?.exists||storedPosition.finished||storedPosition.seconds<=0;positionResume.textContent=positionResume.hidden?'Resume saved position':'Resume at '+formatPosition(storedPosition.seconds);positionResume.disabled=positionBusy;};
++   async function readPosition(){try{const r=await call('progress-read',id,s,signal);if(!active())return;if(!r.ok)throw Error('read');const d=await r.json();if(!d.ok||d.id!==id||!Number.isFinite(d.seconds)||d.seconds<0||d.seconds>m.duration||typeof d.finished!=='boolean'||typeof d.exists!=='boolean')throw Error('read');storedPosition=d;statusPosition(d.exists?'Account saved position: '+formatPosition(d.seconds)+(d.finished?' · finished':''):'No account position saved yet.');syncPosition();}catch{statusPosition('Stored position is unavailable. No history was changed.');}}
++   async function savePosition(finished=false){if(!positionEnabled||!active()||positionBusy||!usable()||!Number.isFinite(media.currentTime)||media.currentTime<=0)return;positionBusy=true;syncPosition();const seconds=media.currentTime;statusPosition('Saving to your account…');try{const r=await call('progress-save',id,s,signal,{seconds,finished});if(!active())return;if(!r.ok)throw Error('save');const d=await r.json();if(!d.ok||d.id!==id||!d.exists||Math.abs(d.seconds-seconds)>1||d.finished!==finished)throw Error('save');storedPosition=d;statusPosition('Account saved position: '+formatPosition(d.seconds)+(d.finished?' · finished':'') );}catch{statusPosition('Could not confirm the account position. No local history imported.');}finally{positionBusy=false;if(active())syncPosition();}}
++   if(positionEnabled){const p=document.createElement('section');p.className='panel sidefield';const h=document.createElement('h3');h.textContent=m.rehearsal?'Private position rehearsal':'Continue Watching';positionSave=document.createElement('button');positionSave.type='button';positionSave.className='button';positionSave.textContent=m.rehearsal?'Save test position':'Save position';positionSave.disabled=true;positionSave.onclick=()=>void savePosition();positionResume=document.createElement('button');positionResume.type='button';positionResume.className='button primary';positionResume.hidden=true;positionResume.onclick=()=>{if(!active()||!storedPosition?.exists||storedPosition.finished||positionBusy)return;resumeAt=storedPosition.seconds;if(usable()){media.currentTime=Math.min(resumeAt,media.duration-.25);void media.play().catch(()=>report('Press Play to continue.'));}else void grant(true);};positionStatus=document.createElement('p');positionStatus.setAttribute('role','status');positionStatus.textContent='Checking saved account position…';const note=document.createElement('p');note.className='muted small';note.textContent=m.rehearsal?'Only this unpublished rehearsal title can be saved. No existing movie history is changed.':'Positions are scoped to your current account.';p.append(h,note,positionSave,positionResume,positionStatus);root.append(p);void readPosition();media.addEventListener('timeupdate',syncPosition);media.addEventListener('pause',syncPosition);}
+    const quality=document.createElement('label');quality.hidden=true;quality.textContent='Quality ';const levels=document.createElement('select');levels.setAttribute('aria-label','Video quality');quality.append(levels);q('#singleStatus').before(quality);
+    const halt=()=>{clearTimeout(renewTimer);loaded=false;tokenUntil=0;if(hls){hls.destroy();hls=null;}quality.hidden=true;levels.replaceChildren();media.pause();media.removeAttribute('src');media.load();};
+    const remember=()=>{if(Number.isFinite(media.currentTime)&&media.currentTime>=0)resumeAt=media.currentTime;};
