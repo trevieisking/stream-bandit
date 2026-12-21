@@ -31,6 +31,22 @@
 **Library Play All remains staged:** Rebased onto the verified session fix in saved snapshot 34, source `77fce3011c0085eef9e5a64d9ffbd5d9584f3c9b`. Thirteen combined session and queue fixture checks passed. Snapshot 33 stays deployed. Snapshot 32 is superseded for new queue tests but remains saved. Real signed-in queue acceptance, wider catalogue bindings, and account-backed position writes are still open.
 
 
+**21 December, 12:19 UK · Private page-by-page connection pass.** On the existing one-account V11 preview, snapshot 34 activated the filtered Library → Player 2 queue. Snapshot 35, source `9f04bd06c181438afe90b0698ee9499dffed0b2a`, keeps that work and connects Media Library to the existing owner-scoped published-video read used by My Channel. Media Library search, Details and signed Play use actual catalogue entries; drafts, uploads and edits remain off. Its existing sample editor stays isolated and makes no backend calls. Watch’s featured Play button now opens the existing signed player, without claiming account resume or enabling titles that have no matching signed source. Snapshot 34 is the exact prior deployed rollback; 33 can also restore the session fix alone. No provider function, data, sharing, V7 or public-site changes.
+
+| Page group | Connection status | Next evidence or work |
+| --- | --- | --- |
+| Library, Watch, Details, Genres, Search, Saved | Connected catalogue/metadata and existing saved lists; account-backed Watch reads | New progress writes, protected real queue test, and eligible source coverage remain open. |
+| Player, Player 2 | Existing signed playback; full shown Library queue now available privately, preserving order and filters | Verify two eligible published titles start, advance, stop and return; a missing source stops without a public fallback. |
+| Channels, My Channel, Playlists, Collections | Connected reads | Owned create/edit/order and video membership writes are not yet verified or enabled. |
+| Media Library | Connected read-only owner catalogue; existing sample editor isolated | Signed-in smoke and approved upload-to-draft/editor checks next. |
+| Creator Studio, Site Preview, Contact and Site Inbox | Prototype only | Verify per-creator and per-site ownership before live draft reads, save/publish or private form submissions. Do not attach the inbox to the legacy platform queue. |
+| Submit Video, Creator Review, Review Queue | Prototype only | Retain separate submitter and recipient-creator authority. Existing reviewer rules are not evidence of creator-specific isolation; require the right creator to review, explicit publish, and no cross-site reads. |
+| Settings and Owner | Prototype only | Read exact roles and feature flags, then independently verify each permitted action server-side. Do not change roles or permission policy from this test. |
+| About and Retired | Informational | No database write expected; preserve link behavior. |
+
+**Verification:** All 24 exact connected paths passed local signed-out rejection, allowed page response, HEAD and method checks, with every inline script hash checked. Seventeen behavioral and regression cases passed, including Media Library filter/denial, route permissions, session expiry, and Player 2 order. Hosted Media Library and Player 2 both displayed the sign-in requirement without rendering titles in the unsigned app session. Real signed-in tests for the new routes, long viewing and full integration remain open. Schema/policy review did not read existing site drafts or submissions and made no changes. **Public cutover stays on HOLD.**
+
+
 ## V11 · Required setup: website controls, Supabase enforcement, server-only keys
 
 **Owner decision · 20 December 2026.** Keep the server-side setup that worked in Stream Bandit, with separate responsibilities:
