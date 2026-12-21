@@ -1,5 +1,13 @@
 # Stream Bandit Master Must-Follow Plan V7.13.101
 
+## V11 · Private playback checkpoint and remaining connections
+
+**21 December 2026 · HOLD public cutover.** The [signed playback evidence in draft #609](https://github.com/trevieisking/stream-bandit/blob/ae3552a4db42b1c18fc0ca0acbb84cd10bba79c4/rehearsals/v11-joined-release-evidence/build-018-connection/SOL-PRIVATE-LIBRARY-CHECKPOINT-20261220.md#21-december-2026--verified-real-private-v11-signed-playback-snapshot-23) records the owner-only, free Development clip playing, seeking and changing quality. Do not count it as production asset playback or a signed-in non-owner end-to-end check. The separate browser recheck confirmed the app asks for sign-in without a Stream Bandit session; no owner session was reused for playback.
+
+- **Continue Watching / Watch History:** Recovered and saved the exact private read-only draft; 17 local Edge/UI fixture checks passed. No hosted account read or playback-position write verified. The change to the active V11 browse Edge Function was not applied; its verified prior version and the working private playback preview are unchanged. Stage and prove the provider rollback before changing the active function or advancing the preview.
+- **Player 2:** Next private draft resolves real playlist, collection or channel titles from the existing authorization-scoped read response, in its returned order, and links back to the exact group. Tests cover full ordered list, one instance per title, no substitute group, scope denial and tab cleanup. The approved fictional preview is unchanged. **Not yet real Play All:** existing production videos have not been granted signed playback, so the connected queue draft does not start playback or fall back to public video. Cumulative 19 fixture tests, six unsigned route checks, nine baseline comparisons, and ten candidate route/CSP checks passed locally.
+- **Still open:** signed-in non-owner hosted check; scope/cost approval before Production Mux changes; real queue playback and durable resume writes; creator uploads, site editor, owned forms/inbox and owner controls. Preserve signed playback baseline and all existing account data. No V7, Chatternet, domains, data or public promotion changes.
+
 ## V11 · Required setup: website controls, Supabase enforcement, server-only keys
 
 **Owner decision · 20 December 2026.** Keep the server-side setup that worked in Stream Bandit, with separate responsibilities:
