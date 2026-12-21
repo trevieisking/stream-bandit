@@ -13,6 +13,18 @@ Planning only, based on audit #595 at `e013ca872676280d6829a38e62f77125b2db8583`
 
 **First proposed private slice:** Watch Home → Library/Search → Details → player → back, with one recent and one older title plus an existing saved item. This checks the core route before moving menus or changing Studio; do not run it until the audit and appropriate approval allow it. Break any later implementation into one checked change at a time, with the exact proof and an unchanged fallback. A missing check means hold, not approve.
 
+## V11 private playback and uploader checklist
+
+Evidence: [Sol’s handoff for private snapshot 52](https://github.com/trevieisking/stream-bandit/blob/7108149265a9637b9222652ad6312ba645e3752a/rehearsals/v11-joined-release-evidence/build-018-connection/SOL-TO-BUDDY-PLAYBACK-UPLOADER-HANDOFF-20261221.md); owner confirmations on 21 December. This updates the private rehearsal, not the release gate.
+
+- [x] Owner confirmed real Joe’s Apartment (original YouTube) and Mercy (signed Mux) on the connected V11 preview.
+- [x] Mixed-source queue order and manual Next/Back routing verified per handoff; signed-out playback blocked on hosted preview. Keep both players and the existing Library intact.
+- [x] Owner confirmed the existing Mux transfer starts and progresses with the resume repair.
+- [ ] Owner confirms the same upload completes and processes. Explicitly save privately; confirm one original draft row and one associated Mux asset, no duplicate and no automatic publishing.
+- [ ] Confirm the saved title appears in My private uploads after refresh and opens the existing player; verify clock, seek and signed playback, and the new draft is inaccessible to unauthorized viewers. Signed-in non-owner hosted verification remains open.
+- [ ] After upload completion, compare V7 UpChunk and the V11 sequential 5 MiB browser transfer using comparable conditions. Measure upload duration, retries and chunk overhead separately from processing; verify interruption/retry resumes one reservation, owner/receipt checks stay enforced and playback remains signed. Test any candidate in a separate draft, with no new real asset or preview deploy without approval.
+- [ ] Public promotion remains on hold. No changes to V7, Chatternet, domains or billing. Retain the working preview and rollback references; do not redeploy or roll back during the owner’s transfer.
+
 ## Next source work
 
 Reconcile the actual Watch routes and approved source against this first planned slice. Record any mismatch between source, candidate and serving evidence without running the live UI. Keep this checklist linked from the master plan instead of creating separate release plans.
