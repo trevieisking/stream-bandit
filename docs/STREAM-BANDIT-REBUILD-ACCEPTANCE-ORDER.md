@@ -15,6 +15,8 @@ Planning only, based on audit #595 at `e013ca872676280d6829a38e62f77125b2db8583`
 
 ## V11 private playback and uploader checklist
 
+- [x] Private snapshot 70 gives Playlists a wide selected-list panel and compact picker, while preserving title filters and Player 2 order. [Four fixture checks plus desktop and phone-width visuals](https://github.com/trevieisking/stream-bandit/blob/6cc1e458ecf7a39082638d4be3a27a1edf3eda98/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-PLAYLIST-POLISH-20261221.md); signed-in owner review on the updated layout remains open.
+
 - [x] Owner passed Saved filters on 68. Private snapshot 69 adds an inner title filter for playlists, channels and collections without changing Play All membership or order. [Four fixture groups](https://github.com/trevieisking/stream-bandit/blob/4bfafc2ae81aabebd527fb3f792d489e5287c199/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-GROUP-TITLE-FILTER-20261221.md); owner browser click-through for group lists remains open.
 
 - [x] Owner passed V11 quick results on snapshot 67. Snapshot 68 adds Saved list search, sort and return for Watchlist, Favourites and Likes. [Four fixture groups](https://github.com/trevieisking/stream-bandit/blob/121da729d20b1c192a91870074427d38311112a0/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-SAVED-SEARCH-20261221.md); no change to saved membership or public access. Owner click-through for Saved remains open.
