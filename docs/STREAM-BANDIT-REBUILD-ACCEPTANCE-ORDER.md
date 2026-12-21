@@ -15,6 +15,8 @@ Planning only, based on audit #595 at `e013ca872676280d6829a38e62f77125b2db8583`
 
 ## V11 private playback and uploader checklist
 
+- [x] Trev confirmed the private form flow and clearing test receipts on snapshot 62. Snapshot 63 adds editable form starters and an unplaced Duplicate action tested without altering existing forms, receipts or placements. [Eight fixture groups](https://github.com/trevieisking/stream-bandit/blob/55db20261c842ddd3be78b1ddc7a3069df501efe/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-FORM-TEMPLATES-20261221.md); real inbox connection remains separate and open.
+
 - [x] Private snapshot 62 verifies that an author can name and save the starter form without entering any visitor data, placing the form or creating an inbox receipt. Only Add block → Form places it. Preview testing is optional. [Six fixture groups](https://github.com/trevieisking/stream-bandit/blob/ded28ffe143b876488dd7932c3c2068edc871d6b/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-FORM-AUTHORING-20261221.md); real account receipt storage remains open.
 
 - [x] Private snapshot 61 places reusable forms via Add block → Form inside the page editing overlay, including Home. Block removal preserves the form; confirmed draft-form deletion removes only the template and its draft placements. Existing test receipts and earlier sample releases stay. [Five fixture groups and rollback](https://github.com/trevieisking/stream-bandit/blob/98267f51d57d19592695f5752c0b45df09da5e6f/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-FORM-BLOCKS-20261221.md); owner browser click-through remains open.
