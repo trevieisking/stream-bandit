@@ -1,9 +1,28 @@
+diff --git a/v11-media-source-parity/build-fixture.mjs b/v11-media-source-parity/build-fixture.mjs
+new file mode 100644
+index 0000000..205e7f6
+--- /dev/null
++++ b/v11-media-source-parity/build-fixture.mjs
+@@ -0,0 +1,13 @@
++import fs from 'node:fs';
++import {hlsSource} from '../v11-continue/.sites-checkout/dist/server/vendor/hls-1.7.5.mjs';
++import assets from '../v11-continue/.sites-checkout/dist/server/preview018-assets.mjs';
++const guide=new URL('preview/dist/',import.meta.url);
++const base=assets['stream-bandit-player-v11.0.001-build-018-test.html'];
++const css=base.match(/<style>([\s\S]*?)<\/style>/)?.[1];
++if(!css||!hlsSource)throw Error('missing exact V11 scaffold');
++fs.writeFileSync(new URL('hls.js',guide),hlsSource);
++fs.writeFileSync(new URL('v11-player.css',guide),css+'\n#lab-media video,#lab-media iframe{display:block;width:100%;min-height:220px;background:#000;border:0;} #lab-media iframe{aspect-ratio:16/9;} #lab-media audio{width:100%;} #lab-controls{display:flex;flex-wrap:wrap;gap:.5rem; align-items:center;} main{max-width:880px;}');
++for(const filename of ['source-policy.mjs','player-adapter.mjs'])fs.copyFileSync(new URL(filename,import.meta.url),new URL(filename,guide));
++fs.writeFileSync(new URL('index.html',guide),`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src 'self' blob:; connect-src 'self'; frame-src https://www.youtube-nocookie.com https://player.vimeo.com; object-src 'none'; base-uri 'none'; form-action 'none'"><title>Stream Bandit V11 media formats check</title><link rel="stylesheet" href="v11-player.css"><script src="hls.js" defer></script><script type="module" src="test-player.mjs"></script></head>
++<body><main class="shell" id="content"><section class="intro"><div><p class="eyebrow">Stream Bandit V11 · Test media only</p><h1>Player source check</h1><p class="muted">Same V11 stylesheet and playback adapter. No account, Library or provider writes.</p></div></section>
++<section class="panel sidefield"><div id="lab-controls"><label>Source <select id="source"><option value="mp4">MP4</option><option value="webm">WebM</option><option value="mov">MOV</option><option value="m4v">M4V</option><option value="mp3">MP3</option><option value="hls">HLS stream</option><option value="youtube">YouTube demo</option><option value="vimeo">Vimeo demo</option></select></label><button class="button primary" id="play">Play test source</button><button class="button" id="queue">Play mixed queue</button><button class="button" id="stop">Stop</button></div><p role="status" id="result">Ready</p><div id="lab-media"></div></section><section class="panel sidefield"><h2>Test results</h2><ol id="observations"></ol></section></main></body></html>`);
 diff --git a/v11-media-source-parity/player-adapter.mjs b/v11-media-source-parity/player-adapter.mjs
 new file mode 100644
-index 0000000..2754130
+index 0000000..b7d4b44
 --- /dev/null
 +++ b/v11-media-source-parity/player-adapter.mjs
-@@ -0,0 +1,83 @@
+@@ -0,0 +1,84 @@
 +// Draft adapter for the existing V11 player and queue shell. Caller owns the private session and authorizes the source first.
 +import { publicMediaRequest, approvedOrigins } from './source-policy.mjs';
 +export function makeHlsLoader(origins,fetcher=fetch){
@@ -24,8 +43,9 @@ index 0000000..2754130
 +   void (async()=>{
 +    try{
 +     let range;
-+     if(Number.isSafeInteger(ctx.rangeStart)&&ctx.rangeStart>=0){
-+      if(!Number.isSafeInteger(ctx.rangeEnd)||ctx.rangeEnd<=ctx.rangeStart)throw Error('Invalid range');
++     // Hls.js represents a normal, unbounded segment with rangeEnd = 0.
++     if(ctx.rangeEnd!==undefined&&ctx.rangeEnd!==null&&ctx.rangeEnd!==0){
++      if(!Number.isSafeInteger(ctx.rangeStart)||ctx.rangeStart<0||!Number.isSafeInteger(ctx.rangeEnd)||ctx.rangeEnd<=ctx.rangeStart)throw Error('Invalid range');
 +      range='bytes='+ctx.rangeStart+'-'+(ctx.rangeEnd-1);
 +     }
 +     // Each master, rendition, segment or key goes through the same browser-only origin check.
@@ -89,10 +109,10 @@ index 0000000..2754130
 +}
 diff --git a/v11-media-source-parity/player-adapter.test.mjs b/v11-media-source-parity/player-adapter.test.mjs
 new file mode 100644
-index 0000000..51badff
+index 0000000..146718b
 --- /dev/null
 +++ b/v11-media-source-parity/player-adapter.test.mjs
-@@ -0,0 +1,43 @@
+@@ -0,0 +1,48 @@
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import {makeHlsLoader,mountReviewedSource} from './player-adapter.mjs';
@@ -135,6 +155,11 @@ index 0000000..51badff
 +});
 +test('unsupported browser reports HLS unavailable instead of retrying or falling back',()=>{
 + const f=fixture({kind:'hls',url:origin+'/clip.m3u8'});assert.equal(f.p.play(),false);assert.match(f.notes[0],/does not support/);
++});
++
++test('Hls.js zero-end marker loads full segment without a Range header',async()=>{
++ const d=await result(r=>{assert.equal(r.headers.has('range'),false);return new Response(Uint8Array.of(7));},{url:origin+'/segment.m4s',responseType:'arraybuffer',rangeStart:0,rangeEnd:0});
++ assert.deepEqual([...new Uint8Array(d.data)],[7]);
 +});
 diff --git a/v11-media-source-parity/source-policy.mjs b/v11-media-source-parity/source-policy.mjs
 new file mode 100644
