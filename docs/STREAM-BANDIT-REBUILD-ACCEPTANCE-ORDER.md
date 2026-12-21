@@ -15,6 +15,8 @@ Planning only, based on audit #595 at `e013ca872676280d6829a38e62f77125b2db8583`
 
 ## V11 private playback and uploader checklist
 
+- [x] V7 type-ahead behavior observed in the browser. V11 private snapshot 67 restores a live title preview in the header without changing the accepted Global Search page. [Four fixture groups](https://github.com/trevieisking/stream-bandit/blob/581c12c4c12eb5c3d58ee8de30bc4c8bbf586c84/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-HEADER-SEARCH-20261221.md); V11 real-title browser acceptance remains open.
+
 - [x] Private snapshot 66 retains Global Search settings for title Details and single Play results and provides Clear search. Does not cover playlist or channel result returns. [Five fixture groups](https://github.com/trevieisking/stream-bandit/blob/4ab2033281eb09e77a96e22c96ec0c21d04d2a8d/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-GLOBAL-SEARCH-RETURN-20261221.md); signed-in browser acceptance still open.
 
 - [x] Private snapshot 65 retains Library text search, category and sort when returning from Details or single Player. Player 2 and Watch return paths retain their existing rules. [Four fixture groups](https://github.com/trevieisking/stream-bandit/blob/0537973fbec6305d27f2e0fb7582f2a2cff8b50c/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-LIBRARY-FILTER-RETURN-20261221.md); owner browser click-through still open.
