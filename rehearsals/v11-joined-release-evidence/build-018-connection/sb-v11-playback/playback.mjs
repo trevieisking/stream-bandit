@@ -49,13 +49,36 @@ export function makePlayback({projectUrl,anonKey,enabled=false,tokenId,tokenSecr
    const asset=await mux('/video/v1/assets/'+assetId);
    if(asset.id!==assetId||asset.status!=='ready'||asset.test!==true||!Number.isFinite(asset.duration)||asset.duration<=0||asset.duration>10.1||!Array.isArray(asset.playback_ids)||asset.playback_ids.length!==1||asset.playback_ids[0].policy!=='signed'||asset.playback_ids[0].id!==playbackId)return response(503,{ok:false,stage});
    stage='signing-key';
-   const meta=await mux('/system/v1/signing-keys/'+keyId);if(meta.id!==keyId)return response(503,{ok:false,stage});
-   // Sign only the pinned asset and confirm the key is usable, but never return the token to info calls.
+   // The one existing credential is Video-only. System signing-key management is not required:
+   // sign with the dedicated private key, and have Mux itself authenticate the manifest on Play.
    const expires=Math.floor(clock()/1000)+60;const jwt=signVideo(playbackId,keyId,privateKey,expires);
+   const stream='https://stream.mux.com/'+playbackId+'.m3u8?token='+jwt;
+   if(body.action==='play'){
+    stage='signed-manifest';
+    async function manifest(url){
+     for(let i=0;i<4;i++){
+      const u=new URL(url);
+      if(u.protocol!=='https:'||u.username||u.password||u.port||u.hash||!(u.hostname==='stream.mux.com'||u.hostname.endsWith('.mux.com')))throw Error('provider redirect');
+      const r=await request(u.href,{redirect:'manual',headers:{accept:'application/vnd.apple.mpegurl, application/x-mpegURL, text/plain'}});
+      if([301,302,303,307,308].includes(r.status)){const location=r.headers.get('location');await r.body?.cancel();if(!location)throw Error('provider redirect');url=new URL(location,u).href;continue;}
+      return r;
+     }
+     throw Error('provider redirect');
+    }
+    const unsigned=await manifest('https://stream.mux.com/'+playbackId+'.m3u8');
+    await unsigned.body?.cancel();
+    if(![401,403,404].includes(unsigned.status))return response(503,{ok:false,stage:'unsigned-denial'});
+    const signed=await manifest(stream);
+    if(!signed.ok){await signed.body?.cancel();return response(503,{ok:false,stage});}
+    const reader=signed.body?.getReader();
+    if(!reader)return response(503,{ok:false,stage});
+    const chunk=await reader.read();await reader.cancel();
+    if(!chunk.value||!new TextDecoder().decode(chunk.value.slice(0,100)).trimStart().startsWith('#EXTM3U'))return response(503,{ok:false,stage});
+   }
    stage='authorization';
    const last=await verify();if(last.status!==200||last.uid!==first.uid)return response(last.status===200?403:last.status,{ok:false});
    const result={ok:true,id:'pilot',title:title.trim(),duration:asset.duration};
-   return response(200,body.action==='info'?result:{...result,expires,stream:'https://stream.mux.com/'+playbackId+'.m3u8?token='+jwt});
+   return response(200,body.action==='info'?result:{...result,expires,stream});
   }catch{return response(503,{ok:false,stage});}
  };
 }
