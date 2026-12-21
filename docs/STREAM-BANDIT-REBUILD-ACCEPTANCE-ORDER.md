@@ -15,6 +15,8 @@ Planning only, based on audit #595 at `e013ca872676280d6829a38e62f77125b2db8583`
 
 ## V11 private playback and uploader checklist
 
+- [x] Private snapshot 61 places reusable forms via Add block → Form inside the page editing overlay, including Home. Block removal preserves the form; confirmed draft-form deletion removes only the template and its draft placements. Existing test receipts and earlier sample releases stay. [Five fixture groups and rollback](https://github.com/trevieisking/stream-bandit/blob/98267f51d57d19592695f5752c0b45df09da5e6f/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-FORM-BLOCKS-20261221.md); owner browser click-through remains open.
+
 - [x] Private snapshot 60 separates saving a reusable form → placing it on a selected page → submitting a response from that page. Multiple placements, removal without deleting the form, additional field types and prior sample placements covered. [Five fixture groups](https://github.com/trevieisking/stream-bandit/blob/0089463d3252e403111c565fc6586379aec717a4/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-FORM-PLACEMENT-20261221.md); signed-in user acceptance on this exact preview remains open. No account persistence or public intake.
 
 - [x] Trev verified Continue Watching from a real private upload on snapshot 58; this does not verify cross-device progress.
