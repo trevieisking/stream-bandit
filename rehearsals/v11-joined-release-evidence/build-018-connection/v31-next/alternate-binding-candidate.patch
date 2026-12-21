@@ -1,0 +1,56 @@
+--- a/title-playback.mjs
++++ b/title-playback.mjs
+@@ -36,13 +36,21 @@
+    const p=await get(PROJECT+'/rest/v1/sb_profiles?'+new URLSearchParams({select:'id,account_status',id:'eq.'+u.id,limit:'2'}),{headers});if(!p.ok)throw Error('profile');const rows=await p.json();return Array.isArray(rows)&&rows.length===1&&rows[0].id===u.id&&rows[0].account_status==='active'?{status:200,uid:u.id}:{status:403};
+   }
+   // Rehearsal rows remain draft and belong to this exact owner. Published rows are never implicitly enabled.
+-  async function movie(id,uid,binding){const r=await get(PROJECT+'/rest/v1/sb_movies?'+new URLSearchParams({select:'id,title,status,source_type,mux_playback_url,video_url,owner_id',id:'eq.'+id,limit:'2'}),{headers});if(!r.ok)throw Error('row');const rows=await r.json();const m=Array.isArray(rows)&&rows.length===1?rows[0]:null;
++  async function movie(id,uid,binding){const r=await get(PROJECT+'/rest/v1/sb_movies?'+new URLSearchParams({select:'id,title,status,source_type,mux_playback_url,video_url,owner_id,duration_seconds',id:'eq.'+id,limit:'2'}),{headers});if(!r.ok)throw Error('row');const rows=await r.json();const m=Array.isArray(rows)&&rows.length===1?rows[0]:null;
+    if(!m||m.id!==id||m.status!==binding.status||m.source_type!=='mux'||typeof m.title!=='string'||!m.title.trim()||m.title.length>240)return null;
+    if(m.status==='draft'&&m.owner_id!==uid)return null;
++   if(binding.providerLegacyId&&(!Number.isFinite(Number(m.duration_seconds))||Math.abs(Number(m.duration_seconds)-binding.expectedDuration)>0.01))return null;
+    const expected=m.status==='draft'?binding.signedId:binding.legacyId;
+    return [m.mux_playback_url,m.video_url].map(legacyId).includes(expected)?m:null;
+   }
+-  function validBinding(binding){return binding&&Object.keys(binding).sort().join(',')==='assetId,legacyId,signedId,status'&&['draft','published'].includes(binding.status)&&[binding.assetId,binding.signedId,binding.legacyId].every(x=>typeof x==='string'&&ID.test(x))&&binding.signedId!==binding.legacyId;}
++  function validBinding(binding){
++   if(!binding||!['draft','published'].includes(binding.status)||![binding.assetId,binding.signedId,binding.legacyId].every(x=>typeof x==='string'&&ID.test(x))||binding.signedId===binding.legacyId)return false;
++   const fields=Object.keys(binding).sort().join(',');
++   if(fields==='assetId,legacyId,signedId,status')return true;
++   // A separately approved V11-only replacement may pin a different provider public ID.
++   // The existing row URL is still checked, and both duration and title must independently agree.
++   return fields==='assetId,expectedDuration,legacyId,providerLegacyId,signedId,status'&&binding.status==='published'&&typeof binding.providerLegacyId==='string'&&ID.test(binding.providerLegacyId)&&binding.providerLegacyId!==binding.legacyId&&binding.providerLegacyId!==binding.signedId&&Number.isFinite(binding.expectedDuration)&&binding.expectedDuration>0&&binding.expectedDuration<=86400;
++  }
+ 
+   let stage='authorization';
+   try{
+@@ -61,7 +69,8 @@
+    const mux=async path=>{const r=await get('https://api.mux.com'+path,{headers:{authorization:'Basic '+Buffer.from(tokenId+':'+tokenSecret).toString('base64'),accept:'application/json'}});if(!r.ok)throw Error('provider');return (await r.json())?.data;};
+    stage='production-scope';const env=await mux('/system/v1/whoami');if(env?.environment_type!=='production'||env.environment_id!==environmentId||env.organization_id!==organizationId||!env.permissions?.includes('video:read'))return reject(503,stage);
+    stage='signed-asset';const asset=await mux('/video/v1/assets/'+binding.assetId);
+-   if(asset?.id!==binding.assetId||asset.status!=='ready'||asset.test===true||!Number.isFinite(asset.duration)||asset.duration<=0||asset.duration>86400||!Array.isArray(asset.playback_ids)||!asset.playback_ids.some(p=>p.id===binding.legacyId)||!asset.playback_ids.some(p=>p.id===binding.signedId&&p.policy==='signed'))return reject(503,stage);
++   if(asset?.id!==binding.assetId||asset.status!=='ready'||asset.test===true||!Number.isFinite(asset.duration)||asset.duration<=0||asset.duration>86400||!Array.isArray(asset.playback_ids)||!asset.playback_ids.some(p=>p.id===(binding.providerLegacyId||binding.legacyId))||!asset.playback_ids.some(p=>p.id===binding.signedId&&p.policy==='signed'))return reject(503,stage);
++   if(binding.providerLegacyId&&(asset.meta?.title?.trim()!==m.title.trim()||Math.abs(asset.duration-binding.expectedDuration)>1||!asset.playback_ids.some(p=>p.id===binding.providerLegacyId&&p.policy==='public')))return reject(503,'replacement-identity');
+    const result={ok:true,id:b.id,title:m.title.trim(),duration:asset.duration,rehearsal:binding.status==='draft'};
+    let stream,expires;
+    if(b.action==='play'){
+--- a/title-playback.test.mjs
++++ b/title-playback.test.mjs
+@@ -7,3 +7,17 @@
+ for(const [name,options,status] of [['disabled',{enabled:false},503],['non-owner',{owner:false},403],['inactive',{inactive:true},403],['wrong draft owner',{wrongOwner:true},404],['unpublished state changed',{status:'published'},404],['mismatch',{wrongAsset:true},404],['wrong env',{dev:true},503],['public only',{publicId:true},503],['unsigned stream works',{unsigned:true},503],['revoked while signing',{revoke:true},403]])test(name,async()=>{const m=mock(options),r=await m.request({id,action:'play'});assert.equal(r.status,status);assert(!(await r.json()).stream);});
+ test('bad origin, missing credentials and unknown movie all denied',async()=>{const m=mock();assert.equal((await m.request({id,action:'play'},{origin:'https://not-owner.test'})).status,403);assert.equal((await m.request({id,action:'play'},{authorization:''})).status,401);assert.equal((await m.request({id:uid,action:'play'})).status,404);});
+ test('private list in owner-approved order, without signed or legacy URLs',async()=>{const m=mock(),r=await m.request({action:'list'});assert.equal(r.status,200);const d=await r.json();assert.deepEqual(d.movies.map(m=>m.id),[id,id2]);assert(!JSON.stringify(d).includes('fake'));});
++function alternateMock(o={}){
++ let calls=[];const binding={assetId:'fixture-asset',legacyId:'old-row-id',providerLegacyId:'replacement-public-id',signedId:'replacement-signed-id',status:'published',expectedDuration:6554.72};const fetcher=async(raw,init)=>{const u=new URL(raw);calls.push({host:u.host,path:u.pathname,method:init.method||'GET'});
++ if(u.pathname==='/auth/v1/user')return Response.json({id:uid,is_anonymous:false});if(u.pathname.endsWith('sb_is_owner'))return Response.json(o.owner!==false);if(u.pathname.endsWith('sb_profiles'))return Response.json([{id:uid,account_status:'active'}]);
++ if(u.pathname.endsWith('sb_movies'))return Response.json([{id,title:'Fixture film',status:'published',source_type:'mux',duration_seconds:o.rowDuration??'6554.72',mux_playback_url:'https://stream.mux.com/'+(o.wrongRow?'other-old-id':binding.legacyId)+'.m3u8'}]);
++ if(u.pathname.endsWith('whoami'))return Response.json({data:{environment_type:'production',environment_id:'env-fixture',organization_id:'org-fixture',permissions:['video:read']}});
++ if(u.pathname.endsWith(binding.assetId))return Response.json({data:{id:binding.assetId,status:'ready',duration:o.duration??6554.72,meta:{title:o.title??'Fixture film'},playback_ids:[{id:o.wrongProvider?'wrong-provider-id':binding.providerLegacyId,policy:'public'},{id:binding.signedId,policy:'signed'}]}});
++ if(u.host==='stream.mux.com')return u.searchParams.has('token')?new Response('#EXTM3U\n'):new Response('denied',{status:403});
++ throw Error('unexpected');
++ };
++ const fn=makeTitlePlayback({projectUrl,anonKey:'fixture',enabled:true,bindingsJson:JSON.stringify({[id]:binding}),environmentId:'env-fixture',organizationId:'org-fixture',tokenId:'fixture-token',tokenSecret:'fixture-secret',keyId:'fixture-key',privateKey,fetcher,clock});
++ return {calls,request:()=>fn(new Request(projectUrl+'/functions/v1/sb-v11-title-playback',{method:'POST',body:JSON.stringify({id,action:'play'}),headers:{origin,authorization:'Bearer a.b.c','content-type':'application/json'}}))};
++}
++test('separately approved alternate checks row legacy, different provider ID, title and duration, signed only',async()=>{const x=alternateMock(),r=await x.request();assert.equal(r.status,200);assert.equal(new URL((await r.json()).stream).pathname,'/replacement-signed-id.m3u8');assert(x.calls.filter(x=>x.host==='api.mux.com').every(x=>x.method==='GET'));});
++for(const [name,o,status] of [['changed original URL',{wrongRow:true},404],['changed row duration',{rowDuration:'1000'},404],['wrong provider ID',{wrongProvider:true},503],['wrong title',{title:'Different film'},503],['wrong provider duration',{duration:8000},503],['not owner',{owner:false},403]])test('alternate '+name,async()=>{const x=alternateMock(o),r=await x.request();assert.equal(r.status,status);assert(!(await r.json()).stream);assert(!x.calls.some(c=>c.host==='stream.mux.com'));});
