@@ -22,7 +22,7 @@ Evidence: [Sol’s handoff for private snapshot 52](https://github.com/trevieisk
 - [x] Owner confirmed real Joe’s Apartment (original YouTube) and Mercy (signed Mux) on the connected V11 preview.
 - [x] Mixed-source queue order and manual Next/Back routing verified per handoff; signed-out playback blocked on hosted preview. Keep both players and the existing Library intact.
 - [x] Owner confirmed the existing Mux transfer starts and progresses with the resume repair.
-- [x] Owner reports his real upload finished, slowly, after having to sign in again.
+- [x] Owner reports the real transfer took about 27 minutes from 20:10 UK on 21 December and required signing back in. Mux was transcoding at 20:38 UK. File size and network throughput were not measured; the film’s three-hour runtime does not establish upload speed. Do not repeat the same upload to benchmark.
 - [ ] Confirm processing/readiness and explicit private Save: one original draft row and one associated Mux asset, no duplicate and no automatic publishing.
 - [ ] Confirm the saved title appears in My private uploads after refresh and opens the existing player; verify clock, seek and signed playback, and the new draft is inaccessible to unauthorized viewers. Signed-in non-owner hosted verification remains open.
 - [ ] After upload completion, compare V7 UpChunk and the V11 sequential 5 MiB browser transfer using comparable conditions. Measure upload duration, retries and chunk overhead separately from processing; verify interruption/retry resumes one reservation, owner/receipt checks stay enforced and playback remains signed. Test any candidate in a separate draft, with no new real asset or preview deploy without approval.
