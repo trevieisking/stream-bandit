@@ -57,6 +57,11 @@
 **Verification:** 26 local checks including approved-player startup, explicit Play, signed-source recheck, pause → reload → resume, completed titles, account switch, and Watch merge, plus 24 protected route checks. The real hosted Watch route served the new Resume logic and showed no private rows while signed out. Real signed-in pause/reload confirmation remains open. Durable writes and cross-device resume are a separate acceptance test; do not represent this tab-based repair as account sync.
 
 
+**21 December, 12:35 UK · Owner acceptance of Continue Watching.** Trevor played a connected title for ten seconds, paused, refreshed in the same tab, and pressed Play. It resumed at ten seconds. Mark same-tab resume PASS on snapshot 38; account-backed writes and cross-device resume remain open. Keep the approved controls and playback stable.
+
+**21 December · Connected Studio’s owned video chooser.** Snapshot 39, source `d01e961a079ddf3039a327114df4bbccd3a85aaa`, is deployed on the same owner-only preview; snapshot 38 is the rollback. Carried across [the V7 picker pattern in #598](https://github.com/trevieisking/stream-bandit/pull/598) at `32b91c4816be2f444581ede39fb1cb931110f0cf`: no raw media URL in the chooser, choose by owned published catalogue ID, and recheck ownership/publication on selection. V11 uses its existing owner-scoped read and a fixed link to the private signed Player, not the V7 public embed. There is no automatic media request, upload, production write, or insertion into a fictional site. Actual assignment to an owned site page still requires a real draft ownership boundary and a deliberate save, which the existing legacy page flow cannot yet establish for V11. Keep the sample editor usable without real data. Local tests passed (31 behavioral cases, all 24 protected routes, and 21 untouched Build 018 pages byte-identical); hosted Studio showed the chooser and blocked titles without the app sign-in. Signed-in chooser and real draft attachment remain open. V7 and public release unchanged.
+
+
 ## V11 · Required setup: website controls, Supabase enforcement, server-only keys
 
 **Owner decision · 20 December 2026.** Keep the server-side setup that worked in Stream Bandit, with separate responsibilities:
