@@ -15,6 +15,8 @@ Planning only, based on audit #595 at `e013ca872676280d6829a38e62f77125b2db8583`
 
 ## V11 private playback and uploader checklist
 
+**21 December · Uploader efficiency and sign-in recovery draft.** [Exact patch and test evidence](https://github.com/trevieisking/stream-bandit/blob/478ea669092c4166e5654750a7a4c8afd4f122dd/rehearsals/v11-joined-release-evidence/build-018-connection/owner-upload/efficiency-draft/README.md) saved to draft #609, not the hosted preview. Only the upload UI changes: begin at 5 MiB and adapt up to 30 MiB; pause near session expiry and show how to resume the existing upload after signing back in. Sign-in lifetime, signed playback, server ownership checks and the one-row reservation are unchanged. Eleven synthetic tests passed; a modeled 1 GiB transfer used 35 requests instead of 205. Real Mux speed, provider compatibility and signed-in hosted acceptance remain open. No repeat owner upload, provider write, preview deployment or production change.
+
 Evidence: [Sol’s handoff for private snapshot 52](https://github.com/trevieisking/stream-bandit/blob/7108149265a9637b9222652ad6312ba645e3752a/rehearsals/v11-joined-release-evidence/build-018-connection/SOL-TO-BUDDY-PLAYBACK-UPLOADER-HANDOFF-20261221.md); owner confirmations on 21 December. This updates the private rehearsal, not the release gate.
 
 - [x] Owner confirmed real Joe’s Apartment (original YouTube) and Mercy (signed Mux) on the connected V11 preview.
