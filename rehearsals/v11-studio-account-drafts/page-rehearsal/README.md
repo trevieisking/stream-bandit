@@ -1,0 +1,7 @@
+# Private drafts for existing owned pages — disposable rehearsal
+
+The connected V11 Studio save remains a single account scratch draft. Do not replace or migrate it when adding a page picker. The existing `sb_site_pages` has a stable row UUID and owner ID but no site ID or private revision store; its general authenticated read policy is not owner-only. Never store unpublished V11 changes inside that shared page row.
+
+This candidate is an isolated overlay for videos on an existing page, keyed to the same authenticated Stream Bandit owner and the page UUID. It does not create, update, publish, or delete a visitor page. Reserved platform slugs are excluded, ownership and active status are rechecked, withdrawn videos are reported without dropping blocks, and an outdated revision cannot overwrite a newer save. There is no exposed route or production client import.
+
+From the parent rehearsal directory, run `npm ci` then `node --test page-rehearsal/page-drafts.test.mjs`. Three disposable PostgreSQL test groups passed. They use fictional identities and pages; no hosted UI, true multi-session database concurrency, or deployment was tested. The small test assertion about the original in-memory edit is not a browser test. The next step is a private read-only owned-page picker with a fixed minimal projection, then a browser test covering switching pages with unsaved changes, before connecting any new real write path.
