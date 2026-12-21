@@ -26,6 +26,11 @@
 - **Long viewing remains open:** V11 private sign-in ends after 15 minutes; short Mux stream renewals do not extend the account session. Demonstrate safe reauthentication or approved scoped renewal over that limit using owned footage, preserving position and denying revoked access without weakening the existing owner gate. No account, billing, V7, Chatternet or public deployment changes.
 
 
+**21 December, 12:15 UK · Removed V11’s fixed 15-minute sign-in cutoff.** Snapshot 33, source `18b1d6fecffce2015ec28ed5e369c1719ad98173`, is deployed on the same one-account private preview. New V11 sign-ins now follow the provider’s access-token expiry rather than an independent viewing cutoff; no refresh credential is retained. Four connected session readers agree on expiry. The provider still checks account access and the player still uses short signed stream grants. Seven clock-controlled fixture cases and protected-route, rollback-baseline and script integrity checks passed; hosted Library verified the new script and still withheld the catalogue when signed out. An existing sign-in can retain its old cutoff until a fresh sign-in. Actual viewing beyond the provider’s expiry remains unverified and needs safe renewal or reauthentication with position recovery. No provider configuration, account role, history, Mux, V7 or public change. Snapshot 31 is the previous deployed rollback.
+
+**Library Play All remains staged:** Rebased onto the verified session fix in saved snapshot 34, source `77fce3011c0085eef9e5a64d9ffbd5d9584f3c9b`. Thirteen combined session and queue fixture checks passed. Snapshot 33 stays deployed. Snapshot 32 is superseded for new queue tests but remains saved. Real signed-in queue acceptance, wider catalogue bindings, and account-backed position writes are still open.
+
+
 ## V11 · Required setup: website controls, Supabase enforcement, server-only keys
 
 **Owner decision · 20 December 2026.** Keep the server-side setup that worked in Stream Bandit, with separate responsibilities:
