@@ -15,6 +15,8 @@ Planning only, based on audit #595 at `e013ca872676280d6829a38e62f77125b2db8583`
 
 ## V11 private playback and uploader checklist
 
+- **21 Dec · Private snapshot 74 — Collections polish.** Matches Playlists and Channels; collection-name search, title filter and full original Player 2 queue preserved. Five local checks and desktop/390 px fictional browser checks passed; owner check open. Rollback: snapshot 73. [Exact evidence](https://github.com/trevieisking/stream-bandit/blob/9a3e6c364fee74a8046174439b44b6a4e9025fbe/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-COLLECTIONS-POLISH-20261221.md).
+
 - [x] Owner passed Channels on 72. Snapshot 73 adds Player 2 Previous/Next and direct title selection while keeping exact signed access and original queue order. [Four fixture groups and phone/desktop preview](https://github.com/trevieisking/stream-bandit/blob/7df3f7d553383957db97f880c853be216cc6fbf1/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-PLAYER2-QUEUE-CONTROLS-20261221.md); signed-in owner playback remains open. Mobile picker keyboard fix remains staged separately.
 
 - [ ] Bundle the [verified draft focus-order fix](https://github.com/trevieisking/stream-bandit/blob/93104fdf2e4747bb94db98467e913b5ba41d8fb0/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-GROUP-KEYBOARD-ORDER-20261221.md) for Channels and Playlists into the next private polish. Chromium at 390 px with ten fictional channel titles confirmed baseline Tab jumped to Player 2; candidate reached the visually first picker. Desktop order and CSS unchanged, focus preserved during resize. Exact routes and queue output unchanged outside the two scripts. Not deployed.
