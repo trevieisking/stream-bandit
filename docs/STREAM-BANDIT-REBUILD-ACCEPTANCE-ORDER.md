@@ -15,6 +15,8 @@ Planning only, based on audit #595 at `e013ca872676280d6829a38e62f77125b2db8583`
 
 ## V11 private playback and uploader checklist
 
+- **21 Dec · Private snapshot 75 — Continue Watching and Watch History polish.** Title filtering, current-view highlight and readable resume times. Three exact-source checks plus desktop/390 px fixture checks passed. Playback and history storage unchanged; owner check open. Rollback: snapshot 74. [Exact evidence](https://github.com/trevieisking/stream-bandit/blob/f991453c519bcd30d13ccbffd9c068dcfb42ac8e/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-WATCH-POLISH-20261221.md).
+
 - **21 Dec · Private snapshot 74 — Collections polish.** Matches Playlists and Channels; collection-name search, title filter and full original Player 2 queue preserved. Five local checks and desktop/390 px fictional browser checks passed. Trevor accepted Collections and Library → Play All → Up next (Previous/Next) in the connected private preview at 22:58 UK. Rollback: snapshot 73. [Exact evidence](https://github.com/trevieisking/stream-bandit/blob/9a3e6c364fee74a8046174439b44b6a4e9025fbe/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-COLLECTIONS-POLISH-20261221.md).
 
 - [x] Owner passed Channels on 72. Snapshot 73 adds Player 2 Previous/Next and direct title selection while keeping exact signed access and original queue order. [Four fixture groups and phone/desktop preview](https://github.com/trevieisking/stream-bandit/blob/7df3f7d553383957db97f880c853be216cc6fbf1/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-PLAYER2-QUEUE-CONTROLS-20261221.md); signed-in owner playback remains open. Mobile picker keyboard fix remains staged separately.
