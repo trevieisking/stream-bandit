@@ -1,0 +1,304 @@
+diff --git a/dist/server/browse-account.js b/dist/server/browse-account.js
+index 52df2d9..89b2a39 100644
+--- a/dist/server/browse-account.js
++++ b/dist/server/browse-account.js
+@@ -20,6 +20,8 @@
+  const queueScopes=new Set(['playlists','collections','channels']);
+  const queueParams=new URLSearchParams(location.search);
+  const queueSource=queueParams.get('source'),queueGroup=queueParams.get('group');
++ const signedCall=(body,s,signal)=>fetch(project+'/functions/v1/sb-v11-title-playback',{method:'POST',headers:{apikey:key,authorization:'Bearer '+s.token,'content-type':'application/json'},body:JSON.stringify(body),credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(35000)])});
++ const playerLink=id=>link('Play',page('player',{id}),'button primary');
+  const queueLink=(kind,g)=>link('Open in Player 2',page('queue',{source:kind,group:g.id}));
+  const saveKinds=[['watchlist','Watchlist'],['favourites','Favourite'],['likes','Like']],saveGroups=new Map();
+  const saveCall=(body,access,signal)=>fetch(project+'/functions/v1/sb-v11-saves',{method:'POST',headers:{apikey:key,authorization:'Bearer '+access,'content-type':'application/json'},body:JSON.stringify(body),credentials:'omit',cache:'no-store',redirect:'error',signal});
+@@ -90,7 +92,7 @@
+   return strip;
+  }
+  function card(m,s,readOnly=false,progressLines=[]){const c=make('article','','card v11-aligned-card'),body=make('div','','cardbody'),h=make('h3','','v11-card-title'),title=link(m.title,detailHref(m),'');title.title=m.title;h.append(title);
+-  body.append(h,cardMetadata(m));if(progressLines.length){const progress=make('div','','v11-card-progress');progress.append(...progressLines);body.append(progress);}const controls=make('div','','v11-card-controls');controls.append(row(link('Details',detailHref(m)),locked('Play')));if(!readOnly)controls.append(stateChips(m,s,true));body.append(controls);c.append(art(m),body);return c;}
++  body.append(h,cardMetadata(m));if(progressLines.length){const progress=make('div','','v11-card-progress');progress.append(...progressLines);body.append(progress);}const controls=make('div','','v11-card-controls');controls.append(row(link('Details',detailHref(m)),playerLink(m.id)));if(!readOnly)controls.append(stateChips(m,s,true));body.append(controls);c.append(art(m),body);return c;}
+  function cards(list,s){const g=make('div','','cards');for(const m of list){const st=s?Object.fromEntries(Object.entries(s).map(([k,v])=>[k,v.includes(m.id)])):undefined;g.append(card(m,st));}if(!list.length)g.append(make('p','No titles to show here yet.','mutebox'));return g;}
+  function readSession(){try{const s=JSON.parse(sessionStorage.getItem(keyName)||'null');if(s&&typeof s.token==='string'&&s.token.length<=8185&&/^[\w-]+\.[\w-]+\.[\w-]+$/.test(s.token)&&Number.isFinite(s.until)&&s.until>Date.now()&&s.until<=Date.now()+900000)return s;}catch{}return null;}
+  let generation=0,controller=null,timer=null,started=false,saving=false;
+@@ -116,7 +118,7 @@
+  function details(data){const m=data.movie,from=new URLSearchParams(location.search).get('from'),back=['genres','collections','saved','search','channels','my-channel','playlists','watch'].includes(from)?from:'library',q=new URLSearchParams(location.search).get('q'),tag=new URLSearchParams(location.search).get('tag'),group=new URLSearchParams(location.search).get('group'),genre=new URLSearchParams(location.search).get('genre');
+   const text=make('div','','sidefield');text.append(make('p',m.description||'No description has been added to this title.'));
+   if(m.director)text.append(make('strong','Director'),make('p',m.director));
+-  text.append(row(locked('Play — awaiting Mux')),stateChips(m,data.saved),make('p','Signed playback is pending.','muted small'));
++  text.append(row(playerLink(m.id)),stateChips(m,data.saved),make('p','Play checks current title and account authorization.','muted small'));
+   const cover=make('div');cover.append(art(m),tagRow(m));const p=panel(cover,text);p.className='panel detail';root.replaceChildren(link('← Back to '+back,page(back,back==='search'?{...(q?{q}:{}),...(tag?{tag,type:'movie'}:{})}:['channels','playlists','collections'].includes(back)&&group?{id:group}:back==='genres'&&genre?{genre}:{}),'button'),intro('Watch / Details',m.title,[m.year,m.rating,m.runtime].filter(Boolean).join(' · ')),p);const cast=castSection(m.cast);if(cast)root.append(cast);
+  }
+  function genres(data){
+@@ -229,7 +231,7 @@
+    list.append(item);
+   }
+   root.replaceChildren(link('← Back to '+queueSource,page(queueSource,{id:queueGroup})),intro('Player 2',selected.name,'Real queue · read-only'),
+-   panel(make('h3','Up next'),list,make('p',seen.size?'Signed playback for these titles is not connected yet.':'There are no available titles in this queue.','muted')));
++   panel(make('h3','Up next'),list,...(seen.size?[link('Play All',page('player',{id:[...seen][0],source:queueSource,group:queueGroup}),'button primary'),make('p','Every title requires separate signed authorization. Playback stops on an unavailable title.','muted')]:[make('p','There are no available titles in this queue.','muted')])));
+  }
+  const painters={details,genres,collections,saved,watch,queue:connectedQueue,channels:data=>groupBrowse(data,'channels'),playlists:data=>groupBrowse(data,'playlists'),'my-channel':myChannel,search:globalSearch};
+  async function load(){
+@@ -237,6 +239,9 @@
+   const session=readSession();if(!session){showMessage('Sign in to your existing Stream Bandit account to open this page.');return;}
+   const gen=generation;controller=new AbortController();timer=setTimeout(()=>{conceal();showMessage('This private session has expired. Sign in again.');},session.until-Date.now());
+   root.replaceChildren(panel(make('p','Checking your account and loading real '+scope+'…','muted')));root.hidden=false;
++  if(scope==='queue'&&queueSource==='rehearsal'&&queueParams.getAll('source').length===1&&[...queueParams.keys()].length===1){
++   try{const r=await signedCall({action:'list'},session,controller.signal);if(gen!==generation||document.hidden||readSession()?.token!==session.token)return;if(!r.ok){showMessage('Private rehearsal queue unavailable.');return;}const data=await r.json();if(!data.ok||!Array.isArray(data.movies)||!data.movies.every(m=>m.rehearsal===true&&uuid.test(m.id)&&typeof m.title==='string'))throw Error('queue');const list=make('ol');for(const m of data.movies){const li=make('li');li.append(link(m.title,page('details',{id:m.id})));list.append(li);}const first=data.movies[0];root.replaceChildren(link('← Back to Library',page('library')),intro('Player 2','Private owner playback rehearsal','Unpublished titles · source order'),panel(make('h3','Up next'),list,...(first?[link('Play All',page('player',{id:first.id,source:'rehearsal'}),'button primary')]:[make('p','No approved titles.')])));}catch{if(gen===generation)showMessage('Private rehearsal queue unavailable.');}return;
++  }
+   if(scope==='queue'&&(!queueScopes.has(queueSource)||!uuid.test(queueGroup??'')||queueParams.getAll('source').length!==1||queueParams.getAll('group').length!==1||[...queueParams.keys()].some(k=>!['source','group'].includes(k)))){
+    showMessage('Choose a playlist, collection or channel to open its real queue.');return;
+   }
+@@ -250,7 +255,10 @@
+      root.replaceChildren(link('← Back to library',page('library')),intro('Watch / Details',m.title,'Private signed video check · '+Math.round(m.duration)+' seconds'),panel(make('p','Owner-only Development clip. This is not a published Library title.','muted'),row(link('Play',page('player',{id:'pilot'}),'button primary'))));
+     }catch{if(gen===generation&&!document.hidden)showMessage('Private signed playback is not connected yet.');}
+     return;
+-   }if(!uuid.test(id??'')){showMessage('Choose a real title from the Library.');return;}params.set('id',id);}
++   }if(!uuid.test(id??'')){showMessage('Choose a real title from the Library.');return;}
++   // Only the separate owner-checked endpoint exposes unpublished rehearsal title metadata.
++   try{const r=await signedCall({action:'info',id},session,controller.signal);if(gen!==generation||document.hidden||readSession()?.token!==session.token)return;if(r.ok){const m=await r.json();if(gen!==generation||document.hidden)return;if(m.ok&&m.rehearsal===true&&m.id===id&&typeof m.title==='string'&&m.title.length<=240&&Number.isFinite(m.duration)&&m.duration>0){root.replaceChildren(link('← Back to Library',page('library')),intro('Watch / Details',m.title,'Private owner rehearsal · '+Math.round(m.duration)+' seconds'),panel(make('p','Unpublished original Mux clip. History is not written during this rehearsal.','muted'),row(playerLink(id))));return;}}}catch{if(gen!==generation||document.hidden)return;}
++   params.set('id',id);}
+   try{const r=await fetch(project+'/functions/v1/'+(scope==='watch'?'sb-v11-watch-history-check':'sb-v11-browse-read')+'?'+params,{method:'POST',headers:{apikey:key,authorization:'Bearer '+session.token},credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.any([controller.signal,AbortSignal.timeout(25000)])});if(gen!==generation)return;
+    if(r.status===401||r.status===403){showMessage('This account is not currently authorized. Open Library to sign in again.');return;}
+    if(r.status===404){showMessage('This published title is not available.');return;}
+diff --git a/dist/server/connected018.mjs b/dist/server/connected018.mjs
+index 914662c..870137c 100644
+--- a/dist/server/connected018.mjs
++++ b/dist/server/connected018.mjs
+@@ -55,7 +55,7 @@ export function mountConnected018(existing,{accountScript,accountHash,sessionScr
+   const browseScope=['details','genres','collections','saved','channels','my-channel','playlists','search','watch','queue'].find(scope=>name==='stream-bandit-'+scope+'-v11.0.001-build-018-test.html');
+   if(browseScope){
+    const browseConfig=config.replace('v11-library-config','v11-browse-config').replace('></div>',' data-scope="'+browseScope+'"></div>'); 
+-   const realBadge=badge.replace('Sample page · connection pending','Private connected · Playback pending');
++   const realBadge=badge.replace('Sample page · connection pending','Private connected · Signed access check');
+    const browsePage=browseScope==='my-channel'?assets[name].replace('<h1>My Channel</h1>','<h1>My Channel</h1><a class="button" href="'+submissionName+'">Submit to a creator (sample)</a>'):assets[name];
+    const queueSource=browseScope==='queue'?browsePage.replace('<script>'+sampleClipScript+'</script>',''):browsePage;
+    const page=withAlignedCards(queueSource).replace('<span class="small muted">Fictional test · No live account</span>',realBadge)
+@@ -68,7 +68,7 @@ export function mountConnected018(existing,{accountScript,accountHash,sessionScr
+   }
+   if(name==='stream-bandit-player-v11.0.001-build-018-test.html'){
+    const playerConfig=config.replace('v11-library-config','v11-player-config');
+-   const label=badge.replace('Sample page · connection pending','Private signed player · Development only');
++   const label=badge.replace('Sample page · connection pending','Private signed player · Owner check');
+    const page=assets[name].replace('<script>'+sampleClipScript+'</script>','')
+     .replace('<script>'+fixtureMain+'</script>',()=>'<script src="stream-bandit-hls-1.7.5.min.js" integrity="'+hlsIntegrity+'" crossorigin="anonymous"></script><script>'+signedPlayerScript+'</script>')
+     .replace('<span class="small muted">Fictional test · No live account</span>',label)
+diff --git a/dist/server/library-account.js b/dist/server/library-account.js
+index a531c3e..ec6edee 100644
+--- a/dist/server/library-account.js
++++ b/dist/server/library-account.js
+@@ -46,9 +46,20 @@
+  genreLabel.append(genre);sortLabel.append(sort);
+  filters.append(queryLabel,genreLabel,sortLabel,button('Clear filters','action',()=>{query.value='';genre.value='';sort.value='new';render();}));
+  const shown=make('p','','muted small');shown.setAttribute('role','status');
+- const lock=make('p','Your saved lists use your existing Stream Bandit account. Signed playback is pending.','muted small');
++ const lock=make('p','Your saved lists use your existing Stream Bandit account. Signed Play checks your account and title permissions.','muted small');
+  const results=make('div','','cards'), more=button('Load more titles','button',()=>void readPage(next));more.hidden=true;
+  const pilotPanel=make('section','','panel sidefield');pilotPanel.hidden=true;
++ const signedPanel=make('section','','panel sidefield');signedPanel.hidden=true;
++ const playerLink=id=>'stream-bandit-player-v11.0.001-build-018-test.html?id='+encodeURIComponent(id);
++ async function refreshSigned(current,access){
++  signedPanel.hidden=true;signedPanel.replaceChildren();
++  try{const r=await fetch(project+'/functions/v1/sb-v11-title-playback',{method:'POST',headers:{apikey:key,authorization:'Bearer '+access,'content-type':'application/json'},body:JSON.stringify({action:'list'}),credentials:'omit',cache:'no-store',redirect:'error',signal:timeout(22000)});
++   if(!r.ok||current!==generation||access!==token||document.hidden)return;const d=await r.json();if(current!==generation||access!==token||document.hidden||!d.ok||!Array.isArray(d.movies)||!d.movies.length||!d.movies.every(m=>m.rehearsal===true&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(m.id)&&typeof m.title==='string'&&m.title.length<=240))return;
++   signedPanel.append(make('h3','Private owner playback rehearsal'),make('p','Existing Mux clips · unpublished. Separate from the published Library.','muted small'));
++   const list=make('ol');for(const m of d.movies){const li=make('li'),actions=make('div','','actions'),play=make('a','Play','button primary');play.href=playerLink(m.id);actions.append(titleLink('Details',m.id,'button'),play);li.append(make('strong',m.title),actions);list.append(li);}const all=make('a','Play All rehearsal titles','button primary');all.href='stream-bandit-queue-v11.0.001-build-018-test.html?source=rehearsal';signedPanel.append(list,all);signedPanel.hidden=false;
++  }catch{}
++ }
++
+  async function refreshPilot(current,access){
+   pilotPanel.hidden=true;pilotPanel.replaceChildren();
+   try{
+@@ -61,7 +72,7 @@
+    pilotPanel.append(make('h3',m.title),make('p','Private signed playback check · not a published Library entry','muted small'),actions);pilotPanel.hidden=false;
+   }catch{}
+  }
+- browse.append(filters,shown,lock,pilotPanel,results,more);
++ browse.append(filters,shown,lock,signedPanel,pilotPanel,results,more);
+  root.replaceChildren(group,account,browse);root.hidden=false;
+  // Route this page’s existing header search into the real catalogue, never the fictional rows.
+  const old=document.querySelector('.header-search');
+@@ -98,7 +109,7 @@
+   else if(token&&expiresAt>Date.now()){void readPage(0);}
+   else if(token||form.hidden){clearSession('This private session has ended. Please sign in again.');}
+  }
+- function conceal(){pilotPanel.hidden=true;pilotPanel.replaceChildren();items=[];next=null;results.replaceChildren();browse.hidden=true;more.hidden=true;shown.textContent='';query.value='';genre.replaceChildren();artwork.hidden=true;artworkStatus.hidden=true;}
++ function conceal(){signedPanel.hidden=true;signedPanel.replaceChildren();pilotPanel.hidden=true;pilotPanel.replaceChildren();items=[];next=null;results.replaceChildren();browse.hidden=true;more.hidden=true;shown.textContent='';query.value='';genre.replaceChildren();artwork.hidden=true;artworkStatus.hidden=true;}
+  function clearSession(message){
+   generation++;controller?.abort();controller=null;clearTimeout(expiry);expiry=null;
+   let old=token||loadSession()?.token;token=null;expiresAt=0;forgetSession();localLogout(old);checking=false;activeRead=false;saving=false;conceal();password.value='';form.hidden=false;sign.disabled=false;logout.hidden=true;retry.hidden=true;title.textContent='Sign in to Stream Bandit';status.textContent=message;
+@@ -146,7 +157,7 @@
+    const body=make('div','','cardbody'),h=make('h3','','v11-card-title'),meta=cardMetadata(m),actions=make('div','','actions');
+    const title=titleLink(m.title,m.id);title.title=m.title;h.append(title);
+    const detail=titleLink('Details',m.id,'button');
+-   const play=make('button','Play','button primary');play.type='button';play.disabled=true;play.title='Signed playback pending';play.style.cursor='not-allowed';actions.append(detail,play);
++   const play=make('a','Play','button primary');play.href=playerLink(m.id);play.title='Check secure playback access';actions.append(detail,play);
+    const saves=make('div','','saves');for(const [k,label] of saveKinds){const selected=!!m.saved?.[k],b=button(label,'save',()=>void changeSave(m,k));cardSaveLabel(b,label,selected);b.disabled=!m.saved||saving;b.setAttribute('aria-pressed',String(selected));b.title=m.saved?(selected?'Remove from '+label:'Add to '+label):'Saved status unavailable — Retry Library';if(b.disabled)b.style.cursor='not-allowed';saves.append(b);}
+    const controls=make('div','','v11-card-controls');controls.append(actions,saves);body.append(h,meta,controls);card.append(art,body);results.append(card);
+   }
+@@ -171,7 +182,7 @@
+    if(!data.ok||!Array.isArray(data.items)||data.items.length>50||!(data.next===null||data.next===offset+50))throw Error('read');
+    if(document.hidden){conceal();status.textContent='Library hidden while the tab is away.';return;}
+    items=offset?[...items,...data.items.filter(x=>!items.some(m=>m.id===x.id))]:data.items;next=data.next;
+-   updateGenres();browse.hidden=false;status.textContent='Connected · '+items.length+' real published titles loaded.';render();refreshArtwork();if(offset===0)void refreshPilot(current,token);
++   updateGenres();browse.hidden=false;status.textContent='Connected · '+items.length+' real published titles loaded.';render();refreshArtwork();if(offset===0){void refreshPilot(current,token);void refreshSigned(current,token);}
+    if(data.items.length){
+     try{const ids=data.items.map(m=>m.id),r=await saveCall({action:'read',movieIds:ids},token,AbortSignal.any([controller.signal,timeout(25000)]));if(current!==generation||document.hidden)return;
+      if(r.status===401||r.status===403){clearSession('Your account is no longer authorized. Sign in again.');return;}
+diff --git a/dist/server/signed-pilot-player.js b/dist/server/signed-pilot-player.js
+index b395b78..66f519d 100644
+--- a/dist/server/signed-pilot-player.js
++++ b/dist/server/signed-pilot-player.js
+@@ -1,103 +1,70 @@
+-// Runs inside the exact Build 018 blue player script, before the fictional adapter is initialized.
++// Existing blue V11 player, using only the owner-checked signed endpoint. Never upload/recreate the pilot.
+ async function connectedPilot(){
+  const cfg=document.getElementById('v11-player-config'),project=cfg.dataset.authProject,apiKey=cfg.dataset.authKey;
+- const sessionKey='sb-v11-build018-tab-session-v1';
+- let revision=0,controller=null,timer=null,video=null,hls=null,loaded=false,tokenUntil=0;
++ const sessionKey='sb-v11-build018-tab-session-v1',uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
++ let revision=0,controller=null,timer=null,renewTimer=null,video=null,hls=null,loaded=false,tokenUntil=0;
+  const readSession=()=>{try{const s=JSON.parse(sessionStorage.getItem(sessionKey)||'null');return s&&typeof s.token==='string'&&s.token.length<=8185&&/^[\w-]+\.[\w-]+\.[\w-]+$/.test(s.token)&&Number.isFinite(s.until)&&s.until>Date.now()&&s.until<=Date.now()+15*60*1000?s:null;}catch{return null;}};
+- function clear(){revision++;controller?.abort();controller=null;clearTimeout(timer);loaded=false;if(hls){hls.destroy();hls=null;}if(video){video.pause();video.removeAttribute('src');video.load();}video=null;loaded=false;tokenUntil=0;root.replaceChildren();root.hidden=true;}
++ function clear(){revision++;controller?.abort();controller=null;clearTimeout(timer);clearTimeout(renewTimer);loaded=false;if(hls){hls.destroy();hls=null;}if(video){video.pause();video.removeAttribute('src');video.load();}video=null;tokenUntil=0;root.replaceChildren();root.hidden=true;}
+  function message(text){root.innerHTML=intro('Watch / Player','Private playback',esc(text))+backLibrary();root.hidden=false;}
+- const call=(action,s,signal)=>fetch(project+'/functions/v1/sb-v11-playback',{method:'POST',headers:{apikey:apiKey,authorization:'Bearer '+s.token,'content-type':'application/json'},body:JSON.stringify({action,id:'pilot'}),credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(30000)])});
+- const valid=m=>m?.ok===true&&m.id==='pilot'&&typeof m.title==='string'&&m.title.length>0&&m.title.length<=240&&Number.isFinite(m.duration)&&m.duration>0&&m.duration<=10.1;
+- const stageMessage=r=>r.status===401||r.status===403?'This Stream Bandit account is not authorized for this private clip.':'Signed playback is not configured yet.';
++ const call=(action,id,s,signal)=>fetch(project+'/functions/v1/'+(id==='pilot'?'sb-v11-playback':'sb-v11-title-playback'),{method:'POST',headers:{apikey:apiKey,authorization:'Bearer '+s.token,'content-type':'application/json'},body:JSON.stringify(action==='list'?{action}:{action,id}),credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(35000)])});
++ const valid=(m,id)=>m?.ok===true&&m.id===id&&typeof m.title==='string'&&m.title.length>0&&m.title.length<=240&&Number.isFinite(m.duration)&&m.duration>0&&m.duration<=(id==='pilot'?10.1:86400);
++ const stageMessage=r=>r.status===401||r.status===403?'This Stream Bandit account is not authorized for this private title.':r.status===404?'This title is not eligible for signed V11 playback yet.':'Signed playback is unavailable. No public or sample video was used.';
+  const header=q('.header-search');if(header){const copy=header.cloneNode(true);header.replaceWith(copy);copy.querySelector('.quick-matches')?.remove();const input=copy.querySelector('input');input?.removeAttribute('aria-controls');copy.addEventListener('submit',e=>{e.preventDefault();location.href=href('search',input?.value?{q:input.value}:{});});}
+- async function open(){
+-  clear();if(document.hidden)return;
+-  if(new URLSearchParams(location.search).get('id')!=='pilot'){message('This title does not have a verified signed playback connection.');return;}
++ async function open(auto=false){
++  clear();if(document.hidden)return;const params=new URLSearchParams(location.search),id=params.get('id'),isPilot=id==='pilot',rehearsalQueue=params.get('source')==='rehearsal',groupScope=['playlists','channels','collections'].includes(params.get('source'))?params.get('source'):null,group=params.get('group');
++  if((!isPilot&&!uuid.test(id??''))||params.getAll('id').length!==1||(rehearsalQueue&&isPilot)||(groupScope&&(!uuid.test(group??'')||isPilot))||(params.has('source')&&!rehearsalQueue&&!groupScope)){message('Choose a title from your Library or Player 2.');return;}
+   const s=readSession();if(!s){message('Sign in through Library to use your private player.');return;}
+-  controller=new AbortController();const rev=revision;const signal=controller.signal;
++  controller=new AbortController();const rev=revision,signal=controller.signal;
+   const active=()=>rev===revision&&!document.hidden&&readSession()?.token===s.token;
+-  const expire=()=>{clear();if(!document.hidden)message('The private playback session has expired. Return to Library to sign in.');};
+-  timer=setTimeout(expire,s.until-Date.now());
+-  message('Checking your owner permissions and signed clip…');
+-  async function setupPlayer(){
+-   const r=await call('setup',s,signal);if(!active())return;
+-   if(!r.ok){let stage='';try{stage=(await r.json()).stage||'';}catch{}message(r.status===401||r.status===403?'Your account is not authorized for this private clip.':'Private setup unavailable'+(stage?' ('+stage+')':'')+'.');return;}
+-   const data=await r.json();if(!active())return;
+-   if(!data.ok||!['needs-upload','waiting','processing','ready'].includes(data.status))throw Error('setup');
+-   if(data.status==='ready'){void open();return;}
+-   root.innerHTML=intro('Watch / Player','Private Pokémon playback check','Upload only the approved eight-second excerpt. Free Development asset, signed playback only.')+backLibrary();
+-   const panel=document.createElement('section');panel.className='panel sidefield';const status=document.createElement('p');status.setAttribute('role','status');status.textContent='Checking the private upload…';panel.append(status);root.append(panel);root.hidden=false;
+-   const poll=async()=>{for(let i=0;i<30&&active();i++){const response=await call('setup',s,signal);if(!active())return;if(!response.ok)throw Error('setup');const v=await response.json();if(!active())return;if(v.status==='ready'){status.textContent='Signed test asset ready.';void open();return;}if(!['waiting','processing'].includes(v.status))throw Error('upload state');status.textContent='Mux is preparing your signed test clip…';await new Promise(resolve=>setTimeout(resolve,2500));}if(active())status.textContent='Processing may still be underway. Reload this page to recheck.';};
+-   if(data.status==='processing'){await poll();return;}
+-   const label=document.createElement('label');label.textContent='Choose the approved eight-second MP4';const file=document.createElement('input');file.type='file';file.accept='video/mp4,.mp4';file.setAttribute('aria-label','Private Pokémon test clip');label.append(file);
+-   const button=document.createElement('button');button.type='button';button.className='button primary';button.textContent='Upload free signed test clip';button.disabled=true;panel.prepend(label,button);status.textContent='Waiting for the approved test excerpt.';
+-   file.addEventListener('change',()=>{button.disabled=!file.files?.length;});
+-   button.addEventListener('click',async()=>{
+-    if(!active()||button.disabled||file.files.length!==1)return;
+-    const f=file.files[0];button.disabled=true;file.disabled=true;status.textContent='Checking approved clip…';
+-    try{
+-     if(f.size!==5330801)throw Error('wrong-file');
+-     const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await f.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('');
+-     if(!active())return;
+-     if(digest!=='78ebe34a07e6b86638b3fe0f89e88de7368e97d63aa596b8ed313a75969cb807')throw Error('wrong-file');
+-     const grant=await call('create-upload',s,signal);if(!active())return;if(!grant.ok)throw Error('grant');const d=await grant.json();if(!active())return;
+-     if(!d.ok||d.status!=='waiting'||typeof d.uploadUrl!=='string')throw Error('grant');
+-     const url=new URL(d.uploadUrl);if(url.protocol!=='https:'||url.username||url.password||url.port||url.hash||!(url.hostname==='storage.googleapis.com'||url.hostname.endsWith('.mux.com')))throw Error('grant');
+-     status.textContent='Uploading your private eight-second clip…';
+-     const uploaded=await fetch(url.href,{method:'PUT',body:f,headers:{'content-type':'video/mp4'},credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.any([signal,AbortSignal.timeout(90000)])});
+-     if(!active())return;if(!uploaded.ok)throw Error('upload');status.textContent='Upload complete. Checking the signed asset…';await poll();
+-    }catch(e){if(active()){status.textContent=e.message==='wrong-file'?'Choose the prepared eight-second MP4, not the full original.':'Upload or processing not confirmed. Reload this page to recheck the existing grant.';if(e.message==='wrong-file'){button.disabled=false;file.disabled=false;}}}
+-   });
+-  }
++  const expire=()=>{clear();if(!document.hidden)message('The private playback session has expired. Return to Library to sign in.');};timer=setTimeout(expire,s.until-Date.now());
++  message('Checking your account and signed playback…');
+   try{
+-   const r=await call('info',s,signal);if(!active())return;if(!r.ok){let stage='';try{stage=(await r.json()).stage||'';}catch{}if(r.status===503&&['needs-upload','processing'].includes(stage)){await setupPlayer();return;}message(stageMessage(r)+(stage?' ('+stage+')':''));return;}
+-   const m=await r.json();if(!active())return;if(!valid(m))throw Error('metadata');
+-   renderPilotControls(m);
+-   root.hidden=false;video=q('video');video.crossOrigin='anonymous';video.preload='none';const media=video;
+-   const report=text=>{if(active())q('#singleStatus').textContent=text;};
+-   const play=q('#singlePlay');const usable=()=>active()&&media.isConnected&&loaded&&Date.now()<tokenUntil;
++   let ordered=null,backToQueue=null;
++   if(rehearsalQueue){const r=await call('list','',s,signal);if(!active())return;if(!r.ok){message(stageMessage(r));return;}const d=await r.json();if(!Array.isArray(d.movies)||!d.ok||!d.movies.every(m=>m.rehearsal===true&&uuid.test(m.id)&&typeof m.title==='string'))throw Error('queue');ordered=d.movies;backToQueue=href('queue',{source:'rehearsal'});}
++   if(groupScope){const r=await fetch(project+'/functions/v1/sb-v11-browse-read?'+new URLSearchParams({scope:groupScope}),{method:'POST',headers:{apikey:apiKey,authorization:'Bearer '+s.token},credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(25000)])});if(!active())return;if(!r.ok){message(stageMessage(r));return;}const d=await r.json(),g=d[groupScope]?.find(x=>x.id===group),movies=new Map((d.movies||[]).map(m=>[m.id,m])),ids=g?.items;if(!d.ok||!Array.isArray(ids))throw Error('queue');ordered=[...new Set(ids.filter(x=>uuid.test(x)&&movies.has(x)))].map(x=>movies.get(x));backToQueue=href('queue',{source:groupScope,group});}
++   if(ordered&&(!ordered.length||!ordered.some(x=>x.id===id))){message('This title is not in your available queue.');return;}
++   const r=await call('info',id,s,signal);if(!active())return;if(!r.ok){message(stageMessage(r)+(isPilot?' The one-time Development clip will not be recreated.':''));if(backToQueue){const a=document.createElement('a');a.href=backToQueue;a.textContent='Back to original queue';a.className='button';root.append(a);}return;}
++   const m=await r.json();if(!active())return;if(!valid(m,id))throw Error('metadata');
++   renderPilotControls(m);root.hidden=false;video=q('video');video.crossOrigin='anonymous';video.preload='none';const media=video;
++   if(ordered){const heading=root.querySelector('.eyebrow');if(heading)heading.textContent='Player 2 / Signed queue';const back=root.querySelector('a');if(back){back.href=backToQueue;back.textContent='← Back to original queue';}const section=document.createElement('section');section.className='panel sidefield';const name=document.createElement('h3');name.textContent='Up next';const list=document.createElement('ol');for(const item of ordered){const li=document.createElement('li');li.textContent=item.title;if(item.id===id)li.setAttribute('aria-current','true');list.append(li);}section.append(name,list);root.append(section);}
++   const report=text=>{if(active())q('#singleStatus').textContent=text;};const play=q('#singlePlay');const usable=()=>active()&&media.isConnected&&loaded&&Date.now()<tokenUntil;
+    bindBlueMedia('single',media,q('.queue-stage'),report,usable);
+-   let busy=false;
++   let busy=false,resumeAt=0,selectedQuality=-1,ended=false;
+    const quality=document.createElement('label');quality.hidden=true;quality.textContent='Quality ';const levels=document.createElement('select');levels.setAttribute('aria-label','Video quality');quality.append(levels);q('#singleStatus').before(quality);
+-   const halt=()=>{loaded=false;tokenUntil=0;if(hls){hls.destroy();hls=null;}quality.hidden=true;levels.replaceChildren();media.pause();media.removeAttribute('src');media.load();};
+-   const setQuality=()=>{if(!usable()||!hls)return;const value=Number(levels.value);if(Number.isInteger(value)&&value>=-1&&value<hls.levels.length)hls.currentLevel=value;};levels.addEventListener('change',setQuality);
+-   const label=()=>{if(active())play.textContent=media.paused?'Play':'Pause';};
+-   for(const type of ['play','pause','ended'])media.addEventListener(type,label);
+-   media.addEventListener('error',()=>{if(active()&&loaded){halt();report('The signed stream could not play. Press Play to request access again.');}});
+-   q('#restart').onclick=()=>{if(usable()&&Number.isFinite(media.duration))media.currentTime=0;};
++   const halt=()=>{clearTimeout(renewTimer);loaded=false;tokenUntil=0;if(hls){hls.destroy();hls=null;}quality.hidden=true;levels.replaceChildren();media.pause();media.removeAttribute('src');media.load();};
++   const remember=()=>{if(Number.isFinite(media.currentTime)&&media.currentTime>=0)resumeAt=media.currentTime;};
++   levels.addEventListener('change',()=>{if(!usable()||!hls)return;const value=Number(levels.value);if(Number.isInteger(value)&&value>=-1&&value<hls.levels.length){selectedQuality=value;hls.currentLevel=value;}});
++   const label=()=>{if(active())play.textContent=media.paused?'Play':'Pause';};for(const type of ['play','pause','ended'])media.addEventListener(type,label);
++   const failed=()=>{if(active()&&loaded){remember();halt();report('The signed stream was interrupted. Press Play to recheck access and continue.');}};media.addEventListener('error',failed);
++   q('#restart').onclick=()=>{resumeAt=0;if(usable()&&Number.isFinite(media.duration))media.currentTime=0;};
+    const Hls=window.Hls,canMse=Hls?.version==='1.7.5'&&Hls.isSupported(),native=!!(media.canPlayType('application/vnd.apple.mpegurl')||media.canPlayType('application/x-mpegURL'));
+    if(!canMse&&!native){play.disabled=true;report('Signed HLS is unavailable in this browser.');return;}
+-   const startMedia=()=>{if(!usable())return;void media.play().then(()=>report('Signed video connected.'),()=>report('Press Play to start the signed video.'));};
+-   function attachStream(url){
+-    if(!canMse){media.src=url;startMedia();return;}
+-    const engine=new Hls({enableWorker:false,lowLatencyMode:false,debug:false});hls=engine;
+-    engine.on(Hls.Events.ERROR,(_event,data)=>{if(active()&&hls===engine&&data.fatal){halt();report('The signed stream could not play. Press Play to recheck access.');}});
++   function startMedia(){if(!usable())return;void media.play().then(()=>report('Signed video connected.'),()=>report('Press Play to start this title.'));}
++   function attachStream(url,position,shouldPlay){
++    const ready=()=>{if(!usable())return;if(position>0&&Number.isFinite(media.duration))media.currentTime=Math.min(position,Math.max(0,media.duration-.25));if(shouldPlay)startMedia();};
++    media.addEventListener('loadedmetadata',ready,{once:true,signal});
++    if(!canMse){media.src=url;if(shouldPlay)startMedia();return;}
++    const engine=new Hls({enableWorker:false,lowLatencyMode:false,debug:false,startPosition:position||-1});hls=engine;
++    engine.on(Hls.Events.ERROR,(_event,data)=>{if(active()&&hls===engine&&data.fatal)failed();});
+     engine.on(Hls.Events.MEDIA_ATTACHED,()=>{if(usable()&&hls===engine)engine.loadSource(url);});
+-    engine.on(Hls.Events.MANIFEST_PARSED,()=>{if(!usable()||hls!==engine)return;const available=engine.levels||[];if(available.length>1){const opt=(label,value)=>{const o=document.createElement('option');o.textContent=label;o.value=String(value);return o;};levels.replaceChildren(opt('Auto',-1),...available.map((l,i)=>opt((l.height?l.height+'p':'Quality '+(i+1))+(l.bitrate?' · '+Math.round(l.bitrate/1000)+' kbps':''),i)));quality.hidden=false;}startMedia();});
++    engine.on(Hls.Events.MANIFEST_PARSED,()=>{if(!usable()||hls!==engine)return;const available=engine.levels||[];if(available.length>1){const opt=(label,value)=>{const o=document.createElement('option');o.textContent=label;o.value=String(value);return o;};levels.replaceChildren(opt('Auto',-1),...available.map((l,i)=>opt((l.height?l.height+'p':'Quality '+(i+1))+(l.bitrate?' · '+Math.round(l.bitrate/1000)+' kbps':''),i)));quality.hidden=false;if(selectedQuality>=0&&selectedQuality<available.length){levels.value=String(selectedQuality);engine.currentLevel=selectedQuality;}}if(shouldPlay)startMedia();});
+     engine.attachMedia(media);
+    }
+    media.addEventListener('play',()=>{if(!usable())media.pause();});
+-   play.onclick=async()=>{
+-    if(!active()||busy)return;
+-    if(usable()){if(media.paused)media.play().catch(()=>report('Press Play again to resume.'));else media.pause();return;}
+-    busy=true;play.disabled=true;report('Checking access…');
++   async function grant(shouldPlay){
++    if(!active()||busy)return;busy=true;play.disabled=true;report('Checking access…');
+     try{
+-     const r=await call('play',s,signal);if(!active())return;
+-     if(!r.ok){halt();report(stageMessage(r));return;}
+-     const v=await r.json();if(!active())return;
+-     if(!valid(v)||v.title!==m.title||!Number.isInteger(v.expires)||v.expires*1000<=Date.now()||v.expires*1000>Date.now()+65000||typeof v.stream!=='string')throw Error('stream');
+-     const url=new URL(v.stream);
+-     if(url.origin!=='https://stream.mux.com'||url.username||url.password||url.hash||!/^\/[\w-]{5,128}\.m3u8$/.test(url.pathname)||[...url.searchParams.keys()].join(',')!=='token'||!/^\w[\w-]*\.[\w-]+\.[\w-]+$/.test(url.searchParams.get('token')||''))throw Error('stream');
+-     tokenUntil=Math.min(v.expires*1000,s.until);
+-     clearTimeout(timer);timer=setTimeout(()=>{if(active()){halt();report('Playback authorization expired. Press Play to recheck access.');timer=setTimeout(expire,Math.max(0,s.until-Date.now()));}else expire();},Math.max(0,tokenUntil-Date.now()));
+-     loaded=true;attachStream(v.stream);
+-    }catch{if(active()){halt();report('Signed playback is unavailable. No public or sample video was used.');}}
+-    finally{busy=false;if(active())play.disabled=false;}
+-   };
++     const rr=await call('play',id,s,signal);if(!active())return;if(!rr.ok){halt();report(stageMessage(rr));return;}
++     const v=await rr.json();if(!active())return;if(!valid(v,id)||v.title!==m.title||!Number.isInteger(v.expires)||v.expires*1000<=Date.now()||v.expires*1000>Date.now()+(isPilot?65000:125000)||typeof v.stream!=='string')throw Error('stream');
++     const url=new URL(v.stream);if(url.origin!=='https://stream.mux.com'||url.username||url.password||url.hash||!/^\/[\w-]{5,128}\.m3u8$/.test(url.pathname)||[...url.searchParams.keys()].join(',')!=='token'||!/^\w[\w-]*\.[\w-]+\.[\w-]+$/.test(url.searchParams.get('token')||''))throw Error('signed');
++     halt();tokenUntil=Math.min(v.expires*1000,s.until);loaded=true;attachStream(url.href,resumeAt,shouldPlay);
++     const renewAfter=Math.max(0,tokenUntil-Date.now()-(isPilot?0:20000));renewTimer=setTimeout(()=>{if(!active())return;if(!isPilot&&!media.paused&&!ended&&s.until-Date.now()>25000){remember();halt();void grant(true);}else{remember();halt();report('Playback authorization expired. Press Play to recheck access.');}},renewAfter);
++    }catch{if(active()){halt();report('Signed playback is unavailable. No public or sample video was used.');}}finally{busy=false;if(active())play.disabled=false;}
++   }
++   play.onclick=()=>{if(!active()||busy)return;if(ended){ended=false;resumeAt=0;halt();}if(usable()){if(media.paused)media.play().catch(()=>report('Press Play again to resume.'));else media.pause();return;}void grant(true);};
++   media.addEventListener('ended',()=>{if(!active()||ended||!usable())return;ended=true;if(ordered){const index=ordered.findIndex(x=>x.id===id),next=ordered[index+1];if(next){const target=new URL(location.href);target.searchParams.set('id',next.id);history.replaceState(null,'',target);void open(true);}else{halt();report('End of queue. Playback stopped.');}}else{halt();report('Playback complete.');}});
++   if(auto)void grant(true);
+   }catch{if(active())message('Private signed playback is not connected yet.');}
+  }
+- window.addEventListener('pagehide',clear);
+- window.addEventListener('pageshow',e=>{if(e.persisted)void open();});
+- document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();else void open();});
+- await open();
++ window.addEventListener('pagehide',clear);window.addEventListener('pageshow',e=>{if(e.persisted)void open();});document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();else void open();});await open();
+ }
