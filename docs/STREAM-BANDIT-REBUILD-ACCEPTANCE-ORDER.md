@@ -15,6 +15,8 @@ Planning only, based on audit #595 at `e013ca872676280d6829a38e62f77125b2db8583`
 
 ## V11 private playback and uploader checklist
 
+- [x] Private snapshot 64 adds exact Back destination for Watch, Continue Watching and Watch History through title Details and single Player. Queue navigation and authorization remain independent. [Eight fixture checks](https://github.com/trevieisking/stream-bandit/blob/e75d9af0ec966c65a8b8ab169b5d4f3358a3538e/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-WATCH-RETURN-20261221.md); owner browser confirmation remains open.
+
 - [x] Trev confirmed the private form flow and clearing test receipts on snapshot 62. Snapshot 63 adds editable form starters and an unplaced Duplicate action tested without altering existing forms, receipts or placements. [Eight fixture groups](https://github.com/trevieisking/stream-bandit/blob/55db20261c842ddd3be78b1ddc7a3069df501efe/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-FORM-TEMPLATES-20261221.md); real inbox connection remains separate and open.
 
 - [x] Private snapshot 62 verifies that an author can name and save the starter form without entering any visitor data, placing the form or creating an inbox receipt. Only Add block → Form places it. Preview testing is optional. [Six fixture groups](https://github.com/trevieisking/stream-bandit/blob/ded28ffe143b876488dd7932c3c2068edc871d6b/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-FORM-AUTHORING-20261221.md); real account receipt storage remains open.
