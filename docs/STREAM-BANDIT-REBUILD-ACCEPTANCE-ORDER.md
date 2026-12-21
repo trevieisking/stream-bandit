@@ -15,6 +15,8 @@ Planning only, based on audit #595 at `e013ca872676280d6829a38e62f77125b2db8583`
 
 ## V11 private playback and uploader checklist
 
+- [x] Owner passed My Channel on 71. Private snapshot 72 applies the approved Playlists layout to Channels only, preserving channel identity, filters and queue order. [Four fixture groups](https://github.com/trevieisking/stream-bandit/blob/4ce3aca404cc80c973456d11c130935b16132be7/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-CHANNELS-POLISH-20261221.md); signed-in owner visual check remains open.
+
 - [x] Owner passed Playlists on 70. Snapshot 71 shows the entire My Channel image at desktop and phone widths while retaining the lower-left avatar. [Three fixture checks and visual rehearsal](https://github.com/trevieisking/stream-bandit/blob/ad07e33917068d9c37e047a62a4c9f7ea2b68a44/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-MY-CHANNEL-BANNER-20261221.md); owner's real My Channel visual review remains open.
 
 - [x] Private snapshot 70 gives Playlists a wide selected-list panel and compact picker, while preserving title filters and Player 2 order. [Four fixture checks plus desktop and phone-width visuals](https://github.com/trevieisking/stream-bandit/blob/6cc1e458ecf7a39082638d4be3a27a1edf3eda98/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-PLAYLIST-POLISH-20261221.md); signed-in owner review on the updated layout remains open.
