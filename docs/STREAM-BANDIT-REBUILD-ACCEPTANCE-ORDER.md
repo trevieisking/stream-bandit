@@ -15,6 +15,8 @@ Planning only, based on audit #595 at `e013ca872676280d6829a38e62f77125b2db8583`
 
 ## V11 private playback and uploader checklist
 
+- [ ] Bundle the [verified draft focus-order fix](https://github.com/trevieisking/stream-bandit/blob/93104fdf2e4747bb94db98467e913b5ba41d8fb0/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-GROUP-KEYBOARD-ORDER-20261221.md) for Channels and Playlists into the next private polish. Chromium at 390 px with ten fictional channel titles confirmed baseline Tab jumped to Player 2; candidate reached the visually first picker. Desktop order and CSS unchanged, focus preserved during resize. Exact routes and queue output unchanged outside the two scripts. Not deployed.
+
 - [x] Owner passed My Channel on 71. Private snapshot 72 applies the approved Playlists layout to Channels only, preserving channel identity, filters and queue order. [Four fixture groups](https://github.com/trevieisking/stream-bandit/blob/4ce3aca404cc80c973456d11c130935b16132be7/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-CHANNELS-POLISH-20261221.md); signed-in owner visual check remains open.
 
 - [x] Owner passed Playlists on 70. Snapshot 71 shows the entire My Channel image at desktop and phone widths while retaining the lower-left avatar. [Three fixture checks and visual rehearsal](https://github.com/trevieisking/stream-bandit/blob/ad07e33917068d9c37e047a62a4c9f7ea2b68a44/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-MY-CHANNEL-BANNER-20261221.md); owner's real My Channel visual review remains open.
