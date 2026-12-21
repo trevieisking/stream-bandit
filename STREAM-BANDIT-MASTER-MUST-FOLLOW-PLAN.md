@@ -47,6 +47,11 @@
 **Verification:** All 24 exact connected paths passed local signed-out rejection, allowed page response, HEAD and method checks, with every inline script hash checked. Seventeen behavioral and regression cases passed, including Media Library filter/denial, route permissions, session expiry, and Player 2 order. Hosted Media Library and Player 2 both displayed the sign-in requirement without rendering titles in the unsigned app session. Real signed-in tests for the new routes, long viewing and full integration remain open. Schema/policy review did not read existing site drafts or submissions and made no changes. **Public cutover stays on HOLD.**
 
 
+**21 December, 12:29 UK · Fixed blank connected Player.** The session update had replaced the entire inline Player program with only its signed-playback function. It passed source/hash checks, but the initialisation call and player controls were missing in the shipped page. The interim one-click snapshot 36 still had that fault. Snapshot 37, source `fefa0e42faa5ec69d48eaea839cec66e328bff8e`, restores the full known-working Player program from snapshot 31 and inserts only the current signed playback function. Preserves the session fix, ordered queue, Media Library, blue controls and account gate. Keep snapshot 31 as the last prior known-working signed-player rollback; do not roll back to snapshots 33–36 as player recovery.
+
+**Play behavior:** Click Play to open the Player and request one start for a connected title. If autoplay is refused, the player stays open for a manual Play; direct links, refresh and Back do not restart. The Player says when a title lacks a private source and does not fall back to public playback. Twenty-three local checks passed, including running the entire script extracted from the actual Worker response, plus 24 protected route and inline script checks. The deployed Player displayed the signed-out sign-in panel and attached no media, confirming that it initialises instead of staying blank. Actual signed-in playback on the new snapshot remains to confirm. No Mux, database, account, V7 or public-site changes.
+
+
 ## V11 · Required setup: website controls, Supabase enforcement, server-only keys
 
 **Owner decision · 20 December 2026.** Keep the server-side setup that worked in Stream Bandit, with separate responsibilities:
