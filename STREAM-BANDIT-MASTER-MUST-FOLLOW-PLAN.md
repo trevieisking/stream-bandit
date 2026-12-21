@@ -2,6 +2,9 @@
 
 ## V11 · Private playback checkpoint and remaining connections
 
+**21 December · Keep Kayleigh’s YouTube listing.** Exclude the user-approved external listing from the Mux cleanup. Existing owner-only Builder Preview snapshot candidate `be0c906a12c022a1a993aa608209f98b156d5c8c`, native deployment `appgdep_6b295e972ba88191979f44f44a6ebbf5` succeeded; rollback snapshot 47 `c54a2d156472d6c31d8d3c4c25d8334c93a5aff9`. The existing Player reads the exact current published listing after both sign-in checks, then offers YouTube’s official click-to-load embed and an Open on YouTube link. No third-party request until choice, no Mux, download, account changes or database write. Eight offline checks passed including exact page isolation and account denial. Real embedded playback remains unverified; YouTube can disallow embedding or remove a video. No public release or Studio change.
+
+
 **21 December · Studio scope and V11-only cleanup candidate.** Trevor accepted the current Studio; leave its layout and existing read-only preview as-is. Do not import or connect legacy pages, carry over legacy content, or replace the new builder. Bring forward only the useful V7 connections; improve the form separately. A scoped catalogue candidate passed 14 offline request tests on the five current V11 library, browse, Watch, saves and title-playback handlers. It uses exact listing IDs, filters before paging, keeps unrelated listings and ordering, and leaves V7, Mux and all underlying records untouched; clearing the list restores visibility. No exclusions installed. Still require a fresh Production Mux comparison, verification of hosted routes including the Studio picker and queue, and a private rollback check before enabling it. Never use the prior unmatched list as authority to purge shared records.
 
 
