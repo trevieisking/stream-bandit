@@ -17,12 +17,81 @@ index 0000000..205e7f6
 +fs.writeFileSync(new URL('index.html',guide),`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src 'self' blob:; connect-src 'self'; frame-src https://www.youtube-nocookie.com https://player.vimeo.com; object-src 'none'; base-uri 'none'; form-action 'none'"><title>Stream Bandit V11 media formats check</title><link rel="stylesheet" href="v11-player.css"><script src="hls.js" defer></script><script type="module" src="test-player.mjs"></script></head>
 +<body><main class="shell" id="content"><section class="intro"><div><p class="eyebrow">Stream Bandit V11 · Test media only</p><h1>Player source check</h1><p class="muted">Same V11 stylesheet and playback adapter. No account, Library or provider writes.</p></div></section>
 +<section class="panel sidefield"><div id="lab-controls"><label>Source <select id="source"><option value="mp4">MP4</option><option value="webm">WebM</option><option value="mov">MOV</option><option value="m4v">M4V</option><option value="mp3">MP3</option><option value="hls">HLS stream</option><option value="youtube">YouTube demo</option><option value="vimeo">Vimeo demo</option></select></label><button class="button primary" id="play">Play test source</button><button class="button" id="queue">Play mixed queue</button><button class="button" id="stop">Stop</button></div><p role="status" id="result">Ready</p><div id="lab-media"></div></section><section class="panel sidefield"><h2>Test results</h2><ol id="observations"></ol></section></main></body></html>`);
+diff --git a/v11-media-source-parity/control-policy.mjs b/v11-media-source-parity/control-policy.mjs
+new file mode 100644
+index 0000000..dd1ce51
+--- /dev/null
++++ b/v11-media-source-parity/control-policy.mjs
+@@ -0,0 +1,22 @@
++// Give each provider control of features that cannot be observed or driven safely by the site.
++const none=()=>({customSeek:false,customBoost:false,customQuality:false,customPiP:false,customFullscreen:false,accountResume:false,providerControls:false,nativeControls:false,autoAdvance:false,manualQueue:false});
++export function controlPolicy(kind, {ready=false,seekable=false,isLive=false,qualityLevels=0,webAudioVerified=false,pictureInPicture=false,fullscreen=false,accountResumeVerified=false,inQueue=false}={}){
++ const c=none();
++ if(kind==='signed-mux')return null; // Existing tested signed-player controls are unchanged.
++ if(kind==='youtube'||kind==='vimeo')return {...c,providerControls:true,manualQueue:inQueue};
++ const video=kind==='video-file'||kind==='hls';
++ if(!video&&kind!=='audio-file')return c;
++ return {...c,nativeControls:true,customSeek:ready&&seekable,customBoost:ready&&webAudioVerified,
++  customQuality:kind==='hls'&&ready&&Number.isInteger(qualityLevels)&&qualityLevels>1,
++  customPiP:video&&ready&&pictureInPicture,customFullscreen:video&&fullscreen,
++  accountResume:ready&&seekable&&!isLive&&accountResumeVerified,autoAdvance:inQueue&&!isLive,manualQueue:inQueue};
++}
++export function applyControlPolicy(root,policy){
++ if(!root||!policy)return;
++ for(const el of root.querySelectorAll('[data-v11-control]')){
++  const role=el.dataset.v11Control;
++  const available=Object.hasOwn(policy,role)&&policy[role]===true;
++  el.hidden=!available;
++  if('disabled' in el)el.disabled=!available;
++ }
++}
+diff --git a/v11-media-source-parity/control-policy.test.mjs b/v11-media-source-parity/control-policy.test.mjs
+new file mode 100644
+index 0000000..c5f38a9
+--- /dev/null
++++ b/v11-media-source-parity/control-policy.test.mjs
+@@ -0,0 +1,34 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {controlPolicy,applyControlPolicy} from './control-policy.mjs';
++const rich={ready:true,seekable:true,isLive:false,qualityLevels:3,webAudioVerified:true,pictureInPicture:true,fullscreen:true,accountResumeVerified:true,inQueue:true};
++test('signed Mux retains its current toolbar',()=>assert.equal(controlPolicy('signed-mux',rich),null));
++test('YouTube and Vimeo show only provider playback UI and optional manual queue links',()=>{
++ for(const k of ['youtube','vimeo']){
++  const c=controlPolicy(k,rich);
++  assert.deepEqual(Object.entries(c).filter(([,enabled])=>enabled).map(([key])=>key),['providerControls','manualQueue']);
++ }
++});
++test('HLS quality is only shown for 2 or more levels; no boost or account writes on assumed support',()=>{
++ for(const qualityLevels of [0,1,2]){
++  const c=controlPolicy('hls',{ready:true,seekable:true,qualityLevels,inQueue:true});
++  assert.equal(c.customQuality,qualityLevels===2);assert(c.customSeek&&c.autoAdvance&&!c.customBoost&&!c.accountResume);
++ }
++});
++test('live HLS and audio-only sources omit controls their media cannot use',()=>{
++ const live=controlPolicy('hls',{...rich,isLive:true,seekable:false});assert(!live.accountResume&&!live.autoAdvance&&!live.customSeek);assert(live.manualQueue);
++ const audio=controlPolicy('audio-file',rich);assert(audio.customSeek&&audio.nativeControls);assert(!audio.customFullscreen&&!audio.customPiP&&!audio.customQuality);
++});
++test('switch from native to embedded then back never leaves stale buttons focusable',()=>{
++ const tags=['customSeek','customBoost','customPiP','customFullscreen','customQuality','accountResume','manualQueue','providerControls','accidentalControl'];
++ const buttons=tags.map(k=>({dataset:{v11Control:k},hidden:false,disabled:false}));
++ const root={querySelectorAll:()=>buttons};
++ applyControlPolicy(root,controlPolicy('hls',rich));
++ assert(buttons.slice(0,7).every(el=>!el.hidden&&!el.disabled));
++ applyControlPolicy(root,controlPolicy('vimeo',rich));
++ assert(buttons.slice(0,6).every(el=>el.hidden&&el.disabled));
++ assert(buttons.slice(6,8).every(el=>!el.hidden&&!el.disabled));
++ assert(buttons[8].hidden&&buttons[8].disabled);
++ applyControlPolicy(root,controlPolicy('video-file',{ready:true,seekable:true}));
++ assert(!buttons[0].hidden&&!buttons[0].disabled);assert(buttons[4].hidden&&buttons[7].hidden);
++});
 diff --git a/v11-media-source-parity/player-adapter.mjs b/v11-media-source-parity/player-adapter.mjs
 new file mode 100644
-index 0000000..b7d4b44
+index 0000000..0d90311
 --- /dev/null
 +++ b/v11-media-source-parity/player-adapter.mjs
-@@ -0,0 +1,84 @@
+@@ -0,0 +1,92 @@
++import {controlPolicy,applyControlPolicy} from './control-policy.mjs';
 +// Draft adapter for the existing V11 player and queue shell. Caller owns the private session and authorizes the source first.
 +import { publicMediaRequest, approvedOrigins } from './source-policy.mjs';
 +export function makeHlsLoader(origins,fetcher=fetch){
@@ -71,12 +140,15 @@ index 0000000..b7d4b44
 +  destroy(){this.abort();this.context=null;}
 + };
 +}
-+export function mountReviewedSource({host,doc,source,origins=[],Hls,active,advance,report,fetcher=fetch}){
++export function mountReviewedSource({host,doc,source,origins=[],Hls,active,advance,report,controlRoot=null,inQueue=false,fetcher=fetch}){
 + let node=null,engine=null;
 + const allowed=approvedOrigins(origins);
-+ const dispose=()=>{engine?.destroy();engine=null;if(node){if(node.localName!=='iframe'){node.pause();node.removeAttribute('src');node.load();}node.remove();node=null;}};
++ const useControls=(kind,meta={})=>applyControlPolicy(controlRoot,controlPolicy(kind,{inQueue,...meta}));
++ useControls(source?.kind);
++ const dispose=()=>{engine?.destroy();engine=null;if(node){if(node.localName!=='iframe'){node.pause();node.removeAttribute('src');node.load();}node.remove();node=null;}if(source?.kind!=='signed-mux')useControls(null);};
 + function play(){
 +  if(!active()||node||!source||source.kind==='signed-mux')return false;
++  useControls(source.kind);
 +  if(source.kind==='youtube'||source.kind==='vimeo'){
 +   const expected=source.kind==='youtube'?/^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]{11}$/:/^https:\/\/player\.vimeo\.com\/video\/\d{1,15}$/;
 +   if(!expected.test(source.embed))return false;
@@ -92,14 +164,18 @@ index 0000000..b7d4b44
 +  }
 +  node=doc.createElement(source.kind==='audio-file'?'audio':'video');const media=node;
 +  media.crossOrigin='anonymous';media.controls=true;media.playsInline=true;media.preload='none';
-+  media.addEventListener('ended',()=>{if(active()&&node===media)advance?.();});
++  let live=false, qualityLevels=0;
++  const refresh=()=>{if(active()&&node===media)useControls(source.kind,{ready:media.readyState>=1,seekable:media.seekable?.length>0,isLive:live||media.duration===Infinity,qualityLevels,pictureInPicture:doc.pictureInPictureEnabled===true,fullscreen:doc.fullscreenEnabled===true});};
++  for(const event of ['loadedmetadata','durationchange','progress'])media.addEventListener(event,refresh);
++  media.addEventListener('ended',()=>{if(active()&&node===media&&!live&&media.duration!==Infinity)advance?.();});
 +  media.addEventListener('error',()=>{if(active()&&node===media)report('This source is unavailable or its format is not supported by this browser.');});
 +  host.append(node);
 +  const start=()=>{if(active()&&node===media)void media.play().catch(()=>report('Press Play in the video controls.'));};
 +  if(source.kind==='hls'){
 +   engine=new Hls({loader:makeHlsLoader(allowed,fetcher),enableWorker:false,enableSoftwareAES:false,emeEnabled:false});
 +   engine.on(Hls.Events.MEDIA_ATTACHED,()=>{if(active()&&node===media)engine.loadSource(url);});
-+   engine.on(Hls.Events.MANIFEST_PARSED,start);
++   engine.on(Hls.Events.MANIFEST_PARSED,(_event,data)=>{qualityLevels=data?.levels?.length??0;refresh();start();});
++   engine.on(Hls.Events.LEVEL_LOADED,(_event,data)=>{live=data?.details?.live===true;refresh();});
 +   engine.on(Hls.Events.ERROR,(_event,e)=>{if(e?.fatal&&active()&&node===media){dispose();report('The HLS stream is unavailable or its host did not allow in-player playback.');}});
 +   engine.attachMedia(media);
 +  }else{media.src=url;start();}
