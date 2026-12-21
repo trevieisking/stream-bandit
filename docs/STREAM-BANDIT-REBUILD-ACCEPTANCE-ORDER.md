@@ -15,6 +15,8 @@ Planning only, based on audit #595 at `e013ca872676280d6829a38e62f77125b2db8583`
 
 ## V11 private playback and uploader checklist
 
+- [x] Private snapshot 60 separates saving a reusable form → placing it on a selected page → submitting a response from that page. Multiple placements, removal without deleting the form, additional field types and prior sample placements covered. [Five fixture groups](https://github.com/trevieisking/stream-bandit/blob/0089463d3252e403111c565fc6586379aec717a4/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-FORM-PLACEMENT-20261221.md); signed-in user acceptance on this exact preview remains open. No account persistence or public intake.
+
 - [x] Trev verified Continue Watching from a real private upload on snapshot 58; this does not verify cross-device progress.
 - [x] Draft Form Designer → site-specific test receipt connected in private snapshot 59, in the same browser tab only. [Five fixture groups](https://github.com/trevieisking/stream-bandit/blob/8f657a3bd12109acda5f5d20cf9663a4339dfb48/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-FORM-INBOX-20261221.md). Owner click through the Studio remains optional; this is not real inbox storage or public submission.
 - [ ] Verify real account/site ownership and the saved form revision before adding persistent receipts; keep public intake and real outbound messaging off.
