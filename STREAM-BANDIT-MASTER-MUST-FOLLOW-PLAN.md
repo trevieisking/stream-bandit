@@ -1564,3 +1564,17 @@ Exact private Build 018 source: `6e4d18f7335d95780c9c153a10d8f7d409d92425` (snap
 | Settings and Owner Tools | Browser-local readiness controls and fictional permissions only. | Wire real server-side roles in a separate pass, then verify which connected pages honor readability settings. Do not treat the sound reminder as an audio setting. |
 
 Suggested starting slice for Sol: explicit private Creator Studio Save draft and reopen only. Keep sandbox/sample records distinct, preserve all approved routes, test with disposable authorized data, and report the exact source, results and rollback before broadening. Leave V7, Chatternet, production changes, public signup, billing and domains untouched. Public joint promotion remains on hold.
+
+### Sol wiring run: record each connection before moving on
+
+Starting preview: private snapshot 119, source `6e4d18f7335d95780c9c153a10d8f7d409d92425`, with 118 as its preceding rollback. If the private preview changes, read back the current exact source and preserve all newer approved work. This run has no newly verified connections at handoff. The 27-route page check and seven local draft tests in the checkpoint above are not evidence of new hosted wiring.
+
+Work in dependency order, starting with an explicit private Studio draft save/reopen. Continue with owned group placement, creator review, site inbox/contact and placed-form delivery, then account settings/permissions where safe. Do only enough provider work to verify each bounded slice. Skip a blocked slice, record its exact blocker, and move to the next independent safe slice. Keep existing Library, uploads, playback and queues working. Keep sample records unmistakably separate from connected data. Unavailable isolated test infrastructure is a blocker, not permission to write to V7's live database, widen preview access or create paid services.
+
+After **each** slice, update this master plan on the existing planning branch before moving on. Use this evidence row, with one row per independently verified capability:
+
+| Feature and route | Status | Exact source and private snapshot | What was tested and observed | Rollback or blocker |
+|---|---|---|---|---|
+| Example entry (replace with actual evidence) | NOT STARTED / LOCAL PASS / PRIVATE CONNECTED + VERIFIED / BLOCKED | Full commit SHA, branch or draft PR, private preview version if changed | Separate local tests from a real private round trip; name role isolation and regression checks where relevant | Exact prior preview or safe pause; if blocked, the smallest unblocking action |
+
+Only mark PRIVATE CONNECTED + VERIFIED after testing the exact deployed private slice with the intended account and appropriate scope. Approval of appearance, fixture tests and reachable endpoints are not proof of a working hosted connection. Do not rewire working providers solely for polish. No production migration, live publication, billing, domain, public signup, real email, V7 or Chatternet changes in this pass. Do not merge or promote live.
