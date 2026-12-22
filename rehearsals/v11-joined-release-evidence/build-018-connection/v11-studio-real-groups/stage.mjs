@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {join} from 'node:path';import {pathToFileURL} from 'node:url';import {createHash} from 'node:crypto';import {writeFileSync} from 'node:fs';
+import {groupClient,validateGroupRefs,mountGroupBlocks} from './studio-groups.mjs';
+const dir=process.argv[2];assert(dir);
+const path=join(dir,'dist/server/creator-library-connected.mjs');
+let {studioLibraryScript:script}=await import(pathToFileURL(path).href);
+script+='\n(()=>{\n'+[groupClient,validateGroupRefs,mountGroupBlocks].map(x=>x.toString()).join('\n')+"\nconst root=document.getElementById('v11-owned-video-library');if(root)mountGroupBlocks(root);\n})();";
+new Function(script);
+const hash="'sha256-"+createHash('sha256').update(script).digest('base64')+"'";
+writeFileSync(path,'export const studioLibraryScript='+JSON.stringify(script)+';\nexport const studioLibraryHash='+JSON.stringify(hash)+';\n');
+const workerPath=join(dir,'dist/server/connected018.mjs');
+const fs=await import('node:fs');
+const worker=fs.readFileSync(workerPath,'utf8');
+const match=".replace('<main class=\"shell\" id=\"content\"',chooser+'<main class=\"shell\" id=\"content\"')";
+assert.equal(worker.split(match).length,2);
+const css='.v11-real-group-dialog{width:min(36rem,calc(100% - 2rem));max-height:calc(100dvh - 2rem);overflow:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--ink);padding:1.25rem}.v11-real-group-dialog::backdrop{background:#121e3e77}.v11-real-group-dialog label,.v11-real-group-dialog select{display:block;width:100%;margin-block:.45rem}.v11-real-group-dialog button{margin-inline-end:.5rem}';
+fs.writeFileSync(workerPath,worker.replace(match,()=>match+"\n      .replace('</style>',()=>"+JSON.stringify(css)+"+'</style>')"));
