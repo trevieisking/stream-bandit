@@ -1,0 +1,7 @@
+# V11 renewal: generated Chrome HLS proof, 22 December 2026
+
+Candidate from draft commit `5a5f526a223aa791f7403c1f371d7e8f5a975592` against private snapshot 78. Chrome used vendored HLS.js 1.7.5, a locally generated 96-second test pattern and the candidate’s extracted signed playback block; only the fixture origin and local path differed. Grant responses/expiry were simulated on a controlled clock. A local loader guard rejected expired synthetic grants, and actual HLS segment loads and browser-decoded frames were observed. Single and queue-mode fixtures exercised the shared block, not the hosted page shells.
+
+Both modes continued decoding while waiting for replacement permission and across two previous-grant expiries, without a pause or media reset. The test verified the video had not buffered the target before seeking to 50 and 82 seconds. Ten and seven successful fresh segment responses respectively used the new grant generation; the browser decoded and advanced after each seek. No expired grant requests. Previous six simulated checks continue to cover denial, late result and expiry during an outstanding renewal.
+
+**OPEN:** genuine signed Mux playback using an authorized original clip; two actual expirations and post-expiry fresh data in both hosted entry points; native HLS. No independent session was available: the private Library required its separate Stream Bandit sign-in. Mercy is the only title Trevor observed and was not retested. Nothing was deployed; snapshot 78, V7 and Chatternet remain unchanged.
