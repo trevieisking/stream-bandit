@@ -15,6 +15,8 @@ Planning only, based on audit #595 at `e013ca872676280d6829a38e62f77125b2db8583`
 
 ## V11 private playback and uploader checklist
 
+- **22 Dec · Private snapshot 77 — Genres focus and feedback.** Keyboard selection keeps focus; result counts and empty states are clear. Desktop/390 px fictional fixtures and route regression passed; all 21 other routes unchanged, owner check open. Rollback: snapshot 76. [Exact evidence](https://github.com/trevieisking/stream-bandit/blob/b00c45ee588a7e146bc21fcbe43edf28a9aca272/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-GENRES-FEEDBACK-20261222.md).
+
 - **21 Dec · Private snapshot 76 — mobile keyboard order.** Playlists and Channels match the focus order to the visual order without changing layout or playback. Two exact-source test groups and desktop/390 px fixture verified; owner check open. Rollback: snapshot 75. [Evidence](https://github.com/trevieisking/stream-bandit/blob/23b9d85bb3e2209d741a0d4ebab2803542c15e8f/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-GROUP-KEYBOARD-ORDER-20261221.md).
 - **21 Dec · Signed playback dropout: fix still open.** In exact-source simulation, renewal clears the video before fetching the replacement grant. This explains an interruption in the signed path, but owner-session cadence/source not confirmed. No player or security change. [Diagnosis and regression targets](https://github.com/trevieisking/stream-bandit/blob/f4ff9a18db478a27b1c69571a4e6f118de9712bd/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-SIGNED-PLAYER-RENEWAL-DIAGNOSIS-20261221.md).
 
