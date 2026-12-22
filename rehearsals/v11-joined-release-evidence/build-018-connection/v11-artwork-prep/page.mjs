@@ -1,0 +1,70 @@
+import {artworkSize,byteLabel,artworkEstimate,artworkFilename} from './logic.mjs';
+export const route='stream-bandit-artwork-prep-v11.0.001-build-018-test.html';
+function mount(d){
+ const $=id=>d.getElementById(id),dialog=$('prepare-dialog'),form=$('prepare-form'),status=$('work-status'),count=$('estimate-count'),result=$('results');
+ const allowed=['image/png','image/jpeg','image/webp'];let latest=0,current=null,urls=[];
+ const revoke=()=>{for(const u of urls)URL.revokeObjectURL(u);urls=[];};
+ const object=b=>{const u=URL.createObjectURL(b);urls.push(u);return u;};
+ const cleared=()=>{latest++;current=null;result.hidden=true;revoke();$('download').removeAttribute('href');for(const id of ['original','prepared'])$(id).removeAttribute('src');$('art-file').value='';status.textContent='';$('create').disabled=false;$('sample').disabled=false;$('estimate-output').textContent='';};
+ const blob=(c,type,quality)=>new Promise((resolve,reject)=>c.toBlob(b=>b&&b.type===type?resolve(b):reject(Error('This browser could not make that file. Try WebP or PNG.')),type,quality));
+ const sample=async()=>{
+  const c=d.createElement('canvas');c.width=1600;c.height=2400;
+  const ctx=c.getContext('2d'),g=ctx.createLinearGradient(0,0,1600,2400);g.addColorStop(0,'#4433cc');g.addColorStop(1,'#1ca889');
+  ctx.fillStyle=g;ctx.fillRect(0,0,1600,2400);
+  ctx.fillStyle='#f9f9ff';ctx.fillRect(130,130,1340,22);ctx.font='bold 94px sans-serif';ctx.fillText('Sample poster',130,390);
+  return new File([await blob(c,'image/png')],'sample-poster.png',{type:'image/png'});
+ };
+ const stats=()=>{
+  if(!current)return;
+  try{
+   const n=Number(count.value),x=artworkEstimate(current.before,current.after,n);
+   $('estimate-output').textContent=n+' similar images: '+byteLabel(x.before)+' original → '+byteLabel(x.after)+' prepared. '+(x.change>0?byteLabel(x.change)+' less image storage.':x.change<0?byteLabel(-x.change)+' more: keep the original or try WebP.':'Same estimated size.')+' Not a quota or a price.';
+  }catch(e){$('estimate-output').textContent=e.message;}
+ };
+ const show=(original,output,width,height,finalW,finalH)=>{
+  revoke();
+  $('original').src=object(original);const outUrl=object(output);$('prepared').src=outUrl;
+  $('original-meta').textContent=width+' × '+height+' · '+byteLabel(original.size);
+  $('prepared-meta').textContent=finalW+' × '+finalH+' · '+byteLabel(output.size);
+  $('download').href=outUrl;$('download').download=artworkFilename(original.name,output.type);
+  current={before:original.size,after:output.size};stats();result.hidden=false;
+  status.textContent=output.size<original.size?'Smaller copy ready. Your original is unchanged.':'Copy ready. It isn’t smaller than the original; try another size or format.';
+  $('download').focus();
+ };
+ async function process(fromSample){
+  const id=++latest,format=$('art-format').value,preset=$('art-preset').value,quality=Number($('art-quality').value)/100;
+  $('create').disabled=true;$('sample').disabled=true;$('form-note').textContent='Preparing image…';
+  let bitmap;
+  try{
+   const f=fromSample?await sample():$('art-file').files[0];if(id!==latest)return;
+   if(!f)throw Error('Choose an artwork file first, or use the sample.');
+   if(!allowed.includes(f.type)||f.size<1||f.size>12*1048576)throw Error('Choose PNG, JPEG or WebP under 12 MiB.');
+   if(!allowed.includes(format)||!Number.isFinite(quality)||quality<.4||quality>.95)throw Error('Choose an available format and quality.');
+   try{bitmap=await createImageBitmap(f);}catch{throw Error('This image could not be opened. Try a different PNG, JPEG or WebP.');}
+   if(id!==latest)return;
+   const [w,h]=artworkSize(bitmap.width,bitmap.height,preset);
+   const c=d.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');
+   if(format==='image/jpeg'){ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);}
+   ctx.imageSmoothingQuality='high';ctx.drawImage(bitmap,0,0,w,h);
+   const out=await blob(c,format,quality);if(id!==latest)return;
+   $('form-note').textContent='';dialog.close();show(f,out,bitmap.width,bitmap.height,w,h);
+  }catch(e){if(id===latest)$('form-note').textContent=e.message;}
+  finally{bitmap?.close();if(id===latest){$('create').disabled=false;$('sample').disabled=false;}}
+ }
+ $('open-prep').onclick=()=>{$('form-note').textContent='';dialog.showModal();$('art-file').focus();};
+ $('cancel').onclick=()=>dialog.close();dialog.addEventListener('cancel',()=>{latest++;});
+ dialog.addEventListener('close',()=>{latest++;$('create').disabled=false;$('sample').disabled=false;});
+ $('clear').onclick=()=>{cleared();$('open-prep').focus();};
+ $('sample').onclick=()=>void process(true);
+ $('art-format').onchange=()=>{$('art-quality').disabled=$('art-format').value==='image/png';};
+ form.onsubmit=e=>{e.preventDefault();void process(false);};
+ 
+ addEventListener('pagehide',e=>{if(!e.persisted)cleared();});
+}
+export const script=[artworkSize,byteLabel,artworkEstimate,artworkFilename].map(f=>f.toString()).join('\n')+'\n('+mount.toString()+')(document);';
+export const html=`<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Artwork Prep · Stream Bandit V11</title><style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(132deg,#e6f4ff,#f4eeff,#f1faf4);color:#15274c;font:1rem/1.55 system-ui,sans-serif}main{max-width:64rem;margin:auto;padding:clamp(.85rem,3vw,2rem)}a{color:#194e9d}h1{font-size:clamp(2rem,6vw,3.7rem);line-height:1.1;margin:.55rem 0}h2,p{margin:.45rem 0 .8rem}.card,dialog{background:#fff;border:1px solid #c2d2ec;border-radius:1rem;padding:clamp(1rem,3vw,1.6rem);min-width:0}.card{margin:1rem 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1rem}.grid figure{margin:0}.grid img{width:100%;max-height:21rem;object-fit:contain;background:#eef3fc;border-radius:.65rem}.actions{display:flex;flex-wrap:wrap;gap:.5rem}button,.button{font:inherit;font-weight:650;border-radius:.6rem;padding:.55rem .8rem;border:1px solid #adc4e7;background:#eef5ff;color:#194e9d;display:inline-block}button{cursor:pointer}.primary{background:#194e9d;color:white}.muted{color:#435577}.short{max-width:65ch}dialog{width:min(34rem,calc(100% - 1.5rem));max-height:90dvh}dialog::backdrop{background:#13254580}label{display:block;margin:.7rem 0;font-weight:650}input,select{display:block;width:100%;margin:.25rem 0;border:1px solid #aebeda;border-radius:.5rem;padding:.5rem;font:inherit}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #296ce3;outline-offset:3px}[hidden]{display:none!important}
+</style></head><body><main><a href="stream-bandit-about-v11.0.001-build-018-test.html">← Back to About</a><section class="card"><p class="muted">PRIVATE V11 PREVIEW · STORAGE PREP</p><h1>Artwork Prep</h1><p class="short">Make a lighter poster, banner or logo before uploading it. Compare the file sizes and download a copy. Your original stays unchanged and no image leaves this browser.</p><button type="button" class="primary" id="open-prep">Prepare artwork</button></section>
+<p id="work-status" role="status"></p><section class="card" id="results" hidden><h2>Compare your copies</h2><div class="grid"><figure><img id="original" alt="Original artwork"><figcaption><strong>Original</strong> <span id="original-meta"></span></figcaption></figure><figure><img id="prepared" alt="Prepared artwork"><figcaption><strong>Prepared copy</strong> <span id="prepared-meta"></span></figcaption></figure></div><p id="estimate-output" role="status"></p><div class="actions"><a class="button primary" id="download">Download prepared copy</a><button type="button" id="clear">Clear artwork</button></div></section>
+<dialog id="prepare-dialog" aria-labelledby="prep-title"><h2 id="prep-title">Prepare artwork</h2><form id="prepare-form"><label>Image file (PNG, JPEG, WebP up to 12 MiB)<input type="file" id="art-file" accept="image/png,image/jpeg,image/webp"></label><label>Fit inside<select id="art-preset"><option value="poster">Poster · 1000 × 1500 maximum</option><option value="banner">Banner · 1600 × 600 maximum</option><option value="logo">Logo · 512 × 512 maximum</option></select></label><label>Output format<select id="art-format"><option value="image/webp">WebP · usually smaller</option><option value="image/png">PNG · keep transparency</option><option value="image/jpeg">JPEG · white background</option></select></label><label>Quality (%)<input id="art-quality" type="number" min="40" max="95" value="78" required></label><label>Estimate for this many similar images<input id="estimate-count" type="number" min="1" max="1000" value="30" required></label><p class="muted">The whole image fits inside the size you pick. It isn’t cropped or enlarged.</p><p id="form-note" role="status"></p><div class="actions"><button class="primary" id="create">Prepare copy</button><button type="button" id="sample">Try a sample poster</button><button type="button" id="cancel">Cancel</button></div></form></dialog>
+</main><script>${script}</script></body></html>`;
