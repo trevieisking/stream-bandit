@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import {readFileSync,writeFileSync} from 'node:fs';import {join} from 'node:path';
+import {toolsHtml,toolScript,toolsRoute,aboutRoute} from './page.mjs';
+const dest=process.argv[2];assert(dest&&!dest.includes('.sites-checkout'));new Function(toolScript);
+const hash="'sha256-"+createHash('sha256').update(toolScript).digest('base64')+"'";
+const route=join(dest,'connected018.mjs');let s=readFileSync(route,'utf8');const swap=(s,a,b)=>{assert.equal(s.split(a).length,2,a);return s.replace(a,()=>b);};
+s="import {v11ToolsPage} from './tools018.mjs';\n"+s;
+s=swap(s,"  if(name===submissionName||name===creatorReviewName){",`  if(name==='${toolsRoute}')return new Response(request.method==='HEAD'?null:v11ToolsPage,{headers:{...headers,'content-security-policy':"default-src 'none'; script-src ${hash}; style-src 'unsafe-inline'; connect-src 'self'; frame-src https://maestro.tv https://www.maestro.tv; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"}});\n  if(name===submissionName||name===creatorReviewName){`);
+const anchor='<p><a class="button" href="stream-bandit-future-pricing-v11.0.001-build-018-test.html">Future Pricing</a></p>';
+s=swap(s,anchor,`${anchor}<p><a class="button" href="${toolsRoute}">Tools</a></p>`);
+assert(s.includes(aboutRoute));writeFileSync(route,s);
+writeFileSync(join(dest,'tools018.mjs'),'export const v11ToolsPage='+JSON.stringify(toolsHtml)+';\n');

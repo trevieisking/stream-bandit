@@ -1,0 +1,3 @@
+# V11 Genres return · 22 Dec
+
+Private 78 `c6d7167d6b2738196218a6b2bf27e55dd789dfd5` deployment `appgdep_6b29bfc71e048191834983a5693fbe2b`, rollback 77 `83a47d2114cee6c512f8bee5c6325672957a8ffe`. Same private audience verified. Genres → Details → Back now restores selected genre, both searches and both sort choices using validated, bounded navigation parameters. Player is byte-identical. Both routes retained sign-in gates and matching script policy; the other 20 routes were byte-identical. Chromium at desktop and 390 px traversed the real candidate Details/Back handlers with fictional titles and restored all four inputs. No data or access changes. Owner review open.

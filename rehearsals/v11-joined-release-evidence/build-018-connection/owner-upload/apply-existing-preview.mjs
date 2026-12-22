@@ -1,0 +1,53 @@
+import {readFileSync as r,writeFileSync as w} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {pathToFileURL} from 'node:url';
+const dir=process.cwd(),hash=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'",read=f=>r(f,'utf8'),sub=(s,a,b)=>{if(!s.includes(a))throw Error('Missing needle '+a);return s.replace(a,b);};
+const orig=await import(pathToFileURL(dir+'/account-script.mjs'));
+let uploader=read('/tmp/v11-owner-uploader-ui.js');
+let ub=orig.browseScript;
+ub=sub(ub,' function mediaLibrary(data){',uploader+'\n function mediaLibrary(data){');
+ub=sub(ub,"'You have no published titles here yet. Drafts and uploads are not connected.'","'You have no published titles here yet.'");
+ub=sub(ub,"  root.replaceChildren(intro('Creator / Media','Media Library','Your own published Stream Bandit videos.'),row(link('Creator Studio',page('studio')),link('My Channel',page('my-channel')),link('Open sample editor',page('media-library',{mode:'sample'}))),panel(make('p','Read-only connection. Uploads, drafts and edits are not enabled here.','muted small'),search('Search your published videos',v=>{term=v;paint();}),found),out);","  const uploader=panel();root.replaceChildren(intro('Creator / Media','Media Library','Upload and manage your own Stream Bandit videos.'),row(link('Open Library',page('library')),link('Creator Studio',page('studio')),link('My Channel',page('my-channel'))),uploader,panel(make('h3','Published videos'),search('Search your published videos',v=>{term=v;paint();}),found),out);mountOwnerUploader(uploader);");
+w('owner-upload-browse.mjs','export const uploadBrowseScript='+JSON.stringify(ub)+';\nexport const uploadBrowseHash='+JSON.stringify(hash(ub))+';\n');
+let lib=orig.accountScript;
+const privateSection=` const uploadPanel=make('section','','panel sidefield');uploadPanel.hidden=true;
+ async function refreshUploads(current,access){
+  uploadPanel.hidden=true;uploadPanel.replaceChildren();
+  try{const r=await fetch(project+'/functions/v1/sb-v11-owner-upload',{method:'POST',headers:{apikey:key,authorization:'Bearer '+access,'content-type':'application/json'},body:JSON.stringify({action:'list'}),credentials:'omit',cache:'no-store',redirect:'error',signal:timeout(22000)});
+   if(!r.ok||current!==generation||access!==token||document.hidden)return;const d=await r.json();
+   if(current!==generation||access!==token||document.hidden||!d.ok||!Array.isArray(d.items)||!d.items.every(m=>/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(m.id)&&typeof m.title==='string'&&m.title.length<=120))return;
+   const manage=make('a','Upload video / manage uploads','button primary');manage.href='stream-bandit-media-library-v11.0.001-build-018-test.html';
+   uploadPanel.append(make('h3','My private uploads'),make('p','Signed videos saved to your own Library. Not publicly published.','muted small'),manage);
+   const saved=d.items.filter(m=>m.state==='saved');if(!saved.length)uploadPanel.append(make('p','No saved V11 uploads yet.','muted'));
+   const grid=make('div','','cards');for(const m of saved){const c=make('article','','card'),body=make('div','','cardbody'),a=make('a','Play','button primary');a.href=playerLink(m.id)+'&source=owner-upload';body.append(make('h3',m.title),make('p',m.description||'','muted small'),a);c.append(body);grid.append(c);}uploadPanel.append(grid);uploadPanel.hidden=false;
+  }catch{}
+ }
+`;
+lib=sub(lib,' const signedPanel=',privateSection+' const signedPanel=');
+lib=sub(lib,'browse.append(filters,shown,allShown,lock,signedPanel,pilotPanel,results,more)','browse.append(filters,shown,allShown,lock,signedPanel,pilotPanel,uploadPanel,results,more)');
+lib=sub(lib,"function conceal(){allShown.hidden=true;","function conceal(){uploadPanel.hidden=true;uploadPanel.replaceChildren();allShown.hidden=true;");
+lib=sub(lib,'void refreshPilot(current,token);void refreshSigned(current,token);','void refreshPilot(current,token);void refreshSigned(current,token);void refreshUploads(current,token);');
+w('library-account.js',lib);
+let imports=read('account-script.mjs');
+imports=imports.replace(/^export const accountScript=.*$/m,'export const accountScript='+JSON.stringify(lib)+';').replace(/^export const accountHash=.*$/m,'export const accountHash='+JSON.stringify(hash(lib))+';');
+// Use a replacement callback: keep literal dollar characters in embedded scripts.
+imports=Object.entries(orig).map(([k,v])=>'export const '+k+'='+JSON.stringify(k==='accountScript'?lib:k==='accountHash'?hash(lib):v)+';').join('\n')+'\n';
+w('account-script.mjs',imports);
+let player=read('/tmp/v50-player-exact.js');
+player=sub(player,"(id==='pilot'?'sb-v11-playback':'sb-v11-title-playback')","(new URLSearchParams(location.search).get('source')==='owner-upload'?'sb-v11-owner-upload':id==='pilot'?'sb-v11-playback':'sb-v11-title-playback')");
+player=sub(player,"isPilot=id==='pilot',libraryQueue=","isPilot=id==='pilot',uploadMode=params.get('source')==='owner-upload',libraryQueue=");
+player=sub(player,"&&!sampleCheck)||(sampleCheck&&!sampleId)","&&!sampleCheck&&!uploadMode)||(uploadMode&&(isPilot||params.getAll('source').length!==1))||(sampleCheck&&!sampleId)");
+player=sub(player,"const externalFirst=id==='e0b9b7c7-cd92-414f-8024-c6ad729fc1f6'||sampleCheck;","const externalFirst=(!uploadMode&&id==='e0b9b7c7-cd92-414f-8024-c6ad729fc1f6')||sampleCheck;");
+player=sub(player,"r?.status===404&&!isPilot&&!rehearsalQueue;","r?.status===404&&!isPilot&&!rehearsalQueue&&!uploadMode;");
+player=sub(player,"if(!valid(m,id))throw Error('metadata');","if(!valid(m,id)||(uploadMode&&m.privateUpload!==true))throw Error('metadata');");
+player=sub(player,"renderPilotControls(m);root.hidden=false;","renderPilotControls(m);if(uploadMode){const a=root.querySelector('a');if(a){a.href=href('library',{});a.textContent='← Back to my private Library';}}root.hidden=false;");
+player=sub(player,"if(!valid(v,id)||v.title!==m.title","if(!valid(v,id)||(uploadMode&&v.privateUpload!==true)||v.title!==m.title");
+const origPlayer=await import(pathToFileURL(dir+'/signed-player018.mjs'));
+w('signed-player018.mjs',Object.entries(origPlayer).map(([k,v])=>'export const '+k+'='+JSON.stringify(k==='signedPlayerScript'?player:k==='signedPlayerHash'?hash(player):v)+';').join('\n')+'\n');
+w('/tmp/v51-player-exact.js',player);
+let router=read('connected018.mjs');
+router="import {uploadBrowseScript,uploadBrowseHash} from './owner-upload-browse.mjs';\n"+router;
+router=sub(router,"  if(browseScope){","  if(browseScope){\n   const activeBrowse=browseScope==='media-library'?uploadBrowseScript:browseScript,activeHash=browseScope==='media-library'?uploadBrowseHash:browseHash;");
+router=sub(router,"+browseScript+'</script>","+activeBrowse+'</script>");
+router=sub(router,"const pageCsp=csp.replace(hashes[library]+' '+accountHash,baseCspHashes.replace(fixtureMainHash,connectedMainHash)+' '+sessionHash+' '+browseHash);","let pageCsp=csp.replace(hashes[library]+' '+accountHash,baseCspHashes.replace(fixtureMainHash,connectedMainHash)+' '+sessionHash+' '+activeHash);if(browseScope==='media-library')pageCsp=pageCsp.replace(\"connect-src 'self' \"+projectUrl,\"connect-src 'self' \"+projectUrl+\" https://storage.googleapis.com\");");
+w('connected018.mjs',router);

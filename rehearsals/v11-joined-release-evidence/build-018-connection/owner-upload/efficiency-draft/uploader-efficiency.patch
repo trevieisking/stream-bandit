@@ -1,0 +1,60 @@
+--- a/owner-uploader-ui.js
++++ b/owner-uploader-ui.js
+@@ -1,5 +1,11 @@
+  function mountOwnerUploader(host){
+   const session=readSession(),gen=generation,signal=controller.signal,active=()=>!signal.aborted&&gen===generation&&!document.hidden&&readSession()?.token===session?.token;
++  // This tab-only hint contains neither provider URLs nor file or account identifiers.
++  const recoveryKey='sb-v11-owner-upload-recovery-v1';
++  const recovery=()=>{try{return sessionStorage.getItem(recoveryKey);}catch{return null;}};
++  const remember=stage=>{try{if(stage)sessionStorage.setItem(recoveryKey,stage);else sessionStorage.removeItem(recoveryKey);}catch{}};
++  const mib=1024*1024, minChunk=5*mib, maxChunk=30*mib, targetMs=20000, sessionMarginMs=8000;
++  const nextChunk=bytesPerMs=>bytesPerMs>0?Math.min(maxChunk,Math.max(minChunk,Math.floor(bytesPerMs*targetMs/mib)*mib)):minChunk;
+   const call=async body=>{
+    if(!active())throw Error('session');
+    const r=await fetch(project+'/functions/v1/sb-v11-owner-upload',{method:'POST',headers:{apikey:key,authorization:'Bearer '+session.token,'content-type':'application/json'},body:JSON.stringify(body),credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(45000)])});
+@@ -32,13 +38,28 @@
+   });
+   async function transfer(f,d,recover){
+    if(!d.ok||!uuid.test(d.id||'')||d.state!=='waiting')throw Error(d.stage||'receipt');
+-   const url=uploadTarget(d.uploadUrl,d.uploadId);selected={id:d.id,uploadId:d.uploadId,state:'waiting'};progress.hidden=false;let offset=0;
++   const url=uploadTarget(d.uploadUrl,d.uploadId);selected={id:d.id,uploadId:d.uploadId,state:'waiting'};progress.hidden=false;let offset=0,rate=0;
+    if(recover){offset=d.offset;if(!Number.isSafeInteger(offset)||offset<0||offset>f.size)throw Error('resume-offset');progress.value=100*offset/f.size;report(offset===0?'Continuing the existing upload from the beginning.':'Resuming from '+Math.floor(progress.value)+'%');}
+-   while(offset<f.size){if(!active())throw Error('session');const end=Math.min(offset+5*1024*1024,f.size),p=await put(url,'bytes '+offset+'-'+(end-1)+'/'+f.size,f.slice(offset,end),offset,f.size);
+-    if(end===f.size){if(![200,201].includes(p.status))throw Error('final-chunk');}else if(p.status!==308||(p.range&&p.range!=='bytes=0-'+(end-1)))throw Error('chunk');
++   remember('transfer');
++   while(offset<f.size){
++    if(!active())throw Error('session');
++    const remaining=session.until-Date.now()-sessionMarginMs;
++    let length=Math.min(nextChunk(rate),f.size-offset);
++    if(rate>0){
++     const budget=Math.floor(rate*remaining/mib)*mib;
++     // Do not start a chunk likely to outlast this authorized session.
++     // Don't split into tiny requests; resume from Mux after signing back in.
++     if(budget<Math.min(minChunk,length)){report('Upload paused before sign-in expires. Sign in again, choose the same file, then select Resume same file.');return false;}
++     length=Math.min(length,budget);
++    }else if(remaining<targetMs){report('Sign-in is nearly expired. Sign in again, choose the same file, then select Resume same file.');return false;}
++    const end=offset+length,startedAt=performance.now(),p=await put(url,'bytes '+offset+'-'+(end-1)+'/'+f.size,f.slice(offset,end),offset,f.size);
++    if(!active())throw Error('session');
++    if(end===f.size){if(![200,201].includes(p.status))throw Error('final-chunk');}
++    else if(p.status!==308||(p.range&&p.range!=='bytes=0-'+(end-1)))throw Error('chunk');
++    rate=length/Math.max(1,performance.now()-startedAt);
+     offset=end;progress.value=100*offset/f.size;report('Uploading to Mux · '+Math.floor(progress.value)+'%');
+    }
+-   progress.value=100;report('File transferred. Mux is processing the signed video. Check processing when ready.');await inspect(selected.id,selected.uploadId);
++   remember('processing');progress.value=100;report('File transferred. Mux is processing the signed video. Check processing when ready.');await inspect(selected.id,selected.uploadId);return true;
+   }
+   const failure=d=>d?.stage==='upload-target'?'The reserved Mux upload address was not accepted. No duplicate was created.':d?.stage==='resume-offset'?'Mux could not report the saved file position. The original reservation is preserved.':d?.stage==='already-reserved'?'This file already has a Library reservation. Check processing or resume the same file; do not create a duplicate.':d?.stage==='receipt-unresolved'?'The Mux receipt is not available yet. The reserved Library row is preserved; do not start a second upload.':'Unable to complete that step. The existing reservation is preserved. Check processing or retry the same file.';
+   async function inspect(id,hint){
+@@ -57,9 +78,9 @@
+     pendingList.append(section);}
+   }
+   async function run(fn){if(busy||!active())return;loading(true);try{await fn();}catch(e){if(active())report(e.message==='resume-offset'?'Cannot safely identify the resume offset. The original reservation is preserved; no duplicate was created.':'Upload step interrupted. The original reservation is preserved. Check processing before trying again.');}finally{if(active())loading(false);}}
+-  async function begin(recover){const f=file.files?.[0];if(!f||f.size<1||f.size>16*1024**3){report('Choose a video file up to 16 GiB.');return;}if(!rights.checked||!cost.checked){report('Confirm video rights and use of your existing Mux plan.');return;}const m=meta();if(!recover&&!validMeta(m)){report('Enter a title and valid optional year and genres.');return;}report('Preparing your selected file…');const digest=await fingerprint(f);let d=await call(recover?{action:'resume',fingerprint:digest,size:f.size}:{action:'create',fingerprint:digest,size:f.size,...m,rights:true,consent:true});if(!recover&&d.stage==='already-reserved'&&d.state!=='saved'){report('Found your existing reservation. Resuming the same file…');recover=true;d=await call({action:'resume',fingerprint:digest,size:f.size});}if(!d.ok){report(failure(d));await list();return;}await transfer(f,d,recover);await list();}
+-  const start=button('Start signed Mux upload',()=>void run(()=>begin(false)),'button primary'),resume=button('Resume same file',()=>void run(()=>begin(true)),'button'),review=button('Check processing',()=>void run(async()=>{if(selected)await inspect(selected.id,selected.uploadId);await list();}),'button'),save=button('Save to my private Library',()=>void run(async()=>{const m=meta();if(selected?.state!=='ready'||!validMeta(m)){report('Check the ready video and its title before saving.');return;}const d=await call({action:'save',id:selected.id,uploadId:selected.uploadId,...m});if(!d.ok){report(failure(d));return;}selected.state='saved';report('Saved to your private Library. Your video has not been publicly published.');drawSelected();await list();}),'button primary');
++  async function begin(recover){const f=file.files?.[0];if(!f||f.size<1||f.size>16*1024**3){report('Choose a video file up to 16 GiB.');return;}if(!rights.checked||!cost.checked){report('Confirm video rights and use of your existing Mux plan.');return;}const m=meta();if(!recover&&!validMeta(m)){report('Enter a title and valid optional year and genres.');return;}if(session.until-Date.now()<targetMs+sessionMarginMs){report('Sign-in is nearly expired. Sign in again before starting or resuming an upload.');return;}report('Preparing your selected file…');const digest=await fingerprint(f);let d=await call(recover?{action:'resume',fingerprint:digest,size:f.size}:{action:'create',fingerprint:digest,size:f.size,...m,rights:true,consent:true});if(!recover&&d.stage==='already-reserved'&&d.state!=='saved'){report('Found your existing reservation. Resuming the same file…');recover=true;d=await call({action:'resume',fingerprint:digest,size:f.size});}if(!d.ok){report(failure(d));await list();return;}if(await transfer(f,d,recover))await list();}
++  const start=button('Start signed Mux upload',()=>void run(()=>begin(false)),'button primary'),resume=button('Resume same file',()=>void run(()=>begin(true)),'button'),review=button('Check processing',()=>void run(async()=>{if(selected)await inspect(selected.id,selected.uploadId);await list();}),'button'),save=button('Save to my private Library',()=>void run(async()=>{const m=meta();if(selected?.state!=='ready'||!validMeta(m)){report('Check the ready video and its title before saving.');return;}const d=await call({action:'save',id:selected.id,uploadId:selected.uploadId,...m});if(!d.ok){report(failure(d));return;}selected.state='saved';remember(null);report('Saved to your private Library. Your video has not been publicly published.');drawSelected();await list();}),'button primary');
+   file.addEventListener('change',()=>{if(!title.value&&file.files?.[0])title.value=file.files[0].name.replace(/\.[^.]+$/,'').slice(0,120);});
+   host.append(make('h3','Upload video to Mux'),make('p','Signed private playback · Basic 1080p · upload, process, then save to your Library.','muted'),fileLabel,titleLabel,descriptionLabel,yearLabel,genreLabel,rightsLabel,costLabel,row(start,resume),progress,status,row(review,save),edit,pendingList);
+-  loading(false);void (async()=>{try{const d=await call({action:'check'});if(!active())return;ready=d.ok&&d.ready===true;report(ready?'Mux ready. Choose your video and start the upload.':'Mux owner connection is unavailable. No upload has been started.');loading(false);await list();}catch{report('Unable to verify the owner uploader. No upload has been started.');}})();
++  loading(false);void (async()=>{try{const d=await call({action:'check'});if(!active())return;ready=d.ok&&d.ready===true;report(!ready?'Mux owner connection is unavailable. No upload has been started.':recovery()==='transfer'?'To continue an interrupted upload, choose the same file and select Resume same file.':recovery()==='processing'?'Check processing on your existing upload before starting another.':'Mux ready. Choose your video and start the upload.');loading(false);await list();}catch{report('Unable to verify the owner uploader. No upload has been started.');}})();
+  }

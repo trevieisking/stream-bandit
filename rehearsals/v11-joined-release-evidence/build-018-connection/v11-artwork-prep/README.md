@@ -1,0 +1,7 @@
+# Artwork Prep in V11
+Future Pricing → image/artwork storage, informed by V7 Storage Prep. This carry-over reduces file sizes before upload; the V7 Storage URL workshop and upload history are not being re-enabled. About → Artwork Prep in the same private connected build; inputs in a dialog and results on the page. Keep the accepted Tools and Private Creator Studio untouched.
+
+- Fits poster, banner or logo without crop, distortion or enlargement; browser-only WebP, PNG and JPEG output, original unchanged. Actual bytes and a projected total for similar images, not a limit, vendor meter or price.
+- No upload, external image fetch, account storage, credentials, or billing. Blob URLs are revoked upon replacement, Clear or normal navigation. The preview remains owner-only.
+- Five code/route checks passed. Chromium: built-in synthetic 1600×2400 PNG (3.32 MiB) became 1000×1500 WebP (10.8 KiB), file downloaded, Clear removed the results, and banner-fit created a 400×600 JPEG. Sample compression is not representative of every photo.
+- To wire later only when requested: existing V11 upload/edit can already take a cover separately. A direct use-prepared-copy action must pass the output through that exact authenticated owner flow and verified Storage restrictions. Accurate tenant usage, quota enforcement and pricing require separate trusted server metering; the estimate here must never be used to enforce a quota.
