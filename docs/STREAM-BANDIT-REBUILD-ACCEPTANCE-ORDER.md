@@ -15,6 +15,8 @@ Planning only, based on audit #595 at `e013ca872676280d6829a38e62f77125b2db8583`
 
 ## V11 private playback and uploader checklist
 
+**22 Dec · Overnight polish handoff.** The ten-minute UI timer is paused at private snapshot 78; no further layout change identified that outranks the remaining functional checks. Library, artwork, lists, and existing playback are connected in the private preview. Next: fix the signed playback renewal interruption and verify uninterrupted long playback; independently verify private upload and signed-in non-owner access. Forms have a preview flow with test receipts; persistent submissions to the correct creator inbox and real Creator Studio/site wiring still need verification. Do not reopen upload speed tuning without new evidence. Live V7 and Chatternet remain untouched, and the joint launch is still on hold.
+
 - **22 Dec · Private snapshot 78 — Genres return.** Back from Details restores selected genre, both searches and both sorts. Desktop/390 px fixtures and exact-route checks passed, owner review open. Player unchanged; rollback 77. [Exact evidence](https://github.com/trevieisking/stream-bandit/blob/b941986722923f7e69e10e65e98f45f7751fcd4a/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-GENRES-RETURN-20261222.md).
 
 - **22 Dec · Private snapshot 77 — Genres focus and feedback.** Keyboard selection keeps focus; result counts and empty states are clear. Desktop/390 px fictional fixtures and route regression passed; all 21 other routes unchanged, owner check open. Rollback: snapshot 76. [Exact evidence](https://github.com/trevieisking/stream-bandit/blob/b00c45ee588a7e146bc21fcbe43edf28a9aca272/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-GENRES-FEEDBACK-20261222.md).
@@ -30,7 +32,7 @@ Planning only, based on audit #595 at `e013ca872676280d6829a38e62f77125b2db8583`
 
 - [x] Owner passed Channels on 72. Snapshot 73 adds Player 2 Previous/Next and direct title selection while keeping exact signed access and original queue order. [Four fixture groups and phone/desktop preview](https://github.com/trevieisking/stream-bandit/blob/7df3f7d553383957db97f880c853be216cc6fbf1/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-PLAYER2-QUEUE-CONTROLS-20261221.md); signed-in owner playback remains open. Mobile picker keyboard fix remains staged separately.
 
-- [ ] Bundle the [verified draft focus-order fix](https://github.com/trevieisking/stream-bandit/blob/93104fdf2e4747bb94db98467e913b5ba41d8fb0/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-GROUP-KEYBOARD-ORDER-20261221.md) for Channels and Playlists into the next private polish. Chromium at 390 px with ten fictional channel titles confirmed baseline Tab jumped to Player 2; candidate reached the visually first picker. Desktop order and CSS unchanged, focus preserved during resize. Exact routes and queue output unchanged outside the two scripts. Not deployed.
+- [x] Channels and Playlists keyboard order shipped privately in snapshot 76; verified at phone and desktop widths. Owner browser acceptance remains open.
 
 - [x] Owner passed My Channel on 71. Private snapshot 72 applies the approved Playlists layout to Channels only, preserving channel identity, filters and queue order. [Four fixture groups](https://github.com/trevieisking/stream-bandit/blob/4ce3aca404cc80c973456d11c130935b16132be7/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-CHANNELS-POLISH-20261221.md); signed-in owner visual check remains open.
 
