@@ -2,6 +2,8 @@
 
 ## V11 · Private playback checkpoint and remaining connections
 
+**22 Dec · Overnight polish handoff.** The ten-minute UI timer is paused at private snapshot 78; no further layout change identified that outranks the remaining functional checks. Library, artwork, lists, and existing playback are connected in the private preview. Next: fix the signed playback renewal interruption and verify uninterrupted long playback; independently verify private upload and signed-in non-owner access. Forms have a preview flow with test receipts; persistent submissions to the correct creator inbox and real Creator Studio/site wiring still need verification. Do not reopen upload speed tuning without new evidence. Live V7 and Chatternet remain untouched, and the joint launch is still on hold.
+
 - **22 Dec · Private snapshot 78 — Genres return.** Back from Details restores selected genre, both searches and both sorts. Desktop/390 px fixtures and exact-route checks passed, owner review open. Player unchanged; rollback 77. [Exact evidence](https://github.com/trevieisking/stream-bandit/blob/b941986722923f7e69e10e65e98f45f7751fcd4a/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-GENRES-RETURN-20261222.md).
 
 - **22 Dec · Private snapshot 77 — Genres focus and feedback.** Keyboard selection keeps focus; result counts and empty states are clear. Desktop/390 px fictional fixtures and route regression passed; all 21 other routes unchanged, owner check open. Rollback: snapshot 76. [Exact evidence](https://github.com/trevieisking/stream-bandit/blob/b00c45ee588a7e146bc21fcbe43edf28a9aca272/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-GENRES-FEEDBACK-20261222.md).
