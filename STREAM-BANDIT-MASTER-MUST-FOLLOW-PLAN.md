@@ -1490,3 +1490,6 @@ Private snapshot 94 (`e46a42a2dc9178edcd67ea9c59abe91eb372a22e`, rollback 93) ad
 
 ### 22 Dec · Compact Artwork Prep toolbar
 Private preview 95 (`cc4487cf2d5c4dda8b1408eb939bec913d145484`, rollback 94) puts Crop, Adjust, Text, Draw, Buttons and Export in individual overlays above the artwork. Desktop and 390px browser checks passed; [exact evidence](https://github.com/trevieisking/stream-bandit/blob/69506c5d9350e40e8b2c1a84644eb6664bedb50d/rehearsals/v11-joined-release-evidence/build-018-connection/v11-artwork-toolbar/README.md). Existing exports and links retained. Creator Studio link placement is still OPEN. No public changes; joint release HOLD.
+
+### 22 Dec · Creator Studio toolbar
+Trev passed the Artwork Prep editor on private snapshot 95. Keep it unchanged. Private snapshot 96 (`edbd86f9898a23dc2299a6847724c33282a07c88`, rollback 95) reorganises Creator Studio’s nine existing tools into overlays and keeps the draft preview on the page. [Exact test evidence](https://github.com/trevieisking/stream-bandit/blob/f8374efcf396eb0a230d1287734d106c84381088/rehearsals/v11-joined-release-evidence/build-018-connection/v11-studio-toolbar/README.md). No backend wiring or public changes; joint release HOLD.
