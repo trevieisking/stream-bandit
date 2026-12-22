@@ -1,0 +1,315 @@
+diff --git a/dist/server/connected018.mjs b/dist/server/connected018.mjs
+index 6bcbec3..37c7588 100644
+--- a/dist/server/connected018.mjs
++++ b/dist/server/connected018.mjs
+@@ -1,3 +1,5 @@
++import {placementPath,makePlacementHandler} from './group-placement018.mjs';
++import {placementStudioScript,placementStudioHash} from './group-placement-edit018.mjs';
+ import {membershipPath,makeMembershipHandler} from './group-membership018.mjs';
+ import {membershipBrowseScript,membershipBrowseHash} from './group-membership-edit018.mjs';
+ import {accountStatusPath, makeAccountStatus, accountStatusMarkup, accountStatusScript, accountStatusHash} from './account-status018.mjs';
+@@ -65,6 +67,7 @@ export function mountConnected018(existing,{accountScript,accountHash,sessionScr
+  const youtubeSource=makeYouTubeSource({origin,projectUrl,publishableKey,fetcher,isVisitor:visitor});
+  const accountStatus=makeAccountStatus({origin,projectUrl,publishableKey,fetcher,isVisitor:visitor});
+  const membership=makeMembershipHandler({origin,isVisitor:visitor,isolated:isolatedGroups});
++ const placement=makePlacementHandler({origin,isVisitor:visitor,isolated:isolatedGroups});
+  if(typeof accountScript!=='string'||!/^'sha256-[A-Za-z0-9+/]+=*'$/.test(accountHash??'')||/<\/script/i.test(accountScript))throw Error('Invalid reviewed account script');
+  if(typeof sessionScript!=='string'||!/^'sha256-[A-Za-z0-9+/]+=*'$/.test(sessionHash??'')||/<\/script/i.test(sessionScript))throw Error('Invalid reviewed session script');
+  if(typeof browseScript!=='string'||/<\/script/i.test(browseScript)||![browseHash,fixtureMainHash,connectedMainHash].every(h=>/^'sha256-[A-Za-z0-9+/]+=*'$/.test(h??'')))throw Error('Invalid reviewed browse script');
+@@ -84,6 +87,7 @@ export function mountConnected018(existing,{accountScript,accountHash,sessionScr
+   if(u.pathname===youtubePath)return youtubeSource(request);
+   if(u.pathname===accountStatusPath)return accountStatus(request);
+   if(u.pathname===membershipPath)return membership?membership(request):reject(404);
++  if(u.pathname===placementPath)return placement?placement(request):reject(404);
+   if(u.pathname===cataloguePath){
+    if(!visitor(request))return reject(401);
+    return catalogue.fetch(request,env,ctx);
+@@ -172,8 +176,8 @@ export function mountConnected018(existing,{accountScript,accountHash,sessionScr
+     const studio=sample.replace('<main class="shell" id="content"',chooser+'<main class="shell" id="content"')
+       .replace('</style>',()=>".v11-real-group-dialog{width:min(36rem,calc(100% - 2rem));max-height:calc(100dvh - 2rem);overflow:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--ink);padding:1.25rem}.v11-real-group-dialog::backdrop{background:#121e3e77}.v11-real-group-dialog label,.v11-real-group-dialog select{display:block;width:100%;margin-block:.45rem}.v11-real-group-dialog button{margin-inline-end:.5rem}"+'</style>')
+       .replace('</style>',()=>studioToolCSS+'</style>')
+-      .replace('</body></html>',()=>'<script>'+studioToolbarLibraryScript+'</script>\n</body></html>');
+-    const studioCsp=sampleCsp.replace('; style-src',' '+studioToolbarLibraryHash+'; style-src').replace("connect-src 'none'","connect-src "+projectUrl);
++      .replace('</body></html>',()=>'<script>'+(placement?placementStudioScript:studioToolbarLibraryScript)+'</script>\n</body></html>');
++    const studioCsp=sampleCsp.replace('; style-src',' '+(placement?placementStudioHash:studioToolbarLibraryHash)+'; style-src').replace("connect-src 'none'","connect-src "+(placement?"'self' ":"")+projectUrl);
+     return new Response(request.method==='HEAD'?null:withRailHints(withSearch(studio)),{headers:{...headers,'content-security-policy':withHintCsp(searchCsp(studioCsp).replace("img-src 'self' data: blob:","img-src 'self' data: blob: "+projectUrl),studio)}});
+    }
+    if(isSettings&&u.searchParams.get('mode')!=='sample'){
+diff --git a/dist/server/group-placement-edit018.mjs b/dist/server/group-placement-edit018.mjs
+new file mode 100644
+index 0000000..92ba445
+--- /dev/null
++++ b/dist/server/group-placement-edit018.mjs
+@@ -0,0 +1,60 @@
++import {studioToolbarLibraryScript} from './studio-toolbar018.mjs';
++// For the isolated candidate only: reuse approved Group tool with isolated read projections.
++export async function isolatedGroupRead(type,session,signal){
++ const s=session();if(!s||s.until<=Date.now())throw Error('access');
++ const r=await fetch('/v11/api/group-placement',{method:'POST',headers:{authorization:'Bearer '+s.token,'content-type':'application/json'},body:JSON.stringify({action:'groups',type}),credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([...(signal?[signal]:[]),AbortSignal.timeout(15000)])});
++ const still=()=>!document.hidden&&session()?.token===s.token&&session()?.until===s.until&&s.until>Date.now();
++ if(!r.ok||!still())throw Error('access');const d=await r.json();
++ if(!still()||d?.ok!==true||!Array.isArray(d.groups)||d.groups.length>100)throw Error('response');
++ for(const g of d.groups)if(g.type!==type||!(/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/).test(g.id??'')||typeof g.title!=='string'||g.title.length>200||!Array.isArray(g.movies)||g.movies.length>200||g.movies.some(m=>!(/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/).test(m.id??'')||typeof m.title!=='string'||m.title.length>240))throw Error('response');
++ return d.groups;
++}
++export function mountDurableGroupPlacement({panel,ensure,live,getBlocks,applyBlocks,validateGroupRefs}){
++ const make=(tag,text='')=>{const e=document.createElement(tag);e.textContent=text;return e;};
++ const box=make('section'),heading=make('h3','Group placement on a private draft page'),status=make('p','Choose an owned draft page.'),choose=make('select'),label=make('label','Draft page'),pages=make('button','List my draft pages'),load=make('button','Open saved group placement'),save=make('button','Save to draft page');
++ box.className='panel sidefield';box.setAttribute('aria-label','Durable group placement');status.setAttribute('role','status');label.append(choose);for(const b of [pages,load,save]){b.type='button';b.className='button';}save.className='button primary';load.disabled=save.disabled=choose.disabled=true;
++ box.append(heading,make('p','Only the ordered group blocks on this private draft page are saved. Website content, published versions and video visibility stay unchanged.'),pages,label,load,save,status);panel.append(box);
++ let actor=null,rev=null,loaded=null,busy=false,seq=0,request;
++ const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
++ const valid=()=>actor&&live(actor)&&box.isConnected;
++ const controls=()=>{pages.disabled=busy;choose.disabled=busy||choose.children.length<=1;load.disabled=busy||!choose.value;save.disabled=busy||loaded!==choose.value||rev===null;};
++ const reset=()=>{seq++;request?.abort();busy=false;actor=null;rev=loaded=null;choose.replaceChildren();choose.value='';status.textContent='Choose an owned draft page.';controls();};
++ async function call(action,s,body={}){
++  const g=++seq;request?.abort();request=new AbortController();busy=true;controls();
++  try{
++   const r=await fetch('/v11/api/group-placement',{method:'POST',headers:{authorization:'Bearer '+s.token,'content-type':'application/json'},body:JSON.stringify({action,...body}),credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([request.signal,AbortSignal.timeout(15000)])});
++   if(g!==seq||!valid())return reset();
++   if(r.status===409){rev=loaded=null;status.textContent='Placement changed elsewhere. Open the saved placement again before saving.';return null;}
++   if(!r.ok)throw Error('unavailable');const d=await r.json();if(g!==seq||!valid())return reset();if(d?.ok!==true)throw Error('response');return d;
++  }catch{if(g===seq&&valid())status.textContent='Could not confirm the request. Nothing was published.';return null;}
++  finally{if(g===seq){busy=false;controls();}}
++ }
++ pages.onclick=async()=>{
++  const s=await ensure();if(!s)return reset();actor=s;rev=loaded=null;choose.replaceChildren();choose.value='';status.textContent='Checking owned draft pages…';
++  const d=await call('pages',s);if(!d)return;
++  if(!Array.isArray(d.pages)||d.pages.length>120||d.pages.some(x=>!uuid.test(x?.id??'')||typeof x.title!=='string'||x.title.length>180)||new Set(d.pages.map(x=>x.id)).size!==d.pages.length){status.textContent='Could not confirm draft page list.';return;}
++  const option=make('option','Choose a draft page');option.value='';choose.append(option);
++  for(const p of d.pages){const o=make('option',p.title);o.value=p.id;choose.append(o);}
++  status.textContent=d.pages.length?'Select a draft page, then open its saved placement.':'No owned private draft pages.';controls();
++ };
++ choose.onchange=()=>{rev=loaded=null;status.textContent='Open the saved placement before editing it.';controls();};
++ load.onclick=async()=>{
++  if(!valid()||busy||!uuid.test(choose.value))return;const id=choose.value,s=actor;rev=loaded=null;
++  const d=await call('read',s,{pageId:id});if(!d||choose.value!==id)return;
++  try{if(!Number.isSafeInteger(d.revision)||d.revision<0)throw Error();const refs=validateGroupRefs(d.blocks);applyBlocks(refs);rev=d.revision;loaded=id;status.textContent='Opened the saved group placement. Nothing was published.';}
++  catch{status.textContent='Could not confirm the saved placement.';}controls();
++ };
++ save.onclick=async()=>{
++  if(!valid()||busy||loaded!==choose.value||rev===null)return;
++  const id=loaded,s=actor,refs=validateGroupRefs(getBlocks()),before=JSON.stringify(refs);
++  const d=await call('save',s,{pageId:id,blocks:refs,expectedRevision:rev});if(!d||choose.value!==id)return;
++  try{if(!Number.isSafeInteger(d.revision)||d.revision<0||JSON.stringify(validateGroupRefs(d.blocks))!==before)throw Error();rev=d.revision;status.textContent=JSON.stringify(getBlocks())===before?'Saved ordered groups to this private draft page. Nothing was published.':'Saved the earlier selection; newer edits still need saving.';}
++  catch{rev=loaded=null;status.textContent='Could not confirm the saved placement. Reopen it.';}controls();
++ };
++ document.addEventListener('visibilitychange',()=>{if(document.hidden)reset();});window.addEventListener('pagehide',reset);window.addEventListener('pageshow',e=>{if(e.persisted)reset();});
++}
++const a="const fetchGroups=groupClient({project:root.dataset.authProject,key:root.dataset.authKey,session,visible:()=>!document.hidden});";
++const b="save.onclick=()=>void finish(false);preview.onclick=()=>void finish(true);";
++if(studioToolbarLibraryScript.split(a).length!==2||studioToolbarLibraryScript.split(b).length!==2)throw Error('Exact Studio anchors moved');
++export const placementStudioScript=studioToolbarLibraryScript.replace(a,()=> "const fetchGroups=(type,signal)=>("+isolatedGroupRead.toString()+")(type,session,signal);").replace(b,()=>b+"\n ("+mountDurableGroupPlacement.toString()+")({panel,ensure,live,getBlocks:()=>blocks,applyBlocks:refs=>{blocks=validateGroupRefs(refs);clearOut();render();},validateGroupRefs});");
++export const placementStudioHash="'sha256-6eVc2J3wAnsxlxarseAE7z0wW5at1anJ+EU2CMT+xBg='";
+diff --git a/dist/server/group-placement018.mjs b/dist/server/group-placement018.mjs
+new file mode 100644
+index 0000000..63d0c80
+--- /dev/null
++++ b/dist/server/group-placement018.mjs
+@@ -0,0 +1,18 @@
++import {authorizedRequest,groupFailure,GroupError,jsonResponse,groupTypes,isUuid,revisionOk,validRefs} from './group-membership018.mjs';
++export const placementPath='/v11/api/group-placement';
++export function makePlacementHandler({origin,isVisitor,isolated}){
++ if(isolated?.mode!=='disposable-local'||isolated.enablePlacement!==true||typeof isolated.verifyActor!=='function'||!isolated.store?.listDraftPages||!isolated.store?.readPlacement||!isolated.store?.replacePlacement||!isolated.store?.listGroups)return null;
++ const {store,verifyActor}=isolated;
++ return async request=>{
++  try{
++   const {actor,value}=await authorizedRequest(request,{origin,path:placementPath,isVisitor,verifyActor});
++   const keys=Object.keys(value).sort().join(',');let result;
++   if(value.action==='pages'&&keys==='action')result={pages:await store.listDraftPages(actor)};
++   else if(value.action==='groups'&&keys==='action,type'&&groupTypes.includes(value.type))result={groups:await store.listGroups(actor,value.type)};
++   else if(value.action==='read'&&keys==='action,pageId'&&isUuid(value.pageId))result=await store.readPlacement(actor,value.pageId);
++   else if(value.action==='save'&&keys==='action,blocks,expectedRevision,pageId'&&isUuid(value.pageId)&&revisionOk(value.expectedRevision)&&validRefs(value.blocks,12))result=await store.replacePlacement(actor,value.pageId,value.expectedRevision,value.blocks);
++   else throw new GroupError(400);
++   return jsonResponse(200,{ok:true,...result});
++  }catch(e){return groupFailure(e);}
++ };
++}
+diff --git a/tests/group-placement018.test.mjs b/tests/group-placement018.test.mjs
+new file mode 100644
+index 0000000..4dcab9a
+--- /dev/null
++++ b/tests/group-placement018.test.mjs
+@@ -0,0 +1,111 @@
++import {test} from 'node:test';
++import assert from 'node:assert/strict';
++import {mkdtempSync,rmSync} from 'node:fs';
++import {tmpdir} from 'node:os';
++import {join} from 'node:path';
++import {createHash} from 'node:crypto';
++import vm from 'node:vm';
++import {makePlacementHandler,placementPath} from '../dist/server/group-placement018.mjs';
++import {placementStudioScript,placementStudioHash,mountDurableGroupPlacement,isolatedGroupRead} from '../dist/server/group-placement-edit018.mjs';
++import {studioToolbarLibraryScript} from '../dist/server/studio-toolbar018.mjs';
++import {openDisposableGroups,seed,fixtures as f,verifyFixtureActor} from './helpers/disposable-groups.mjs';
++import {Node,document,find} from './helpers/local-dom.mjs';
++import {validRefs} from '../dist/server/group-membership018.mjs';
++import {mountConnected018} from '../dist/server/connected018.mjs';
++import {accountScript,accountHash,sessionScript,sessionHash,browseScript,browseHash,fixtureMainHash,connectedMainHash} from '../dist/server/account-script.mjs';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site';
++const refs=['channel','playlist','collection'].map(type=>({type,id:f[type]}));
++const send=(value,authorization=f.tokenA,headers={})=>new Request(origin+placementPath,{method:'POST',headers:{origin,authorization,'content-type':'application/json','oai-authenticated-user-id':'fictional-preview-owner',...headers},body:JSON.stringify(value)});
++function setup(t){
++ const dir=mkdtempSync(join(tmpdir(),'sb-v11-placement-'));let store=openDisposableGroups(join(dir,'test.sqlite'));seed(store);t.after(()=>{store.close();rmSync(dir,{recursive:true,force:true});});
++ return {get store(){return store;},reopen(){store.close();store=openDisposableGroups(join(dir,'test.sqlite'));},config(){return {mode:'disposable-local',enablePlacement:true,store,verifyActor:verifyFixtureActor};},handler(){return makePlacementHandler({origin,isVisitor:r=>!!r.headers.get('oai-authenticated-user-id'),isolated:this.config()});}};
++}
++async function body(r,status=200){assert.equal(r.status,status);return r.json();}
++const read={action:'read',pageId:f.page},save=(blocks,expectedRevision,pageId=f.page)=>({action:'save',pageId,blocks,expectedRevision});
++test('owned page placement stores exact ordered group IDs and persists through SQLite close and reopen; retry and removal safe',async t=>{
++ const s=setup(t);const h=s.handler();
++ assert.deepEqual((await body(await h(send({action:'pages'})))).pages,[{id:f.page,title:'Rehearsal draft page'}]);
++ for(const row of [f.video,f.publicVideo])await s.store.replaceMembership(f.a,row,0,refs);
++ const base=await body(await h(send(read)));assert.deepEqual(base,{ok:true,revision:0,blocks:[]});
++ const saved=await body(await h(send(save(refs,0))));assert.deepEqual(saved,{ok:true,revision:1,blocks:refs});
++ assert.deepEqual(await body(await h(send(save(refs.map(x=>({id:x.id,type:x.type})),0)))),saved);
++ s.reopen();const h2=s.handler();assert.deepEqual(await body(await h2(send(read))),saved);
++ assert.equal(s.store.db.prepare('SELECT count(*) AS n FROM placement').get().n,3);
++ const moved=[refs[2],refs[0],refs[1]];const r=await body(await h2(send(save(moved,1))));assert.equal(r.revision,2);assert.deepEqual(r.blocks,moved);
++ assert.equal((await h2(send(save([],1)))).status,409);
++ assert.deepEqual(await body(await h2(send(save([],2)))),{ok:true,revision:3,blocks:[]});
++ assert.equal(s.store.db.prepare('SELECT count(*) AS n FROM placement').get().n,0);
++ assert.deepEqual({...s.store.db.prepare('SELECT status,body FROM pages WHERE id=?').get(f.page)},{status:'draft',body:'Original layout A'});
++ assert.deepEqual({...s.store.db.prepare('SELECT status,body FROM pages WHERE id=?').get(f.publishedPage)},{status:'published',body:'Published layout'});
++ assert.deepEqual({...s.store.db.prepare('SELECT visibility,state FROM videos WHERE id=?').get(f.video)},{visibility:'private',state:'saved'});
++ assert.equal(s.store.db.prepare('SELECT count(*) AS n FROM membership').get().n,6);
++});
++test('cross-owner pages and groups, published page, duplicate and injected publication denied; no partial placement',async t=>{
++ const s=setup(t),h=s.handler();
++ assert.equal((await h(send(read,f.tokenB))).status,404);assert.equal((await h(send(save(refs,0),f.tokenB))).status,404);
++ assert.equal((await h(send(save(refs,0,f.otherPage)))).status,404);assert.equal((await h(send(save(refs,0,f.publishedPage)))).status,404);
++ assert.equal((await h(send(save([...refs,{type:'playlist',id:f.otherGroup}],0)))).status,403);
++ for(const invalid of [save([refs[0],refs[0]],0),{...save(refs,0),publish:true},{...save(refs,0),owner:f.b},{...save(refs,0),visibility:'public'}])assert.equal((await h(send(invalid))).status,400);
++ assert.equal((await h(send(read,f.suspended))).status,403);
++ assert.equal((await h(send(read,f.tokenA,{origin:'https://bad.invalid'}))).status,403);
++ assert.equal(s.store.db.prepare('SELECT count(*) AS n FROM placement').get().n,0);
++});
++test('local group projection sees saved real fixture membership but never private or other-owner titles',async t=>{
++ const s=setup(t),h=s.handler();await s.store.replaceMembership(f.a,f.video,0,refs);await s.store.replaceMembership(f.a,f.publicVideo,0,refs);
++ for(const type of ['playlist','collection','channel']){
++  const data=await body(await h(send({action:'groups',type})));assert.equal(data.groups.length,1);assert.equal(data.groups[0].id,f[type]);assert.deepEqual(data.groups[0].movies,[{id:f.publicVideo,title:'Disposable published example'}]);
++ }
++ const other=await body(await h(send({action:'groups',type:'playlist'},f.tokenB)));assert.equal(other.groups[0].id,f.otherGroup);assert.deepEqual(other.groups[0].movies,[]);
++});
++const opts={accountScript,accountHash,sessionScript,sessionHash,browseScript,browseHash,fixtureMainHash,connectedMainHash,fetcher:()=>{throw Error('External provider prohibited');}};
++const dummy={fetch:()=>new Response('Not a connected page',{status:404})};
++const route=name=>'/v11/connected/stream-bandit-'+name+'-v11.0.001-build-018-test.html';
++const req=path=>new Request(origin+path,{headers:{'oai-authenticated-user-id':'fictional-preview-owner'}});
++test('exact Studio script anchors, hash and CSP; no change to uploader or eleven other routes across placement toggle',async t=>{
++ const s=setup(t);
++ assert.doesNotThrow(()=>new Function(placementStudioScript));assert.equal(placementStudioHash,"'sha256-"+createHash('sha256').update(placementStudioScript).digest('base64')+"'");
++ assert.ok(placementStudioScript.includes('Save to draft page')&&placementStudioScript.includes('Preview group blocks')&&placementStudioScript.includes('Save to my account'));
++ assert.ok(!studioToolbarLibraryScript.includes('Save to draft page'));
++ const off=mountConnected018(dummy,{...opts,isolatedGroups:{...s.config(),enablePlacement:false}}),on=mountConnected018(dummy,{...opts,isolatedGroups:s.config()});
++ assert.equal((await off.fetch(send(read))).status,404);
++ const studio=await on.fetch(req(route('studio')));assert.ok(studio.headers.get('content-security-policy').includes(placementStudioHash));assert.ok(studio.headers.get('content-security-policy').includes("connect-src 'self'"));assert.ok((await studio.text()).includes('Save to draft page'));
++ for(const name of ['media-library','library','player','queue','settings','collections','channels','playlists','details','watch','saved','studio']){
++  const path=route(name)+(name==='studio'?'?mode=sample':'');const a=await off.fetch(req(path)),b=await on.fetch(req(path));assert.equal(a.status,b.status,name);assert.equal(a.headers.get('content-security-policy'),b.headers.get('content-security-policy'),name);assert.equal(await a.text(),await b.text(),name);
++ }
++});
++test('exact injected Studio client DOM harness opens page, saves, closes, reopens ordered group refs and verifies filtered preview source',async t=>{
++ const s=setup(t),worker=mountConnected018(dummy,{...opts,isolatedGroups:s.config()});
++ await s.store.replaceMembership(f.a,f.video,0,refs);await s.store.replaceMembership(f.a,f.publicVideo,0,refs);
++ const fetcher=(path,o)=>{assert.equal(path,placementPath);return worker.fetch(new Request(origin+path,{...o,headers:{...o.headers,origin,'oai-authenticated-user-id':'fictional-preview-owner'}}));};
++ const session={token:f.tokenA.replace('Bearer ',''),until:Date.now()+120000},newDoc={...document,hidden:false,addEventListener(){}},window={addEventListener(){}};
++ const context={document:newDoc,window,fetch:fetcher,AbortController,AbortSignal,Number,Set,Error,Date,JSON};
++ const mount=vm.runInNewContext('('+mountDurableGroupPlacement.toString()+')',context);
++ const previewRead=vm.runInNewContext('('+isolatedGroupRead.toString()+')',context);
++ const validateGroupRefs=xs=>{assert.ok(validRefs(xs,12));return xs.map(x=>({type:x.type,id:x.id}));};
++ const open=async()=>{
++  const panel=new Node('section');panel.connected=true;let blocks=[];
++  mount({panel,ensure:async()=>session,live:()=>true,getBlocks:()=>blocks,applyBlocks:refs=>{blocks=refs;},validateGroupRefs});
++  const button=name=>find(panel,x=>x.tagName==='button'&&x.textContent===name)[0],choose=find(panel,x=>x.tagName==='select')[0],status=()=>find(panel,x=>x.attributes.role==='status')[0].textContent;
++  await button('List my draft pages').onclick();assert.equal(choose.children.length,2);
++  choose.value=f.page;choose.onchange();await button('Open saved group placement').onclick();
++  assert.equal(status(),'Opened the saved group placement. Nothing was published.');
++  return {panel,button,status,get:()=>blocks,set:next=>{blocks=next;}};
++ };
++ let ui=await open();assert.deepEqual(ui.get(),[]);ui.set(refs);
++ await ui.button('Save to draft page').onclick();assert.equal(ui.status(),'Saved ordered groups to this private draft page. Nothing was published.');
++ ui.panel.connected=false;ui=await open();assert.deepEqual(ui.get(),refs);
++ await ui.button('Save to draft page').onclick();assert.equal(s.store.db.prepare('SELECT count(*) AS n FROM placement').get().n,3);
++ const groups=await previewRead('channel',()=>session);assert.deepEqual(groups[0].movies,[{id:f.publicVideo,title:'Disposable published example'}]);
++ ui.set([]);await ui.button('Save to draft page').onclick();ui.panel.connected=false;ui=await open();assert.deepEqual(ui.get(),[]);
++ assert.equal(s.store.db.prepare('SELECT count(*) AS n FROM placement').get().n,0);
++});
++test('both switches off: exact snapshot 120 default serving parity across all connected HTML variants',async()=>{
++ const base=process.env.SB_120_BASELINE_DIR;if(!base)throw Error('Set SB_120_BASELINE_DIR to exact snapshot 120 checkout');
++ const {pathToFileURL}=await import('node:url');
++ const a=(await import(pathToFileURL(base+'/dist/server/index.js'))).default,b=(await import('../dist/server/index.js')).default;
++ const assets=(await import('../dist/server/preview018-assets.mjs')).default;
++ const variants=[...Object.keys(assets).filter(x=>x.endsWith('.html')).map(x=>'/v11/connected/'+x),route('studio')+'?mode=sample',route('media-library')+'?mode=sample',route('settings')+'?tab=privacy',route('settings')+'?tab=accessibility',route('site-preview')+'?site=garden-film-club',route('queue')+'?source=library'];
++ for(const path of variants){const old=await a.fetch(req(path)),next=await b.fetch(req(path));assert.equal(next.status,old.status,path);assert.equal(next.headers.get('content-security-policy'),old.headers.get('content-security-policy'),path);assert.equal(await next.text(),await old.text(),path);}
++ console.log('Snapshot 120 unchanged default HTML variants:',variants.length);
++ assert.equal((await b.fetch(send(read))).status,404);
++});
+diff --git a/tests/helpers/disposable-groups.mjs b/tests/helpers/disposable-groups.mjs
+index 3826437..78d4086 100644
+--- a/tests/helpers/disposable-groups.mjs
++++ b/tests/helpers/disposable-groups.mjs
+@@ -4,10 +4,13 @@ import {GroupError,refKey} from '../../dist/server/group-membership018.mjs';
+ export function openDisposableGroups(file){
+  const db=new DatabaseSync(file);
+  db.exec(`PRAGMA foreign_keys=ON; PRAGMA busy_timeout=1000;
+- CREATE TABLE IF NOT EXISTS videos(id TEXT PRIMARY KEY,owner TEXT NOT NULL,visibility TEXT NOT NULL,state TEXT NOT NULL);
++ CREATE TABLE IF NOT EXISTS videos(id TEXT PRIMARY KEY,owner TEXT NOT NULL,visibility TEXT NOT NULL,state TEXT NOT NULL,title TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS groups(type TEXT NOT NULL CHECK(type IN ('playlist','collection','channel')),id TEXT NOT NULL,owner TEXT NOT NULL,title TEXT NOT NULL,PRIMARY KEY(type,id));
+  CREATE TABLE IF NOT EXISTS membership_revision(video TEXT PRIMARY KEY REFERENCES videos(id),revision INTEGER NOT NULL CHECK(revision>=0));
+- CREATE TABLE IF NOT EXISTS membership(video TEXT NOT NULL REFERENCES videos(id),type TEXT NOT NULL,group_id TEXT NOT NULL, PRIMARY KEY(video,type,group_id), FOREIGN KEY(type,group_id) REFERENCES groups(type,id));`);
++ CREATE TABLE IF NOT EXISTS membership(video TEXT NOT NULL REFERENCES videos(id),type TEXT NOT NULL,group_id TEXT NOT NULL, PRIMARY KEY(video,type,group_id), FOREIGN KEY(type,group_id) REFERENCES groups(type,id));
++ CREATE TABLE IF NOT EXISTS pages(id TEXT PRIMARY KEY,owner TEXT NOT NULL,title TEXT NOT NULL,status TEXT NOT NULL,body TEXT NOT NULL);
++ CREATE TABLE IF NOT EXISTS placement_revision(page TEXT PRIMARY KEY REFERENCES pages(id),revision INTEGER NOT NULL CHECK(revision>=0));
++ CREATE TABLE IF NOT EXISTS placement(page TEXT NOT NULL REFERENCES pages(id),position INTEGER NOT NULL CHECK(position>=0),type TEXT NOT NULL,group_id TEXT NOT NULL,PRIMARY KEY(page,position),UNIQUE(page,type,group_id),FOREIGN KEY(type,group_id) REFERENCES groups(type,id));`);
+  const transaction=fn=>{db.exec('BEGIN IMMEDIATE');try{const value=fn();db.exec('COMMIT');return value;}catch(e){db.exec('ROLLBACK');throw e;}};
+  const video=(actor,id)=>{const row=db.prepare('SELECT * FROM videos WHERE id=? AND owner=? AND state IN (\'saved\',\'published\')').get(id,actor);if(!row)throw new GroupError(404);return row;};
+  const groups=(actor)=>db.prepare('SELECT type,id,title FROM groups WHERE owner=? ORDER BY type,title,id LIMIT 101').all(actor);
+@@ -18,7 +21,30 @@ export function openDisposableGroups(file){
+   assertGroups(actor,refs);const selected=new Set(refs.map(refKey));const rev=db.prepare('SELECT revision FROM membership_revision WHERE video=?').get(id)?.revision??0;
+   return {revision:rev,groups:choices.map(x=>({type:x.type,id:x.id,title:x.title,selected:selected.has(refKey(x))}))};
+  };
+- return {db,transaction,assertGroups,readMembership:(actor,id)=>transaction(()=>read(actor,id)),
++ const draftPage=(actor,id)=>{const row=db.prepare("SELECT * FROM pages WHERE id=? AND owner=? AND status='draft'").get(id,actor);if(!row)throw new GroupError(404);return row;};
++ const readPlacement=(actor,id)=>{
++  draftPage(actor,id);
++  const blocks=db.prepare('SELECT type,group_id AS id FROM placement WHERE page=? ORDER BY position').all(id).map(({type,id})=>({type,id}));
++  assertGroups(actor,blocks);
++  return {revision:db.prepare('SELECT revision FROM placement_revision WHERE page=?').get(id)?.revision??0,blocks};
++ };
++ const listDraftPages=actor=>transaction(()=>{const rows=db.prepare("SELECT id,title FROM pages WHERE owner=? AND status='draft' ORDER BY title,id LIMIT 121").all(actor);if(rows.length>120)throw new GroupError(413);return rows.map(({id,title})=>({id,title}));});
++ const listGroups=(actor,type)=>transaction(()=>{
++  const all=groups(actor);if(all.length>100)throw new GroupError(413);const rows=all.filter(g=>g.type===type);
++  const movies=db.prepare("SELECT v.id,v.title FROM membership m JOIN videos v ON v.id=m.video WHERE m.type=? AND m.group_id=? AND v.owner=? AND v.state='published' AND v.visibility='public' ORDER BY v.title,v.id LIMIT 201");
++  return rows.map(g=>{const titles=movies.all(type,g.id,actor);if(titles.length>200)throw new GroupError(413);return {type:g.type,id:g.id,title:g.title,movies:titles.map(({id,title})=>({id,title}))};});
++ });
++ return {db,transaction,assertGroups,listDraftPages,listGroups,readPlacement:(actor,id)=>transaction(()=>readPlacement(actor,id)),
++  replacePlacement:(actor,id,expectedRevision,blocks)=>transaction(()=>{
++   const current=readPlacement(actor,id);assertGroups(actor,blocks);
++   if(JSON.stringify(current.blocks.map(refKey))===JSON.stringify(blocks.map(refKey)))return current;
++   if(current.revision!==expectedRevision)throw new GroupError(409);
++   db.prepare('DELETE FROM placement WHERE page=?').run(id);
++   const insert=db.prepare('INSERT INTO placement VALUES(?,?,?,?)');
++   blocks.forEach((ref,i)=>insert.run(id,i,ref.type,ref.id));
++   db.prepare('INSERT INTO placement_revision VALUES(?,?) ON CONFLICT(page) DO UPDATE SET revision=excluded.revision').run(id,expectedRevision+1);
++   return readPlacement(actor,id);
++  }),readMembership:(actor,id)=>transaction(()=>read(actor,id)),
+   replaceMembership:(actor,id,expectedRevision,refs)=>transaction(()=>{
+    const initial=read(actor,id);assertGroups(actor,refs);
+    const old=initial.groups.filter(x=>x.selected).map(refKey).sort(),next=refs.map(refKey).sort();
+@@ -33,13 +59,15 @@ export function openDisposableGroups(file){
+ }
+ export const fixtures=Object.freeze({
+  a:'10000000-0000-4000-8000-000000000001',b:'10000000-0000-4000-8000-000000000002',
+- video:'20000000-0000-4000-8000-000000000001',otherVideo:'20000000-0000-4000-8000-000000000002',
++ video:'20000000-0000-4000-8000-000000000001',otherVideo:'20000000-0000-4000-8000-000000000002',publicVideo:'20000000-0000-4000-8000-000000000003',
+  playlist:'30000000-0000-4000-8000-000000000001',collection:'30000000-0000-4000-8000-000000000002',channel:'30000000-0000-4000-8000-000000000003',otherGroup:'30000000-0000-4000-8000-000000000004',
++ page:'40000000-0000-4000-8000-000000000001',otherPage:'40000000-0000-4000-8000-000000000002',publishedPage:'40000000-0000-4000-8000-000000000003',
+  tokenA:'Bearer fixture.owner.signature',tokenB:'Bearer fixture.other.signature',suspended:'Bearer fixture.suspended.signature'
+ });
+ export function seed(store){
+- const f=fixtures, v=store.db.prepare('INSERT INTO videos VALUES(?,?,?,?)'),g=store.db.prepare('INSERT INTO groups VALUES(?,?,?,?)');
+- v.run(f.video,f.a,'private','saved');v.run(f.otherVideo,f.b,'hidden','saved');
++ const f=fixtures, v=store.db.prepare('INSERT INTO videos VALUES(?,?,?,?,?)'),g=store.db.prepare('INSERT INTO groups VALUES(?,?,?,?)');
++ v.run(f.video,f.a,'private','saved','Disposable private video');v.run(f.otherVideo,f.b,'hidden','saved','Other private video');v.run(f.publicVideo,f.a,'public','published','Disposable published example');
++ const p=store.db.prepare('INSERT INTO pages VALUES(?,?,?,?,?)');p.run(f.page,f.a,'Rehearsal draft page','draft','Original layout A');p.run(f.otherPage,f.b,'Other owner draft','draft','Original layout B');p.run(f.publishedPage,f.a,'Published sample page','published','Published layout');
+  g.run('playlist',f.playlist,f.a,'Rehearsal playlist');g.run('collection',f.collection,f.a,'Rehearsal collection');g.run('channel',f.channel,f.a,'Rehearsal channel');g.run('playlist',f.otherGroup,f.b,'Other owner private playlist');
+ }
+ export const verifyFixtureActor=async token=>token===fixtures.tokenA?{id:fixtures.a,active:true}:token===fixtures.tokenB?{id:fixtures.b,active:true}:token===fixtures.suspended?{id:fixtures.a,active:false}:null;
