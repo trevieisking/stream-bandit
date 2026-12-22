@@ -2,6 +2,8 @@
 
 ## V11 · Private playback checkpoint and remaining connections
 
+- **22 Dec · Private snapshot 78 — Genres return.** Back from Details restores selected genre, both searches and both sorts. Desktop/390 px fixtures and exact-route checks passed, owner review open. Player unchanged; rollback 77. [Exact evidence](https://github.com/trevieisking/stream-bandit/blob/b941986722923f7e69e10e65e98f45f7751fcd4a/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-GENRES-RETURN-20261222.md).
+
 - **22 Dec · Private snapshot 77 — Genres focus and feedback.** Keyboard selection keeps focus; result counts and empty states are clear. Desktop/390 px fictional fixtures and route regression passed; all 21 other routes unchanged, owner check open. Rollback: snapshot 76. [Exact evidence](https://github.com/trevieisking/stream-bandit/blob/b00c45ee588a7e146bc21fcbe43edf28a9aca272/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-GENRES-FEEDBACK-20261222.md).
 
 - **21 Dec · Private snapshot 76 — mobile keyboard order.** Playlists and Channels match the focus order to the visual order without changing layout or playback. Two exact-source test groups and desktop/390 px fixture verified; owner check open. Rollback: snapshot 75. [Evidence](https://github.com/trevieisking/stream-bandit/blob/23b9d85bb3e2209d741a0d4ebab2803542c15e8f/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-GROUP-KEYBOARD-ORDER-20261221.md).
