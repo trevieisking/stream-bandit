@@ -1,0 +1,533 @@
+{
+  "research": {
+    "plans": [
+      {
+        "id": "free",
+        "name": "Free Viewer",
+        "price": 0,
+        "badge": "Entry",
+        "who": "Viewers and testers",
+        "includes": [
+          "Public watching",
+          "Search",
+          "Watchlist/Favourites/Likes",
+          "Continue Watching",
+          "Accessibility/player comfort"
+        ],
+        "value": 0
+      },
+      {
+        "id": "viewer_plus",
+        "name": "Viewer Plus",
+        "price": 5,
+        "badge": "Low-cost upsell",
+        "who": "Fans who want more",
+        "includes": [
+          "Private/member content access",
+          "No-friction saved lists",
+          "Early access experiments",
+          "Premium support docs"
+        ],
+        "value": 14
+      },
+      {
+        "id": "creator_starter",
+        "name": "Creator Starter",
+        "price": 24,
+        "badge": "Creator entry",
+        "who": "First channel creators",
+        "includes": [
+          "1 channel",
+          "Submit videos",
+          "Basic playlists",
+          "Basic channel page",
+          "Starter storage guidance"
+        ],
+        "value": 54
+      },
+      {
+        "id": "creator_growth",
+        "name": "Creator Growth",
+        "price": 79,
+        "badge": "Best creator value",
+        "who": "Growing creators",
+        "includes": [
+          "3 channels",
+          "Custom domain",
+          "Web Builder starter",
+          "Form/contact blocks",
+          "Analytics starter",
+          "Submission workflow"
+        ],
+        "value": 151,
+        "best": true
+      },
+      {
+        "id": "creator_pro",
+        "name": "Creator Pro",
+        "price": 149,
+        "badge": "Serious creator",
+        "who": "Creators ready to monetise",
+        "includes": [
+          "Advanced Web Builder",
+          "Mux managed starter pack",
+          "Storage/artwork tools",
+          "Review queue",
+          "Collections",
+          "Priority support"
+        ],
+        "value": 286
+      },
+      {
+        "id": "studio_business",
+        "name": "Studio Business",
+        "price": 299,
+        "badge": "Business bundle",
+        "who": "Brands, teams and sites",
+        "includes": [
+          "Team seats",
+          "User management",
+          "Advanced permissions",
+          "Backup safety pack",
+          "Analytics Pro",
+          "Live/events starter"
+        ],
+        "value": 552,
+        "big": true
+      },
+      {
+        "id": "platform_owner",
+        "name": "Platform Owner",
+        "price": 599,
+        "badge": "Big platform package",
+        "who": "Full platform operators",
+        "includes": [
+          "Platform Builder",
+          "Admin control tower",
+          "Multi-channel management",
+          "Advanced user controls",
+          "Revenue tools planning",
+          "High usage allowances"
+        ],
+        "value": 1040,
+        "big": true
+      },
+      {
+        "id": "enterprise",
+        "name": "Enterprise / Custom",
+        "price": 999,
+        "badge": "Sales-led",
+        "who": "Large orgs and bespoke builds",
+        "includes": [
+          "Custom support",
+          "Migration help",
+          "Private backend planning",
+          "SSO/compliance later",
+          "Custom contracts",
+          "Dedicated setup"
+        ],
+        "value": 1650
+      }
+    ],
+    "addons": [
+      {
+        "id": "extra_channel",
+        "cat": "Creator",
+        "name": "Extra Channel",
+        "price": 12,
+        "desc": "Add another public creator/channel space.",
+        "plans": [
+          "creator_growth",
+          "creator_pro",
+          "studio_business",
+          "platform_owner",
+          "enterprise"
+        ]
+      },
+      {
+        "id": "custom_domain",
+        "cat": "Site",
+        "name": "Custom Domain",
+        "price": 9,
+        "desc": "Point a branded domain at the Stream Bandit site.",
+        "plans": [
+          "creator_growth",
+          "creator_pro",
+          "studio_business",
+          "platform_owner",
+          "enterprise"
+        ]
+      },
+      {
+        "id": "web_builder",
+        "cat": "Builder",
+        "name": "Web Builder Pro Blocks",
+        "price": 19,
+        "desc": "Advanced page blocks, preview flow and layout controls.",
+        "plans": [
+          "creator_growth",
+          "creator_pro",
+          "studio_business",
+          "platform_owner",
+          "enterprise"
+        ]
+      },
+      {
+        "id": "form_builder",
+        "cat": "Builder",
+        "name": "Form Builder / Lead Capture",
+        "price": 15,
+        "desc": "Structured forms, contacts, questions and submissions.",
+        "plans": [
+          "creator_growth",
+          "creator_pro",
+          "studio_business",
+          "platform_owner",
+          "enterprise"
+        ]
+      },
+      {
+        "id": "submission_queue",
+        "cat": "Creator",
+        "name": "Submissions + Review Queue",
+        "price": 19,
+        "desc": "Let users submit videos and manage approval/rejection.",
+        "plans": [
+          "creator_growth",
+          "creator_pro",
+          "studio_business",
+          "platform_owner",
+          "enterprise"
+        ]
+      },
+      {
+        "id": "mux_starter",
+        "cat": "Video",
+        "name": "Mux Managed Starter Pack",
+        "price": 29,
+        "desc": "Managed public HLS playback pack for creator video.",
+        "plans": [
+          "creator_pro",
+          "studio_business",
+          "platform_owner",
+          "enterprise"
+        ]
+      },
+      {
+        "id": "mux_growth",
+        "cat": "Video",
+        "name": "Mux Growth Pack",
+        "price": 69,
+        "desc": "Higher watched-hours/video allowance for serious creators.",
+        "plans": [
+          "studio_business",
+          "platform_owner",
+          "enterprise"
+        ]
+      },
+      {
+        "id": "extra_storage",
+        "cat": "Storage",
+        "name": "Extra Image/Artwork Storage",
+        "price": 12,
+        "desc": "Extra poster, avatar, banner and gallery storage allowance.",
+        "plans": [
+          "creator_pro",
+          "studio_business",
+          "platform_owner",
+          "enterprise"
+        ]
+      },
+      {
+        "id": "live_events",
+        "cat": "Video",
+        "name": "Live / Events Pack",
+        "price": 39,
+        "desc": "Future live/event allowance and guidance package.",
+        "plans": [
+          "studio_business",
+          "platform_owner",
+          "enterprise"
+        ]
+      },
+      {
+        "id": "analytics_pro",
+        "cat": "Analytics",
+        "name": "Analytics Pro",
+        "price": 24,
+        "desc": "Creator/business metrics, exports and trend views.",
+        "plans": [
+          "creator_pro",
+          "studio_business",
+          "platform_owner",
+          "enterprise"
+        ]
+      },
+      {
+        "id": "team_seat",
+        "cat": "Team",
+        "name": "Extra Team Seat",
+        "price": 8,
+        "desc": "Add another staff/admin collaborator seat.",
+        "plans": [
+          "studio_business",
+          "platform_owner",
+          "enterprise"
+        ]
+      },
+      {
+        "id": "backup_pack",
+        "cat": "Safety",
+        "name": "Backup / Safety Pack",
+        "price": 19,
+        "desc": "Scheduled backup guidance, safety gates and rollback planning.",
+        "plans": [
+          "studio_business",
+          "platform_owner",
+          "enterprise"
+        ]
+      },
+      {
+        "id": "branding_theme",
+        "cat": "Branding",
+        "name": "Branding + Theme Studio",
+        "price": 15,
+        "desc": "Theme, logo, display and brand controls.",
+        "plans": [
+          "creator_growth",
+          "creator_pro",
+          "studio_business",
+          "platform_owner",
+          "enterprise"
+        ]
+      },
+      {
+        "id": "user_management",
+        "cat": "Admin",
+        "name": "User Management",
+        "price": 29,
+        "desc": "User dashboard, roles, submit privilege and future plan control.",
+        "plans": [
+          "studio_business",
+          "platform_owner",
+          "enterprise"
+        ]
+      },
+      {
+        "id": "permissions",
+        "cat": "Admin",
+        "name": "Permissions Matrix",
+        "price": 19,
+        "desc": "Role/feature access map and entitlement planning.",
+        "plans": [
+          "studio_business",
+          "platform_owner",
+          "enterprise"
+        ]
+      },
+      {
+        "id": "collections",
+        "cat": "Content",
+        "name": "Collections / Group Play",
+        "price": 15,
+        "desc": "Collections, playlists, channels and Player 2 queue experience.",
+        "plans": [
+          "creator_growth",
+          "creator_pro",
+          "studio_business",
+          "platform_owner",
+          "enterprise"
+        ]
+      },
+      {
+        "id": "metadata_tools",
+        "cat": "Tools",
+        "name": "Metadata + Rating Tools",
+        "price": 12,
+        "desc": "Runtime, rating, metadata, cast format and quality helper tools.",
+        "plans": [
+          "creator_pro",
+          "studio_business",
+          "platform_owner",
+          "enterprise"
+        ]
+      },
+      {
+        "id": "help_bot_docs",
+        "cat": "Support",
+        "name": "Help Bot / Docs Centre",
+        "price": 19,
+        "desc": "Policy, FAQ, help content and support-ready documentation.",
+        "plans": [
+          "studio_business",
+          "platform_owner",
+          "enterprise"
+        ]
+      },
+      {
+        "id": "business_messaging",
+        "cat": "Future",
+        "name": "Business Messaging System",
+        "price": 39,
+        "desc": "Future in-platform messages instead of just email.",
+        "plans": [
+          "platform_owner",
+          "enterprise"
+        ]
+      },
+      {
+        "id": "domain_email_setup",
+        "cat": "Service",
+        "name": "Domain + Mail Setup Service",
+        "price": 25,
+        "desc": "Guided domain/email setup package for businesses.",
+        "plans": [
+          "studio_business",
+          "platform_owner",
+          "enterprise"
+        ]
+      },
+      {
+        "id": "white_label",
+        "cat": "Branding",
+        "name": "White Label Branding",
+        "price": 79,
+        "desc": "Higher-end branding controls and white-label positioning.",
+        "plans": [
+          "platform_owner",
+          "enterprise"
+        ]
+      },
+      {
+        "id": "platform_builder",
+        "cat": "Admin",
+        "name": "Platform Builder Control Tower",
+        "price": 49,
+        "desc": "Full diagnostic/control tower style tools for operators.",
+        "plans": [
+          "platform_owner",
+          "enterprise"
+        ]
+      },
+      {
+        "id": "priority_support",
+        "cat": "Support",
+        "name": "Priority Support",
+        "price": 49,
+        "desc": "Faster support for business users.",
+        "plans": [
+          "creator_pro",
+          "studio_business",
+          "platform_owner",
+          "enterprise"
+        ]
+      },
+      {
+        "id": "migration_pack",
+        "cat": "Service",
+        "name": "Setup / Migration Pack",
+        "price": 99,
+        "desc": "One-off migration/setup support package later.",
+        "plans": [
+          "enterprise"
+        ]
+      }
+    ]
+  },
+  "placeholder": {
+    "plans": [
+      [
+        "free",
+        "Free Viewer",
+        0
+      ],
+      [
+        "plus",
+        "Viewer Plus",
+        3.99
+      ],
+      [
+        "starter",
+        "Creator Starter",
+        9.99
+      ],
+      [
+        "growth",
+        "Creator Growth",
+        19.99
+      ],
+      [
+        "pro",
+        "Creator Pro",
+        39.99
+      ],
+      [
+        "studio",
+        "Studio Business",
+        79.99
+      ],
+      [
+        "network",
+        "Network Partner",
+        149.99
+      ],
+      [
+        "owner",
+        "Platform Owner",
+        299.99
+      ]
+    ],
+    "names": [
+      "Creator gate",
+      "Custom domain",
+      "Brand icons",
+      "Web Builder",
+      "Pages manager",
+      "Menu builder",
+      "Forms",
+      "Policy docs",
+      "Review queue",
+      "Channel boost",
+      "Collections",
+      "Playlist",
+      "Video growth",
+      "Storage prep",
+      "Analytics",
+      "Search discovery",
+      "Accessibility",
+      "Backup safety",
+      "Health check",
+      "User management",
+      "Permissions",
+      "Team seats",
+      "Priority support",
+      "Launch review"
+    ],
+    "prices": [
+      8,
+      6,
+      4,
+      12,
+      9,
+      7,
+      7,
+      5,
+      6,
+      5,
+      4,
+      4,
+      15,
+      8,
+      9,
+      5,
+      3,
+      5,
+      4,
+      12,
+      7,
+      10,
+      10,
+      14
+    ]
+  }
+}
