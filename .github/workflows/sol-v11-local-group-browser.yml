@@ -15,7 +15,7 @@ permissions:
 jobs:
   grouping:
     name: Disposable local Supabase and Chromium grouping
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - name: Check out reviewed rehearsal head
