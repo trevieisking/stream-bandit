@@ -1487,3 +1487,6 @@ The [rebuild handoff](https://github.com/trevieisking/stream-bandit/blob/160d2e7
 
 ### 22 Dec · Artwork Prep clickable buttons
 Private snapshot 94 (`e46a42a2dc9178edcd67ea9c59abe91eb372a22e`, rollback 93) adds named, editable HTTPS links positioned in corners, centre or arbitrary percentages above artwork. [Exact test evidence](https://github.com/trevieisking/stream-bandit/blob/0322a8e8a380a9aaf9168e18554d7cac81629b46/rehearsals/v11-joined-release-evidence/build-018-connection/v11-artwork-buttons/README.md). Preview and standalone interactive download work; ordinary raster stays image-only. Creator Studio/public placement and access-aware episode wiring remain OPEN; no live, V7, Chatternet, account, billing or database changes. Joint public release HOLD.
+
+### 22 Dec · Compact Artwork Prep toolbar
+Private preview 95 (`cc4487cf2d5c4dda8b1408eb939bec913d145484`, rollback 94) puts Crop, Adjust, Text, Draw, Buttons and Export in individual overlays above the artwork. Desktop and 390px browser checks passed; [exact evidence](https://github.com/trevieisking/stream-bandit/blob/69506c5d9350e40e8b2c1a84644eb6664bedb50d/rehearsals/v11-joined-release-evidence/build-018-connection/v11-artwork-toolbar/README.md). Existing exports and links retained. Creator Studio link placement is still OPEN. No public changes; joint release HOLD.
