@@ -1,0 +1,174 @@
+diff --git a/dist/server/account-status018.mjs b/dist/server/account-status018.mjs
+new file mode 100644
+index 0000000..1a42594
+--- /dev/null
++++ b/dist/server/account-status018.mjs
+@@ -0,0 +1,64 @@
++// Read-only account status. Never an authorization substitute for other operations.
++export const accountStatusPath='/v11/api/account-status';
++const UUID=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
++const BEARER=/^Bearer [\w-]+\.[\w-]+\.[\w-]+$/;
++const response=(status,body)=>Response.json(body,{status,headers:{'cache-control':'private, no-store','referrer-policy':'no-referrer','x-content-type-options':'nosniff','x-robots-tag':'noindex, nofollow'}});
++export function makeAccountStatus({origin,projectUrl,publishableKey,isVisitor,fetcher=fetch}){
++ return async request=>{
++  const url=new URL(request.url);
++  if(url.origin!==origin||url.pathname!==accountStatusPath||url.search||!isVisitor(request))return response(401,{ok:false});
++  if(request.method!=='POST')return response(405,{ok:false});
++  if(request.headers.get('origin')!==origin)return response(403,{ok:false});
++  const authorization=request.headers.get('authorization')??'';
++  if(authorization.length>8192||!BEARER.test(authorization))return response(401,{ok:false});
++  if(projectUrl!=='https://xzxqfrvqdgkzwujbkdbk.supabase.co'||!/^sb_publishable_[\w-]+$/.test(publishableKey??''))return response(503,{ok:false});
++  const headers={apikey:publishableKey,authorization,accept:'application/json','cache-control':'no-store'};
++  const call=(path,opts={})=>fetcher(projectUrl+path,{method:'GET',headers,signal:AbortSignal.timeout(5500),redirect:'error',cache:'no-store',...opts});
++  const rpc=name=>call('/rest/v1/rpc/'+name,{method:'POST',headers:{...headers,'content-type':'application/json'},body:'{}'});
++  try{
++   const auth=await call('/auth/v1/user');
++   if(auth.status===401||auth.status===403)return response(401,{ok:false});
++   if(!auth.ok)return response(503,{ok:false});
++   const user=await auth.json();
++   if(!UUID.test(user?.id??'')||user?.is_anonymous!==false)return response(401,{ok:false});
++   const [owner,admin]=await Promise.all([rpc('sb_is_owner'),rpc('sb_is_admin')]);
++   if(!owner.ok||!admin.ok)return response(503,{ok:false});
++   const [ownerAllowed,adminAllowed]=await Promise.all([owner.json(),admin.json()]);
++   if(typeof ownerAllowed!=='boolean'||typeof adminAllowed!=='boolean')return response(503,{ok:false});
++   const scope=new URLSearchParams({select:'id,account_status',id:'eq.'+user.id,limit:'2'});
++   const profile=await call('/rest/v1/sb_profiles?'+scope);
++   if(!profile.ok)return response(503,{ok:false});
++   const rows=await profile.json();
++   if(!Array.isArray(rows)||rows.length!==1||rows[0]?.id!==user.id||rows[0].account_status!=='active')return response(403,{ok:false});
++   return response(200,{ok:true,active:true,owner:ownerAllowed,admin:adminAllowed});
++  }catch{return response(503,{ok:false});}
++ };
++}
++export const accountStatusMarkup='<section class="shell panel sidefield" id="v11-real-account-status" aria-label="Connected account status"><h2>Connected account status</h2><p class="muted small">Check your current Stream Bandit account separately from the fictional controls below. This does not change account permissions.</p><div class="actions"><button type="button" class="button primary" id="v11-check-status">Check my account</button><a class="button" href="stream-bandit-library-v11.0.001-build-018-test.html">Open Library / Account</a></div><p role="status" id="v11-status-result">Not checked.</p></section>';
++export const accountStatusScript=String.raw`(()=>{
++ 'use strict';
++ const box=document.getElementById('v11-real-account-status');if(!box)return;
++ const check=box.querySelector('#v11-check-status'),out=box.querySelector('#v11-status-result');
++ let sequence=0,request,timer;
++ const session=()=>{try{const s=JSON.parse(sessionStorage.getItem('sb-v11-build018-tab-session-v1')||'null');return typeof s?.token==='string'&&s.token.length<=8185&&/^[-\w]+\.[-\w]+\.[-\w]+$/.test(s.token)&&Number.isFinite(s.until)&&s.until>Date.now()?s:null;}catch{return null;}};
++ const same=s=>{const a=session();return !document.hidden&&a?.token===s.token&&a.until===s.until;};
++ function clear(){sequence++;request?.abort();clearTimeout(timer);out.textContent='Not checked.';check.disabled=false;}
++ check.addEventListener('click',async()=>{
++  clear();const s=session();if(!s||document.hidden){out.textContent='Sign in through Library to check your account.';return;}
++  const op=sequence;request=new AbortController();check.disabled=true;out.textContent='Checking your account…';
++  timer=setTimeout(clear,Math.min(s.until-Date.now(),60000));
++  try{
++   const res=await fetch('/v11/api/account-status',{method:'POST',headers:{authorization:'Bearer '+s.token},credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([request.signal,AbortSignal.timeout(15000)])});
++   if(op!==sequence||!same(s))return clear();
++   if(res.status===401||res.status===403){out.textContent='This session or account is not active. Recheck sign-in through Library.';return;}
++   if(!res.ok)throw Error('unavailable');
++   const data=await res.json();if(op!==sequence||!same(s))return clear();
++   if(data?.ok!==true||data.active!==true||typeof data.owner!=='boolean'||typeof data.admin!=='boolean')throw Error('unavailable');
++   out.textContent='Active account · Owner check: '+(data.owner?'passed':'not granted')+' · Admin check: '+(data.admin?'passed':'not granted')+'. Read-only; no permissions were changed.';
++  }catch{if(op===sequence)out.textContent='Could not verify account status. No settings or permissions changed.';}
++  finally{if(op===sequence)check.disabled=false;}
++ });
++ document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();});
++ window.addEventListener('pagehide',clear);window.addEventListener('pageshow',e=>{if(e.persisted)clear();});
++})();`;
++export const accountStatusHash="'sha256-QVbFxy2xjMJfJaXgOEBW4maqJtnAMpHOufK9R8Zlxn0='";
+diff --git a/dist/server/connected018.mjs b/dist/server/connected018.mjs
+index 9fcec2f..d24353f 100644
+--- a/dist/server/connected018.mjs
++++ b/dist/server/connected018.mjs
+@@ -1,3 +1,4 @@
++import {accountStatusPath, makeAccountStatus, accountStatusMarkup, accountStatusScript, accountStatusHash} from './account-status018.mjs';
+ import {artworkPrepPage} from './artwork-prep018.mjs';
+ import {v11ToolsPage} from './tools018.mjs';
+ import {studioToolbarScript,studioToolbarHash,studioToolCSS,studioToolbarLibraryScript,studioToolbarLibraryHash} from './studio-toolbar018.mjs';
+@@ -60,6 +61,7 @@ export function mountConnected018(existing,{accountScript,accountHash,sessionScr
+  const catalogue=withCatalogueRead(existing,{origin,projectUrl,publishableKey,enabled:true,fetcher});
+  const libraryRead=makeLibraryRead({origin,projectUrl,publishableKey,fetcher});
+  const youtubeSource=makeYouTubeSource({origin,projectUrl,publishableKey,fetcher,isVisitor:visitor});
++ const accountStatus=makeAccountStatus({origin,projectUrl,publishableKey,fetcher,isVisitor:visitor});
+  if(typeof accountScript!=='string'||!/^'sha256-[A-Za-z0-9+/]+=*'$/.test(accountHash??'')||/<\/script/i.test(accountScript))throw Error('Invalid reviewed account script');
+  if(typeof sessionScript!=='string'||!/^'sha256-[A-Za-z0-9+/]+=*'$/.test(sessionHash??'')||/<\/script/i.test(sessionScript))throw Error('Invalid reviewed session script');
+  if(typeof browseScript!=='string'||/<\/script/i.test(browseScript)||![browseHash,fixtureMainHash,connectedMainHash].every(h=>/^'sha256-[A-Za-z0-9+/]+=*'$/.test(h??'')))throw Error('Invalid reviewed browse script');
+@@ -77,6 +79,7 @@ export function mountConnected018(existing,{accountScript,accountHash,sessionScr
+   const u=new URL(request.url);
+   if(u.pathname===libraryApiPath)return libraryRead(request);
+   if(u.pathname===youtubePath)return youtubeSource(request);
++  if(u.pathname===accountStatusPath)return accountStatus(request);
+   if(u.pathname===cataloguePath){
+    if(!visitor(request))return reject(401);
+    return catalogue.fetch(request,env,ctx);
+@@ -169,6 +172,11 @@ export function mountConnected018(existing,{accountScript,accountHash,sessionScr
+     const studioCsp=sampleCsp.replace('; style-src',' '+studioToolbarLibraryHash+'; style-src').replace("connect-src 'none'","connect-src "+projectUrl);
+     return new Response(request.method==='HEAD'?null:withRailHints(withSearch(studio)),{headers:{...headers,'content-security-policy':withHintCsp(searchCsp(studioCsp).replace("img-src 'self' data: blob:","img-src 'self' data: blob: "+projectUrl),studio)}});
+    }
++   if(isSettings&&u.searchParams.get('mode')!=='sample'){
++    const connectedSettings=sample.replace('<main class="shell" id="content"',accountStatusMarkup+'<main class="shell" id="content"').replace('</body></html>',()=>'<script>'+accountStatusScript+'</script></body></html>');
++    const statusCsp=sampleCsp.replace('; style-src',' '+accountStatusHash+'; style-src').replace("connect-src 'none'","connect-src 'self'");
++    return new Response(request.method==='HEAD'?null:withRailHints(connectedSettings),{headers:{...headers,'content-security-policy':withHintCsp(statusCsp,connectedSettings)}});
++   }
+    return new Response(request.method==='HEAD'?null:withRailHints(sample),{headers:{...headers,'content-security-policy':withHintCsp(sampleCsp,sample)}});
+   }
+   u.pathname='/v11/preview/'+name;
+diff --git a/tests/account-status018.test.mjs b/tests/account-status018.test.mjs
+new file mode 100644
+index 0000000..79a63d2
+--- /dev/null
++++ b/tests/account-status018.test.mjs
+@@ -0,0 +1,61 @@
++import assert from 'node:assert/strict';
++import {test} from 'node:test';
++import {createHash} from 'node:crypto';
++import {pathToFileURL} from 'node:url';
++import {makeAccountStatus,accountStatusPath,accountStatusScript,accountStatusHash} from '../dist/server/account-status018.mjs';
++import worker from '../dist/server/index.js';
++import assets from '../dist/server/preview018-assets.mjs';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',projectUrl='https://xzxqfrvqdgkzwujbkdbk.supabase.co';
++const publishableKey='sb_publishable_testonly', userId='7119be7f-59f2-4c65-a3e4-80c1a60320ae', otherId='0e07e9bd-3385-463c-ace8-e3ce0627e6cf';
++const request=(headers={},path=accountStatusPath,method='POST')=>new Request(origin+path,{method,headers:{origin,authorization:'Bearer fictional.token.signature','oai-authenticated-user-id':'fictional-preview-owner',...headers}});
++function setup({user={id:userId,is_anonymous:false},owner=true,admin=true,rows=[{id:userId,account_status:'active'}],fail=false}={}){
++ const seen=[], fetcher=async(u,o)=>{
++  seen.push([u,o.method]);assert.equal(new URL(u).origin,projectUrl);assert.equal(o.headers.authorization,'Bearer fictional.token.signature');assert.equal(o.headers.apikey,publishableKey);assert.equal(o.redirect,'error');
++  const p=new URL(u);
++  if(p.pathname==='/auth/v1/user')return Response.json(user);
++  if(p.pathname==='/rest/v1/rpc/sb_is_owner'||p.pathname==='/rest/v1/rpc/sb_is_admin'){assert.equal(o.method,'POST');assert.equal(o.body,'{}');return Response.json(p.pathname.endsWith('_owner')?owner:admin,{status:fail?500:200});}
++  assert.equal(p.pathname,'/rest/v1/sb_profiles');assert.equal(o.method,'GET');assert.equal(p.searchParams.get('id'),'eq.'+userId);assert.equal(p.searchParams.get('select'),'id,account_status');return Response.json(rows);
++ };
++ const status=makeAccountStatus({origin,projectUrl,publishableKey,isVisitor:r=>!!r.headers.get('oai-authenticated-user-id').trim(),fetcher});
++ return {seen,status};
++}
++test('preview gate, same origin, method, query and bearer fail without provider call',async()=>{
++ const {seen,status}=setup();
++ for(const [req,code] of [[request({'oai-authenticated-user-id':''}),401],[request({origin:'https://elsewhere.invalid'}),403],[request({authorization:''}),401],[request({},accountStatusPath+'?id='+otherId),401],[request({},accountStatusPath,'GET'),405]])assert.equal((await status(req)).status,code);
++ assert.equal(seen.length,0);
++});
++test('authorized active owner returns only booleans, no identifiers or account data',async()=>{
++ const {seen,status}=setup();
++ const r=await status(request());assert.equal(r.status,200);assert.deepEqual(await r.json(),{ok:true,active:true,owner:true,admin:true});assert.equal(r.headers.get('cache-control'),'private, no-store');assert.equal(seen.length,4);
++});
++test('non-owner account does not gain owner/admin claims',async()=>{
++ const {status}=setup({owner:false,admin:false});assert.deepEqual(await (await status(request())).json(),{ok:true,active:true,owner:false,admin:false});
++});
++test('anonymous, mismatched and suspended profiles fail closed even with owner predicate',async()=>{
++ for(const options of [{user:{id:userId,is_anonymous:true}},{rows:[{id:otherId,account_status:'active'}]},{rows:[{id:userId,account_status:'suspended'}]},{rows:[]}]){const {status}=setup(options);const r=await status(request());assert.ok([401,403].includes(r.status));assert.deepEqual(await r.json(),{ok:false});}
++});
++test('provider error and malformed role result fail closed',async()=>{
++ for(const options of [{fail:true},{owner:'true'}]){const {status}=setup(options);const r=await status(request());assert.equal(r.status,503);assert.deepEqual(await r.json(),{ok:false});}
++});
++test('script parses, exact script CSP hash and non-sensitive session hygiene',()=>{
++ assert.equal(accountStatusHash,"'sha256-"+createHash('sha256').update(accountStatusScript).digest('base64')+"'");
++ assert.doesNotThrow(()=>new Function(accountStatusScript));
++ assert.ok(accountStatusScript.includes("visibilitychange")&&accountStatusScript.includes("pagehide")&&accountStatusScript.includes("AbortController")&&accountStatusScript.includes('same(s)'));
++});
++test('actual Settings route contains read-only panel and matching CSP, samples stay separate',async()=>{
++ const path='/v11/connected/stream-bandit-settings-v11.0.001-build-018-test.html';
++ for(const q of ['','?tab=privacy','?tab=accessibility']){
++  const r=await worker.fetch(request({},path+q,'GET'));assert.equal(r.status,200);assert.ok(r.headers.get('content-security-policy').includes(accountStatusHash));assert.ok(r.headers.get('content-security-policy').includes("connect-src 'self'"));
++  const text=await r.text();assert.ok(text.includes('id="v11-real-account-status"')&&text.includes(accountStatusScript)&&text.includes('My privacy'));
++ }
++ const r=await worker.fetch(request({},path+'?mode=sample','GET'));assert.ok(!(await r.text()).includes('id="v11-real-account-status"'));
++});
++test('all non-target HTML and sample Settings byte-identical, including CSP, to snapshot 119',async()=>{
++ const baseline=process.env.SB_BASELINE_DIR;if(!baseline)throw Error('Set exact baseline directory');
++ const old=(await import(pathToFileURL(baseline+'/dist/server/index.js'))).default;
++ const names=Object.keys(assets).filter(n=>n.endsWith('.html'));let checked=0;
++ for(const n of names){const suffix=n.includes('settings-')?'?mode=sample':'';const path='/v11/connected/'+n+suffix;
++  const a=await old.fetch(request({},path,'GET')), b=await worker.fetch(request({},path,'GET'));assert.equal(b.status,a.status,n);assert.equal(b.headers.get('content-security-policy'),a.headers.get('content-security-policy'),n);assert.equal(await b.text(),await a.text(),n);checked++;
++ }
++ console.log('Unchanged HTML route variants:',checked);
++});
