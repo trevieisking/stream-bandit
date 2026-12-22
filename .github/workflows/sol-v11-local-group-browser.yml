@@ -1,4 +1,4 @@
-name: Sol V11 local grouping browser rehearsal
+name: Sol V11 local Studio placement browser rehearsal
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
       - rehearsal/sol-v11-120-local-db-browser
     paths:
       - .github/workflows/sol-v11-local-group-browser.yml
-      - rehearsals/v11-local-db-browser/**
+      - rehearsals/v11-studio-local-db-browser/**
   workflow_dispatch:
 
 permissions:
@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   grouping:
-    name: Disposable local Supabase and Chromium grouping
+    name: Disposable local Supabase and Chromium Studio placement
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -35,10 +35,10 @@ jobs:
           mkdir -p "$RUNNER_TEMP/sol-v11-deps"
           npm install --prefix "$RUNNER_TEMP/sol-v11-deps" --no-save pg@8.16.3 playwright@1.56.1
           "$RUNNER_TEMP/sol-v11-deps/node_modules/.bin/playwright" install --with-deps chromium
-      - name: Run exact grouping patch in local browser with disposable database
+      - name: Run exact Studio placement patch in local browser with disposable database
         env:
           REHEARSAL_DEPS: ${{ runner.temp }}/sol-v11-deps
-        run: node rehearsals/v11-local-db-browser/group-roundtrip.mjs
+        run: node rehearsals/v11-studio-local-db-browser/studio-roundtrip.mjs
       - name: Stop disposable local database
         if: always()
         run: supabase stop --no-backup || true
