@@ -1,0 +1,242 @@
+diff --git a/dist/server/accessibility-edit018.mjs b/dist/server/accessibility-edit018.mjs
+new file mode 100644
+index 0000000..89a17db
+--- /dev/null
++++ b/dist/server/accessibility-edit018.mjs
+@@ -0,0 +1,52 @@
++import {settingsControlScript} from './controls-approved018.mjs';
++const once=(s,a,b)=>{if(s.split(a).length!==2)throw Error('Approved accessibility anchor moved: '+a.slice(0,70));return s.replace(a,()=>b);};
++// Reuse actual Settings controls and style; replace only persistence path.
++export function mountAccountAccessibility({form,status,undo,previewButton,resetButton,defaults,readValues,setForm,apply,setPreview,updateLabels}){
++ const session=()=>{try{const s=JSON.parse(sessionStorage.getItem('sb-v11-build018-tab-session-v1')||'null');return typeof s?.token==='string'&&s.token.length<=8185&&/^[\w-]+\.[\w-]+\.[\w-]+$/.test(s.token)&&Number.isFinite(s.until)&&s.until>Date.now()?s:null;}catch{return null;}};
++ let actor=null,saved={...defaults},rev=null,seq=0,busy=false,request,timer;
++ const check=document.createElement('button');check.type='button';check.className='action';check.textContent='Reopen saved preferences';form.before(check);
++ const controls=[...form.querySelectorAll('input,button')];
++ const same=s=>{const a=session();return !document.hidden&&s&&a?.token===s.token&&a.until===s.until;};
++ const access=()=>same(actor)&&rev!==null;
++ const lock=()=>{for(const c of controls)c.disabled=busy||!access();check.disabled=busy;};
++ function clear(msg='Sign in and reopen saved preferences.'){seq++;request?.abort();clearTimeout(timer);actor=null;rev=null;busy=false;saved={...defaults};setPreview(false);setForm(saved);apply(saved);undo.hidden=true;status.textContent=msg;lock();}
++ function valid(d){const p=d?.preferences;return d?.ok===true&&Number.isSafeInteger(d.revision)&&d.revision>=0&&p&&Object.keys(p).sort().join(',')==='contrast,font,motion,sound'&&Number.isInteger(p.font)&&p.font>=100&&p.font<=128&&p.font%2===0&&[0,1,2].includes(p.contrast)&&typeof p.motion==='boolean'&&[100,150,200,250,300,350,400].includes(p.sound);}
++ async function call(payload,s){
++  const op=++seq;request?.abort();request=new AbortController();busy=true;lock();
++  try{
++   const r=await fetch('/v11/api/accessibility-preferences',{method:'POST',headers:{authorization:'Bearer '+s.token,'content-type':'application/json'},body:JSON.stringify(payload),credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([request.signal,AbortSignal.timeout(15000)])});
++   if(op!==seq)return null;if(!same(s)){clear();return null;}
++   if([401,403].includes(r.status)){clear('Account access could not be confirmed.');return null;}
++   if(r.status===409){rev=null;status.textContent='Preferences changed elsewhere. Reopen saved preferences before saving.';return null;}
++   if(!r.ok)throw Error('unavailable');const d=await r.json();if(op!==seq)return null;if(!same(s)){clear();return null;}if(!valid(d))throw Error('response');return d;
++  }catch{if(op===seq)status.textContent='Request not confirmed. Reopen saved preferences or retry the same selection.';return null;}
++  finally{if(op===seq){busy=false;lock();}}
++ }
++ function show(d,msg){saved=d.preferences;rev=d.revision;setPreview(false);setForm(saved);apply(saved);undo.hidden=true;status.textContent=msg;lock();}
++ async function reopen(){
++  if(busy)return;clear('Checking saved preferences…');const s=session();if(!same(s)){clear();return;}actor=s;timer=setTimeout(()=>clear('Recheck account access.'),Math.max(0,Math.min(60000,s.until-Date.now())));
++  const d=await call({action:'read'},s);if(d)show(d,'Saved accessibility preferences opened. Playback unchanged.');
++ }
++ async function commit(next,msg){
++  if(busy||!access()){clear();return;}
++  const d=await call({action:'save',expectedRevision:rev,preferences:next},actor);if(d)show(d,msg);
++ }
++ form.oninput=()=>{if(!access())return clear();updateLabels();undo.hidden=false;status.textContent='Unsaved changes. Try or save readability.';};
++ undo.onclick=()=>{if(!access())return clear();setPreview(false);setForm(saved);apply(saved);undo.hidden=true;status.textContent='Restored your saved readability settings.';previewButton.focus();};
++ previewButton.onclick=()=>{if(!access())return clear();setPreview(true);apply(readValues());undo.hidden=false;status.textContent='Preview applied on this page only. Save to keep it.';};
++ form.onsubmit=e=>{e.preventDefault();return commit(readValues(),'Readability saved to this isolated account. Playback unchanged.');};
++ resetButton.onclick=()=>commit({...defaults},'Readability reset. Colour theme and playback unchanged.');
++ check.onclick=reopen;
++ document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();});window.addEventListener('pagehide',()=>clear());window.addEventListener('pageshow',e=>{if(e.persisted)clear();});
++ void reopen();
++}
++let script=once(settingsControlScript,"function comfort(){return normalComfort(get(comfortKey,defaultComfort))}","function comfort(){return defaultComfort}");
++script=once(script,'Test text size, contrast and motion here without changing your colour theme or playback.','Choose account readability without changing your colour theme or playback.');
++script=once(script,'Preview changes on this page. Save to keep them in this browser on preview pages that support readability settings. They do not sync to your Stream Bandit account.','Preview changes on this page. Save to keep them in your isolated test account. Other pages and playback are unchanged.');
++const start=" setForm(access);form.oninput=()=>{",end="\n}\nfunction settings(){";
++const i=script.indexOf(start),j=script.indexOf(end,i);if(i<0||j<=i)throw Error('Accessibility persistence anchor moved');
++script=script.slice(0,i)+" setForm(access);\n ("+mountAccountAccessibility.toString()+")({form,status,undo,previewButton:q('#comfortPreview'),resetButton:q('#comfortReset'),defaults:defaultComfort,readValues:values,setForm,updateLabels:labels,apply:applyComfort,setPreview:v=>{previewComfort=v;}});"+script.slice(j);
++// Previous storage listeners must not overwrite the account-saved display on pageshow/other tabs.
++script=once(script,"window.addEventListener('storage',e=>{if(e.key===key+':'+comfortKey&&!previewComfort)projectSavedComfort()});\nwindow.addEventListener('pageshow',()=>{if(!previewComfort)projectSavedComfort()});","// Account accessibility runtime owns preference refresh/clear.");
++export const accountAccessibilityScript=script;
++export const accountAccessibilityHash="'sha256-/SANNBPJsUQd7FvUb5WEKIC4mxmdqjcasEflyqEIa20='";
+diff --git a/dist/server/accessibility-preferences018.mjs b/dist/server/accessibility-preferences018.mjs
+new file mode 100644
+index 0000000..aff0cb4
+--- /dev/null
++++ b/dist/server/accessibility-preferences018.mjs
+@@ -0,0 +1,19 @@
++// Personal readability only. No roles, theme, privacy or actual player settings.
++import {authorizedRequest,GroupError,groupFailure,revisionOk,jsonResponse} from './group-membership018.mjs';
++export const accessibilityPath='/v11/api/accessibility-preferences';
++export const defaults=Object.freeze({font:100,contrast:0,motion:false,sound:200});
++export const validPreferences=v=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).sort().join(',')==='contrast,font,motion,sound'&&Number.isInteger(v.font)&&v.font>=100&&v.font<=128&&v.font%2===0&&[0,1,2].includes(v.contrast)&&typeof v.motion==='boolean'&&[100,150,200,250,300,350,400].includes(v.sound);
++export function makeAccessibilityHandler({origin,isVisitor,isolated}){
++ if(isolated?.mode!=='disposable-local'||isolated.enableAccessibility!==true||typeof isolated.verifyActor!=='function'||typeof isolated.store?.read!=='function'||typeof isolated.store?.save!=='function')return null;
++ const {store,verifyActor}=isolated;
++ return async request=>{
++  try{
++   const {actor,value:v}=await authorizedRequest(request,{origin,path:accessibilityPath,isVisitor,verifyActor});
++   const keys=Object.keys(v).sort().join(',');let data;
++   if(v.action==='read'&&keys==='action')data=await store.read(actor);
++   else if(v.action==='save'&&keys==='action,expectedRevision,preferences'&&revisionOk(v.expectedRevision)&&validPreferences(v.preferences))data=await store.save(actor,v.expectedRevision,v.preferences);
++   else throw new GroupError(400);
++   return jsonResponse(200,{ok:true,...data});
++  }catch(e){return groupFailure(e);}
++ };
++}
+diff --git a/dist/server/connected018.mjs b/dist/server/connected018.mjs
+index f2e72d8..05c37b6 100644
+--- a/dist/server/connected018.mjs
++++ b/dist/server/connected018.mjs
+@@ -1,3 +1,5 @@
++import {accessibilityPath,makeAccessibilityHandler} from './accessibility-preferences018.mjs';
++import {accountAccessibilityScript,accountAccessibilityHash} from './accessibility-edit018.mjs';
+ import {siteReceiptsPath,makeSiteReceiptsHandler} from './site-receipts018.mjs';
+ import {isolatedReceiptsScript,isolatedReceiptsHash} from './site-receipts-edit018.mjs';
+ import {creatorReviewPath,makeCreatorReviewHandler} from './creator-review018.mjs';
+@@ -64,13 +66,14 @@ const reject=(status)=>Response.json({ok:false},{status,headers:{
+  'cache-control':'private, no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer','x-robots-tag':'noindex, nofollow'
+ }});
+ const visitor=(request)=>!!request.headers.get('oai-authenticated-user-id')?.trim();
+-export function mountConnected018(existing,{accountScript,accountHash,sessionScript,sessionHash,browseScript,browseHash,fixtureMainHash,connectedMainHash,fetcher=fetch,isolatedGroups=null,isolatedReview=null,isolatedReceipts=null}={}){
++export function mountConnected018(existing,{accountScript,accountHash,sessionScript,sessionHash,browseScript,browseHash,fixtureMainHash,connectedMainHash,fetcher=fetch,isolatedGroups=null,isolatedReview=null,isolatedReceipts=null,isolatedAccessibility=null}={}){
+  const original=mount018(existing);
+  const catalogue=withCatalogueRead(existing,{origin,projectUrl,publishableKey,enabled:true,fetcher});
+  const libraryRead=makeLibraryRead({origin,projectUrl,publishableKey,fetcher});
+  const youtubeSource=makeYouTubeSource({origin,projectUrl,publishableKey,fetcher,isVisitor:visitor});
+  const accountStatus=makeAccountStatus({origin,projectUrl,publishableKey,fetcher,isVisitor:visitor});
+  const membership=makeMembershipHandler({origin,isVisitor:visitor,isolated:isolatedGroups});
++ const accessibility=makeAccessibilityHandler({origin,isVisitor:visitor,isolated:isolatedAccessibility});
+  const receipts=makeSiteReceiptsHandler({origin,isVisitor:visitor,isolated:isolatedReceipts});
+  const review=makeCreatorReviewHandler({origin,isVisitor:visitor,isolated:isolatedReview});
+  const placement=makePlacementHandler({origin,isVisitor:visitor,isolated:isolatedGroups});
+@@ -93,6 +96,7 @@ export function mountConnected018(existing,{accountScript,accountHash,sessionScr
+   if(u.pathname===youtubePath)return youtubeSource(request);
+   if(u.pathname===accountStatusPath)return accountStatus(request);
+   if(u.pathname===membershipPath)return membership?membership(request):reject(404);
++  if(u.pathname===accessibilityPath)return accessibility?accessibility(request):reject(404);
+   if(u.pathname===siteReceiptsPath)return receipts?receipts(request):reject(404);
+   if(u.pathname===creatorReviewPath)return review?review(request):reject(404);
+   if(u.pathname===placementPath)return placement?placement(request):reject(404);
+@@ -170,8 +174,9 @@ export function mountConnected018(existing,{accountScript,accountHash,sessionScr
+    const studioReview=testReceiptView&&name==='stream-bandit-studio-v11.0.001-build-018-test.html';
+    const controlSample=/^stream-bandit-(settings|owner)-v11\.0\.001-build-018-test\.html$/.test(name);
+    const isSettings=name==='stream-bandit-settings-v11.0.001-build-018-test.html';
++   const accessView=accessibility&&isSettings&&u.searchParams.get('tab')==='accessibility'&&u.searchParams.get('mode')!=='sample';
+    const playerSample=/^stream-bandit-(player|queue)-v11\.0\.001-build-018-test\.html$/.test(name);
+-   const previous=(controlSample||playerSample)?assets[name].replace('<script>'+fixtureMain+'</script>',()=>'<script>'+(playerSample?blueScript:isSettings?settingsControlScript:ownerControlScript)+'</script>'):assets[name];
++   const previous=(controlSample||playerSample)?assets[name].replace('<script>'+fixtureMain+'</script>',()=>'<script>'+(playerSample?blueScript:isSettings?(accessView?accountAccessibilityScript:settingsControlScript):ownerControlScript)+'</script>'):assets[name];
+    const base=studioSample?previous
+     .replace('<script>'+assets['stream-bandit-v11.0.001-build-018-builder.js']+'</script>',()=>'<script>'+(receiptsView?isolatedReceiptsScript:studioReview?studioToolbarScript:inboxView?feedbackInbox:contactView?feedbackContact:draftPreviewView?draftPreviewScript:testReceiptView?templateScript:builderScript)+'</script>')
+     .replace('</style>',()=>creatorStyles+'</style>'):previous;
+@@ -179,7 +184,7 @@ export function mountConnected018(existing,{accountScript,accountHash,sessionScr
+    const linked=name==='stream-bandit-review-queue-v11.0.001-build-018-test.html'?base.replace('<h1>Review Queue</h1>','<h1>Review Queue</h1><a class="button" href="'+creatorReviewName+'">Creator review '+(review&&u.searchParams.get('mode')!=='sample'?'(isolated)':'(sample)')+'</a>'):base;
+    const linkedPricing=name==='stream-bandit-about-v11.0.001-build-018-test.html'?linked.replace('<h1>About</h1>','<h1>About</h1><p><a class="button" href="stream-bandit-future-pricing-v11.0.001-build-018-test.html">Future Pricing</a></p><p><a class="button" href="stream-bandit-tools-v11.0.001-build-018-test.html">Tools</a></p><p><a class="button" href="stream-bandit-artwork-prep-v11.0.001-build-018-test.html">Artwork Prep</a></p>'):linked;
+    const sample=linkedPricing.replace('<span class="small muted">Fictional test · No live account</span>',label).replace('</body></html>','<script>'+sessionScript+'</script>\n</body></html>');
+-   const scriptHashes=studioSample?hashes[name].replace(builderHashBefore,receiptsView?isolatedReceiptsHash:studioReview?studioToolbarHash:inboxView?feedbackInboxHash:contactView?feedbackContactHash:draftPreviewView?draftPreviewHash:testReceiptView?templateHash:builderHashAfter):controlSample?hashes[name].replace(controlHashBefore,isSettings?settingsControlHash:ownerControlHash):playerSample?hashes[name].replace(blueHashBefore,blueHashAfter):hashes[name];
++   const scriptHashes=studioSample?hashes[name].replace(builderHashBefore,receiptsView?isolatedReceiptsHash:studioReview?studioToolbarHash:inboxView?feedbackInboxHash:contactView?feedbackContactHash:draftPreviewView?draftPreviewHash:testReceiptView?templateHash:builderHashAfter):controlSample?hashes[name].replace(controlHashBefore,isSettings?(accessView?accountAccessibilityHash:settingsControlHash):ownerControlHash):playerSample?hashes[name].replace(blueHashBefore,blueHashAfter):hashes[name];
+    const sampleCsp=csp.replace(hashes[library]+' '+accountHash,scriptHashes+' '+sessionHash).replace("connect-src 'self' "+projectUrl,"connect-src 'none'").replace("img-src 'self' data: blob: "+projectUrl,"img-src 'self' data: blob:");
+    if(receiptsView)return new Response(request.method==='HEAD'?null:withRailHints(sample),{headers:{...headers,'content-security-policy':withHintCsp(sampleCsp.replace("connect-src 'none'","connect-src 'self'"),sample)}});
+    if(name==='stream-bandit-studio-v11.0.001-build-018-test.html'&&u.searchParams.get('mode')!=='sample'){
+diff --git a/tests/accessibility-preferences018.test.mjs b/tests/accessibility-preferences018.test.mjs
+new file mode 100644
+index 0000000..64da296
+--- /dev/null
++++ b/tests/accessibility-preferences018.test.mjs
+@@ -0,0 +1,72 @@
++import {test} from 'node:test';
++import assert from 'node:assert/strict';
++import {mkdtempSync,rmSync} from 'node:fs';
++import {tmpdir} from 'node:os';
++import {join} from 'node:path';
++import {createHash} from 'node:crypto';
++import vm from 'node:vm';
++import {makeAccessibilityHandler,accessibilityPath as path,defaults} from '../dist/server/accessibility-preferences018.mjs';
++import {accountAccessibilityScript,accountAccessibilityHash,mountAccountAccessibility} from '../dist/server/accessibility-edit018.mjs';
++import {openDisposableAccessibility,seed,token,f,verifyFixtureActor} from './helpers/disposable-accessibility.mjs';
++import {Node,document,until} from './helpers/local-dom.mjs';
++import {mountConnected018} from '../dist/server/connected018.mjs';
++import {accountScript,accountHash,sessionScript,sessionHash,browseScript,browseHash,fixtureMainHash,connectedMainHash} from '../dist/server/account-script.mjs';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site';
++const prefs={font:124,contrast:2,motion:true,sound:350};
++const read={action:'read'},save=(preferences=prefs,expectedRevision=0)=>({action:'save',preferences,expectedRevision});
++const send=(v,who='a',headers={})=>new Request(origin+path,{method:'POST',headers:{origin,authorization:token(who),'content-type':'application/json','oai-authenticated-user-id':'fictional-preview-owner',...headers},body:JSON.stringify(v)});
++async function body(response,status=200){assert.equal(response.status,status);return response.json();}
++function setup(t){const dir=mkdtempSync(join(tmpdir(),'sb-v11-accessibility-')),file=join(dir,'preferences.sqlite');let store=openDisposableAccessibility(file);seed(store);t.after(()=>{store.close();rmSync(dir,{recursive:true,force:true});});return {get store(){return store;},config:()=>({mode:'disposable-local',enableAccessibility:true,store,verifyActor:verifyFixtureActor}),handler(){return makeAccessibilityHandler({origin,isVisitor:r=>!!r.headers.get('oai-authenticated-user-id'),isolated:this.config()});},reopen(){store.close();store=openDisposableAccessibility(file);}};}
++test('save/reopen separate account preference records, idempotent retry and explicit reset; roles, themes and player gain unchanged',async t=>{
++ const s=setup(t),h=s.handler();const before=s.store.db.prepare('SELECT * FROM actors ORDER BY id').all();
++ assert.deepEqual(await body(await h(send(read))),{ok:true,revision:0,preferences:defaults});assert.equal(s.store.db.prepare('SELECT count(*) AS n FROM accessibility').get().n,0);
++ const a=await body(await h(send(save())));assert.deepEqual(a,{ok:true,revision:1,preferences:prefs});
++ assert.deepEqual(await body(await h(send(save()))),a);
++ const other={font:108,contrast:1,motion:false,sound:100};await body(await h(send(save(other),'b')));
++ s.reopen();const h2=s.handler();assert.deepEqual(await body(await h2(send(read))),a);assert.deepEqual((await body(await h2(send(read,'b')))).preferences,other);
++ assert.equal((await h2(send(save(other,0)))).status,409);
++ const reset=await body(await h2(send(save({...defaults},1))));assert.deepEqual(reset,{ok:true,revision:2,preferences:defaults});
++ assert.deepEqual(s.store.db.prepare('SELECT * FROM actors ORDER BY id').all(),before);
++ assert.equal(s.store.db.prepare('SELECT count(*) AS n FROM accessibility').get().n,2);
++});
++test('deny cross-account, role, palette, audio changes, invalid values and revoked identity',async t=>{
++ const s=setup(t),h=s.handler();
++ for(const v of [{...read,actor:f.b},{...save(),userId:f.b},{...save(),role:'owner'},{...save(),preferences:{...prefs,gain:400}},{...save(),preferences:{...prefs,palette:'rose'}},save({...prefs,font:129}),save({...prefs,motion:'true'}),save({...prefs,contrast:3}),save({...prefs,sound:600})])assert.equal((await h(send(v,'b'))).status,400);
++ assert.equal((await h(send(read,'unknown'))).status,403);
++ assert.equal((await h(send(read,'a',{'oai-authenticated-user-id':''}))).status,401);
++ assert.equal((await h(send(read,'a',{origin:'https://other.invalid'}))).status,403);
++ s.store.db.prepare('UPDATE actors SET active=0 WHERE id=?').run(f.a);assert.equal((await h(send(read))).status,403);assert.equal((await h(send(save()))).status,403);
++ assert.equal(s.store.db.prepare('SELECT count(*) AS n FROM accessibility').get().n,0);
++});
++const opts={accountScript,accountHash,sessionScript,sessionHash,browseScript,browseHash,fixtureMainHash,connectedMainHash,fetcher:()=>{throw Error('External provider prohibited');}};
++const dummy={fetch:()=>new Response('Not connected',{status:404})};
++const req=(name,query='')=>new Request(origin+'/v11/connected/stream-bandit-'+name+'-v11.0.001-build-018-test.html'+query,{headers:{'oai-authenticated-user-id':'fictional-preview-owner'}});
++test('actual Settings accessibility route retains controls and account status; exact hash, no changes to players or other routes and samples',async t=>{
++ const s=setup(t),off=mountConnected018(dummy,opts),on=mountConnected018(dummy,{...opts,isolatedAccessibility:s.config()});
++ assert.equal((await off.fetch(send(read))).status,404);
++ assert.doesNotThrow(()=>new Function(accountAccessibilityScript));assert.equal(accountAccessibilityHash,"'sha256-"+createHash('sha256').update(accountAccessibilityScript).digest('base64')+"'");
++ const res=await on.fetch(req('settings','?tab=accessibility'));assert.ok(res.headers.get('content-security-policy').includes(accountAccessibilityHash));
++ const html=await res.text();for(const word of ['fontScale','contrastLevel','motionComfort','soundReminder','Save readability','Reopen saved preferences','v11-real-account-status','reminder only'])assert.ok(html.includes(word),word);
++ const assets=(await import('../dist/server/preview018-assets.mjs')).default;
++ const paths=[...Object.keys(assets).filter(x=>x.endsWith('.html')).map(x=>'/v11/connected/'+x),'/v11/connected/stream-bandit-settings-v11.0.001-build-018-test.html?tab=privacy','/v11/connected/stream-bandit-settings-v11.0.001-build-018-test.html?tab=accessibility&mode=sample'];
++ for(const p of paths){const request=new Request(origin+p,{headers:{'oai-authenticated-user-id':'fictional-preview-owner'}}),a=await off.fetch(request),b=await on.fetch(request);assert.equal(a.status,b.status,p);assert.equal(a.headers.get('content-security-policy'),b.headers.get('content-security-policy'),p);assert.equal(await a.text(),await b.text(),p);}
++ console.log('Accessibility enabled: unchanged non-target variants:',paths.length);
++});
++test('exact injected runtime DOM harness preview/discard sends nothing, save/reopen, retry and hidden/other-account resets',async t=>{
++ const s=setup(t),worker=mountConnected018(dummy,{...opts,isolatedAccessibility:s.config()});
++ const form=new Node('form'),status=new Node('p'),undo=new Node('button'),previewButton=new Node('button'),resetButton=new Node('button'),controls=[undo,previewButton,resetButton,new Node('input')];let values={...defaults},applied=null,check;
++ form.querySelectorAll=()=>controls;form.before=n=>{check=n;};previewButton.focus=()=>{};
++ let docEvents={},windowEvents={},session={token:token('a').slice(7),until:Date.now()+120000},drop=true,calls=0;
++ const doc={...document,hidden:false,addEventListener:(k,fn)=>docEvents[k]=fn},window={addEventListener:(k,fn)=>windowEvents[k]=fn};
++ const fetcher=async(p,o)=>{calls++;const req=new Request(origin+p,{...o,headers:{...o.headers,origin,'oai-authenticated-user-id':'fixture-preview-owner'}}),r=await worker.fetch(req);if(JSON.parse(o.body).action==='save'&&r.ok&&drop){drop=false;throw Error('simulated lost response');}return r;};
++ const mount=vm.runInNewContext('('+mountAccountAccessibility.toString()+')',{document:doc,window,sessionStorage:{getItem:()=>JSON.stringify(session)},fetch:fetcher,AbortController,AbortSignal,Date,Number,Object,JSON,Error,setTimeout:()=>0,clearTimeout(){}});
++ mount({form,status,undo,previewButton,resetButton,defaults,readValues:()=>values,setForm:x=>{values={...x};},apply:x=>{applied={...x};},setPreview:()=>{},updateLabels:()=>{}});
++ await until(()=>status.textContent.includes('opened'));const before=calls;
++ values={...prefs};form.oninput();previewButton.onclick();assert.deepEqual(applied,prefs);undo.onclick();assert.deepEqual(values,defaults);assert.equal(calls,before);assert.equal(s.store.db.prepare('SELECT count(*) AS n FROM accessibility').get().n,0);
++ values={...prefs};await form.onsubmit({preventDefault(){}});assert.match(status.textContent,/not confirmed/);
++ await form.onsubmit({preventDefault(){}});assert.match(status.textContent,/saved/);assert.deepEqual(applied,prefs);
++ assert.equal(s.store.db.prepare('SELECT revision FROM accessibility WHERE actor=?').get(f.a).revision,1);
++ await check.onclick();assert.deepEqual(values,prefs);
++ doc.hidden=true;docEvents.visibilitychange();assert.deepEqual(values,defaults);assert.deepEqual(applied,defaults);assert.ok(controls.every(c=>c.disabled));
++ doc.hidden=false;session={token:token('b').slice(7),until:Date.now()+120000};await check.onclick();assert.deepEqual(values,defaults);
++});
+diff --git a/tests/helpers/disposable-accessibility.mjs b/tests/helpers/disposable-accessibility.mjs
+new file mode 100644
+index 0000000..6ee7fbc
+--- /dev/null
++++ b/tests/helpers/disposable-accessibility.mjs
+@@ -0,0 +1,21 @@
++// Tests only. No authority in clients; no production provider.
++import {DatabaseSync} from 'node:sqlite';
++import {GroupError} from '../../dist/server/group-membership018.mjs';
++import {defaults} from '../../dist/server/accessibility-preferences018.mjs';
++export function openDisposableAccessibility(file){
++ const db=new DatabaseSync(file);db.exec(`PRAGMA foreign_keys=ON; PRAGMA busy_timeout=1000;
++ CREATE TABLE IF NOT EXISTS actors(id TEXT PRIMARY KEY,active INTEGER NOT NULL,role TEXT NOT NULL,theme TEXT NOT NULL,player_gain INTEGER NOT NULL);
++ CREATE TABLE IF NOT EXISTS accessibility(actor TEXT PRIMARY KEY REFERENCES actors(id),revision INTEGER NOT NULL,font INTEGER NOT NULL,contrast INTEGER NOT NULL,motion INTEGER NOT NULL,sound INTEGER NOT NULL);`);
++ function tx(actor,fn){db.exec('BEGIN IMMEDIATE');try{if(!db.prepare('SELECT 1 FROM actors WHERE id=? AND active=1').get(actor))throw new GroupError(403);const value=fn();db.exec('COMMIT');return value;}catch(e){db.exec('ROLLBACK');throw e;}}
++ const current=actor=>{const r=db.prepare('SELECT revision,font,contrast,motion,sound FROM accessibility WHERE actor=?').get(actor);return r?{revision:r.revision,preferences:{font:r.font,contrast:r.contrast,motion:!!r.motion,sound:r.sound}}:{revision:0,preferences:{...defaults}};};
++ return {db,close:()=>db.close(),read:actor=>tx(actor,()=>current(actor)),save:(actor,expected,next)=>tx(actor,()=>{
++  const r=current(actor);if(['font','contrast','motion','sound'].every(k=>r.preferences[k]===next[k]))return r;
++  if(r.revision!==expected)throw new GroupError(409);
++  db.prepare('INSERT INTO accessibility VALUES(?,?,?,?,?,?) ON CONFLICT(actor) DO UPDATE SET revision=excluded.revision,font=excluded.font,contrast=excluded.contrast,motion=excluded.motion,sound=excluded.sound').run(actor,expected+1,next.font,next.contrast,Number(next.motion),next.sound);
++  return current(actor);
++ })};
++}
++export const f={a:'70000000-0000-4000-8000-000000000001',b:'70000000-0000-4000-8000-000000000002'};
++export const token=who=>'Bearer comfort.'+who+'.fixture';
++export const verifyFixtureActor=async auth=>auth===token('a')?{id:f.a,active:true}:auth===token('b')?{id:f.b,active:true}:null;
++export function seed(store){store.db.prepare("INSERT INTO actors VALUES(?,1,'owner','harbour',170)").run(f.a);store.db.prepare("INSERT INTO actors VALUES(?,1,'member','rose',100)").run(f.b);}
