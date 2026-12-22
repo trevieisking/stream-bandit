@@ -1498,3 +1498,5 @@ Trev passed the Artwork Prep editor on private snapshot 95. Keep it unchanged. P
 
 ### 22 Dec · Creator Studio Review shortcuts
 Private preview 97 (`adf11d27a620a6c88aa7934fc9a82847ff388763`, rollback 96) builds on the accepted layout. Review findings for unsaved edits, duplicate menu labels and low text contrast open the matching existing overlay. Browser fixture checks confirmed keyboard activation, retained draft edits, correct overlay/focus and Escape. Only the connected Studio toolbar module changed; Artwork Prep and other preview routes match snapshot 96. No backend changes or public promotion.
+
+Private snapshot 98 (`5aaf64d65ff307a31b7a48cff84ae3e3d84ae2a9`, rollback 97) makes Review identify whether page or menu contrast is low without rounding a failing result up to 4.50:1, and catches lookalike visible menu labels without changing them. Five fixture/worker tests passed; toolbar, shortcut handlers, Artwork Prep, all other routes and private audience stayed unchanged. No public promotion.
