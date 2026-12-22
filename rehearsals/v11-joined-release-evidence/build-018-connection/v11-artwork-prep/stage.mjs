@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import {readFileSync,writeFileSync} from 'node:fs';import {join} from 'node:path';
+import {script,html,route} from './page.mjs';
+const dest=process.argv[2];assert(dest&&!dest.includes('.sites-checkout'));new Function(script);
+const hash="'sha256-"+createHash('sha256').update(script).digest('base64')+"'";
+const p=join(dest,'connected018.mjs');const swap=(s,a,b)=>{assert.equal(s.split(a).length,2,a);return s.replace(a,()=>b);};
+let s="import {artworkPrepPage} from './artwork-prep018.mjs';\n"+readFileSync(p,'utf8');
+s=swap(s,"  if(name===submissionName||name===creatorReviewName){",`  if(name==='${route}')return new Response(request.method==='HEAD'?null:artworkPrepPage,{headers:{...headers,'content-security-policy':"default-src 'none'; script-src ${hash}; style-src 'unsafe-inline'; img-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"}});\n  if(name===submissionName||name===creatorReviewName){`);
+const before='<p><a class="button" href="stream-bandit-tools-v11.0.001-build-018-test.html">Tools</a></p>';
+s=swap(s,before,`${before}<p><a class="button" href="${route}">Artwork Prep</a></p>`);
+writeFileSync(p,s);
+writeFileSync(join(dest,'artwork-prep018.mjs'),'export const artworkPrepPage='+JSON.stringify(html)+';\n');
