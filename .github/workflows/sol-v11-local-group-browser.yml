@@ -1,0 +1,44 @@
+name: Sol V11 local grouping browser rehearsal
+
+on:
+  push:
+    branches:
+      - rehearsal/sol-v11-120-local-db-browser
+    paths:
+      - .github/workflows/sol-v11-local-group-browser.yml
+      - rehearsals/v11-local-db-browser/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  grouping:
+    name: Disposable local Supabase and Chromium grouping
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check out reviewed rehearsal head
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Supabase CLI (same runner as migration replay)
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start disposable local database
+        run: supabase db start
+      - name: Reset and replay local migrations
+        run: supabase db reset --local --no-seed
+      - name: Install pinned local test dependencies and Chromium
+        run: |
+          mkdir -p "$RUNNER_TEMP/sol-v11-deps"
+          npm install --prefix "$RUNNER_TEMP/sol-v11-deps" --no-save pg@8.16.3 playwright@1.56.1
+          "$RUNNER_TEMP/sol-v11-deps/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Run exact grouping patch in local browser with disposable database
+        env:
+          REHEARSAL_DEPS: ${{ runner.temp }}/sol-v11-deps
+        run: node rehearsals/v11-local-db-browser/group-roundtrip.mjs
+      - name: Stop disposable local database
+        if: always()
+        run: supabase stop --no-backup || true
