@@ -2280,3 +2280,54 @@ REVOKE ALL ON FUNCTION public.sb_v11_save_creator_subscription_drafts(uuid,uuid,
 GRANT EXECUTE ON FUNCTION public.sb_v11_save_creator_subscription_drafts(uuid,uuid,bigint,jsonb) TO service_role;
 
 ```
+
+
+### 2026-12-23 — Snapshot 179 — Creator Members site-scoped directory and draft actions
+- Same private Build 018 preview. Exact source `aee4f298909156eb51bb9456ed1ed89f7025d450`; deployment `appgdep_6b2c212992888191b1bca28884346063` succeeded; rollback 178/source `18f3618232b900ce2ccc627fa42057ad77c0571c`. Owner-only ACL verified; zero external/group grants. Existing site prices, deals, player controls and Studio remain intact.
+- Actual Creator Members page now resolves the account's own private Studio site and paginated private membership records, displays names and recorded dates, counts per loaded page, filters, scoped Actions overlay and links to Creator Pricing plus **account-backed Creator Inbox** (not Garden Film Club demo). No V7 or other creators' pages shown; a missing site shows clear empty state, not fake members. Fictional practice remains available separately. Member account UUIDs, private details, and emails not returned. Activate, suspend, and restore are **draft-only** status transitions with deliberate confirm, exact revision lock and readback. No invitation/join mechanism, real member access, payment information, account role change or live permission/billing enforcement connected. No memberships fabricated in real account.
+- Applied additive migration `20261223192847_v11_creator_memberships`, original Supabase; table RLS true, owner+site scope, unique member per site, service read and scoped transition only, no direct service writes, no anon/member read/RPC. Original 2 profile rows and 11 legacy site pages unchanged; real roster empty. Edge `sb-v11-creator-members-draft` ACTIVE v1, checksum `c02b7b54b0c461188e36521e8a6306b36ec20919d9ed55dbcd34576109c1ca64`, real signed-out HTTP 401. Existing creator-site owner gate and exact scoped CAS rule prevent cross-site changes.
+- 150/150 automated tests passed including private directory, no cross-site reads/writes, invalid/stale actions and full pending/active/suspended/restore lifecycle. Disposable PostgreSQL fixture verified same and unchanged profile/site. Isolated Chromium actual UI with fictional membership: Pending → deliberate confirm → Active, persisted refresh. No real member created or permissions changed; actual hosted account roster write still unverified. User's walk is not a release approval.
+- Remaining major areas: isolated publication release records, scope/enforcement/invite lifecycle, real membership billing/plan association, main Site Contact to inbox, published grouping and Chatternet social wiring. No public promotion, V7/Chatternet/dns/billing changes.
+
+Applied exact migration:
+```sql
+-- Private creator-site membership directory. No join/invite or access enforcement.
+CREATE TABLE public.sb_v11_creator_memberships (
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+ owner_id uuid NOT NULL REFERENCES public.sb_profiles(id) ON DELETE CASCADE,
+ site_id uuid NOT NULL REFERENCES public.sb_site_pages(id) ON DELETE CASCADE,
+ member_id uuid NOT NULL REFERENCES public.sb_profiles(id) ON DELETE CASCADE,
+ draft_status text NOT NULL DEFAULT 'Pending' CHECK(draft_status IN ('Pending','Active','Suspended')),
+ revision bigint NOT NULL DEFAULT 1 CHECK(revision BETWEEN 1 AND 9007199254740990),
+ created_at timestamptz NOT NULL DEFAULT now(),
+ updated_at timestamptz NOT NULL DEFAULT now(),
+ UNIQUE(site_id,member_id),
+ CHECK(owner_id<>member_id)
+);
+CREATE INDEX sb_v11_creator_memberships_owner_site_order ON public.sb_v11_creator_memberships(owner_id,site_id,created_at DESC,id ASC);
+ALTER TABLE public.sb_v11_creator_memberships ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.sb_v11_creator_memberships FROM PUBLIC,anon,authenticated,service_role;
+GRANT SELECT ON public.sb_v11_creator_memberships TO service_role;
+CREATE FUNCTION public.sb_v11_transition_creator_membership(p_owner uuid,p_site uuid,p_membership uuid,p_expected bigint,p_action text)
+RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path=''
+AS $$
+DECLARE prior text; next_status text; changed integer;
+BEGIN
+ IF p_owner IS NULL OR p_site IS NULL OR p_membership IS NULL OR p_expected IS NULL OR p_expected<1 OR p_expected>=9007199254740990 OR p_action IS NULL OR p_action NOT IN ('activate','suspend','restore') THEN RETURN 0; END IF;
+ PERFORM 1 FROM public.sb_profiles WHERE id=p_owner AND account_status='active' AND (role='admin' OR admin_level='owner') FOR UPDATE;
+ IF NOT FOUND THEN RETURN 0; END IF;
+ PERFORM 1 FROM public.sb_site_pages WHERE id=p_site AND owner_id=p_owner AND status='draft' AND page_type='v11_account_draft' AND slug='v11-account-draft-'||p_owner::text FOR UPDATE;
+ IF NOT FOUND THEN RETURN 0; END IF;
+ SELECT draft_status INTO prior FROM public.sb_v11_creator_memberships WHERE id=p_membership AND owner_id=p_owner AND site_id=p_site AND revision=p_expected FOR UPDATE;
+ IF NOT FOUND THEN RETURN 0; END IF;
+ next_status:=CASE WHEN prior='Pending' AND p_action='activate' THEN 'Active' WHEN prior='Active' AND p_action='suspend' THEN 'Suspended' WHEN prior='Suspended' AND p_action='restore' THEN 'Active' ELSE NULL END;
+ IF next_status IS NULL THEN RETURN 0; END IF;
+ UPDATE public.sb_v11_creator_memberships SET draft_status=next_status,revision=revision+1,updated_at=pg_catalog.now()
+ WHERE id=p_membership AND owner_id=p_owner AND site_id=p_site AND revision=p_expected;
+ GET DIAGNOSTICS changed=ROW_COUNT;RETURN changed;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.sb_v11_transition_creator_membership(uuid,uuid,uuid,bigint,text) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.sb_v11_transition_creator_membership(uuid,uuid,uuid,bigint,text) TO service_role;
+
+```
