@@ -1798,3 +1798,68 @@ CREATE POLICY sb_form_submissions_hide_v11_private_receipts
  WITH CHECK (v11_recipient_id IS NULL);
 
 ```
+
+**23 December · Actual Supabase Studio account bridge:** Private snapshot 166, exact source `85b25ae76e54e4b678460059c7f3610c191e52e9`, deployment `appgdep_6b2c08214114819195e11c643c5fbd53`, rollback 165. Owner explicitly requested V11 wire into original V7 Supabase. Verified D1 private site table contained one empty site identity (0 pages, 0 forms) and 0 receipts; retained D1 untouched as rollback, no content to copy. Applied migration `20261223174101_v11_private_creator_receipt_rpc` after 16 local PostgreSQL/PGlite checks: reserved slug prefixes blocked from direct client creation, atomic service-only receipt insertion checks owner/site/page/revision, preserves former receipts and rejects stale/deleted page or duplicate request. Actual readback confirmed RPC SECURITY INVOKER, anon/authenticated EXECUTE false, service_role EXECUTE true. Deployed new `sb-v11-studio-account` Edge Function v1 (`85e1b3c50a097391ffb8d94ef3641d2cd210ba8ba7431743cdb2fe1c86aca75d`) using existing authenticated owner/profile verifier, same-origin request and exact Studio state validation, and a fixed-operation adapter to `sb_site_pages` and `sb_form_submissions`; built-in service key stays in Edge runtime, never browser or Sites proxy. Existing private Studio API now forwards authorized requests to this dedicated function. Server checks and data routing use existing fields; no second live database/table, no new data migration or duplicated test content. Local tests 121/121, including mocked full Edge create/reopen/save form/receipt retry/delete and cross-account/no-secret checks; local actual SQL migrations 16/16. Native Edge signed-out invocation returned HTTP 401; native private Site deployed and owner-only verified. Real signed-in hosted writes remain untested to respect owner request not to create unnecessary records; existing Supabase counts still 11 pages and 58 submissions, zero V11 rows. Before launch verify on a disposable owned page and remove it; protected schema remains. Next connect actual approved Design controls into the same private Supabase-backed state, then real notifications and other remaining V7 wiring. V7 UI, Mux, domains, Chatternet, billing and public promotion unchanged.
+
+Exact receipt RPC migration (applied):
+```sql
+-- Guard reserved slug prefixes; no pre-existing rows use these prefixes.
+SET LOCAL lock_timeout = '3s';
+SET LOCAL statement_timeout = '20s';
+ALTER POLICY sb_site_pages_hide_v11_private_drafts ON public.sb_site_pages
+ USING (page_type IS DISTINCT FROM 'v11_account_draft' AND slug NOT LIKE 'v11-account-draft-%')
+ WITH CHECK (page_type IS DISTINCT FROM 'v11_account_draft' AND slug NOT LIKE 'v11-account-draft-%');
+ALTER POLICY sb_form_submissions_hide_v11_private_receipts ON public.sb_form_submissions
+ USING (v11_recipient_id IS NULL AND page_slug NOT LIKE 'v11-account-page-%')
+ WITH CHECK (v11_recipient_id IS NULL AND page_slug NOT LIKE 'v11-account-page-%');
+
+-- Only an authenticated server bridge may execute this operation.
+-- Lock the specific private account row so the receipt and current page revision
+-- are checked atomically against edits/deletion. Never touch legacy records.
+CREATE FUNCTION public.sb_v11_insert_private_form_receipt(
+ p_owner uuid,p_site uuid,p_page uuid,p_request uuid,p_receipt uuid,
+ p_created_at timestamptz,p_payload jsonb,p_revision bigint
+) RETURNS integer
+LANGUAGE plpgsql SECURITY INVOKER
+SET search_path = ''
+AS $$
+DECLARE
+ state jsonb;
+ changed integer;
+BEGIN
+ IF p_owner IS NULL OR p_site IS NULL OR p_page IS NULL OR p_request IS NULL
+    OR p_receipt IS NULL OR p_created_at IS NULL OR p_revision IS NULL
+    OR p_revision < 1 OR p_payload IS NULL OR pg_catalog.jsonb_typeof(p_payload) <> 'object'
+    OR pg_catalog.octet_length(p_payload::text) > 160000
+    OR pg_catalog.jsonb_typeof(p_payload->'answers') <> 'array'
+    OR (p_payload->>'formId') IS NULL OR (p_payload->>'form') IS NULL
+    OR (p_payload->>'pageTitle') IS NULL
+    OR (p_payload->>'revision') IS DISTINCT FROM p_revision::text THEN
+  RETURN 0;
+ END IF;
+ SELECT settings_json INTO state FROM public.sb_site_pages
+ WHERE id=p_site AND owner_id=p_owner AND page_type='v11_account_draft'
+   AND status='draft' AND v11_revision=p_revision
+ FOR UPDATE;
+ IF NOT FOUND OR NOT EXISTS (
+   SELECT 1 FROM pg_catalog.jsonb_array_elements(state->'pages') AS page
+   WHERE page->>'id'=p_page::text AND page->'placed' ? (p_payload->>'formId')
+ ) OR NOT EXISTS (
+   SELECT 1 FROM pg_catalog.jsonb_array_elements(state->'forms') AS form
+   WHERE form->>'id' = p_payload->>'formId'
+ ) THEN RETURN 0; END IF;
+ IF (SELECT pg_catalog.count(*) FROM public.sb_form_submissions WHERE v11_recipient_id=p_owner) >= 40 THEN
+  RETURN 0;
+ END IF;
+ INSERT INTO public.sb_form_submissions(id,page_slug,form_title,form_key,block_id,block_title,answers_json,submitter_id,status,created_at,
+ v11_recipient_id,v11_site_id,v11_page_id,v11_request_id)
+ VALUES(p_receipt,'v11-account-page-'||p_page::text,p_payload->>'form',p_payload->>'formId',p_payload->>'formId',p_payload->>'form',p_payload,p_owner,'v11_private_test',p_created_at,p_owner,p_site,p_page,p_request)
+ ON CONFLICT (v11_recipient_id,v11_site_id,v11_request_id) WHERE v11_recipient_id IS NOT NULL DO NOTHING;
+ GET DIAGNOSTICS changed=ROW_COUNT;
+ RETURN changed;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.sb_v11_insert_private_form_receipt(uuid,uuid,uuid,uuid,uuid,timestamptz,jsonb,bigint) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.sb_v11_insert_private_form_receipt(uuid,uuid,uuid,uuid,uuid,timestamptz,jsonb,bigint) TO service_role;
+
+```
