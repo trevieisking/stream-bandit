@@ -2153,3 +2153,52 @@ REVOKE ALL ON FUNCTION public.sb_v11_save_platform_offers(uuid,bigint,text[],tex
 GRANT EXECUTE ON FUNCTION public.sb_v11_save_platform_offers(uuid,bigint,text[],text[]) TO service_role;
 
 ```
+
+
+### 2026-12-23 — Snapshot 177 — Creator Pricing account-backed website draft
+- Exact source `d9de2c39ded3ff45e093882fb10443125d8206d5`; deployment `appgdep_6b2c1cd0a11c8191bd227a0e76f86822` succeeded on same owner-only connected Build 018; rollback 176/source `caedf7044870c69bc41283519b366e3c179b0004`. ACL remains owner only; no external/group grants. All prior passes retained.
+- Creator Pricing now reads the authenticated creator's saved V11 Studio website identity (not V7 pages or fictional site selectors) and saves optional monthly/yearly GBP amounts using the exact existing edit overlay. If no draft exists, displays clear no-site state and opens Creator Studio; nothing created by reading. Fictional practice remains explicitly separate, including renewal notice examples. This is creator-to-viewer price proposal, separate from platform plan availability. No website publication, checkout, payments, subscription changes, email, branding enforcement or new membership access.
+- Existing database had zero V11 account drafts and 11 V7 legacy pages; new scoped table `sb_v11_creator_prices` and service-only guarded CAS RPC applied through migration `20261223191009_v11_creator_prices`. Readback RLS true, no private price rows, all 11 V7 page rows retained, anon/member read and RPC denied, direct service writes denied, service select/RPC allowed. Foreign/legacy/unowned sites denied; exact current draft ownership and active owner role locked in RPC; blank cycles allowed, bounded integer pence and revisions checked. Owner preview gate remains.
+- Edge `sb-v11-creator-pricing-draft` ACTIVE v1, checksum `5c04b8065ded77e81393333cfabf67d058d642eea9eee5df57edcd9e425d7efa`; signed-out live request HTTP 401. 145/145 automated tests passed, plus disposable PostgreSQL schema and local Chromium exact overlay, empty-site disabled edit, fictional site monthly/yearly save and reload passed. Real account contains no saved V11 site, so no real test site or pricing records created; hosted signed-in save remains unverified. Trev requested not to repeat every test himself; use verified browser/fixtures and record actual proof separately.
+- Next: real Creator Members site scope and membership records need a distinct per-site authority and no public sign-up until launch. Website publish release contract must be separate from drafts. Actual plan assignments, active member pricing/billing, non-owner permissions remain open. No public promotion; V7, Chatternet, domains and billing unchanged.
+
+Applied exact migration:
+```sql
+-- Private proposal for an existing Studio draft. No offers or checkout activated.
+CREATE TABLE public.sb_v11_creator_prices (
+ owner_id uuid NOT NULL REFERENCES public.sb_profiles(id) ON DELETE CASCADE,
+ site_id uuid PRIMARY KEY REFERENCES public.sb_site_pages(id) ON DELETE CASCADE,
+ revision bigint NOT NULL CHECK(revision BETWEEN 1 AND 9007199254740990),
+ month_pence integer CHECK(month_pence BETWEEN 1 AND 999999),
+ year_pence integer CHECK(year_pence BETWEEN 1 AND 999999),
+ updated_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public.sb_v11_creator_prices ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.sb_v11_creator_prices FROM PUBLIC,anon,authenticated,service_role;
+GRANT SELECT ON public.sb_v11_creator_prices TO service_role;
+CREATE FUNCTION public.sb_v11_save_creator_prices(p_owner uuid,p_site uuid,p_expected_revision bigint,p_month integer,p_year integer)
+RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path=''
+AS $$
+DECLARE changed integer;
+BEGIN
+ IF p_owner IS NULL OR p_site IS NULL OR p_expected_revision IS NULL OR p_expected_revision<0 OR p_expected_revision>=9007199254740990
+ OR (p_month IS NOT NULL AND (p_month<1 OR p_month>999999))
+ OR (p_year IS NOT NULL AND (p_year<1 OR p_year>999999)) THEN RETURN 0; END IF;
+ PERFORM 1 FROM public.sb_profiles WHERE id=p_owner AND account_status='active' AND (role='admin' OR admin_level='owner') FOR UPDATE;
+ IF NOT FOUND THEN RETURN 0; END IF;
+ PERFORM 1 FROM public.sb_site_pages WHERE id=p_site AND owner_id=p_owner AND status='draft' AND page_type='v11_account_draft' AND slug='v11-account-draft-'||p_owner::text FOR UPDATE;
+ IF NOT FOUND THEN RETURN 0; END IF;
+ IF p_expected_revision=0 THEN
+  INSERT INTO public.sb_v11_creator_prices(owner_id,site_id,revision,month_pence,year_pence)
+  VALUES(p_owner,p_site,1,p_month,p_year) ON CONFLICT(site_id) DO NOTHING;
+ ELSE
+  UPDATE public.sb_v11_creator_prices SET revision=p_expected_revision+1,month_pence=p_month,year_pence=p_year,updated_at=pg_catalog.now()
+  WHERE owner_id=p_owner AND site_id=p_site AND revision=p_expected_revision;
+ END IF;
+ GET DIAGNOSTICS changed=ROW_COUNT;RETURN changed;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.sb_v11_save_creator_prices(uuid,uuid,bigint,integer,integer) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.sb_v11_save_creator_prices(uuid,uuid,bigint,integer,integer) TO service_role;
+
+```
