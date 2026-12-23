@@ -2103,3 +2103,53 @@ GRANT EXECUTE ON FUNCTION public.sb_v11_transition_creator_review(uuid,uuid,uuid
 ```
 
 - Additional snapshot 174/175 icon validation at 18:49 UTC: actual Library client in isolated 320px and 390px Chromium frames displayed all three distinct 44px-height buttons in one row, no card overflow/clipping. 320px Watchlist click correctly cleared the selected state while Favourite and Like remained selected. Desktop expanded/compact already passed. This is browser viewport proof, not a physical-device or real-account write test.
+
+
+### 2026-12-23 — Snapshot 176 — Platform Owner availability switches connected as real private catalogue draft
+- Same owner-only Build 018 preview. Exact source `caedf7044870c69bc41283519b366e3c179b0004`, successful deployment `appgdep_6b2c1a90e1bc8191937f13fc8b3629ea`; rollback preserved at 175/source `9e37a7a6c038e7194ccd498c20fd48f00b82c461`. ACL owner only, no groups/external. V7, Chatternet, domains, pricing charges and account roles untouched.
+- Trev confirmed only deliberate Creator Studio website release should publish. Saving drafts, submitting, reviewing/approving, pricing availability and administration must not publish a website or video. No public promotion as part of this run.
+- Existing Platform Owner Admin Plan & Bundle Switches overlay reuses the exact researched matrix: 7 selectable plan entries (Platform Owner reference only), all 24 add-ons. Now save/reopen as account-backed availability draft, not a local test switch. Free fallback, real plan assignments, billing, subscriptions, feature enforcement and existing access unchanged. Sample account correction remains explicitly fictional; no real plan assignment writes enabled. Stored values do not activate live offerings. All available by default, no draft data written on read.
+- New scoped table `sb_v11_platform_offers` in original Supabase, RLS and service-only CAS RPC, direct writes denied. Migration `20261223190036_v11_platform_offers` applied. Actual readback: empty private rows, 2 existing profiles unchanged, anon/member reads and RPC denied, service select/RPC allowed only. Edge `sb-v11-platform-offers` ACTIVE v1, checksum `1035c3c8fbdbf2c151c88cfc4d4be3f52b10cc20cd65d606273f77d4ea53f767`; actual signed-out HTTP 401. Strict active platform-owner role and plan rechecked before and after reads/saves; matrix keys, duplicates and revision validated. No private key exposed.
+- 142/142 automated tests passed; disposable Postgres fixture passed correct role, invalid keys, duplicate, revision stale and revocation, unchanged actual plan. Chromium exact overlay saved and reopened after refresh independently for Viewer Plus and Extra Channel using fictional mock only, confirmed summary 6 plans/23 bundles. No real test rows or real account changes. Hosted signed-in account save is not independently verified.
+- Next: connect creator-site data and member-specific settings only once backed by an actual scoped private site; no V11 site draft existed when checked (11 legacy V7 pages retained). Creator price drafts, scoped member directory, publish release contract and remaining permission gates still pending. Chatternet shared-infrastructure migration needs separately guarded source inventory and data scope.
+
+Applied exact migration:
+```sql
+-- Private plan/bundle catalogue proposal only; never a real billing or permission change.
+CREATE TABLE public.sb_v11_platform_offers (
+ owner_id uuid PRIMARY KEY REFERENCES public.sb_profiles(id) ON DELETE CASCADE,
+ revision bigint NOT NULL CHECK (revision BETWEEN 1 AND 9007199254740990),
+ disabled_plans text[] NOT NULL CHECK (cardinality(disabled_plans)<=7 AND disabled_plans <@ ARRAY['free','viewer_plus','creator_starter','creator_growth','creator_pro','studio_business','enterprise']::text[] AND array_position(disabled_plans,NULL) IS NULL),
+ disabled_addons text[] NOT NULL CHECK (cardinality(disabled_addons)<=24 AND disabled_addons <@ ARRAY['extra_channel','custom_domain','web_builder','form_builder','submission_queue','mux_starter','mux_growth','extra_storage','live_events','analytics_pro','team_seat','backup_pack','branding_theme','user_management','permissions','collections','metadata_tools','help_bot_docs','business_messaging','domain_email_setup','white_label','platform_builder','priority_support','migration_pack']::text[] AND array_position(disabled_addons,NULL) IS NULL),
+ updated_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public.sb_v11_platform_offers ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.sb_v11_platform_offers FROM PUBLIC,anon,authenticated,service_role;
+GRANT SELECT ON public.sb_v11_platform_offers TO service_role;
+CREATE FUNCTION public.sb_v11_save_platform_offers(p_owner uuid,p_expected_revision bigint,p_disabled_plans text[],p_disabled_addons text[])
+RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path=''
+AS $$
+DECLARE changed integer;
+BEGIN
+ IF p_owner IS NULL OR p_expected_revision IS NULL OR p_expected_revision<0 OR p_expected_revision>=9007199254740990
+ OR p_disabled_plans IS NULL OR p_disabled_addons IS NULL OR pg_catalog.cardinality(p_disabled_plans)>7 OR pg_catalog.cardinality(p_disabled_addons)>24
+ OR NOT (p_disabled_plans <@ ARRAY['free','viewer_plus','creator_starter','creator_growth','creator_pro','studio_business','enterprise']::text[]) OR NOT (p_disabled_addons <@ ARRAY['extra_channel','custom_domain','web_builder','form_builder','submission_queue','mux_starter','mux_growth','extra_storage','live_events','analytics_pro','team_seat','backup_pack','branding_theme','user_management','permissions','collections','metadata_tools','help_bot_docs','business_messaging','domain_email_setup','white_label','platform_builder','priority_support','migration_pack']::text[])
+ OR pg_catalog.array_position(p_disabled_plans,NULL) IS NOT NULL OR pg_catalog.array_position(p_disabled_addons,NULL) IS NOT NULL
+ OR (SELECT pg_catalog.count(DISTINCT x) FROM pg_catalog.unnest(p_disabled_plans) x)<>pg_catalog.cardinality(p_disabled_plans)
+ OR (SELECT pg_catalog.count(DISTINCT x) FROM pg_catalog.unnest(p_disabled_addons) x)<>pg_catalog.cardinality(p_disabled_addons) THEN RETURN 0; END IF;
+ PERFORM 1 FROM public.sb_profiles WHERE id=p_owner AND account_status='active' AND role='admin' AND admin_level='owner' AND plan_key='platform_owner' FOR UPDATE;
+ IF NOT FOUND THEN RETURN 0; END IF;
+ IF p_expected_revision=0 THEN
+  INSERT INTO public.sb_v11_platform_offers(owner_id,revision,disabled_plans,disabled_addons)
+  VALUES(p_owner,1,p_disabled_plans,p_disabled_addons) ON CONFLICT(owner_id) DO NOTHING;
+ ELSE
+  UPDATE public.sb_v11_platform_offers SET revision=p_expected_revision+1,disabled_plans=p_disabled_plans,disabled_addons=p_disabled_addons,updated_at=pg_catalog.now()
+  WHERE owner_id=p_owner AND revision=p_expected_revision;
+ END IF;
+ GET DIAGNOSTICS changed=ROW_COUNT; RETURN changed;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.sb_v11_save_platform_offers(uuid,bigint,text[],text[]) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.sb_v11_save_platform_offers(uuid,bigint,text[],text[]) TO service_role;
+
+```
