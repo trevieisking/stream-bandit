@@ -1949,3 +1949,73 @@ ALTER TABLE public.sb_v11_account_accessibility
 - **132/132 checks** pass (mock original Supabase read, exact current plan labels, no private ancillary fields, unauthorized/foreign filters fail), real Chromium fictional load → Review → clear tested. Last UI wording/icon polish regression-tested. Schema aggregate confirms 2 actual active accounts, 1 platform owner; no identifiers or names inspected. Hosted signed-in retrieval through the new endpoint remains unverified; user may use Load accounts in the preview. All existing account settings remain untouched.
 - Located original `sb_owner_manage_profile` RPC (existing audited privileged writer), which accepts role, account status, admin level, plan, permissions JSON and reason. It applies to shared V7 records and includes an owner-email gate and owner assertion, not an isolated V11-only writer. Do not route the approved fictional controls directly to it before resolving exact matrix/database identifier differences (free/free_viewer, enterprise absent from existing RPC), field-level access, owner self-protection, audit and rollback, and testing with disposable accounts. Keep actual billing changes and real account actions off pending verified end-to-end permission enforcement. Next: remaining draft group storage/real grouping permissions, creator review and safe account controls; Chatternet social schema comparison separate, no public promotion.
 
+
+
+### V11 connection checkpoint — 23 December 2026, 18:34 UK — Private upload grouping on original Supabase (snapshot 173)
+
+- Same private preview snapshot 173, source `6dd438d4f5f2c912e4bca8dab17b390a1a34fc4b`, deployment `appgdep_6b2c142225b881918a9fc74f42469f97` succeeded; owner-only custom audience remains one owner, zero groups/external. Rollback 172 `4d466bd3219a262252ef4af3921bd642d31d76d0`.
+- The existing Media Library → Edit private upload → Draft grouping overlay now persists choices of **real owned playlists, collections and channels** in original Stream Bandit Supabase. The schema had live membership joins `sb_playlist_movies`, `sb_collection_movies` and single `sb_movies.channel_id`, but no draft membership store. Never insert private draft titles into published lists or alter V7 while testing; create one missing private table `sb_v11_group_drafts` with transactional service-only save RPC. Migration **20261223183133_v11_group_drafts**. Existing D1 group draft table had zero rows; earlier playlist pilot had one row with zero selections. No content needed migration; keep D1 for rollback. Existing V7 pages/group joins and video visibility untouched. Eventual publishing must reconcile single actual channel representation safely; private grouping is not published membership. 
+- SQL locks the active profile, marked private Mux upload and every referenced owned group, validates types, IDs, duplicates and bounded revision, atomically compare-and-sets the draft. New table RLS enabled, no client grants, direct service insert denied, service RPC execute only. New Edge `sb-v11-group-drafts` v1 ACTIVE SHA256 `c63004a9064c61ce49f589e03a840d423efb2fd15843f82d0041397f36e92745`; signed-out 401. Exact Site proxy and approved UI preserved; browser fixture used slightly more explicit wording, final approved wording restored, regression passed.
+- **135/135 checks**, local PostgreSQL: saved three types, rejected stale/foreign/duplicate/invalid/transfer and published upload, verified unchanged legacy group joins, private RLS and service-only RPC; mock original Supabase + Chromium fictional actual upload Edit overlay: choose all three, save, close/reopen persistence, remove one while retaining other two. No real uploads or mutations during test. Hosted signed-in saves remain unverified. Read-only counts before/after: 11 playlist links, 13 collection links and 17 channel links unchanged, 0 private draft group rows.
+- Next: add real published-group editing only through an explicitly scoped V11 rehearsal or owner-confirmed shared-data action with actual visibility/ownership checks. Continue creator review private storage and forms without opening publication. Chatternet schema comparison and coordinated launch remain separate.
+
+Exact applied migration:
+
+```sql
+-- Draft group references only. Existing movie rows, group memberships and visibility untouched.
+CREATE TABLE public.sb_v11_group_drafts (
+ owner_id uuid NOT NULL REFERENCES public.sb_profiles(id) ON DELETE CASCADE,
+ video_id uuid NOT NULL REFERENCES public.sb_movies(id) ON DELETE CASCADE,
+ revision bigint NOT NULL CHECK (revision BETWEEN 1 AND 9007199254740990),
+ group_refs jsonb NOT NULL CHECK (jsonb_typeof(group_refs)='array' AND jsonb_array_length(group_refs)<=100),
+ updated_at timestamptz NOT NULL DEFAULT now(),
+ PRIMARY KEY(owner_id,video_id)
+);
+ALTER TABLE public.sb_v11_group_drafts ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.sb_v11_group_drafts FROM PUBLIC,anon,authenticated,service_role;
+GRANT SELECT ON public.sb_v11_group_drafts TO service_role;
+
+CREATE FUNCTION public.sb_v11_save_group_draft(p_owner uuid,p_video uuid,p_expected_revision bigint,p_refs jsonb)
+RETURNS integer
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=''
+AS $$
+DECLARE item jsonb; group_id uuid; kind text; k text; seen text[]:='{}'; changed integer;
+BEGIN
+ IF p_owner IS NULL OR p_video IS NULL OR p_expected_revision IS NULL OR p_expected_revision<0 OR p_expected_revision>=9007199254740990
+    OR p_refs IS NULL OR pg_catalog.jsonb_typeof(p_refs)<>'array' OR pg_catalog.jsonb_array_length(p_refs)>100 THEN RETURN 0; END IF;
+ -- Lock active account and upload, and each referenced group. No writes against any V7 membership.
+ PERFORM 1 FROM public.sb_profiles WHERE id=p_owner AND account_status='active' FOR UPDATE;
+ IF NOT FOUND THEN RETURN 0; END IF;
+ PERFORM 1 FROM public.sb_movies WHERE id=p_video AND owner_id=p_owner AND status='draft' AND source_type='mux'
+  AND tags @> ARRAY['__sb_v11_owner_upload_v1']::text[]
+  AND NOT tags @> ARRAY['__sb_v11_private_removed_v1']::text[] FOR UPDATE;
+ IF NOT FOUND THEN RETURN 0; END IF;
+ FOR item IN SELECT * FROM pg_catalog.jsonb_array_elements(p_refs) LOOP
+  IF pg_catalog.jsonb_typeof(item)<>'object' THEN RETURN 0; END IF;
+  IF (SELECT pg_catalog.count(*) FROM pg_catalog.jsonb_object_keys(item))<>2
+     OR NOT (item ? 'id' AND item ? 'type') OR pg_catalog.jsonb_typeof(item->'id')<>'string'
+     OR pg_catalog.jsonb_typeof(item->'type')<>'string' OR NOT (item->>'id' ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$') THEN RETURN 0; END IF;
+  group_id:=(item->>'id')::uuid; kind:=item->>'type'; k:=kind||':'||group_id::text;
+  IF k=ANY(seen) THEN RETURN 0; END IF;
+  seen:=pg_catalog.array_append(seen,k);
+  IF kind='playlist' THEN PERFORM 1 FROM public.sb_playlists WHERE id=group_id AND owner_id=p_owner FOR UPDATE;
+  ELSIF kind='collection' THEN PERFORM 1 FROM public.sb_collections WHERE id=group_id AND created_by=p_owner FOR UPDATE;
+  ELSIF kind='channel' THEN PERFORM 1 FROM public.sb_channels WHERE id=group_id AND owner_id=p_owner FOR UPDATE;
+  ELSE RETURN 0; END IF;
+  IF NOT FOUND THEN RETURN 0; END IF;
+ END LOOP;
+ IF p_expected_revision=0 THEN
+  INSERT INTO public.sb_v11_group_drafts(owner_id,video_id,revision,group_refs)
+  VALUES(p_owner,p_video,1,p_refs) ON CONFLICT(owner_id,video_id) DO NOTHING;
+ ELSE
+  UPDATE public.sb_v11_group_drafts SET revision=p_expected_revision+1,group_refs=p_refs,updated_at=pg_catalog.now()
+  WHERE owner_id=p_owner AND video_id=p_video AND revision=p_expected_revision;
+ END IF;
+ GET DIAGNOSTICS changed=ROW_COUNT;
+ RETURN changed;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.sb_v11_save_group_draft(uuid,uuid,bigint,jsonb) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.sb_v11_save_group_draft(uuid,uuid,bigint,jsonb) TO service_role;
+
+```
