@@ -1890,3 +1890,32 @@ Owner direction (17:46): continue wiring the **existing** V11 private preview to
 - Messages/Creator inbox now has **Remove test response** per receipt, with exact receipt title, page, timestamp, Cancel default focus and permanent-removal confirmation; search remains. Only the explicit selected V11 test response can be removed. The existing original Supabase `sb_form_submissions` table is reused, scoped by authenticated owner, exact site/page/receipt IDs, reserved page slug and `status=v11_private_test`. Reads also select test-status rows only. No foreign key references to form submission IDs found; no schema changes, no live email, no bulk delete, no deletion of old V7 submissions or other records. A receipt may be removed even after its draft page was removed. Forms and surviving receipts remain untouched. Stale/foreign/unknown ID cannot remove anything. Edge `sb-v11-studio-account` v4 ACTIVE SHA256 `fa17ab17d4f4c03704eafe2b25d07b51e84c7896897d19bcbe37263f0aeb95cd`; signed-out 401 confirmed.
 - **124/124 local checks** pass, including owner/foreign/wrong-page/legacy-status and preservation cases through mocked Edge/REST; real Chromium fictional fixture verified cancel preserves both, confirmed removal affects only one, and refresh retains the other. No real test records written or deleted: 11 legacy pages, 58 legacy submissions, 0 V11 drafts/receipts verified. Hosted signed-in write/removal not tested. Owner reports that refresh now keeps his sign-in, but this does not establish hosted data writes.
 - Next: migrate remaining account preference/accessibility controls from private rehearsal store to appropriate existing original Supabase account preferences, preserving V7 data and account permissions. Continue feature-by-feature; Chatternet later compares original social tables before safe scoped integration. No public promotion, billing, DNS, or V7 UI changes.
+
+
+### V11 connection checkpoint — 23 December 2026, 18:13 UK — Account readability (snapshot 170)
+
+- Same owner-only private preview snapshot 170; source `0165249875cb6b6717850bf8698ae259efc5b67f`, deployment `appgdep_6b2c0f2cf3dc819189df06972eeca217` succeeded; audience one owner, zero groups/external. Rollback 169 `bcb22c8a060afb498358dbeb1f5d8b9b0c77761f`.
+- Existing schema has a global `sb_app_settings` row, social profile settings, and permission-bearing profiles, but no personal accessibility preference table. Keep those old records untouched. Added exactly one missing table `public.sb_v11_account_accessibility` in the original Stream Bandit Supabase by migration **20261223181032_v11_account_accessibility**. Service-only access with RLS, no anon/authenticated grants, one row per account, validated text size, contrast, reduced motion and sound **reminder** (not actual volume) plus revision. Existing D1 pilot table was empty, so no user preferences lost or copied and D1 retained for rollback.
+- Connected the existing settings controls and ten viewing-page read-only projections to new isolated Edge Function `sb-v11-account-accessibility` v1 ACTIVE, SHA256 `b81a5cf348c278822db5a8a8eba30c8c8cab53a0f5d13102f498060582844824`, with same-origin Site preview proxy, verified active owner, exact account identity and compare-and-set, no user-specified roles or IDs. Real signed-out endpoint returns 401. No player, theme, creator-site appearance, permission or billing changes.
+- **127/127 automated checks** including two fictional owners, save/reset/reopen, stale edits, disallowed actor/field, endpoint proxy. Disposable PostgreSQL verified RLS, all eight client grants denied, typed constraints, service save/reset, independent accounts and untouched legacy settings. Chromium fictional fixture confirmed 128% text, high contrast, reduced motion, refresh persistence and read-only Library projection; actual catalogue not loaded in that fixture by design. Final wording now says private Stream Bandit account. Hosted signed-in save remains unverified. Post-deploy counts: 0 accessibility rows, 1 existing global settings row, 11 legacy pages, 58 legacy receipts. No real test records created.
+- Next: identify the remaining actual owner-scoped account controls and migrate other D1 pilots only after schema/permission review; no real settings/roles changes without corresponding safe UI controls. Chatternet social schema comparison remains needed; preserve V7 and both live domains until coordinated launch is approved.
+
+Exact applied SQL:
+
+```sql
+-- Separate account-specific preferences: no V7 global settings/profile or role writes.
+CREATE TABLE public.sb_v11_account_accessibility (
+  owner_id uuid PRIMARY KEY REFERENCES public.sb_profiles(id) ON DELETE CASCADE,
+  revision bigint NOT NULL CHECK (revision BETWEEN 1 AND 9007199254740990),
+  font smallint NOT NULL CHECK (font BETWEEN 100 AND 128 AND font % 2 = 0),
+  contrast smallint NOT NULL CHECK (contrast IN (0,1,2)),
+  motion boolean NOT NULL,
+  sound smallint NOT NULL CHECK (sound IN (100,150,200,250,300,350,400)),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public.sb_v11_account_accessibility ENABLE ROW LEVEL SECURITY;
+-- All writes/reads go through the fixed-op server after live owner verification.
+REVOKE ALL ON TABLE public.sb_v11_account_accessibility FROM PUBLIC, anon, authenticated;
+GRANT SELECT,INSERT,UPDATE ON TABLE public.sb_v11_account_accessibility TO service_role;
+
+```
