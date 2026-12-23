@@ -1738,3 +1738,63 @@ The phone-only renewal chooser is now in the same private snapshot 141, source `
 **23 December · Private creator draft page cleanup:** Snapshot 164, source `bccf04802ae14fba0f7e11a11b24821308bbe7a9`, deployment `appgdep_6b2c011f3d6881918442c4e671d308a2`, rollback 163. Owner asked for a way to create and then remove test pages rather than leaving records in his database. My Forms & Pages now offers Delete Page beside New Page for the selected draft; confirmation overlay names target, Cancel is focused, and only an explicit confirm sends the owner-scoped delete-page request with current revision. CAS removes only that private page and its placements from isolated V11 site state; reusable forms, source media/groups, other pages and prior inbox test receipts survive. Old page ID cannot reopen or launch, stale/cross-account/signed-out attempts denied; final page can be removed, and later create/delete leaves no test page. 116/116 automated checks passed, including fictional SQLite delete and receipt retention, muted provider calls on delete, and same exact non-target route behavior. Local Chromium fixture created disposable page, cancelled deletion, confirmed correct named page, reloaded and verified it gone while other page remained. No actual owner page was created or removed in testing; private native deployment confirmed same one-owner audience and ten D1 tables, no V7, Chatternet, billing, domain, permission or public promotion change. Next: individual deletion of private test inbox receipts if wanted, then continue saved site design binding. Hosted owner confirmation not required from Trev for this local test; actual signed-in behavior still to confirm before launch.
 
 **23 December · One Creator Studio flow (owner screenshot and correction):** Snapshot 165, source `536b1b9e51f2db8fead7737bd78561cccbdd88f0`, deployment `appgdep_6b2c04ff8eb08191b8b0c66790700381`, rollback 164. Keep the approved nine-tool Creator Studio screen, tools, icons, Live design preview, design appearance tabs and responsive layout. Pages, Forms, Library and Groups now open the same account-backed editor within their existing tool overlays (same-origin embedded route, no duplicate navigation or second visible builder). Each uses the same stable private site/page/form/block state, create/delete page, form placement and existing owned-media picker; Library defaults Video and Groups defaults Playlist. The previous My Forms & Pages link redirects to Creator Studio with Pages opened; legacy rehearsal is retained explicitly at `?mode=legacy`, no migration or deletion of its data. Header now has Members, Messages (account inbox) and Account settings, not duplicate page/form links. Owner also wants a notifications bell; connect a real notification source before adding a working bell, no fabricated counts. Site details/design/branding/menu appearance, saved-page design preview, review and releases still need account-backed binding; explicitly label the visual design preview as browser rehearsal rather than confuse it with saved pages. 117/117 automated checks passed including same-origin only framing, exact tool routes, invalid/anonymous denials, alias redirect and historical route parity. Local Chromium fictional account created a temporary page via Pages, reopened same page in Library/Groups, confirmed Forms showed existing definition, checked group/video pickers, deleted temporary page, and verified original Design tabs remained. Actual hosted same Studio page and Pages embedded route loaded; as the test browser had no Stream Bandit session the embedded editor correctly showed Library / Account. No hosted account writes; actual signed-in editing still open. Native private 165 confirmed one owner, same ten D1 tables. V7, Chatternet, billing, domains and public release unchanged. Next connect the exact approved Design tools (title, description, colour, menu placement, branding, logo and device preview) to the same account store and visitor page; then real notifications and test receipt cleanup. Do not add another builder.
+
+**23 December · Supabase V11 creator field migration (owner instructed to reuse existing tables):** Schema audit confirmed `sb_site_pages.layout_json/settings_json/owner_id/slug/status` cover page content, site title, colours/menu/branding and reusable form definitions; `sb_form_submissions.answers_json` and existing title/key/email/date fields cover form entries. Existing `sb_private_messages` has recipient and form linkage; `sb_social_notifications` already has recipient, type, target, read time. Critical evidence: `sb_site_pages` currently has an authenticated SELECT `true` policy, and legacy form submissions permit submitter/admin reads; therefore V11 private drafts and creator receipts cannot safely be written into these tables without new-row-only protection. Applied exact additive migration `20261223173631_v11_private_creator_fields` after 12 fictional PGlite PostgreSQL checks against the actual legacy RLS policy expressions. Added nullable `sb_site_pages.v11_revision` and four nullable `sb_form_submissions` columns (`v11_recipient_id`, `v11_site_id`, `v11_page_id`, `v11_request_id`); existing JSON fields remain unchanged. Reserved `v11_account_draft` page_type and scope fields are guarded by new RESTRICTIVE policies that deny direct anon/authenticated access to new rows even for legacy admin, while keeping all existing legacy policies and rows unchanged. Partial unique indexes handle owner draft and idempotent receipt scope; V11 draft cannot be promoted by changing status. Readback confirmed 11 existing pages and 58 submissions before and after, zero V11 rows, five nullable columns and both restrictive policies. No credentials exposed, no test/live content written. Snapshot 165 remains unchanged. Next implement server-side authenticated owner bridge using existing tables and strictly restricted service-role operations, locally prove conditional revision and form recipient behavior, then connect exact unified Studio; preserve any existing isolated preview records until planned migration/cleanup. No V7 UI, domains, Chatternet, billing or public promotion changes.
+
+Exact schema migration (applied):
+```sql
+-- Additive V11-only fields on the existing Stream Bandit tables.
+-- No existing row is changed, copied, or deleted. Existing V7 policy logic is unchanged for legacy rows.
+SET LOCAL lock_timeout = '3s';
+SET LOCAL statement_timeout = '20s';
+
+ALTER TABLE public.sb_site_pages
+  ADD COLUMN v11_revision bigint;
+ALTER TABLE public.sb_site_pages
+  ADD CONSTRAINT sb_site_pages_v11_draft_namespace_check
+  CHECK (
+    (page_type IS DISTINCT FROM 'v11_account_draft' AND v11_revision IS NULL)
+    OR (page_type = 'v11_account_draft' AND v11_revision IS NOT NULL
+        AND v11_revision BETWEEN 1 AND 9007199254740991
+        AND owner_id IS NOT NULL AND status IS NOT DISTINCT FROM 'draft'
+        AND slug = 'v11-account-draft-' || owner_id::text)
+  );
+-- Stable account draft, one per owner; the existing unique slug constraint also applies.
+CREATE UNIQUE INDEX sb_site_pages_v11_owner_unique
+  ON public.sb_site_pages (owner_id)
+  WHERE page_type = 'v11_account_draft';
+-- Legacy SELECT policy reads all rows. The restrictive policy protects only the reserved V11
+-- namespace from every direct client operation (including an existing platform administrator).
+-- A reviewed server-side service_role bridge must authenticate the actor and check ownership.
+CREATE POLICY sb_site_pages_hide_v11_private_drafts
+  ON public.sb_site_pages AS RESTRICTIVE FOR ALL TO anon, authenticated
+  USING (page_type IS DISTINCT FROM 'v11_account_draft')
+  WITH CHECK (page_type IS DISTINCT FROM 'v11_account_draft');
+
+-- Reuse page_slug, form_title, form_key, block_id, block_title, answers_json,
+-- submitter_id/email, status and created_at. These fields identify the actual V11 recipient,
+-- saved site/page, and an idempotent request independently of untrusted form inputs.
+ALTER TABLE public.sb_form_submissions
+  ADD COLUMN v11_recipient_id uuid,
+  ADD COLUMN v11_site_id uuid,
+  ADD COLUMN v11_page_id uuid,
+  ADD COLUMN v11_request_id uuid;
+ALTER TABLE public.sb_form_submissions
+  ADD CONSTRAINT sb_form_submissions_v11_scope_check
+  CHECK (
+    (v11_recipient_id IS NULL AND v11_site_id IS NULL AND v11_page_id IS NULL AND v11_request_id IS NULL)
+    OR (v11_recipient_id IS NOT NULL AND v11_site_id IS NOT NULL AND v11_page_id IS NOT NULL
+        AND v11_request_id IS NOT NULL AND page_slug = 'v11-account-page-' || v11_page_id::text)
+  );
+CREATE UNIQUE INDEX sb_form_submissions_v11_request_unique
+ ON public.sb_form_submissions (v11_recipient_id,v11_site_id,v11_request_id)
+ WHERE v11_recipient_id IS NOT NULL;
+CREATE INDEX sb_form_submissions_v11_inbox_lookup
+ ON public.sb_form_submissions (v11_recipient_id,v11_site_id,created_at DESC,id)
+ WHERE v11_recipient_id IS NOT NULL;
+CREATE POLICY sb_form_submissions_hide_v11_private_receipts
+ ON public.sb_form_submissions AS RESTRICTIVE FOR ALL TO anon, authenticated
+ USING (v11_recipient_id IS NULL)
+ WITH CHECK (v11_recipient_id IS NULL);
+
+```
