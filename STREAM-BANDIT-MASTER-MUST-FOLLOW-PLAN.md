@@ -2410,3 +2410,60 @@ GRANT EXECUTE ON FUNCTION public.sb_v11_delete_site_contact(uuid,uuid,uuid) TO s
 - Same approved nine-icon Studio layout; replaced the fictional-only Sample releases icon with Release preparation. Check saved website reads the existing authenticated original Supabase Studio API twice, reports exact saved revision, saved design, visible menu duplicate labels, empty saved pages, placed forms/media and explicitly blocked publication gates. Detects changed site/revision mid-check; clears results when overlay closes, session expires, page hidden or account refreshed. No candidate is stored, and the original sample rollback remains separate. Actual signed-in hosted check is not verified; fictional account browser fixture passed exact rendered overlay, stable revision, and stale revision rejection. 153/153 automated tests, including byte comparisons for unchanged routes and CSP, passed. No additional database schema or records changed.
 - Owner-only private deploy snapshot 181, source `002b0db4dd351de5d26d17adc167073dab41e307`, version `appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_04656bef18ac8191b13ddf7191a65360`, deployment `appgdep_6b2c2f9829bc81919ef9ee98f94127ac`; prior snapshot 180 source `063660be57b50c87c0412a5eca11e102833d9733` rollback. Access confirmed one owner, zero groups/external users. Public publication, immutable candidate persistence, plan/entitlement enforcement, verified public address/HTTPS and rollback still pending. V7, Chatternet, billing and domains untouched.
 - Next: server-captured immutable private release candidate for exact draft revision and companion discard control, before any actual publication; then scoped notifications and remaining connections.
+
+
+### 23 December 2026 — Snapshot 182, real private immutable Studio candidates
+- Creator Studio Release preparation retains the nine-icon layout; after reviewing the saved account draft, Save private candidate captures the exact revision server-side. Saved private candidates lists metadata only, up to five, current/earlier revision labels, and confirmation before exact discard; no publishing, rollback restoration, email or change to live draft or V7. Existing sample releases remain explicitly fictional.
+- Original Supabase project migration `20261223203712_v11_release_candidates`; row protection enabled; anonymous and authenticated direct reads/RPC denied, service role metadata-only select with snapshot column denied, no direct writes, scoped service capture/discard RPCs. Zero candidates and zero private draft sites after migration; no real test rows. Server copies original draft under locked owner/site/revision, rejects stale revision or foreign site, idempotent same revision, private copy never changes when original edited. No public address or content entitlement changes.
+- New Edge `sb-v11-studio-release-candidates` v1 active checksum `8cc8ac463a9757c953abbe98e3c0cc31a81ca4b00153ba06f0faa18cf431ae31`; actual signed-out probe HTTP 401. 154/154 automated checks + disposable PGlite immutability, owner/site isolation, retry, revision and discard tests passed. Browser fictional fixture saved, reloaded, listed, confirmed discard and reopened with 0. Actual hosted signed-in candidate creation not run because user does not want real test rows.
+- Private preview snapshot 182 succeeded exact source `a1d1ea0be29fe9f7b56e9bd654afbea17713c4da` deployment `appgdep_6b2c3133225c8191ad9e205b4b79bd12`, owner-only one user zero groups/external. Rollback snapshot 181 source `002b0db4dd351de5d26d17adc167073dab41e307`. Public publish/restore controls, full actual viewer access, legal review and address/HTTPS remain separate and blocked. Next: scoped account notification centre, existing creator inbox and review status indicators; then remaining connection and Chatternet.
+
+Exact applied SQL:
+```sql
+-- Private immutable candidate copies only; no publication or restore capability.
+CREATE TABLE public.sb_v11_release_candidates (
+ id uuid PRIMARY KEY,
+ owner_id uuid NOT NULL REFERENCES public.sb_profiles(id) ON DELETE CASCADE,
+ site_id uuid NOT NULL REFERENCES public.sb_site_pages(id) ON DELETE CASCADE,
+ revision bigint NOT NULL CHECK(revision>0 AND revision<9007199254740991),
+ snapshot jsonb NOT NULL CHECK(jsonb_typeof(snapshot)='object' AND octet_length(snapshot::text)<=180000),
+ created_at timestamptz NOT NULL DEFAULT now(),
+ UNIQUE(owner_id,site_id,revision)
+);
+ALTER TABLE public.sb_v11_release_candidates ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.sb_v11_release_candidates FROM PUBLIC,anon,authenticated,service_role;
+GRANT SELECT(id,owner_id,site_id,revision,created_at) ON public.sb_v11_release_candidates TO service_role;
+CREATE FUNCTION public.sb_v11_capture_release_candidate(p_owner uuid,p_site uuid,p_revision bigint,p_id uuid)
+RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path=''
+AS $$
+DECLARE draft jsonb; actual bigint;
+BEGIN
+ IF p_owner IS NULL OR p_site IS NULL OR p_id IS NULL OR p_revision IS NULL OR p_revision<1 THEN RETURN 0; END IF;
+ PERFORM 1 FROM public.sb_profiles WHERE id=p_owner AND account_status='active' AND (role='admin' OR admin_level='owner') FOR UPDATE; IF NOT FOUND THEN RETURN 0; END IF;
+ SELECT settings_json,v11_revision INTO draft,actual FROM public.sb_site_pages WHERE id=p_site AND owner_id=p_owner AND status='draft' AND page_type='v11_account_draft' AND slug='v11-account-draft-'||p_owner::text FOR UPDATE;
+ IF NOT FOUND OR actual IS DISTINCT FROM p_revision OR draft IS NULL OR pg_catalog.jsonb_typeof(draft->'design') IS DISTINCT FROM 'object' OR pg_catalog.jsonb_typeof(draft->'pages') IS DISTINCT FROM 'array' THEN RETURN 0; END IF;
+ IF pg_catalog.jsonb_array_length(draft->'pages')=0 OR pg_catalog.octet_length(draft::text)>180000 THEN RETURN 0; END IF;
+ IF EXISTS(SELECT 1 FROM public.sb_v11_release_candidates WHERE owner_id=p_owner AND site_id=p_site AND revision=p_revision) THEN RETURN 1; END IF;
+ IF (SELECT pg_catalog.count(*) FROM public.sb_v11_release_candidates WHERE owner_id=p_owner AND site_id=p_site)>=5 THEN RETURN 0; END IF;
+ INSERT INTO public.sb_v11_release_candidates(id,owner_id,site_id,revision,snapshot) VALUES(p_id,p_owner,p_site,p_revision,draft);
+ RETURN 1;
+END;
+$$;
+CREATE FUNCTION public.sb_v11_discard_release_candidate(p_owner uuid,p_site uuid,p_id uuid)
+RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path=''
+AS $$
+DECLARE n integer;
+BEGIN
+ IF p_owner IS NULL OR p_site IS NULL OR p_id IS NULL THEN RETURN 0; END IF;
+ PERFORM 1 FROM public.sb_profiles WHERE id=p_owner AND account_status='active' AND (role='admin' OR admin_level='owner') FOR UPDATE; IF NOT FOUND THEN RETURN 0; END IF;
+ PERFORM 1 FROM public.sb_site_pages WHERE id=p_site AND owner_id=p_owner AND status='draft' AND page_type='v11_account_draft' AND slug='v11-account-draft-'||p_owner::text FOR UPDATE; IF NOT FOUND THEN RETURN 0; END IF;
+ DELETE FROM public.sb_v11_release_candidates WHERE owner_id=p_owner AND site_id=p_site AND id=p_id;
+ GET DIAGNOSTICS n=ROW_COUNT;RETURN n;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.sb_v11_capture_release_candidate(uuid,uuid,bigint,uuid) FROM PUBLIC,anon,authenticated;
+REVOKE ALL ON FUNCTION public.sb_v11_discard_release_candidate(uuid,uuid,uuid) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.sb_v11_capture_release_candidate(uuid,uuid,bigint,uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.sb_v11_discard_release_candidate(uuid,uuid,uuid) TO service_role;
+
+```
