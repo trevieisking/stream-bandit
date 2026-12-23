@@ -2019,3 +2019,10 @@ REVOKE ALL ON FUNCTION public.sb_v11_save_group_draft(uuid,uuid,bigint,jsonb) FR
 GRANT EXECUTE ON FUNCTION public.sb_v11_save_group_draft(uuid,uuid,bigint,jsonb) TO service_role;
 
 ```
+
+
+### 2026-12-23 — V11 snapshot 174 — compact saved-action card icons (owner request)
+- Same Build 018 owner-only preview, source `e2427b26ede1a33c19c2ebc8157812fde85d1c75`, deployment `appgdep_6b2c164c34a88191bbe1a4e3f318b067` succeeded. Rollback snapshot 173/source `6dd438d4f5f2c912e4bca8dab17b390a1a34fc4b` preserved; owner-only access confirmed, no public promotion.
+- Card display only: bookmark = Watchlist, heart = Favourite, thumbs-up = Like. Selected states retain tick and highlighted colours; hover/focus labels and accessible names preserved. Three-column controls where space allows, smaller cards wrap without clipping. Applies to existing card save controls, not player or standalone labelled Details actions. No new save handlers, API changes or DB writes.
+- 136/136 automated tests pass. Exact comparison with 173: scoped style only, unchanged CSP/scripts, player/queue/Studio/Settings preserved. Real Library client in isolated Chromium fixture using four fictional titles and mock saves: all three toggled and survived refresh independently; expanded and compact menu both rendered a straight icon row. Real account data untouched. Phone CSS breakpoints defined; physical phone test not run.
+- Next: finish isolated Creator Review migration and test it before privately deploying. In-progress draft SQL and adapter saved separately; not yet deployed or applied. V7, Chatternet, billing and domains unchanged.
