@@ -2336,3 +2336,71 @@ GRANT EXECUTE ON FUNCTION public.sb_v11_transition_creator_membership(uuid,uuid,
 ### 2026-12-23 19:52 UTC — Site Contact candidate (not deployed)
 - Snapshot 179 is still the private baseline, source `aee4f298909156eb51bb9456ed1ed89f7025d450`. The next candidate connects the approved contact overlay to the same account Creator Inbox, in a separate Contact Notes section with explicit per-note removal; it does not send real email or create public forms. Exact local 152/152 automated tests + disposable PostgreSQL schema and fictional Chromium note → inbox → remove/reload passed. JPEG receipt validator exercised by tests; actual account untouched.
 - Migration request `v11_site_contact_receipts` stalled and was interrupted. Readback after interruption: table `sb_v11_site_contact_receipts`, `sb_v11_insert_site_contact` RPC and `sb_v11_delete_site_contact` RPC all absent. No production schema change, no Edge deployment or preview promotion for this candidate. Preserve existing preview. Candidate source/migration are saved for controlled continuation when resumed; recheck database before any retry. No V7/Chatternet/domain/billing change.
+
+
+### 23 December 2026 — Snapshot 180, creator website Site Contact → actual account inbox (private)
+- Owner explicitly approved migration to project xzxqfrvqdgkzwujbkdbk at 20:23 UTC after interrupted attempt. Reconciled absent objects first. Migration `20261223202401_v11_site_contact_receipts` succeeded at 20:24 UTC. Empty table, legacy forms 58 unchanged, V11 placed form receipts 0. RLS on; anon/authenticated read and RPC denied; service role select and precisely scoped RPC only, no direct writes.
+- Edge `sb-v11-creator-account-contact` v1 active; checksum `03ebb73c459b1d69fe213fd6b1602cf312d05810470d6845acd43df2515239ec`. Actual hosted signed-out inbox probe HTTP 401. Server validates current user and own stable private draft site before reading or submitting; no messages or email sent. Private site contact notes distinct from placed form submissions, rendered in existing creator inbox. Date chosen and server time separately stored, optional name/reply email/screenshot, exact receipt deletion. No real test rows inserted.
+- 152/152 checks plus disposable local PGlite role/constraints and fictional browser round trip (submit, inbox, exact removal, reload empty) passed. Actual signed-in hosted submission remains unverified. Requires saved owner Studio draft site; no publication or billing.
+- Existing private snapshot 180 deployed successfully; source `063660be57b50c87c0412a5eca11e102833d9733`, deploy `appgdep_6b2c2e1fc9b48191ab79af92e3dc9989`, owner-only ACL (1 user, no groups or external). Rollback snapshot 179 source `aee4f298909156eb51bb9456ed1ed89f7025d450`. V7, public domains, account access and Chatternet unchanged.
+- Next: private Studio release-candidate review and immutable manifest with explicit publication gate; then remaining scoped notifications and Chatternet separately.
+
+Exact applied SQL:
+```sql
+-- Creator contact notes are distinct from legacy forms and placed form receipts.
+CREATE TABLE public.sb_v11_site_contact_receipts (
+ id uuid PRIMARY KEY,
+ owner_id uuid NOT NULL REFERENCES public.sb_profiles(id) ON DELETE CASCADE,
+ site_id uuid NOT NULL REFERENCES public.sb_site_pages(id) ON DELETE CASCADE,
+ request_id uuid NOT NULL,
+ contact jsonb NOT NULL CHECK(jsonb_typeof(contact)='object' AND octet_length(contact::text)<=265000),
+ created_at timestamptz NOT NULL DEFAULT now(),
+ UNIQUE(owner_id,site_id,request_id)
+);
+CREATE INDEX sb_v11_site_contact_owner_site_date ON public.sb_v11_site_contact_receipts(owner_id,site_id,created_at DESC,id ASC);
+ALTER TABLE public.sb_v11_site_contact_receipts ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.sb_v11_site_contact_receipts FROM PUBLIC,anon,authenticated,service_role;
+GRANT SELECT ON public.sb_v11_site_contact_receipts TO service_role;
+CREATE FUNCTION public.sb_v11_insert_site_contact(p_owner uuid,p_site uuid,p_request uuid,p_id uuid,p_contact jsonb)
+RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path=''
+AS $$
+DECLARE changed integer; field text;
+BEGIN
+ IF p_owner IS NULL OR p_site IS NULL OR p_request IS NULL OR p_id IS NULL OR p_contact IS NULL OR pg_catalog.jsonb_typeof(p_contact)<>'object' OR pg_catalog.octet_length(p_contact::text)>265000 THEN RETURN 0; END IF;
+ IF (SELECT pg_catalog.count(*) FROM pg_catalog.jsonb_object_keys(p_contact))<>7 OR NOT(p_contact ?& ARRAY['topic','rating','body','feedbackDate','senderName','replyEmail','screenshot']) THEN RETURN 0; END IF;
+ FOREACH field IN ARRAY ARRAY['topic','body','feedbackDate','senderName','replyEmail','screenshot'] LOOP
+  IF pg_catalog.jsonb_typeof(p_contact->field)<>'string' THEN RETURN 0; END IF;
+ END LOOP;
+ IF p_contact->>'topic' NOT IN ('bug','rating','praise','concern','idea','other') OR pg_catalog.char_length(pg_catalog.btrim(p_contact->>'body'))<1 OR pg_catalog.char_length(p_contact->>'body')>250 OR pg_catalog.char_length(p_contact->>'senderName')>80 OR pg_catalog.char_length(p_contact->>'replyEmail')>254 OR pg_catalog.char_length(p_contact->>'screenshot')>250000 THEN RETURN 0; END IF;
+ IF p_contact->>'topic'='rating' THEN
+  IF pg_catalog.jsonb_typeof(p_contact->'rating')<>'number' OR (p_contact->>'rating')!~'^[1-5]$' THEN RETURN 0; END IF;
+ ELSIF pg_catalog.jsonb_typeof(p_contact->'rating')<>'null' THEN RETURN 0; END IF;
+ IF (p_contact->>'feedbackDate')!~'^[0-9]{4}-[0-9]{2}-[0-9]{2}$' OR pg_catalog.to_char((p_contact->>'feedbackDate')::date,'YYYY-MM-DD')<>p_contact->>'feedbackDate' THEN RETURN 0; END IF;
+ IF p_contact->>'screenshot'<>'' AND (p_contact->>'screenshot')!~'^data:image/jpeg;base64,[A-Za-z0-9+/]+={0,2}$' THEN RETURN 0; END IF;
+ IF p_contact->>'replyEmail'<>'' AND (p_contact->>'replyEmail')!~'^[^[:space:]@<>]+@[^[:space:]@<>]+\.[^[:space:]@<>]+$' THEN RETURN 0; END IF;
+ PERFORM 1 FROM public.sb_profiles WHERE id=p_owner AND account_status='active' AND (role='admin' OR admin_level='owner') FOR UPDATE; IF NOT FOUND THEN RETURN 0; END IF;
+ PERFORM 1 FROM public.sb_site_pages WHERE id=p_site AND owner_id=p_owner AND status='draft' AND page_type='v11_account_draft' AND slug='v11-account-draft-'||p_owner::text FOR UPDATE; IF NOT FOUND THEN RETURN 0; END IF;
+ IF (SELECT pg_catalog.count(*) FROM public.sb_v11_site_contact_receipts WHERE owner_id=p_owner AND site_id=p_site)>=20 THEN RETURN 0; END IF;
+ INSERT INTO public.sb_v11_site_contact_receipts(id,owner_id,site_id,request_id,contact) VALUES(p_id,p_owner,p_site,p_request,p_contact) ON CONFLICT DO NOTHING;
+ GET DIAGNOSTICS changed=ROW_COUNT;RETURN changed;
+ EXCEPTION WHEN invalid_datetime_format OR datetime_field_overflow THEN RETURN 0;
+END;
+$$;
+CREATE FUNCTION public.sb_v11_delete_site_contact(p_owner uuid,p_site uuid,p_receipt uuid)
+RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path=''
+AS $$
+DECLARE changed integer;
+BEGIN
+ IF p_owner IS NULL OR p_site IS NULL OR p_receipt IS NULL THEN RETURN 0; END IF;
+ PERFORM 1 FROM public.sb_profiles WHERE id=p_owner AND account_status='active' AND (role='admin' OR admin_level='owner') FOR UPDATE; IF NOT FOUND THEN RETURN 0; END IF;
+ PERFORM 1 FROM public.sb_site_pages WHERE id=p_site AND owner_id=p_owner AND status='draft' AND page_type='v11_account_draft' AND slug='v11-account-draft-'||p_owner::text FOR UPDATE; IF NOT FOUND THEN RETURN 0; END IF;
+ DELETE FROM public.sb_v11_site_contact_receipts WHERE owner_id=p_owner AND site_id=p_site AND id=p_receipt;
+ GET DIAGNOSTICS changed=ROW_COUNT;RETURN changed;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.sb_v11_insert_site_contact(uuid,uuid,uuid,uuid,jsonb) FROM PUBLIC,anon,authenticated;
+REVOKE ALL ON FUNCTION public.sb_v11_delete_site_contact(uuid,uuid,uuid) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.sb_v11_insert_site_contact(uuid,uuid,uuid,uuid,jsonb) TO service_role;
+GRANT EXECUTE ON FUNCTION public.sb_v11_delete_site_contact(uuid,uuid,uuid) TO service_role;
+
+```
