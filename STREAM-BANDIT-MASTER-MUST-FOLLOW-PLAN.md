@@ -2026,3 +2026,78 @@ GRANT EXECUTE ON FUNCTION public.sb_v11_save_group_draft(uuid,uuid,bigint,jsonb)
 - Card display only: bookmark = Watchlist, heart = Favourite, thumbs-up = Like. Selected states retain tick and highlighted colours; hover/focus labels and accessible names preserved. Three-column controls where space allows, smaller cards wrap without clipping. Applies to existing card save controls, not player or standalone labelled Details actions. No new save handlers, API changes or DB writes.
 - 136/136 automated tests pass. Exact comparison with 173: scoped style only, unchanged CSP/scripts, player/queue/Studio/Settings preserved. Real Library client in isolated Chromium fixture using four fictional titles and mock saves: all three toggled and survived refresh independently; expanded and compact menu both rendered a straight icon row. Real account data untouched. Phone CSS breakpoints defined; physical phone test not run.
 - Next: finish isolated Creator Review migration and test it before privately deploying. In-progress draft SQL and adapter saved separately; not yet deployed or applied. V7, Chatternet, billing and domains unchanged.
+
+
+### 2026-12-23 — V11 snapshot 175 — private Creator Review connected to original Stream Bandit Supabase
+- Source `9e37a7a6c038e7194ccd498c20fd48f00b82c461`; deployment `appgdep_6b2c17380cbc8191a8d65cc4d47e45cc` succeeded on the SAME owner-only Build 018 preview; rollback 174/source `e2427b26ede1a33c19c2ebc8157812fde85d1c75`. New card icons retained. Access owner only, no group/external grants.
+- Existing V7 sb_submissions is a separate platform-wide queue with no creator-owned channel/video IDs and no revisions. Retained 17 existing rows before/after. New scoped `sb_v11_creator_review` table with RLS, no anon/authenticated grants, service read only, service-only RPCs. Existing owner-role/active-account checks, exact own channel + marked non-removed private Mux draft checks and locks; submit request idempotency and unique owner/channel/video. Approve/decline/archive with CAS revisions only. Never publishes or writes legacy submissions or actual movie/group. Prior D1 private review empty when checked; nothing migrated. No actual fixture records inserted.
+- Applied migration `20261223184600_v11_creator_review`, project original Stream Bandit. Readback RLS enabled, private rows zero, legacy count 17 unchanged; direct service writes denied, anon/member access denied; both service RPCs executable. New Edge `sb-v11-private-creator-review` active v1, checksum `e7d3b0de153c4992d5dcbbcb1cf3d47ea6730017427966c5ceca9b1da992f33e`, real signed-out probe HTTP 401. Server-only secret already present, caller token and public key only from Site. Exact UI and review controls preserved. 139/139 automated tests, including three new Edge/store fixtures; disposable Postgres schema role/ownership, duplicate, missing/invalid rating, stale, owner revocation, approval/archive and no publish passed. Actual signed-in real-account submit/reopen not performed, no test records created on owner's account. Delegated reviewers/other creator submissions and publication remain pending.
+- Next safe stages: scoped creator members and owner-only plan controls require existing permissions and separate deliberate checks; connect account-backed notifications only to the proper product scope. Published group membership (versus private draft selections), real website publishing and final dual-site launch remain pending. Chatternet eventual shared database with independent product boundaries, no cross-product data exposure; review source schema and privacy before wiring.
+
+Applied exact migration (reproducible):
+```sql
+-- Creator-specific private review, not the V7 platform-wide submission queue.
+CREATE TABLE public.sb_v11_creator_review (
+ owner_id uuid NOT NULL REFERENCES public.sb_profiles(id) ON DELETE CASCADE,
+ id uuid PRIMARY KEY,
+ channel_id uuid NOT NULL REFERENCES public.sb_channels(id) ON DELETE CASCADE,
+ video_id uuid NOT NULL REFERENCES public.sb_movies(id) ON DELETE CASCADE,
+ submit_request uuid NOT NULL,
+ metadata jsonb NOT NULL CHECK (jsonb_typeof(metadata)='object' AND octet_length(metadata::text)<=5000),
+ status text NOT NULL CHECK(status IN ('Pending','Approved','Declined')),
+ archived boolean NOT NULL DEFAULT false,
+ revision bigint NOT NULL DEFAULT 0 CHECK(revision BETWEEN 0 AND 9007199254740990),
+ review_note text NOT NULL DEFAULT '' CHECK(char_length(review_note)<=300),
+ last_request uuid, last_payload jsonb,
+ UNIQUE(owner_id,channel_id,video_id),
+ UNIQUE(owner_id,submit_request)
+);
+ALTER TABLE public.sb_v11_creator_review ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.sb_v11_creator_review FROM PUBLIC,anon,authenticated,service_role;
+GRANT SELECT ON public.sb_v11_creator_review TO service_role;
+CREATE FUNCTION public.sb_v11_submit_creator_review(p_owner uuid,p_id uuid,p_channel uuid,p_video uuid,p_request uuid,p_metadata jsonb)
+RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path=''
+AS $$
+DECLARE changed integer;
+BEGIN
+ IF p_owner IS NULL OR p_id IS NULL OR p_channel IS NULL OR p_video IS NULL OR p_request IS NULL OR p_metadata IS NULL OR pg_catalog.jsonb_typeof(p_metadata)<>'object' THEN RETURN 0; END IF;
+ IF (SELECT pg_catalog.count(*) FROM pg_catalog.jsonb_object_keys(p_metadata))<>6 OR NOT(p_metadata ?& ARRAY['title','genre','rating','kids','description','note']) OR
+  pg_catalog.jsonb_typeof(p_metadata->'title')<>'string' OR pg_catalog.char_length(pg_catalog.btrim(p_metadata->>'title'))<1 OR pg_catalog.char_length(p_metadata->>'title')>100 OR
+  pg_catalog.jsonb_typeof(p_metadata->'genre')<>'string' OR pg_catalog.char_length(p_metadata->>'genre')>60 OR
+  pg_catalog.jsonb_typeof(p_metadata->'rating')<>'string' OR NOT(p_metadata->>'rating'=ANY(ARRAY['Not set','U','PG','12','15','18'])) OR pg_catalog.jsonb_typeof(p_metadata->'kids')<>'boolean' OR
+  pg_catalog.jsonb_typeof(p_metadata->'description')<>'string' OR pg_catalog.char_length(p_metadata->>'description')>500 OR
+  pg_catalog.jsonb_typeof(p_metadata->'note')<>'string' OR pg_catalog.char_length(p_metadata->>'note')>300 THEN RETURN 0; END IF;
+ PERFORM 1 FROM public.sb_profiles WHERE id=p_owner AND account_status='active' AND (role='admin' OR admin_level='owner') FOR UPDATE; IF NOT FOUND THEN RETURN 0; END IF;
+ PERFORM 1 FROM public.sb_movies WHERE id=p_video AND owner_id=p_owner AND status='draft' AND source_type='mux' AND tags @> ARRAY['__sb_v11_owner_upload_v1']::text[] AND NOT tags @> ARRAY['__sb_v11_private_removed_v1']::text[] FOR UPDATE; IF NOT FOUND THEN RETURN 0; END IF;
+ PERFORM 1 FROM public.sb_channels WHERE id=p_channel AND owner_id=p_owner FOR UPDATE; IF NOT FOUND THEN RETURN 0; END IF;
+ IF (SELECT pg_catalog.count(*) FROM public.sb_v11_creator_review WHERE owner_id=p_owner)>=50 THEN RETURN 0; END IF;
+ INSERT INTO public.sb_v11_creator_review(owner_id,id,channel_id,video_id,submit_request,metadata,status)
+ VALUES(p_owner,p_id,p_channel,p_video,p_request,p_metadata,'Pending') ON CONFLICT DO NOTHING;
+ GET DIAGNOSTICS changed=ROW_COUNT;RETURN changed;
+END;
+$$;
+CREATE FUNCTION public.sb_v11_transition_creator_review(p_owner uuid,p_id uuid,p_request uuid,p_expected bigint,p_action text,p_note text)
+RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path=''
+AS $$
+DECLARE row_before public.sb_v11_creator_review; changed integer;
+BEGIN
+ IF p_owner IS NULL OR p_id IS NULL OR p_request IS NULL OR p_expected IS NULL OR p_expected<0 OR p_expected>=9007199254740990 OR p_action IS NULL OR p_action NOT IN ('approve','decline','archive') OR p_note IS NULL OR pg_catalog.char_length(p_note)>300 THEN RETURN 0; END IF;
+ PERFORM 1 FROM public.sb_profiles WHERE id=p_owner AND account_status='active' AND (role='admin' OR admin_level='owner') FOR UPDATE;IF NOT FOUND THEN RETURN 0;END IF;
+ SELECT * INTO row_before FROM public.sb_v11_creator_review WHERE owner_id=p_owner AND id=p_id FOR UPDATE;IF NOT FOUND THEN RETURN 0;END IF;
+ PERFORM 1 FROM public.sb_movies WHERE id=row_before.video_id AND owner_id=p_owner AND status='draft' AND source_type='mux' AND tags @> ARRAY['__sb_v11_owner_upload_v1']::text[] AND NOT tags @> ARRAY['__sb_v11_private_removed_v1']::text[] FOR UPDATE; IF NOT FOUND THEN RETURN 0; END IF;
+ PERFORM 1 FROM public.sb_channels WHERE id=row_before.channel_id AND owner_id=p_owner FOR UPDATE;IF NOT FOUND THEN RETURN 0;END IF;
+ IF row_before.revision<>p_expected OR row_before.archived OR (p_action<>'archive' AND row_before.status<>'Pending') OR row_before.last_request=p_request THEN RETURN 0; END IF;
+ UPDATE public.sb_v11_creator_review SET
+ status=CASE p_action WHEN 'approve' THEN 'Approved' WHEN 'decline' THEN 'Declined' ELSE row_before.status END,
+ archived=(p_action='archive'), revision=p_expected+1, review_note=p_note, last_request=p_request,
+ last_payload=pg_catalog.jsonb_build_array(p_action,p_expected,p_note)
+ WHERE owner_id=p_owner AND id=p_id AND revision=p_expected;
+ GET DIAGNOSTICS changed=ROW_COUNT;RETURN changed;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.sb_v11_submit_creator_review(uuid,uuid,uuid,uuid,uuid,jsonb) FROM PUBLIC,anon,authenticated;
+REVOKE ALL ON FUNCTION public.sb_v11_transition_creator_review(uuid,uuid,uuid,bigint,text,text) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.sb_v11_submit_creator_review(uuid,uuid,uuid,uuid,uuid,jsonb) TO service_role;
+GRANT EXECUTE ON FUNCTION public.sb_v11_transition_creator_review(uuid,uuid,uuid,bigint,text,text) TO service_role;
+
+```
