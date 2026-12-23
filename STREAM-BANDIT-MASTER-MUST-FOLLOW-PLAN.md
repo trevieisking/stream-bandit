@@ -2475,3 +2475,34 @@ GRANT EXECUTE ON FUNCTION public.sb_v11_discard_release_candidate(uuid,uuid,uuid
 - Existing Supabase `sb-v11-studio-account` upgraded v4 → v5, old checksum `fa17ab17d4f4c03704eafe2b25d07b51e84c7896897d19bcbe37263f0aeb95cd`, v5 checksum `81df46e182c3056872890252cf1205d0ee510151ada6592b02aaf733abdea232`. Verified exact old module matched current git baseline before replacement; only private-studio-sites validator and new studio-page-seo module changed in deployed bundle. Signed-out actual read HTTP 401. Database private sites 0, legacy sites 11, release candidates 0. Keep v5 server if UI rollback to 182 because v4 cannot parse the new optional SEO property after save; old client menu saves are compatibility tested with v5.
 - 156/156 local tests passed including actual Edge adapter and stale/duplicate/cross-account rejection; fictional browser expanded SEO, entered path/title/description, saw snippet, saved, refreshed and reopened fields. Real signed-in hosted SEO save remains unverified; owner does not want unwanted real test rows.
 - Private snapshot 183 deployed successfully source `56821631d01c7b7c11532e062562068ce9a0d4ac`, deployment `appgdep_6b2c325bb3248191aeed0fa1008d4133`, owner-only 1 user, 0 groups and external; rollback UI snapshot 182 `a1d1ea0be29fe9f7b56e9bd654afbea17713c4da`. V7, Chatternet, billing and domains untouched. Next scoped notification centre connection, no public promotion.
+
+
+#### 20:50 UTC — Cross-feature SEO × frozen candidate acceptance check (snapshot 183 unchanged)
+Disposable PGlite test exercised exact snapshot 182 SQL and 183 page validator. Fictional creator A saved `/trailers` with title and description, captured revision 1, changed all three fields to `/previews`, rejected stale revision 1 capture, saved revision 2, and read back both immutable copies. Old candidate retained old path/title/description; new candidate matched current draft. Creator B independently retained `/trailers`, while duplicate explicit paths within one site were rejected. All records remained drafts; no real database mutations, new preview or public routes. Normal private visitor preview uses the current draft by design; there is no public rendition to test until actual publication is authorized. Future published slug rename must provide a direct permanent same-page redirect and canonical new address, or block that rename until safe; ensure prior paths cannot be reassigned while redirects are in use. Search snippet is illustrative, not a promise of search-engine display. No public publish or Google submission.
+
+Local regression source (disposable database only; existing schema test dependencies):
+```js
+import {PGlite} from '/tmp/sb-v11-schema-test/node_modules/@electric-sql/pglite/dist/index.js';
+import {readFileSync} from 'node:fs';import assert from 'node:assert/strict';
+import {validStudioSite} from '../.sites-checkout/dist/server/private-studio-sites018.mjs';
+const db=new PGlite(),a='aaaaaaaa-aaaa-4111-8111-aaaaaaaaaaaa',b='bbbbbbbb-bbbb-4111-8111-bbbbbbbbbbbb',s='cccccccc-cccc-4111-8111-cccccccccccc',t='dddddddd-dddd-4111-8111-dddddddddddd',m='eeeeeeee-eeee-4111-8111-eeeeeeeeeeee',r='ffffffff-ffff-4111-8111-ffffffffffff';
+const p='11111111-1111-4111-8111-111111111111',id='22222222-2222-4222-8222-222222222222';
+const first={design:{title:'Fictional site',description:'Fictional site description',nav:'top',theme:{background:'#ffffff',text:'#222222',menu:'#333333',menuText:'#ffffff'},brand:{header:'',footer:'',logo:''}},forms:[],pages:[{id:p,createdByRequest:id,title:'Trailers',placed:[],seo:{slug:'trailers',title:'First search title',description:'First search description'}}]};
+const next={...first,pages:[{...first.pages[0],seo:{slug:'previews',title:'Updated search title',description:'Updated search description'}}]};
+assert.equal(validStudioSite(first),true);assert.equal(validStudioSite(next),true);
+assert.equal(validStudioSite({...first,pages:[...first.pages,{...first.pages[0],id:m,createdByRequest:r}]}),false);
+await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;create table public.sb_profiles(id uuid primary key,account_status text,role text,admin_level text);create table public.sb_site_pages(id uuid primary key,owner_id uuid,status text,page_type text,slug text,v11_revision bigint,settings_json jsonb);insert into public.sb_profiles values('${a}','active','admin','owner'),('${b}','active','admin','owner');`);
+for(const [owner,site] of [[a,s],[b,t]])await db.query("insert into public.sb_site_pages values($1,$2,'draft','v11_account_draft',$3,1,$4::jsonb)",[site,owner,'v11-account-draft-'+owner,JSON.stringify(first)]);
+await db.exec(readFileSync(new URL('../release182/migration.sql',import.meta.url),'utf8'));
+const query=async(sql,args=[]) =>(await db.query(sql,args)).rows;
+const save=async(owner,site,rev,id)=>(await query('select public.sb_v11_capture_release_candidate($1,$2,$3,$4) n',[owner,site,rev,id]))[0].n;
+await db.exec('set role service_role');assert.equal(await save(a,s,1,m),1);assert.equal(await save(b,t,1,r),1);await db.exec('reset role');
+await db.query('update public.sb_site_pages set v11_revision=2,settings_json=$1::jsonb where id=$2',[JSON.stringify(next),s]);
+await db.exec('set role service_role');assert.equal(await save(a,s,1,'33333333-3333-4333-8333-333333333333'),0);assert.equal(await save(a,s,2,'33333333-3333-4333-8333-333333333333'),1);await db.exec('reset role');
+const copies=await query('select owner_id,revision,snapshot from public.sb_v11_release_candidates where owner_id=$1 order by revision',[a]);assert.deepEqual(copies[0].snapshot.pages[0].seo,first.pages[0].seo);assert.deepEqual(copies[1].snapshot.pages[0].seo,next.pages[0].seo);
+assert.equal((await query('select snapshot from public.sb_v11_release_candidates where owner_id=$1',[b]))[0].snapshot.pages[0].seo.slug,'trailers');
+assert.deepEqual((await query('select settings_json from public.sb_site_pages where id=$1',[s]))[0].settings_json.pages[0].seo,next.pages[0].seo);
+assert.equal((await query("select count(*)::int n from public.sb_site_pages where status<>'draft'"))[0].n,0);await db.close();
+console.log('PASS: old candidate retains exact SEO after edit; stale capture rejected; updated candidate matches entire new page SEO; same slug allowed by separate site; cross-page collision rejected; all sites remain drafts.');
+
+```
