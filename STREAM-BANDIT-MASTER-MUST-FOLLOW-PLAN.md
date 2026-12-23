@@ -1919,3 +1919,23 @@ REVOKE ALL ON TABLE public.sb_v11_account_accessibility FROM PUBLIC, anon, authe
 GRANT SELECT,INSERT,UPDATE ON TABLE public.sb_v11_account_accessibility TO service_role;
 
 ```
+
+
+### V11 connection checkpoint — 23 December 2026, 18:21 UK — My Privacy (snapshot 171)
+
+- Same owner-only private preview snapshot 171, source `f79b4207e9c9cdea2096edb33b7b8a7b7dfa795d`, deployment `appgdep_6b2c11043b1481919e4b815b18c0c530` succeeded; one owner, zero groups/external. Rollback 170 `0165249875cb6b6717850bf8698ae259efc5b67f`.
+- My Privacy now shows the real **owner-only preview** limit and an account-backed caption preference in an Edit preference overlay. Invited/public are explicitly locked, not presented as working privacy switches; no actual channel visibility, account roles, playback or sharing permissions are changed. Captions remain a saved preference only until verified player-track support is implemented. Fictional privacy UI remains available in sample mode.
+- Original `sb_v11_account_accessibility` table extended with independent `privacy_revision` and `captions_preferred` only: migration **20261223181906_v11_caption_preference**. No new table; no old V7 rows changed. Edge `sb-v11-account-privacy` v1 ACTIVE SHA256 `5ad9e6a6fc4bfbcd7746263802d4736bb163fd4e2ab1198ab28d7965e7f39d2e`, signed-out 401. Explicit strict API accepts only role-free caption preference and revision, never audience or account ID; verified owner, exact row scope, compare-and-set; readability values preserved. RLS and direct client denial verified.
+- **130/130 automated checks**, local PostgreSQL proved existing readability and separate revision preserved, invalid revision denied and client grants absent; Chromium fictional overlay demonstrated save, refresh and owner-only status unchanged. No real test records created. Post-deploy counts: **1 existing V11 readability row** (observed between 170 and 171; not created by Buddy and no values inspected), **0 saved caption preference revisions**, 1 V7 global settings row, 11 legacy pages and 58 legacy receipts. This is evidence of a hosted accessibility write occurring, not independent proof of all controls.
+- Next: real owner access read/verified role and feature catalogue before wiring any permission actions, then remaining D1 draft grouping/review. No public or invited access until independent non-owner checks and launch approval.
+
+Exact migration:
+
+```sql
+-- Caption preference is private to the account and does not grant channel access.
+ALTER TABLE public.sb_v11_account_accessibility
+ ADD COLUMN captions_preferred boolean NOT NULL DEFAULT true,
+ ADD COLUMN privacy_revision bigint NOT NULL DEFAULT 0
+  CHECK (privacy_revision BETWEEN 0 AND 9007199254740990);
+
+```
