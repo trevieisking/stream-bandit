@@ -2202,3 +2202,81 @@ REVOKE ALL ON FUNCTION public.sb_v11_save_creator_prices(uuid,uuid,bigint,intege
 GRANT EXECUTE ON FUNCTION public.sb_v11_save_creator_prices(uuid,uuid,bigint,integer,integer) TO service_role;
 
 ```
+
+
+### 2026-12-23 — Snapshot 178 — Creator-defined subscription tiers and special offers
+- Same private Build 018 preview. Exact source `18f3618232b900ce2ccc627fa42057ad77c0571c`; successful deployment `appgdep_6b2c1f50de7c8191a37f0d27e1652c9e`; rollback 177/source `d9de2c39ded3ff45e093882fb10443125d8206d5`. Owner-only ACL confirmed; no external/group grant. Existing basic monthly/yearly draft and original platform pricing matrix unchanged.
+- Trev requested creators choose their own deals, different subscriptions and prices. Creator Pricing now has one dedicated Subscriptions & Deals card: named tier, benefits/description, monthly and/or yearly prices, 0 for free, add/edit/remove using an overlay. Up to 12 custom tiers and 24 introductory offers per private site; offer requires existing tier + billing cycle, lower introductory price (including zero), 1–12 discounted monthly or 1–3 yearly periods, UK offer start/end dates and clear regular renewal amount. Conflicting windows for the same tier/cycle rejected, dependent deals must be removed before deleting tier. No active offers, checkout, automatic renewal/payment, entitlement change, email or publication. Fictional catalogue practice deliberately separate at `?mode=catalogue-sample` even when no private site is saved; no real test catalogue/website created.
+- New RLS guarded original Supabase `sb_v11_creator_subscription_drafts`, migration `20261223192022_v11_creator_subscription_drafts`; service-only CAS RPC locks active owner and exact stable V11 draft; server and DB independently validate names, IDs, amounts, durations and dates, overlap, duplicates and bounds. Readback empty, existing basic pricing rows unchanged (0), legacy pages unchanged (11), anon/member read/RPC denied, direct service writes denied, service read/RPC allowed. Edge `sb-v11-creator-subscription-drafts` ACTIVE v1, checksum `0eb3c8fe8a6549441ded389a7a5a08298e1cd49a1941dc78b0919b95e240e9b4`; actual signed-out HTTP 401.
+- 148/148 automated tests and disposable PostgreSQL fixture passed. Isolated Chromium exact account-mode overlay (fictional mocked site) created Film Club tier £4.99/month and £49.99/year, created £1.99/month for two periods with defined window and showed £4.99 renewal; refresh retained both. No real-account hosted write tested; all price examples fictional. User can review practice without altering real DB.
+- Later: member checkout/legal payment terms and effective offer eligibility/renewal rules require explicit release approval and verified platform and creator permission checks. Creator member directory still to connect. Website release remains deliberate in Creator Studio; no public or live V7/Chatternet/domain/billing changes.
+
+Applied exact migration:
+```sql
+-- Creator-specific subscription and introductory offer proposals, not live offers.
+CREATE TABLE public.sb_v11_creator_subscription_drafts (
+ owner_id uuid NOT NULL REFERENCES public.sb_profiles(id) ON DELETE CASCADE,
+ site_id uuid PRIMARY KEY REFERENCES public.sb_site_pages(id) ON DELETE CASCADE,
+ revision bigint NOT NULL CHECK(revision BETWEEN 1 AND 9007199254740990),
+ catalogue jsonb NOT NULL CHECK(jsonb_typeof(catalogue)='object' AND octet_length(catalogue::text)<=28000),
+ updated_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public.sb_v11_creator_subscription_drafts ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.sb_v11_creator_subscription_drafts FROM PUBLIC,anon,authenticated,service_role;
+GRANT SELECT ON public.sb_v11_creator_subscription_drafts TO service_role;
+CREATE FUNCTION public.sb_v11_save_creator_subscription_drafts(p_owner uuid,p_site uuid,p_expected_revision bigint,p_catalogue jsonb)
+RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path=''
+AS $$
+DECLARE t jsonb; d jsonb; e jsonb; k text; v text; price integer; regular integer; i integer:=0; seen_ids text[]:='{}'; seen_names text[]:='{}'; deal_ids text[]:='{}'; changed integer;
+BEGIN
+ IF p_owner IS NULL OR p_site IS NULL OR p_expected_revision IS NULL OR p_expected_revision<0 OR p_expected_revision>=9007199254740990 OR p_catalogue IS NULL OR pg_catalog.jsonb_typeof(p_catalogue)<>'object' OR pg_catalog.octet_length(p_catalogue::text)>28000 THEN RETURN 0; END IF;
+ IF (SELECT pg_catalog.count(*) FROM pg_catalog.jsonb_object_keys(p_catalogue))<>2 OR NOT(p_catalogue ?& ARRAY['tiers','deals']) OR pg_catalog.jsonb_typeof(p_catalogue->'tiers')<>'array' OR pg_catalog.jsonb_typeof(p_catalogue->'deals')<>'array' THEN RETURN 0; END IF;
+ IF pg_catalog.jsonb_array_length(p_catalogue->'tiers')>12 OR pg_catalog.jsonb_array_length(p_catalogue->'deals')>24 THEN RETURN 0; END IF;
+ FOR t IN SELECT * FROM pg_catalog.jsonb_array_elements(p_catalogue->'tiers') LOOP
+  IF pg_catalog.jsonb_typeof(t)<>'object' THEN RETURN 0; END IF;
+  IF (SELECT pg_catalog.count(*) FROM pg_catalog.jsonb_object_keys(t))<>5 OR NOT(t ?& ARRAY['id','name','description','month','year']) OR pg_catalog.jsonb_typeof(t->'id')<>'string' OR (t->>'id')!~'^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$'
+    OR pg_catalog.jsonb_typeof(t->'name')<>'string' OR pg_catalog.char_length(t->>'name') NOT BETWEEN 1 AND 60 OR pg_catalog.btrim(t->>'name')<>t->>'name' OR (t->>'name')~'[[:cntrl:]]'
+    OR pg_catalog.jsonb_typeof(t->'description')<>'string' OR pg_catalog.char_length(t->>'description')>240 OR pg_catalog.btrim(t->>'description')<>t->>'description' OR (t->>'description')~'[[:cntrl:]]' THEN RETURN 0; END IF;
+  IF t->>'id'=ANY(seen_ids) OR pg_catalog.lower(t->>'name')=ANY(seen_names) THEN RETURN 0; END IF;
+  seen_ids:=pg_catalog.array_append(seen_ids,t->>'id');seen_names:=pg_catalog.array_append(seen_names,pg_catalog.lower(t->>'name'));
+  IF pg_catalog.jsonb_typeof(t->'month')='null' AND pg_catalog.jsonb_typeof(t->'year')='null' THEN RETURN 0;END IF;
+  FOREACH k IN ARRAY ARRAY['month','year'] LOOP
+   IF pg_catalog.jsonb_typeof(t->k)<>'null' AND (pg_catalog.jsonb_typeof(t->k)<>'number' OR (t->>k)!~'^[0-9]{1,6}$') THEN RETURN 0; END IF;
+  END LOOP;
+ END LOOP;
+ FOR d IN SELECT * FROM pg_catalog.jsonb_array_elements(p_catalogue->'deals') LOOP
+  IF pg_catalog.jsonb_typeof(d)<>'object' THEN RETURN 0; END IF;
+  IF (SELECT pg_catalog.count(*) FROM pg_catalog.jsonb_object_keys(d))<>8 OR NOT(d ?& ARRAY['id','tierId','name','cycle','cycles','price','start','end'])
+   OR pg_catalog.jsonb_typeof(d->'id')<>'string' OR (d->>'id')!~'^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' OR d->>'id'=ANY(deal_ids)
+   OR pg_catalog.jsonb_typeof(d->'tierId')<>'string' OR NOT(d->>'tierId'=ANY(seen_ids))
+   OR pg_catalog.jsonb_typeof(d->'name')<>'string' OR pg_catalog.char_length(d->>'name') NOT BETWEEN 1 AND 60 OR pg_catalog.btrim(d->>'name')<>d->>'name' OR (d->>'name')~'[[:cntrl:]]'
+   OR pg_catalog.jsonb_typeof(d->'cycle')<>'string' OR d->>'cycle' NOT IN ('month','year')
+   OR pg_catalog.jsonb_typeof(d->'cycles')<>'number' OR (d->>'cycles')!~'^[0-9]{1,2}$' OR pg_catalog.jsonb_typeof(d->'price')<>'number' OR (d->>'price')!~'^[0-9]{1,6}$'
+   OR pg_catalog.jsonb_typeof(d->'start')<>'string' OR pg_catalog.jsonb_typeof(d->'end')<>'string' OR (d->>'start')!~'^\d{4}-\d{2}-\d{2}$' OR (d->>'end')!~'^\d{4}-\d{2}-\d{2}$' THEN RETURN 0; END IF;
+  IF (d->>'cycles')::integer NOT BETWEEN 1 AND (CASE WHEN d->>'cycle'='month' THEN 12 ELSE 3 END) THEN RETURN 0; END IF;
+  IF (d->>'start')::date>(d->>'end')::date OR pg_catalog.to_char((d->>'start')::date,'YYYY-MM-DD')<>d->>'start' OR pg_catalog.to_char((d->>'end')::date,'YYYY-MM-DD')<>d->>'end' THEN RETURN 0; END IF;
+  SELECT x INTO t FROM pg_catalog.jsonb_array_elements(p_catalogue->'tiers') x WHERE x->>'id'=d->>'tierId';
+  regular:=(t->>(d->>'cycle'))::integer;price:=(d->>'price')::integer;
+  IF regular IS NULL OR price>=regular THEN RETURN 0; END IF;
+  FOR e IN SELECT * FROM pg_catalog.jsonb_array_elements(p_catalogue->'deals') LOOP
+   IF e->>'id'=ANY(deal_ids) AND e->>'tierId'=d->>'tierId' AND e->>'cycle'=d->>'cycle' AND e->>'start'<=d->>'end' AND d->>'start'<=e->>'end' THEN RETURN 0; END IF;
+  END LOOP;
+  deal_ids:=pg_catalog.array_append(deal_ids,d->>'id');
+ END LOOP;
+ PERFORM 1 FROM public.sb_profiles WHERE id=p_owner AND account_status='active' AND (role='admin' OR admin_level='owner') FOR UPDATE;
+ IF NOT FOUND THEN RETURN 0; END IF;
+ PERFORM 1 FROM public.sb_site_pages WHERE id=p_site AND owner_id=p_owner AND status='draft' AND page_type='v11_account_draft' AND slug='v11-account-draft-'||p_owner::text FOR UPDATE;
+ IF NOT FOUND THEN RETURN 0; END IF;
+ IF p_expected_revision=0 THEN
+  INSERT INTO public.sb_v11_creator_subscription_drafts(owner_id,site_id,revision,catalogue) VALUES(p_owner,p_site,1,p_catalogue) ON CONFLICT(site_id) DO NOTHING;
+ ELSE
+  UPDATE public.sb_v11_creator_subscription_drafts SET revision=p_expected_revision+1,catalogue=p_catalogue,updated_at=pg_catalog.now() WHERE owner_id=p_owner AND site_id=p_site AND revision=p_expected_revision;
+ END IF;
+ GET DIAGNOSTICS changed=ROW_COUNT; RETURN changed;
+ EXCEPTION WHEN invalid_datetime_format OR datetime_field_overflow OR invalid_text_representation OR numeric_value_out_of_range THEN RETURN 0;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.sb_v11_save_creator_subscription_drafts(uuid,uuid,bigint,jsonb) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.sb_v11_save_creator_subscription_drafts(uuid,uuid,bigint,jsonb) TO service_role;
+
+```
