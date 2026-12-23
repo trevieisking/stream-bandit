@@ -2404,3 +2404,9 @@ GRANT EXECUTE ON FUNCTION public.sb_v11_insert_site_contact(uuid,uuid,uuid,uuid,
 GRANT EXECUTE ON FUNCTION public.sb_v11_delete_site_contact(uuid,uuid,uuid) TO service_role;
 
 ```
+
+
+### 23 December 2026 — Snapshot 181, Studio actual saved website release preparation (read-only)
+- Same approved nine-icon Studio layout; replaced the fictional-only Sample releases icon with Release preparation. Check saved website reads the existing authenticated original Supabase Studio API twice, reports exact saved revision, saved design, visible menu duplicate labels, empty saved pages, placed forms/media and explicitly blocked publication gates. Detects changed site/revision mid-check; clears results when overlay closes, session expires, page hidden or account refreshed. No candidate is stored, and the original sample rollback remains separate. Actual signed-in hosted check is not verified; fictional account browser fixture passed exact rendered overlay, stable revision, and stale revision rejection. 153/153 automated tests, including byte comparisons for unchanged routes and CSP, passed. No additional database schema or records changed.
+- Owner-only private deploy snapshot 181, source `002b0db4dd351de5d26d17adc167073dab41e307`, version `appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_04656bef18ac8191b13ddf7191a65360`, deployment `appgdep_6b2c2f9829bc81919ef9ee98f94127ac`; prior snapshot 180 source `063660be57b50c87c0412a5eca11e102833d9733` rollback. Access confirmed one owner, zero groups/external users. Public publication, immutable candidate persistence, plan/entitlement enforcement, verified public address/HTTPS and rollback still pending. V7, Chatternet, billing and domains untouched.
+- Next: server-captured immutable private release candidate for exact draft revision and companion discard control, before any actual publication; then scoped notifications and remaining connections.
