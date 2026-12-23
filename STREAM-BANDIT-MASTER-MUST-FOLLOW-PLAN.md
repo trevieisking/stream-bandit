@@ -2101,3 +2101,5 @@ GRANT EXECUTE ON FUNCTION public.sb_v11_submit_creator_review(uuid,uuid,uuid,uui
 GRANT EXECUTE ON FUNCTION public.sb_v11_transition_creator_review(uuid,uuid,uuid,bigint,text,text) TO service_role;
 
 ```
+
+- Additional snapshot 174/175 icon validation at 18:49 UTC: actual Library client in isolated 320px and 390px Chromium frames displayed all three distinct 44px-height buttons in one row, no card overflow/clipping. 320px Watchlist click correctly cleared the selected state while Favourite and Like remained selected. Desktop expanded/compact already passed. This is browser viewport proof, not a physical-device or real-account write test.
