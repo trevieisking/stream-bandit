@@ -2331,3 +2331,8 @@ REVOKE ALL ON FUNCTION public.sb_v11_transition_creator_membership(uuid,uuid,uui
 GRANT EXECUTE ON FUNCTION public.sb_v11_transition_creator_membership(uuid,uuid,uuid,bigint,text) TO service_role;
 
 ```
+
+
+### 2026-12-23 19:52 UTC — Site Contact candidate (not deployed)
+- Snapshot 179 is still the private baseline, source `aee4f298909156eb51bb9456ed1ed89f7025d450`. The next candidate connects the approved contact overlay to the same account Creator Inbox, in a separate Contact Notes section with explicit per-note removal; it does not send real email or create public forms. Exact local 152/152 automated tests + disposable PostgreSQL schema and fictional Chromium note → inbox → remove/reload passed. JPEG receipt validator exercised by tests; actual account untouched.
+- Migration request `v11_site_contact_receipts` stalled and was interrupted. Readback after interruption: table `sb_v11_site_contact_receipts`, `sb_v11_insert_site_contact` RPC and `sb_v11_delete_site_contact` RPC all absent. No production schema change, no Edge deployment or preview promotion for this candidate. Preserve existing preview. Candidate source/migration are saved for controlled continuation when resumed; recheck database before any retry. No V7/Chatternet/domain/billing change.
