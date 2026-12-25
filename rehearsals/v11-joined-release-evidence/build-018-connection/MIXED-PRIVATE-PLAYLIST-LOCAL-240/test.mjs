@@ -1,0 +1,51 @@
+import {PGlite} from '../release218/node_modules/@electric-sql/pglite/dist/index.js';import {readFile} from 'node:fs/promises';import assert from 'node:assert/strict';
+const db=new PGlite(),u=n=>n.repeat(8)+'-'+n.repeat(4)+'-4111-8111-'+n.repeat(12),a=u('1'),b=u('2'),c=u('3'),p=u('4'),other=u('5'),draft=u('6'),v1=u('7'),v2=u('8'),privateV=u('9'),foreignV=u('a'),removed=u('b'),pending=u('c'),v3=u('d'),v4=u('e'),retired='b9ba8709-0e35-41a4-85b8-9ac9bf7517fe',source='https://stream.mux.com/fictional-A.m3u8';
+await db.exec(`create role anon;create role authenticated;create role service_role;create schema auth;
+create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('test.actor',true),'')::uuid$$;
+create function auth.jwt() returns jsonb language sql stable as $$select jsonb_build_object('is_anonymous',coalesce(nullif(current_setting('test.anonymous',true),''),'false'))$$;
+grant usage on schema auth to authenticated,anon,service_role;
+create table public.sb_profiles(id uuid primary key,account_status text,owner boolean,admin boolean);
+create function public.sb_is_owner() returns boolean language sql stable security definer as $$select coalesce((select owner from public.sb_profiles where id=auth.uid()),false)$$;
+create function public.sb_is_admin() returns boolean language sql stable security definer as $$select coalesce((select admin from public.sb_profiles where id=auth.uid()),false)$$;
+create table public.sb_movies(id uuid primary key,owner_id uuid,status text,title text,year text,source_type text,tags text[],video_url text,mux_playback_url text);
+create table public.sb_playlists(id uuid primary key,owner_id uuid,name text,description text,is_public boolean not null default false,created_at timestamptz default now());
+create table public.sb_playlist_movies(playlist_id uuid references public.sb_playlists,movie_id uuid references public.sb_movies,sort_order int,primary key(playlist_id,movie_id));
+insert into sb_profiles values('${a}','active',true,true),('${b}','active',true,true),('${c}','active',false,false);
+insert into sb_movies values
+('${v1}','${a}','published','First','2026','mux','{}','${source}','${source}'),
+('${v2}','${a}','published','Second','2026','mux','{}','${source}','${source}'),
+('${v3}','${a}','published','Third','2026','mux','{}','${source}','${source}'),
+('${v4}','${a}','published','Fourth','2026','mux','{}','${source}','${source}'),
+('${privateV}','${a}','draft','Private owned','2026','mux',array['__sb_v11_owner_upload_v1'],'${source}','${source}'),
+('${foreignV}','${b}','draft','Private foreign','2026','mux',array['__sb_v11_owner_upload_v1'],'${source}','${source}'),
+('${removed}','${a}','draft','Removed','2026','mux',array['__sb_v11_owner_upload_v1','__sb_v11_private_removed_v1'],'${source}','${source}'),
+('${pending}','${a}','pending','Pending','2026','mux',array['__sb_v11_owner_upload_v1'],null,null),
+('${retired}','${a}','published','Retired','2026','mux','{}','${source}','${source}');
+insert into sb_playlists(id,owner_id,name,description,is_public) values('${p}','${a}','Private series','',false),('${other}','${b}','Other series','',false);
+insert into sb_playlist_movies values('${p}','${v2}',0),('${p}','${v1}',1);
+grant select on sb_profiles to authenticated;grant select on sb_movies,sb_playlists,sb_playlist_movies to anon,authenticated;grant insert,update,delete on sb_playlists,sb_playlist_movies to authenticated;
+alter table sb_movies enable row level security;alter table sb_playlists enable row level security;alter table sb_playlist_movies enable row level security;
+create policy "admins manage movies" on sb_movies for all using(sb_is_admin()) with check(sb_is_admin());
+create policy "public can read published movies" on sb_movies for select using(status='published');
+create policy "public can read public playlists" on sb_playlists for select using(is_public or owner_id=auth.uid() or sb_is_admin());
+create policy "users manage own playlists" on sb_playlists for all using(owner_id=auth.uid() or sb_is_admin()) with check(owner_id=auth.uid() or sb_is_admin());
+create policy "public can read playlist movies" on sb_playlist_movies for select using(exists(select 1 from sb_playlists p where p.id=playlist_id and (p.is_public or p.owner_id=auth.uid() or sb_is_admin())));
+create policy "users manage own playlist movies" on sb_playlist_movies for all using(exists(select 1 from sb_playlists p where p.id=playlist_id and (p.owner_id=auth.uid() or sb_is_admin()))) with check(exists(select 1 from sb_playlists p where p.id=playlist_id and (p.owner_id=auth.uid() or sb_is_admin())));
+`);
+await db.exec(await readFile(new URL('./candidate.sql',import.meta.url),'utf8'));
+const q=async(s,p=[])=> (await db.query(s,p)).rows,actor=async(id,anon='false')=>q("select set_config('test.actor',$1,false),set_config('test.anonymous',$2,false)",[id,anon]),arr=x=>x===null?null:'{'+x.join(',')+'}',rpc=async(action,legacy=p,id=null,rev=null,base=null,order=null)=>(await q('select public.sb_v11_private_playlist_draft($1,$2,$3,$4,$5::uuid[],$6::uuid[]) result',[action,legacy,id,rev,arr(base),arr(order)]))[0].result;
+const before=await q('select * from sb_playlist_movies order by playlist_id,sort_order'),beforeMovies=await q('select * from sb_movies order by id');
+for(const role of ['anon','authenticated','service_role']){assert.equal((await q("select has_table_privilege($1,'public.sb_v11_private_playlist_drafts','select,insert,update,delete') ok",[role]))[0].ok,false);assert.equal((await q("select has_function_privilege($1,'public.sb_v11_private_playlist_draft(text,uuid,uuid,bigint,uuid[],uuid[])','execute') ok",[role]))[0].ok,role==='authenticated');}
+await db.exec('set role authenticated');await actor(a);let base=[v2,v1];let r=await rpc('read');assert.equal(r.state,'not-started');assert.deepEqual(r.ordered,base);assert.equal(r.draftId,null);await assert.rejects(rpc('start',p,draft,0,[v1,v2]));
+r=await rpc('start',p,draft,0,base);assert.equal(r.state,'private-draft');assert.equal(r.revision,1);assert.deepEqual(r.ordered,base);assert.deepEqual(await rpc('start',p,draft,0,base),r);await assert.rejects(rpc('start',p,other,0,base));
+let mixed=[v2,privateV,v1];r=await rpc('save',p,draft,1,base,mixed);assert.equal(r.revision,2);assert.deepEqual(r.ordered,mixed);assert.deepEqual(await rpc('save',p,draft,1,base,mixed),r);assert.deepEqual(await rpc('read'),r);await assert.rejects(rpc('save',p,draft,1,base,[v1,privateV,v2]));
+for(const invalid of [foreignV,removed,pending,retired])await assert.rejects(rpc('save',p,draft,2,base,[v1,invalid]));await assert.rejects(rpc('save',p,draft,2,base,[v1,v1]));await assert.rejects(rpc('save',p,draft,2,[v1,v2],mixed));await assert.rejects(q('select * from sb_v11_private_playlist_drafts'));
+await actor(b);assert.equal((await q('select id from sb_playlists where id=$1',[p])).length,1,'legacy admin reads parent; private draft still denied');await assert.rejects(rpc('read'));await assert.rejects(rpc('save',p,draft,2,base,mixed));await actor(c);await assert.rejects(rpc('read'));await actor(a,'true');await assert.rejects(rpc('read'));
+await db.exec('reset role');assert.deepEqual(await q('select * from sb_playlist_movies order by playlist_id,sort_order'),before);assert.deepEqual(await q('select * from sb_movies order by id'),beforeMovies);
+// Legacy owner later makes this playlist public. Public sees legacy published members only; private representation stays inaccessible and its own RPC denies.
+await q('update sb_playlists set is_public=true where id=$1',[p]);await db.exec('set role anon');await actor('');assert.deepEqual((await q('select movie_id from sb_playlist_movies where playlist_id=$1 order by sort_order',[p])).map(x=>x.movie_id),base);await assert.rejects(q('select * from sb_v11_private_playlist_drafts'));await assert.rejects(rpc('read'));
+await db.exec('reset role;set role authenticated');await actor(a);await assert.rejects(rpc('read'));await assert.rejects(rpc('save',p,draft,2,base,mixed));await db.exec('reset role');await q('update sb_playlists set is_public=false where id=$1',[p]);
+// The V7 list may also change; no implicit merge, no release or playback authority.
+await q('insert into sb_playlist_movies values($1,$2,2)',[p,v3]);await db.exec('set role authenticated');await actor(a);r=await rpc('read');assert.equal(r.state,'legacy-changed');assert.deepEqual(r.ordered,[]);await assert.rejects(rpc('save',p,draft,2,[...base,v3],mixed));await db.exec('reset role');let stored=(await q('select ordered_ids,base_ids,revision from sb_v11_private_playlist_drafts where id=$1',[draft]))[0];assert.deepEqual(stored.ordered_ids,mixed);assert.deepEqual(stored.base_ids,base);assert.equal(Number(stored.revision),2);
+await q('delete from sb_playlist_movies where playlist_id=$1 and movie_id=$2',[p,v3]);
+await q('insert into sb_playlist_movies values($1,$2,2)',[p,foreignV]);await db.exec('set role authenticated');await actor(a);await assert.rejects(rpc('read'));await db.exec('reset role');await q('delete from sb_playlist_movies where playlist_id=$1 and movie_id=$2',[p,foreignV]);await q("update sb_movies set tags=array_append(tags,'__sb_v11_private_removed_v1') where id=$1",[privateV]);await db.exec('set role authenticated');await actor(a);r=await rpc('read');assert.equal(r.state,'title-unavailable');assert.deepEqual(r.ordered,[]);await assert.rejects(rpc('save',p,draft,2,base,mixed));await db.exec('reset role');await q("update sb_profiles set account_status='suspended' where id=$1",[a]);await db.exec('set role authenticated');await actor(a);await assert.rejects(rpc('read'));await db.exec('reset role');await q("update sb_profiles set account_status='active' where id=$1",[a]);await q('delete from sb_playlist_movies where playlist_id=$1',[p]);await q('delete from sb_playlists where id=$1',[p]);assert.equal((await q('select count(*)::int n from sb_v11_private_playlist_drafts where id=$1',[draft]))[0].n,1);await db.exec('set role authenticated');await actor(a);await assert.rejects(rpc('read'));await db.close();console.log('PASS local mixed private playlist copy: narrow owner even against legacy admin, CAS/retry, exact mixed ordering, private IDs never in legacy public links, public parent denied, legacy drift and removed source fail closed, no release or player claim.');
