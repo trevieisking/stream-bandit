@@ -1,0 +1,100 @@
+diff --git a/dist/server/private-creator-genres018.mjs b/dist/server/private-creator-genres018.mjs
+index 6f83e74..dc70cbb 100644
+--- a/dist/server/private-creator-genres018.mjs
++++ b/dist/server/private-creator-genres018.mjs
+@@ -14,13 +14,14 @@ export function makeCreatorGenres({fetcher=fetch,isVisitor=r=>!!r.headers.get('o
+    const {auth,value:v}=await parseGroupRequest(request,{origin,path:creatorGenresPath,isVisitor});
+    const keys=Object.keys(v).sort().join(','),read=v.action==='read'&&keys==='action',create=v.action==='create'&&keys==='action,id,name'&&isUuid(v.id)&&nameOk(v.name),remove=v.action==='delete'&&keys==='action,confirm,id,name'&&v.confirm===true&&isUuid(v.id)&&nameOk(v.name);
+    const readTitles=v.action==='titles'&&keys==='action,id'&&isUuid(v.id),saveTitles=v.action==='save-titles'&&keys==='action,add,id,remove'&&isUuid(v.id)&&idList(v.add)&&idList(v.remove)&&!v.add.some(x=>v.remove.includes(x));
+-   if(!read&&!create&&!remove&&!readTitles&&!saveTitles)throw new GroupError(400);
++   const rename=v.action==='rename'&&keys==='action,expectedName,id,name'&&isUuid(v.id)&&nameOk(v.expectedName)&&nameOk(v.name);
++   if(!read&&!create&&!remove&&!readTitles&&!saveTitles&&!rename)throw new GroupError(400);
+    const opts={projectUrl,publishableKey,fetcher},actor=await verifyActor(auth,opts);
+    const isTitles=readTitles||saveTitles;
+-   const args=isTitles?{p_action:readTitles?'read':'update',p_genre_id:v.id,p_add:readTitles?null:v.add,p_remove:readTitles?null:v.remove}:{p_action:v.action,p_id:read?null:v.id,p_name:read?null:v.name};
+-   const r=await fetcher(projectUrl+'/rest/v1/rpc/'+(isTitles?'sb_v11_creator_genre_titles':'sb_v11_creator_genre_editor'),{method:'POST',headers:{authorization:auth,apikey:publishableKey,accept:'application/json','content-type':'application/json'},body:JSON.stringify(args),signal:AbortSignal.timeout(12000),redirect:'error',cache:'no-store'});
++   const args=isTitles?{p_action:readTitles?'read':'update',p_genre_id:v.id,p_add:readTitles?null:v.add,p_remove:readTitles?null:v.remove}:rename?{p_id:v.id,p_expected_name:v.expectedName,p_name:v.name}:{p_action:v.action,p_id:read?null:v.id,p_name:read?null:v.name};
++   const r=await fetcher(projectUrl+'/rest/v1/rpc/'+(isTitles?'sb_v11_creator_genre_titles':rename?'sb_v11_creator_genre_rename':'sb_v11_creator_genre_editor'),{method:'POST',headers:{authorization:auth,apikey:publishableKey,accept:'application/json','content-type':'application/json'},body:JSON.stringify(args),signal:AbortSignal.timeout(12000),redirect:'error',cache:'no-store'});
+    if(!r.ok)throw new GroupError([400,401,403,409].includes(r.status)?r.status:503);
+-   const d=await r.json();if(isTitles?!safeTitleResult(d,v.id):read?!safeList(d):d?.ok!==true||d.id!==v.id||typeof d.changed!=='boolean')throw new GroupError(503);
++   const d=await r.json();if(isTitles?!safeTitleResult(d,v.id):read?!safeList(d):d?.ok!==true||d.id!==v.id||typeof d.changed!=='boolean'||rename&&d.name!==v.name)throw new GroupError(503);
+    if(await verifyActor(auth,opts)!==actor)throw new GroupError(403);
+    return jsonResponse(200,d);
+   }catch(e){return groupFailure(e);}
+@@ -41,12 +42,13 @@ function genreClient(){
+   const list=make('ul','','sidefield');
+   for(const row of rows){
+    const li=make('li','','v11-genre-row'),label=make('span',row.name+' · '+row.assignedCount+' titles'),actions=make('div','','actions');
+-   const view=make('button','View titles','action'),manage=make('button','Manage titles','action'),del=make('button','Remove','action');
+-   for(const b of [view,manage,del])b.type='button';
++   const view=make('button','View titles','action'),manage=make('button','Manage titles','action'),del=make('button','Remove','action'),edit=make('button','Edit name','action');
++   for(const b of [view,manage,edit,del])b.type='button';
+    view.setAttribute('aria-label','View titles in '+row.name);view.onclick=()=>void viewTitles(row,n);
+    manage.setAttribute('aria-label','Manage titles in '+row.name);manage.onclick=()=>{if(same(n))void open('titles',row);};
+    del.setAttribute('aria-label','Remove genre '+row.name);del.disabled=row.assignedCount!==0;del.title=del.disabled?'Remove all title links first.':'Remove this unused label';del.onclick=()=>{if(same(n)&&row.assignedCount===0)void open('delete',row);};
+-   actions.append(view,manage,del);li.append(label,actions);list.append(li);
++   edit.setAttribute('aria-label','Edit name of '+row.name);edit.onclick=()=>{if(same(n))void open('rename',row);};
++   actions.append(view,manage,edit,del);li.append(label,actions);list.append(li);
+   }out.append(list);
+  }
+  function renderTagged(data){const output=q('v11GenreTaggedTitles');output.replaceChildren();output.append(make('h3',data.name+' · tagged titles'));const assigned=new Set(data.assigned),rows=data.titles.filter(t=>assigned.has(t.id));
+@@ -69,18 +71,19 @@ function genreClient(){
+  async function open(which,row=null){
+   if(which==='create'&&!start())return;if(!active||!same(seq))return;
+   mode=which;selected=row;requestId=crypto.randomUUID();busy=false;assignment=null;chosen.clear();viewSequence++;
+-  q('v11GenreDialogTitle').textContent=which==='create'?'Add custom genre':which==='titles'?'Manage titles: '+row.name:'Remove custom genre';
+-  q('v11GenreNameField').hidden=which!=='create';q('v11GenreName').required=which==='create';q('v11GenreName').value='';
++  q('v11GenreDialogTitle').textContent=which==='create'?'Add custom genre':which==='titles'?'Manage titles: '+row.name:which==='rename'?'Edit custom genre name':'Remove custom genre';
++  q('v11GenreNameField').hidden=!['create','rename'].includes(which);q('v11GenreName').required=['create','rename'].includes(which);q('v11GenreName').value=which==='rename'?row.name:'';
+   q('v11GenreDeleteWarning').hidden=which!=='delete';q('v11GenreDeleteWarning').textContent=which==='delete'?'Permanently remove “'+row.name+'” from your private genre list? This unused label can be recreated. No titles, website or shared genres will be changed.':'';
+-  q('v11GenreAssignment').hidden=which!=='titles';q('v11GenreTitleChoices').replaceChildren();q('v11GenreSubmit').textContent=which==='create'?'Save genre':which==='titles'?'Save title links':'Delete genre';q('v11GenreSubmit').disabled=which==='titles';q('v11GenreClose').disabled=false;feedback.textContent='';dlg.showModal();
++  q('v11GenreAssignment').hidden=which!=='titles';q('v11GenreTitleChoices').replaceChildren();q('v11GenreSubmit').textContent=which==='create'?'Save genre':which==='titles'?'Save title links':which==='rename'?'Save name':'Delete genre';q('v11GenreSubmit').disabled=which==='titles'||which==='rename';q('v11GenreClose').disabled=false;feedback.textContent='';dlg.showModal();
+   if(which==='titles'){const n=seq;feedback.textContent='Loading your eligible titles…';try{const d=await call({action:'titles',id:row.id},n);if(!dlg.open||mode!=='titles'||selected?.id!==row.id||!same(n))return;assignmentFields(d);feedback.textContent='Select titles for this private genre. Unchecking a title removes only its link.';}catch{if(same(n)&&dlg.open)feedback.textContent='Could not verify eligible titles. Close and retry.';}}
+ 
+  }
++ q('v11GenreName').oninput=()=>{if(mode==='rename'&&!busy)q('v11GenreSubmit').disabled=!q('v11GenreName').value.trim()||q('v11GenreName').value.trim()===selected?.name;};
+  q('v11GenreShow').onclick=()=>void show();q('v11GenreAdd').onclick=()=>open('create');q('v11GenreClose').onclick=()=>{if(!busy)dlg.close();};
+  dlg.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
+  dlg.addEventListener('close',()=>{selected=null;requestId=null;assignment=null;chosen.clear();q('v11GenreName').value='';feedback.textContent='';});
+  form.onsubmit=async e=>{e.preventDefault();const n=seq;if(!same(n)||!dlg.open||busy||mode==='titles'&&!assignment)return;
+-  const payload=mode==='create'?{action:'create',id:requestId,name:q('v11GenreName').value.trim()}:mode==='titles'?{action:'save-titles',id:selected.id,add:[...chosen].filter(id=>!assignment.assigned.includes(id)),remove:assignment.assigned.filter(id=>!chosen.has(id))}:{action:'delete',id:selected.id,name:selected.name,confirm:true};
++  const payload=mode==='create'?{action:'create',id:requestId,name:q('v11GenreName').value.trim()}:mode==='rename'?{action:'rename',id:selected.id,expectedName:selected.name,name:q('v11GenreName').value.trim()}:mode==='titles'?{action:'save-titles',id:selected.id,add:[...chosen].filter(id=>!assignment.assigned.includes(id)),remove:assignment.assigned.filter(id=>!chosen.has(id))}:{action:'delete',id:selected.id,name:selected.name,confirm:true};
+   busy=true;q('v11GenreSubmit').disabled=true;q('v11GenreClose').disabled=true;feedback.textContent='Saving privately…';
+   try{const result=await call(payload,n);if(result.id!==payload.id)throw Error('unverified');const fresh=await call({action:'read'},n),row=fresh.genres.find(x=>x.id===payload.id);
+    if(payload.action==='save-titles'){
+@@ -88,15 +91,15 @@ function genreClient(){
+     if(!row||!payload.add.every(id=>confirmed.assigned.includes(id))||payload.remove.some(id=>confirmed.assigned.includes(id)))throw Error('unverified');
+     render(fresh.genres,n);renderTagged(confirmed);status.textContent='Saved title links for '+row.name+'.';
+    }else{
+-    if(payload.action==='create'?row?.name!==payload.name:!!row)throw Error('unverified');render(fresh.genres,n);q('v11GenreTaggedTitles').replaceChildren();status.textContent=payload.action==='create'?'Saved private genre: '+payload.name+'.':'Removed private genre: '+payload.name+'.';
++    if(['create','rename'].includes(payload.action)?row?.name!==payload.name:!!row)throw Error('unverified');render(fresh.genres,n);q('v11GenreTaggedTitles').replaceChildren();status.textContent=payload.action==='create'?'Saved private genre: '+payload.name+'.':payload.action==='rename'?'Renamed private genre: '+payload.name+'.':'Removed private genre: '+payload.name+'.';
+    }dlg.close();
+   }catch(err){if(same(n))feedback.textContent=err.message==='duplicate'?'That name already exists or was changed. Choose a different name or refresh your list.':'Could not confirm the change. Close and show your genres again before retrying.';}
+-  finally{if(same(n)){busy=false;q('v11GenreSubmit').disabled=false;q('v11GenreClose').disabled=false;}}
++  finally{if(same(n)){busy=false;q('v11GenreSubmit').disabled=mode==='rename'&&(!q('v11GenreName').value.trim()||q('v11GenreName').value.trim()===selected?.name);q('v11GenreClose').disabled=false;}}
+  };
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();});window.addEventListener('pagehide',clear);
+ }
+ export const creatorGenreScript='('+genreClient.toString()+')();';
+-export const creatorGenreHash="'sha256-Y0LRb20xy0Jgmwk8BymJxSpG3FppC8vRSPC6dAq/U64='";
++export const creatorGenreHash="'sha256-lme6QyHw/k0CXW2UINtirqYdHiCQ9CtDqHoBHB4JZX4='";
+ export const creatorGenreToolbar='<section class="v11-playlist-editor-toolbar" aria-label="Private custom genres"><div class="actions"><button type="button" class="action primary" id="v11GenreAdd">+ Add custom genre</button><button type="button" class="action" id="v11GenreShow">Show my custom genres</button></div><p class="muted">Your own private labels, separate from the shared genre catalogue. Manage and view your title links; website filters are not connected yet.</p><p role="status" id="v11GenreStatus"></p><div id="v11GenreList"></div><div id="v11GenreTaggedTitles"></div></section>';
+ export const creatorGenreDialog='<dialog class="panel v11-genre-dialog" id="v11GenreDialog" aria-labelledby="v11GenreDialogTitle"><h2 id="v11GenreDialogTitle">Add custom genre</h2><form id="v11GenreForm"><div class="v11-genre-content"><label id="v11GenreNameField">Genre name<input id="v11GenreName" maxlength="80" required></label><p id="v11GenreDeleteWarning" hidden></p><section id="v11GenreAssignment" hidden><h3>Choose existing titles</h3><div id="v11GenreTitleChoices" class="sidefield"></div></section><p role="status" id="v11GenreFeedback"></p></div><div class="actions v11-genre-footer"><button type="button" class="action" id="v11GenreClose">Cancel</button><button class="action primary" id="v11GenreSubmit">Save genre</button></div></form></dialog>';
+ export const creatorGenreStyle='<style data-v11-creator-genres>.v11-genre-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;overflow-wrap:anywhere}.v11-genre-row span{min-width:0}.v11-genre-row .actions{flex-wrap:wrap}.v11-genre-choice{display:flex;align-items:center;gap:.6rem;padding:.35rem 0}.v11-genre-choice input{width:1.125rem!important;height:1.125rem!important;margin:0!important;flex:none}@media(max-width:600px){.v11-genre-row{align-items:flex-start;flex-direction:column;gap:.35rem}}.v11-genre-dialog:modal{display:flex;flex-direction:column;overflow:hidden!important}.v11-genre-dialog form{display:flex;flex-direction:column;flex:1;min-height:0}.v11-genre-content{flex:1;overflow:auto;min-height:0}.v11-genre-content input{display:block;width:100%;max-width:42rem!important}.v11-genre-footer{flex:none;padding-top:1rem}.v11-genre-dialog [hidden]{display:none!important}</style>';
+diff --git a/tests/private-creator-genres018.test.mjs b/tests/private-creator-genres018.test.mjs
+index dcb1b48..8d051f9 100644
+--- a/tests/private-creator-genres018.test.mjs
++++ b/tests/private-creator-genres018.test.mjs
+@@ -29,3 +29,12 @@ test('genre title assignment uses exact owner-authenticated read and delta updat
+  assert.deepEqual((await (await h(req({action:'save-titles',id:g,add:[],remove:[v]}))).json()).assigned,[]);
+  assert.equal(calls,3);assert.match(creatorGenreScript,/del.disabled=row.assignedCount!==0/);
+ });
++
++test('private genre rename is exact owner-scoped metadata only, compare and retry',async()=>{
++ let calls=0;let name='Creature Feature';
++ const h=makeCreatorGenres({verifyActor:async()=>a,fetcher:async(url,opts)=>{calls++;assert.match(url,/\/rpc\/sb_v11_creator_genre_rename$/);const p=JSON.parse(opts.body);assert.deepEqual(Object.keys(p).sort(),['p_expected_name','p_id','p_name']);assert.equal(p.p_id,g);if(name===p.p_name)return Response.json({ok:true,id:g,name,changed:false});if(name!==p.p_expected_name)return Response.json({},{status:409});name=p.p_name;return Response.json({ok:true,id:g,name,changed:true});}});
++ const v={action:'rename',id:g,expectedName:'Creature Feature',name:'Movie Night'};
++ assert.equal((await h(req({...v,owner_id:b}))).status,400);assert.equal((await h(req({...v,name:' '}))).status,400);assert.equal(calls,0);
++ assert.equal((await (await h(req(v))).json()).changed,true);assert.equal((await (await h(req(v))).json()).changed,false);
++ assert.equal((await h(req({...v,name:'Stale'}))).status,409);assert.equal(calls,3);assert.match(creatorGenreScript,/Edit name/);
++});
