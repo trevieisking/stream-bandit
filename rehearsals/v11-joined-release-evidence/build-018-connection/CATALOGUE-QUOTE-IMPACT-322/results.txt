@@ -1,0 +1,8 @@
+waiting for server to start.... done
+server started
+PASS Exact aggregate across >25 own quotes; selected tier and deal matching include historical proposals but no member data
+PASS Separate owner, absent catalogue and exact current site/revision; unknown or wrong-kind IDs denied
+PASS A new catalogue revision makes all prior current quotes stale without modifying any proposal or membership
+PASS Signed out, anonymous, ordinary or inactive owner denied; direct private table ACL remains unchanged
+PASS Stable security definer, empty search path, exact authenticated grant only
+5 native checks passed.
