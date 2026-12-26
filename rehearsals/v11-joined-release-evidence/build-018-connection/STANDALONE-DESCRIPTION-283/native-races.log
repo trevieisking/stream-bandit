@@ -1,0 +1,11 @@
+waiting for server to start.... done
+server started
+Disposable native PostgreSQL 16.16, loopback only
+Fixture SQL ./base/supabase-migrations/20261225210429_sb_v11_private_playlist_metadata_core.sql d19676fa4e308246ef273ff7a1d63ec4c0f098c1ff034cfc1b20cd0a65af3815
+Fixture SQL ../standalone-rename282/migration.sql d08099ebb0df3cb37e77f42f20ecc49f9ad51c3261e788e56f7498aef9745538
+Fixture SQL ./migration.sql cfa3c271fd630b9f7524db3b5dc8e3705ab3f959f1c01f7ce85e0d5d31a8e4d6
+PASS description wins; stale order cannot overwrite
+PASS rename wins; stale description rejected
+PASS two competing descriptions; exactly one wins
+PASS capture share lock serializes; historical title snapshot remains identical
+Four native lock race cases PASS.
