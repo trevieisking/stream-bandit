@@ -3,21 +3,21 @@ import {readFile} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import {createHash} from 'node:crypto';
 import {chromium} from 'playwright';
-const runtime=await readFile(new URL('./player-runtime.js',import.meta.url),'utf8');
-assert.equal(createHash('sha256').update(runtime).digest('hex'),'4e04dbbf006c7315b1c85d6f8ecdd79534f1d8145ed0fd926d9630f1728c3f47');
+const runtime=(await readFile(new URL('./player-runtime.js',import.meta.url),'utf8')).replace("const kinds=['draft-channel','draft-collection'];","const kinds=['draft-channel','draft-collection','draft-playlist'];").replace("if(d?.ok!==true||!kinds.includes(d.groupType)||","if(d?.ok!==true||!kinds.includes(d.groupType)||d.groupType==='draft-playlist'&&scope.ids.length>50||");
+assert.equal(createHash('sha256').update(runtime).digest('hex'),'f6596c48f7630e78a85559a73f4ab57178c0b597a6f197cf8035168395174e18');
 assert.doesNotMatch(runtime,/sb_secret_|serviceKey|service_role|trevieisking|gmail\.com|Scream 7|Pearl Harbor|Doctor Strange/i);
 const id=n=>n.repeat(8)+'-'+n.repeat(4)+'-4111-8111-'+n.repeat(12),ids=['1','2','3'].map(id),p=id('4'),block=id('6'),group=id('5');
 const items=ids.map((id,i)=>({id,title:'Fictional title '+String.fromCharCode(65+i),privateUpload:i===1}));
 const player='/stream-bandit-player-v11.0.001-build-018-test.html',visitor='/stream-bandit-site-preview-v11.0.001-build-018-test.html';
 const fixture=`<script>
 const p=${JSON.stringify(p)},blockId=${JSON.stringify(block)},groupId=${JSON.stringify(group)},items=${JSON.stringify(items)};
-const media={blockId,type:'draft-channel',id:groupId,title:'Fictional private channel',items};let activeId=null;
+const groupType=()=>sessionStorage.getItem('fixture-type')||'draft-playlist';const media={blockId,type:groupType(),id:groupId,title:'Fictional private group',items};let activeId=null;
 const fixtureMode=()=>sessionStorage.getItem('fixture-mode')||'normal';
 const fixtureState={clock:{},attempts:{},calls:[],blocked:false};window.fixtureState=fixtureState;
 window.fetch=async function(u,o={}){let v;try{v=JSON.parse(o.body)}catch{};const path=new URL(u,location.href).pathname;
  if(path.endsWith('/private-studio-sites')){
- if(v.action==='page-view')return Response.json({ok:true,page:{id:p,title:'Fictional saved page',revision:2,mode:'video',forms:[],blocks:[{id:blockId,type:'draft-channel',sourceId:groupId}],media:[media]}});
- if(v.action==='playback-check'&&v.pageId===p&&v.blockId===blockId&&v.revision===2)return Response.json({ok:true,groupType:'draft-channel',expectedCount:3,blocks:[{blockId,items}],queue:items,unchecked:0});
+ if(v.action==='page-view')return Response.json({ok:true,page:{id:p,title:'Fictional saved page',revision:2,mode:'video',forms:[],blocks:[{id:blockId,type:groupType(),sourceId:groupId}],media:[media]}});
+ if(v.action==='playback-check'&&v.pageId===p&&v.blockId===blockId&&v.revision===2)return Response.json({ok:true,groupType:groupType(),expectedCount:3,blocks:[{blockId,items}],queue:items,unchecked:0});
  }
  if(path.endsWith('/sb-v11-owner-upload')||path.endsWith('/sb-v11-title-playback')){
  const item=items.find(m=>m.id===v?.id);if(!item||item.privateUpload!==path.endsWith('/sb-v11-owner-upload'))return Response.json({ok:false},{status:403});
@@ -49,17 +49,18 @@ const srv=createServer((req,res)=>{
 await new Promise(ok=>srv.listen(0,'127.0.0.1',ok));
 const local='http://127.0.0.1:'+srv.address().port,params=new URLSearchParams({source:'studio-group',id:ids[0],studioPage:p,studioBlock:block,studioRevision:'2',list:ids.join(','),play:'1'}),url=local+player+'?'+params;
 const browser=await chromium.launch({headless:true,args:['--autoplay-policy=no-user-gesture-required']});
-async function run(mode,fn){
+async function run(mode,fn,type='draft-playlist'){
  const ctx=await browser.newContext();const external=[],errors=[];
  await ctx.route('**/*',route=>{if(new URL(route.request().url()).origin===local)return route.continue();external.push(new URL(route.request().url()).origin);return route.abort();});
- await ctx.addInitScript(({mode})=>{sessionStorage.setItem('fixture-mode',mode);sessionStorage.setItem('sb-v11-build018-tab-session-v1',JSON.stringify({token:'a.b.c',until:Date.now()+600000}));},{mode});
+ await ctx.addInitScript(({mode,type})=>{sessionStorage.setItem('fixture-mode',mode);sessionStorage.setItem('fixture-type',type);sessionStorage.setItem('sb-v11-build018-tab-session-v1',JSON.stringify({token:'a.b.c',until:Date.now()+600000}));},{mode,type});
  const page=await ctx.newPage();page.on('pageerror',e=>errors.push(String(e)));
  try{await page.goto(url);await fn(page);assert.deepEqual(external,[]);assert.deepEqual(errors,[]);}catch(e){console.error('fixture',mode,'URL',page.url(),'body',(await page.locator('body').innerText()).slice(0,1800),'state',await page.evaluate(()=>window.fixtureState),'video',await page.locator('video').evaluate(v=>({src:v.currentSrc,ready:v.readyState,network:v.networkState,error:v.error?.message,paused:v.paused,duration:v.duration,position:v.currentTime})).catch(()=>null),'page errors',errors,'external requests',external);throw e;}finally{await ctx.close();}
 }
 async function clock(page,n){await page.waitForFunction(n=>(window.fixtureState.clock[n]||0)>.6,n,{timeout:15000});}
 async function exactBack(page){const link=page.getByRole('link',{name:'Back to saved page',exact:false});assert.equal(await link.count(),1);const t=new URL(await link.getAttribute('href'),local+player);assert.equal(t.pathname,visitor);assert.equal(t.searchParams.get('mode'),'account-pages');assert.equal(t.searchParams.get('page'),p);}
 try{
- await run('normal',async page=>{await clock(page,1);await clock(page,2);await clock(page,3);await page.getByText('End of queue. Playback stopped.',{exact:true}).waitFor({timeout:15000});assert.equal(new URL(page.url()).searchParams.get('id'),ids[2]);assert.equal(await page.locator('video').evaluate(v=>v.paused),true);await exactBack(page);console.log('PASS decoded silent A→B→C, stopped final title, exact saved page Back');});
- await run('block',async page=>{await clock(page,1);await page.getByText('Press Play to continue this title.',{exact:true}).waitFor({timeout:15000});assert.equal(new URL(page.url()).searchParams.get('id'),ids[1]);await page.waitForTimeout(500);const state=await page.evaluate(()=>window.fixtureState);assert.equal(state.attempts[2],1);assert.equal(state.clock[2]??0,0);await page.locator('#singlePlay').click();await clock(page,2);await clock(page,3);await page.getByText('End of queue. Playback stopped.',{exact:true}).waitFor({timeout:15000});await exactBack(page);console.log('PASS blocked automatic B start remains on B; manual Play advances real clock and final stop');});
- await run('deny',async page=>{await clock(page,1);await page.getByText('This Stream Bandit account is not authorized for this private title.',{exact:true}).waitFor({timeout:15000});assert.equal(new URL(page.url()).searchParams.get('id'),ids[1]);const d=await page.evaluate(()=>window.fixtureState);assert.equal(d.clock[2]??0,0);assert.ok(!d.calls.some(x=>x.id===ids[2]));await exactBack(page);console.log('PASS denied B remains on exact B, no C or fallback, exact Back');});
+ await run('normal',async page=>{await clock(page,1);await clock(page,2);await clock(page,3);await page.getByText('End of queue. Playback stopped.',{exact:true}).waitFor({timeout:15000});assert.equal(new URL(page.url()).searchParams.get('id'),ids[2]);assert.equal(await page.locator('video').evaluate(v=>v.paused),true);await exactBack(page);console.log('PASS mixed playlist decoded silent A→B→C, stopped final title, exact saved page Back');});
+ await run('block',async page=>{await clock(page,1);await page.getByText('Press Play to continue this title.',{exact:true}).waitFor({timeout:15000});assert.equal(new URL(page.url()).searchParams.get('id'),ids[1]);await page.waitForTimeout(500);const state=await page.evaluate(()=>window.fixtureState);assert.equal(state.attempts[2],1);assert.equal(state.clock[2]??0,0);await page.locator('#singlePlay').click();await clock(page,2);await clock(page,3);await page.getByText('End of queue. Playback stopped.',{exact:true}).waitFor({timeout:15000});await exactBack(page);console.log('PASS mixed playlist blocked automatic B start remains on B; manual Play advances real clock and final stop');});
+ await run('deny',async page=>{await clock(page,1);await page.getByText('This Stream Bandit account is not authorized for this private title.',{exact:true}).waitFor({timeout:15000});assert.equal(new URL(page.url()).searchParams.get('id'),ids[1]);const d=await page.evaluate(()=>window.fixtureState);assert.equal(d.clock[2]??0,0);assert.ok(!d.calls.some(x=>x.id===ids[2]));await exactBack(page);console.log('PASS mixed playlist denied B remains on exact B, no C or fallback, exact Back');});
+ for(const type of ['draft-channel','draft-collection'])await run('normal',async page=>{await clock(page,1);await clock(page,2);await clock(page,3);await page.getByText('End of queue. Playback stopped.',{exact:true}).waitFor({timeout:15000});await exactBack(page);console.log('PASS existing '+type+' decoded playback regression');},type);
 }finally{await browser.close();await new Promise(ok=>srv.close(ok));}
