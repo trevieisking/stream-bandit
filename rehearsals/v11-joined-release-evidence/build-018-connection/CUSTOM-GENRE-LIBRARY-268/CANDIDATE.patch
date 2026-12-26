@@ -1,0 +1,169 @@
+diff --git a/dist/server/index.js b/dist/server/index.js
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -1 +1,2 @@
++import {mountLibraryCustomGenre} from './library-custom-genre018.mjs';
+ import {mountMixedPlaylist} from './private-mixed-playlist-editor018.mjs';
+@@ -53,2 +54,3 @@
+ export const beforeMixedUpload=mountMixedPlaylist(beforeMixedPlaylist);
+-export default mountMixedUpload(beforeMixedUpload);
++export const beforeLibraryCustomGenre=mountMixedUpload(beforeMixedUpload);
++export default mountLibraryCustomGenre(beforeLibraryCustomGenre);
+diff --git a/dist/server/library-custom-genre018.mjs b/dist/server/library-custom-genre018.mjs
+new file mode 100644
+--- /dev/null
++++ b/dist/server/library-custom-genre018.mjs
+@@ -0,0 +1,76 @@
++import {libraryAccount as base,libraryAccountHash as baseHash} from './library-return.mjs';
++const once=(s,a,b)=>{if(s.split(a).length!==2)throw Error('Library genre anchor moved: '+a.slice(0,80));return s.replace(a,()=>b);};
++export function privateGenreId(value){
++ if(typeof value!=='string')return null;
++ const m=/^@private-genre:([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i.exec(value);
++ return m?m[1].toLowerCase():null;
++}
++export function validPrivateGenreProjection(d,id){
++ return d?.ok===true&&d.id===id&&typeof d.name==='string'&&d.name.trim()&&d.name.length<=80&&!/[\x00-\x1f\x7f]/.test(d.name)&&Array.isArray(d.items)&&d.items.length<=200&&d.items.every(t=>t&&Object.keys(t).sort().join(',')==='id,privateUpload'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(t.id??'')&&typeof t.privateUpload==='boolean')&&new Set(d.items.map(t=>t.id)).size===d.items.length&&Number.isSafeInteger(d.unavailable)&&d.unavailable>=0&&d.unavailable+d.items.length<=200;
++}
++let script=base;
++script=once(script," const libraryFilterParams=params=>{",privateGenreId.toString()+'\n'+validPrivateGenreProjection.toString()+'\n const libraryFilterParams=params=>{');
++script=once(script," let token=null, expiresAt=0, items=[], next=null, generation=0, controller=null, checking=false, expiry=null, activeRead=false,saving=false;",String.raw` let token=null, expiresAt=0, items=[], next=null, generation=0, controller=null, checking=false, expiry=null, activeRead=false,saving=false;
++ let privateGenres=[],privateFilter=null,privateGenreStatus='',genreSeq=0,genreListSeq=0,genreAbort=null,genreListAbort=null;
++ const privateWanted=()=>genre.value.startsWith('@private-genre:');
++ const currentGenreId=()=>privateGenreId(genre.value);
++ const genreCall=(body,access,signal)=>fetch('/v11/api/private-creator-genres',{method:'POST',headers:{authorization:'Bearer '+access,'content-type':'application/json'},body:JSON.stringify(body),credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([signal,timeout(15000)])});
++ function resetPrivateGenre(){genreSeq++;genreListSeq++;genreAbort?.abort();genreListAbort?.abort();privateGenres=[];privateFilter=null;privateGenreStatus='';}
++ async function refreshPrivateGenreChoices(){
++  const access=token,n=++genreListSeq;genreListAbort?.abort();genreListAbort=new AbortController();
++  try{const r=await genreCall({action:'read'},access,genreListAbort.signal);if(!r.ok)throw Error('genre list');const d=await r.json();
++   if(n!==genreListSeq||access!==token||document.hidden||Date.now()>=expiresAt)return;
++   if(d?.ok!==true||!Array.isArray(d.genres)||d.genres.length>100||d.genres.some(g=>!privateGenreId('@private-genre:'+g?.id)||typeof g.name!=='string'||!g.name.trim()||g.name.length>80||/[\x00-\x1f\x7f]/.test(g.name))||new Set(d.genres.map(g=>g.id)).size!==d.genres.length)throw Error('genre list');
++   privateGenres=d.genres;updateGenres();render();
++  }catch{if(n===genreListSeq&&access===token&&!document.hidden){privateGenres=[];updateGenres();render();}}
++ }
++ async function refreshPrivateGenre(){
++  const n=++genreSeq,access=token,id=currentGenreId();genreAbort?.abort();genreAbort=null;privateFilter=null;privateGenreStatus='';
++  if(!privateWanted()){render();return;}
++  if(!id){privateGenreStatus='This private genre is unavailable. Choose another genre or clear filters.';render();return;}
++  privateGenreStatus='Checking your private genre…';render();genreAbort=new AbortController();
++  try{const r=await genreCall({action:'filter',id},access,genreAbort.signal);if(!r.ok)throw Error('genre filter');const d=await r.json();
++   if(n!==genreSeq||access!==token||document.hidden||Date.now()>=expiresAt||currentGenreId()!==id)return;
++   if(!validPrivateGenreProjection(d,id))throw Error('genre filter');
++   privateFilter={id,name:d.name,items:new Map(d.items.map(t=>[t.id,t.privateUpload])),unavailable:d.unavailable};privateGenreStatus='';updateGenres();render();
++  }catch{if(n===genreSeq&&access===token&&!document.hidden&&currentGenreId()===id){privateFilter=null;privateGenreStatus='This private genre could not be verified. Clear filters or retry Library.';render();}}
++ }`);
++// Seed the selected filter before the existing upload refresh can render and
++// rewrite the URL. A private deep link must never briefly reveal all rows.
++script=once(script,"genreLabel.append(genre);sortLabel.append(sort);","genreLabel.append(genre);sortLabel.append(sort);const initialFromServer=privateGenreId('@private-genre:'+(config.dataset.initialPrivateGenre??''));delete config.dataset.initialPrivateGenre;const initialGenre=initialFromServer?'@private-genre:'+initialFromServer:libraryFilterParams(new URLSearchParams(location.search)).genre||'';if(initialGenre){const opt=make('option',initialGenre.startsWith('@private-genre:')?'Private genre (checking access)':initialGenre);opt.value=initialGenre;genre.append(opt);genre.value=initialGenre;}");
++script=once(script,"if(saved){holdSession(saved.token,saved.until);query.value=filtersFromUrl().get('q')?.slice(0,120)||'';sort.value=filtersFromUrl().get('sort')==='az'?'az':'new';void readPage(0);}","if(saved){holdSession(saved.token,saved.until);query.value=filtersFromUrl().get('q')?.slice(0,120)||'';sort.value=filtersFromUrl().get('sort')==='az'?'az':'new';const requested=libraryFilterParams(filtersFromUrl()).genre||'';if(requested&&genre.value!==requested){genre.replaceChildren();const opt=make('option',requested.startsWith('@private-genre:')?'Private genre (checking access)':requested);opt.value=requested;genre.append(opt);genre.value=requested;}void readPage(0);}");
++script=once(script,"const clearFilters=button('Clear filters','action',()=>{query.value='';genre.value='';sort.value='new';render();query.focus();});","const clearFilters=button('Clear filters','action',()=>{query.value='';genre.value='';sort.value='new';void refreshPrivateGenre();query.focus();});");
++script=once(script,"function conceal(){privateItems=[];","function conceal(){resetPrivateGenre();privateItems=[];");
++script=once(script," function updateGenres(){const prev=genre.value||libraryFilterParams(filtersFromUrl()).genre||'';genre.replaceChildren();for(const [value,label] of [['','All genres'],...[...new Set([...items,...privateItems].flatMap(m=>m.genres).concat(prev?[prev]:[]))].sort().map(g=>[g,g])]){const o=make('option',label);o.value=value;genre.append(o);}if([...genre.options].some(o=>o.value===prev))genre.value=prev;}",String.raw` function updateGenres(){
++  const prev=genre.value||libraryFilterParams(filtersFromUrl()).genre||'',isPrivate=prev.startsWith('@private-genre:');genre.replaceChildren();
++  for(const [value,label] of [['','All genres'],...[...new Set([...items,...privateItems].flatMap(m=>m.genres).filter(x=>!x.startsWith('@private-genre:')).concat(prev&&!isPrivate?[prev]:[]))].sort().map(g=>[g,g])]){const o=make('option',label);o.value=value;genre.append(o);}
++  if(privateGenres.length||isPrivate){const group=make('optgroup');group.label='My private genres';for(const g of privateGenres){const o=make('option','Private · '+g.name);o.value='@private-genre:'+g.id;group.append(o);}
++   if(isPrivate&&![...group.children].some(o=>o.value===prev)){const id=privateGenreId(prev);const label=privateFilter?.id===id?'Private · '+privateFilter.name:'Private genre (unverified)';const o=make('option',label);o.value=prev;group.append(o);}genre.append(group);}
++  if([...genre.options].some(o=>o.value===prev))genre.value=prev;
++ }`);
++script=once(script,"const isMatch=m=>(!g||m.genres.includes(g))&&words.every(w=>normalize([m.title,m.description,m.year,...movieLabels(m)].join(' ')).includes(w));","const privateMode=privateWanted(),verified=privateFilter?.id===currentGenreId()?privateFilter:null;const isMatch=(m,privateUpload)=>(!g||(privateMode?!!verified&&verified.items.get(m.id)===privateUpload:m.genres.includes(g)))&&words.every(w=>normalize([m.title,m.description,m.year,...movieLabels(m)].join(' ')).includes(w));");
++script=once(script,"const rows=items.filter(isMatch),owned=privateOnly.filter(isMatch);","const rows=items.filter(m=>isMatch(m,false)),owned=privateOnly.filter(m=>isMatch(m,true));");
++script=once(script,"const total=items.length+privateOnly.length,visible=rows.length+owned.length;","const total=items.length+privateOnly.length,visible=rows.length+owned.length;const unloaded=privateMode&&verified?[...verified.items].filter(([id,priv])=>!(priv?privateOnly:items).some(m=>m.id===id)).length:0;");
++script=once(script,"allShown.hidden=rows.length<2||rows.length>100;","allShown.hidden=rows.length<2||rows.length>100||privateMode&&(!verified||unloaded>0||verified.unavailable>0);");
++script=once(script,"  queueNote.textContent=notes.join(' ');","  if(privateMode){if(privateGenreStatus)shown.textContent=privateGenreStatus;else if(verified){shown.textContent=verified.name+' · '+visible+' matching loaded titles'+(unloaded?' · '+unloaded+' tagged titles not loaded':'')+(verified.unavailable?' · '+verified.unavailable+' unavailable links':'');if(unloaded||verified.unavailable)notes.push('Play All remains unavailable while matching title links are not fully available.');}}\n  queueNote.textContent=notes.join(' ');");
++script=once(script,"if(!visible)results.append(make('p',next!==null?","if(!visible&&privateMode&&privateGenreStatus)results.append(make('p',privateGenreStatus,'mutebox'));else if(!visible)results.append(make('p',next!==null?");
++script=once(script,"const current=++generation;activeRead=true;controller?.abort();","if(offset===0){resetPrivateGenre();if(privateWanted()){privateGenreStatus='Checking your private genre…';if(!browse.hidden)render();}}const current=++generation;activeRead=true;controller?.abort();");
++script=once(script,"updateGenres();browse.hidden=false;status.textContent=","updateGenres();if(privateWanted()&&!privateFilter)privateGenreStatus='Checking your private genre…';browse.hidden=false;status.textContent=");
++script=once(script,"render();refreshArtwork();if(offset===0){void refreshPilot(current,token);void refreshSigned(current,token);}","render();refreshArtwork();if(offset===0){void refreshPrivateGenreChoices();if(privateWanted())void refreshPrivateGenre();void refreshPilot(current,token);void refreshSigned(current,token);}else if(privateWanted()&&!privateFilter)void refreshPrivateGenre();");
++script=once(script,"for(const el of [query,genre,sort])el.addEventListener('input',render);","for(const el of [query,sort])el.addEventListener('input',render);genre.addEventListener('input',()=>void refreshPrivateGenre());");
++export const libraryCustomGenre=script;
++export const libraryCustomGenreHash="'sha256-bXjxTWy90qBl7Az7/F0Z4RSB0DYsTOUVALugtO1+NP0='";
++
++// Apply only after the current approved Library wrappers; older rollback paths
++// and historical route comparison exports keep their exact original bytes.
++export function mountLibraryCustomGenre(worker){return {async fetch(req,env,ctx){
++ const r=await worker.fetch(req,env,ctx),u=new URL(req.url);
++ if(req.method!=='GET'||u.origin!=='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site'||u.pathname!=='/v11/connected/stream-bandit-library-v11.0.001-build-018-test.html'||r.status!==200||!r.headers.get('content-type')?.includes('text/html'))return r;
++ const html=await r.text(),h=new Headers(r.headers),csp=h.get('content-security-policy')??'';
++ if(html.split('<script>'+base+'</script>').length!==2||csp.split(baseHash).length!==2)return new Response(html,r);
++ h.delete('content-length');h.delete('etag');h.set('content-security-policy',csp.replace(baseHash,libraryCustomGenreHash));
++ const selected=u.searchParams.getAll('genre').length===1?privateGenreId(u.searchParams.get('genre')):null;
++ let page=html.replace('<script>'+base+'</script>',()=>'<script>'+libraryCustomGenre+'</script>');
++ if(selected)page=page.replace('<div hidden id="v11-library-config"','<div hidden id="v11-library-config" data-initial-private-genre="'+selected+'"');
++ return new Response(page,{status:r.status,headers:h});
++}};}
+diff --git a/dist/server/private-creator-genres018.mjs b/dist/server/private-creator-genres018.mjs
+--- a/dist/server/private-creator-genres018.mjs
++++ b/dist/server/private-creator-genres018.mjs
+@@ -3,2 +3,3 @@
+ import {heldGroupControls} from './private-playlist-editor018.mjs';
++import {retiredTitles} from './retired-title018.mjs';
+ export const creatorGenresPath='/v11/api/private-creator-genres';
+@@ -10,2 +11,9 @@
+ const safeList=r=>r?.ok===true&&Array.isArray(r.genres)&&r.genres.length<=100&&r.genres.every(x=>isUuid(x.id)&&nameOk(x.name)&&Number.isSafeInteger(x.assignedCount)&&x.assignedCount>=0)&&new Set(r.genres.map(x=>x.id)).size===r.genres.length;
++// The Library receives only currently eligible linked IDs and their private
++// upload distinction, never the entire genre editor choice list or source URLs.
++export function projectGenreFilter(d,id){
++ if(!safeTitleResult(d,id))throw new GroupError(503);
++ const assigned=new Set(d.assigned),items=d.titles.filter(t=>assigned.has(t.id)&&!retiredTitles.includes(t.id.toLowerCase())).map(t=>({id:t.id,privateUpload:t.privateUpload}));
++ return {ok:true,id:d.id,name:d.name,items,unavailable:d.assigned.length-items.length};
++}
+ export function makeCreatorGenres({fetcher=fetch,isVisitor=r=>!!r.headers.get('oai-authenticated-user-id'),verifyActor=actorFor}={}){
+@@ -15,8 +23,8 @@
+    const keys=Object.keys(v).sort().join(','),read=v.action==='read'&&keys==='action',create=v.action==='create'&&keys==='action,id,name'&&isUuid(v.id)&&nameOk(v.name),remove=v.action==='delete'&&keys==='action,confirm,id,name'&&v.confirm===true&&isUuid(v.id)&&nameOk(v.name);
+-   const readTitles=v.action==='titles'&&keys==='action,id'&&isUuid(v.id),saveTitles=v.action==='save-titles'&&keys==='action,add,id,remove'&&isUuid(v.id)&&idList(v.add)&&idList(v.remove)&&!v.add.some(x=>v.remove.includes(x));
++   const filter=v.action==='filter'&&keys==='action,id'&&isUuid(v.id),readTitles=v.action==='titles'&&keys==='action,id'&&isUuid(v.id),saveTitles=v.action==='save-titles'&&keys==='action,add,id,remove'&&isUuid(v.id)&&idList(v.add)&&idList(v.remove)&&!v.add.some(x=>v.remove.includes(x));
+    const rename=v.action==='rename'&&keys==='action,expectedName,id,name'&&isUuid(v.id)&&nameOk(v.expectedName)&&nameOk(v.name);
+-   if(!read&&!create&&!remove&&!readTitles&&!saveTitles&&!rename)throw new GroupError(400);
++   if(!read&&!create&&!remove&&!readTitles&&!saveTitles&&!rename&&!filter)throw new GroupError(400);
+    const opts={projectUrl,publishableKey,fetcher},actor=await verifyActor(auth,opts);
+-   const isTitles=readTitles||saveTitles;
+-   const args=isTitles?{p_action:readTitles?'read':'update',p_genre_id:v.id,p_add:readTitles?null:v.add,p_remove:readTitles?null:v.remove}:rename?{p_id:v.id,p_expected_name:v.expectedName,p_name:v.name}:{p_action:v.action,p_id:read?null:v.id,p_name:read?null:v.name};
++   const isTitles=readTitles||saveTitles||filter;
++   const args=isTitles?{p_action:readTitles||filter?'read':'update',p_genre_id:v.id,p_add:readTitles||filter?null:v.add,p_remove:readTitles||filter?null:v.remove}:rename?{p_id:v.id,p_expected_name:v.expectedName,p_name:v.name}:{p_action:v.action,p_id:read?null:v.id,p_name:read?null:v.name};
+    const r=await fetcher(projectUrl+'/rest/v1/rpc/'+(isTitles?'sb_v11_creator_genre_titles':rename?'sb_v11_creator_genre_rename':'sb_v11_creator_genre_editor'),{method:'POST',headers:{authorization:auth,apikey:publishableKey,accept:'application/json','content-type':'application/json'},body:JSON.stringify(args),signal:AbortSignal.timeout(12000),redirect:'error',cache:'no-store'});
+@@ -25,3 +33,3 @@
+    if(await verifyActor(auth,opts)!==actor)throw new GroupError(403);
+-   return jsonResponse(200,d);
++   return jsonResponse(200,filter?projectGenreFilter(d,v.id):d);
+   }catch(e){return groupFailure(e);}
+@@ -50,3 +58,3 @@
+    edit.setAttribute('aria-label','Edit name of '+row.name);edit.onclick=()=>{if(same(n))void open('rename',row);};
+-   actions.append(view,manage,edit,del);li.append(label,actions);list.append(li);
++   const browse=make('a','Browse in Library','action');browse.href='stream-bandit-library-v11.0.001-build-018-test.html?'+new URLSearchParams({genre:'@private-genre:'+row.id});browse.setAttribute('aria-label','Browse '+row.name+' in Library');actions.append(view,browse,manage,edit,del);li.append(label,actions);list.append(li);
+   }out.append(list);
+@@ -69,3 +77,3 @@
+  }
+- async function show(){if(!start())return;const n=seq;status.textContent='Loading your custom genres…';try{const d=await call({action:'read'},n);render(d.genres,n);status.textContent='Your private custom genres. Manage title links or view tagged titles. Website filters are not connected yet.';}catch{if(same(n))status.textContent='Could not confirm your genres. Retry.';}}
++ async function show(){if(!start())return;const n=seq;status.textContent='Loading your custom genres…';try{const d=await call({action:'read'},n);render(d.genres,n);status.textContent='Your private custom genres. Browse tagged titles in Library or manage title links. Creator website filters remain separate.';}catch{if(same(n))status.textContent='Could not confirm your genres. Retry.';}}
+  async function open(which,row=null){
+@@ -101,4 +109,4 @@
+ export const creatorGenreScript='('+genreClient.toString()+')();';
+-export const creatorGenreHash="'sha256-lme6QyHw/k0CXW2UINtirqYdHiCQ9CtDqHoBHB4JZX4='";
+-export const creatorGenreToolbar='<section class="v11-playlist-editor-toolbar" aria-label="Private custom genres"><div class="actions"><button type="button" class="action primary" id="v11GenreAdd">+ Add custom genre</button><button type="button" class="action" id="v11GenreShow">Show my custom genres</button></div><p class="muted">Your own private labels, separate from the shared genre catalogue. Manage and view your title links; website filters are not connected yet.</p><p role="status" id="v11GenreStatus"></p><div id="v11GenreList"></div><div id="v11GenreTaggedTitles"></div></section>';
++export const creatorGenreHash="'sha256-PMjARBTeok5fmDh5JrwMZP0ucIE50ChU/2gmiDJL4XU='";
++export const creatorGenreToolbar='<section class="v11-playlist-editor-toolbar" aria-label="Private custom genres"><div class="actions"><button type="button" class="action primary" id="v11GenreAdd">+ Add custom genre</button><button type="button" class="action" id="v11GenreShow">Show my custom genres</button></div><p class="muted">Your own private labels, separate from the shared genre catalogue. Browse and manage your title links privately; creator website filters remain separate.</p><p role="status" id="v11GenreStatus"></p><div id="v11GenreList"></div><div id="v11GenreTaggedTitles"></div></section>';
+ export const creatorGenreDialog='<dialog class="panel v11-genre-dialog" id="v11GenreDialog" aria-labelledby="v11GenreDialogTitle"><h2 id="v11GenreDialogTitle">Add custom genre</h2><form id="v11GenreForm"><div class="v11-genre-content"><label id="v11GenreNameField">Genre name<input id="v11GenreName" maxlength="80" required></label><p id="v11GenreDeleteWarning" hidden></p><section id="v11GenreAssignment" hidden><h3>Choose existing titles</h3><div id="v11GenreTitleChoices" class="sidefield"></div></section><p role="status" id="v11GenreFeedback"></p></div><div class="actions v11-genre-footer"><button type="button" class="action" id="v11GenreClose">Cancel</button><button class="action primary" id="v11GenreSubmit">Save genre</button></div></form></dialog>';
+diff --git a/tests/library-custom-genre018.test.mjs b/tests/library-custom-genre018.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/tests/library-custom-genre018.test.mjs
+@@ -0,0 +1,20 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
++import {makeCreatorGenres,creatorGenresPath,projectGenreFilter,creatorGenreScript} from '../dist/server/private-creator-genres018.mjs';
++import {privateGenreId,validPrivateGenreProjection,libraryCustomGenre,libraryCustomGenreHash} from '../dist/server/library-custom-genre018.mjs';import worker from '../dist/server/index.js';
++const u=n=>n.repeat(8)+'-'+n.repeat(4)+'-4111-8111-'+n.repeat(12),a=u('1'),g=u('2'),pub=u('3'),priv=u('4'),unknown=u('5'),unlinked=u('6'),o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site';
++const raw={ok:true,id:g,name:'Same name',assigned:[pub,priv,unknown],titles:[{id:priv,title:'Private film',year:'',privateUpload:true},{id:pub,title:'Published film',year:'',privateUpload:false},{id:unlinked,title:'Unlinked title',year:'',privateUpload:false}]};
++const req=(v,token='Bearer a.b.c',visitor=true)=>new Request(o+creatorGenresPath,{method:'POST',headers:{origin:o,'content-type':'application/json',authorization:token,...(visitor?{'oai-authenticated-user-id':'fixture'}:{})},body:JSON.stringify(v)});
++test('genre filter queries exact existing owner-only read, returns only currently available assigned IDs, no arbitrary choice/source data',async()=>{
++ let calls=0;const h=makeCreatorGenres({verifyActor:async auth=>{if(auth!=='Bearer a.b.c')throw new (await import('../dist/server/group-membership018.mjs')).GroupError(403);return a;},fetcher:async(url,opts)=>{calls++;assert.match(url,/sb_v11_creator_genre_titles$/);const v=JSON.parse(opts.body);assert.deepEqual(v,{p_action:'read',p_genre_id:g,p_add:null,p_remove:null});return Response.json(raw);}});
++ assert.equal((await h(req({action:'filter',id:g},'Bearer d.e.f'))).status,403);assert.equal((await h(req({action:'filter',id:g,owner:a}))).status,400);assert.equal((await h(req({action:'filter',id:g},'',false))).status,401);assert.equal(calls,0);
++ const d=await (await h(req({action:'filter',id:g}))).json();assert.deepEqual(d,{ok:true,id:g,name:'Same name',items:[{id:priv,privateUpload:true},{id:pub,privateUpload:false}],unavailable:1});assert.equal(calls,1);assert.doesNotMatch(JSON.stringify(d),/Private film|Unlinked title|year|source/i);
++ assert.equal(validPrivateGenreProjection(d,g),true);assert.equal(validPrivateGenreProjection({...d,id:unknown},g),false);assert.equal(validPrivateGenreProjection({...d,items:[...d.items,d.items[0]]},g),false);assert.equal(validPrivateGenreProjection({...d,items:[{id:priv,privateUpload:true,source:'forged'}]},g),false);
++});
++test('distinct private genre token cannot be mistaken for a same-named public tag; malformed, foreign and overlimit refused',()=>{
++ assert.equal(privateGenreId('@private-genre:'+g),g);assert.equal(privateGenreId('Same name'),null);assert.equal(privateGenreId('@private-genre:bad'),null);
++ assert.throws(()=>projectGenreFilter({...raw,id:unknown},g));assert.throws(()=>projectGenreFilter({...raw,assigned:[pub,pub]},g));
++ assert.match(libraryCustomGenre,/verified.items.get\(m.id\)===privateUpload/);assert.match(libraryCustomGenre,/unloaded>0\|\|verified.unavailable>0/);assert.match(libraryCustomGenre,/if\(n!==genreSeq\|\|access!==token\|\|document.hidden/);assert.match(creatorGenreScript,/@private-genre:/);
++});
++test('existing Library route CSP matches exact new runtime and signed-out remains blocked; private filter token is preserved in ordinary library context',async()=>{
++ const env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},name='stream-bandit-library-v11.0.001-build-018-test.html',get=(authenticated=true)=>new Request(o+'/v11/connected/'+name+'?genre='+encodeURIComponent('@private-genre:'+g),{headers:authenticated?{'oai-authenticated-user-id':'fixture'}:{}});const r=await worker.fetch(get(),env);assert.equal(r.status,200);const html=await r.text();assert.ok(html.includes(libraryCustomGenre));assert.ok(html.includes('data-initial-private-genre="'+g+'"'));assert.equal(libraryCustomGenreHash,"'sha256-"+createHash('sha256').update(libraryCustomGenre).digest('base64')+"'");assert.ok(r.headers.get('content-security-policy').includes(libraryCustomGenreHash));assert.equal((await worker.fetch(get(false),env)).status,401);assert.match(libraryCustomGenre,/genre=one\('genre',120\)/);assert.match(libraryCustomGenre,/filterState=libraryFilterParams/);
++});
