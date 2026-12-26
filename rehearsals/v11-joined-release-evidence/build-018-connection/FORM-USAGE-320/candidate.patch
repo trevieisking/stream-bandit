@@ -1,0 +1,111 @@
+--- base/dist/server/index.js	2026-12-26 16:13:29.000000000 +0000
++++ candidate/dist/server/index.js	2026-12-26 17:42:24.314839987 +0000
+@@ -96,4 +96,6 @@
+ export const beforeSiteImpact=mountCopiedShare(beforeCopiedShare);
+ import {mountCoverUsage} from './account-cover-usage018.mjs';
+ export const beforeCoverUsage=mountSiteImpact(beforeSiteImpact);
+-export default mountCoverUsage(beforeCoverUsage);
++import {mountFormUsageReview} from './form-usage-review018.mjs';
++export const beforeFormUsageReview=mountCoverUsage(beforeCoverUsage);
++export default mountFormUsageReview(beforeFormUsageReview);
+--- /dev/null	2026-12-25 11:54:04.736255333 +0000
++++ candidate/dist/server/form-usage-review018.mjs	2026-12-26 17:42:42.048864154 +0000
+@@ -0,0 +1,84 @@
++import {createHash} from 'node:crypto';
++import {unifiedAccountToolScript} from './studio-unified018.mjs';
++import {directVideoVariant} from './studio-direct-video-ui018.mjs';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site';
++const route='/v11/connected/stream-bandit-studio-v11.0.001-build-018-test.html';
++const prior=directVideoVariant(unifiedAccountToolScript);
++const once=(s,a,b)=>{if(s.split(a).length!==2)throw Error('Form usage review anchor changed');return s.replace(a,()=>b);};
++export function savedFormUsage(state,id){
++ const uuid=x=>typeof x==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(x);
++ const canonical=x=>Array.isArray(x)?x.map(canonical):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonical(x[k])])):x;
++ if(!state||!Array.isArray(state.forms)||state.forms.length>10||!Array.isArray(state.pages)||state.pages.length>12||typeof id!=='string')return null;
++ const forms=state.forms.filter(x=>x?.id===id);if(forms.length!==1||typeof forms[0].title!=='string'||!forms[0].title||forms[0].title.length>80||!Array.isArray(forms[0].fields))return null;
++ const seen=new Set(),pages=[];
++ for(const p of state.pages){
++  if(!p||!uuid(p.id)||seen.has(p.id)||typeof p.title!=='string'||!p.title||p.title.length>80||!Array.isArray(p.placed)||new Set(p.placed).size!==p.placed.length||p.placed.some(x=>typeof x!=='string')||p.inMenu!==undefined&&typeof p.inMenu!=='boolean')return null;
++  seen.add(p.id);const blocks=p.blocks??p.placed.map(x=>({type:'form',id:x}));
++  if(!Array.isArray(blocks)||blocks.length>30||blocks.some(b=>!b||typeof b.type!=='string'||typeof b.id!=='string'))return null;
++  const ids=blocks.filter(x=>x.type==='form').map(x=>x.id);if(JSON.stringify(ids)!==JSON.stringify(p.placed))return null;
++  const pos=blocks.findIndex(b=>b.type==='form'&&b.id===id);if(pos>=0)pages.push({id:p.id,title:p.title,hidden:p.inMenu===false,position:pos+1});
++ }
++ return {title:forms[0].title,pages,signature:JSON.stringify(canonical({form:forms[0],pages}))};
++}
++function enhance(s){
++ s=once(s,"let root,account,viewName='studio',selected=null,rev=0,","let siteIdentity=null;"+savedFormUsage.toString()+"\n let root,account,viewName='studio',selected=null,rev=0,");
++ s=once(s,"function clear(msg){seq++;clearTimeout(timer);account=null;selected=null;","function clear(msg){seq++;clearTimeout(timer);account=null;siteIdentity=null;selected=null;");
++ s=once(s,"rev=d.revision;all=d.state;choose(d.selectedPageId??selected);return true;","siteIdentity=typeof d.siteId==='string'&&/^[0-9a-f-]{36}$/i.test(d.siteId)?d.siteId:null;rev=d.revision;all=d.state;choose(d.selectedPageId??selected);return true;");
++ const start=s.indexOf("  const del=q(root,'#deleteFormDialog');let remove;"),end=s.indexOf("  if(page){",start);
++ if(start<0||end<0||!s.slice(start,end).includes("if(await saveState({forms:state.forms.filter(f=>f.id!==remove),placed:placed.filter(x=>x!==remove)}))"))throw Error('Form deletion anchor changed');
++ const replacement=String.raw`  const del=q(root,'#deleteFormDialog'),yes=q(root,'#confirmDeleteForm'),no=q(root,'#cancelDeleteForm'),desc=q(root,'#deleteFormMessage'),error=q(root,'#deleteFormError'),title=q(root,'#deleteFormTitle');
++  const usage=document.createElement('div');usage.id='formUsagePages';usage.setAttribute('aria-live','polite');desc.after(usage);
++  let review=null,reviewTicket=0,committing=false,watchUsage=null;
++  const live=n=>active()&&del.isConnected&&del.open&&n===reviewTicket;
++  function resetUsage(){clearInterval(watchUsage);watchUsage=null;reviewTicket++;review=null;usage.replaceChildren();desc.textContent='';error.textContent='';yes.hidden=true;yes.disabled=true;}
++  function closeUsage(){if(!committing){resetUsage();del.close();}}
++  no.onclick=closeUsage;del.addEventListener('cancel',e=>{e.preventDefault();closeUsage();});del.addEventListener('close',resetUsage);
++  async function exactUsage(id,before,n){
++   const r=await call({action:'read'});if(!live(n))return null;
++   if(!r||r.siteId!==before.siteId||r.revision!==before.revision||rev!==before.revision||siteIdentity!==before.siteId)return null;
++   const current=savedFormUsage(r.state,id),displayed=savedFormUsage(all,id);
++   return current&&displayed&&current.signature===before.signature&&displayed.signature===before.signature?current:null;
++  }
++  function paintUsage(u){
++   const p=document.createElement('p');p.textContent=u.pages.length?u.pages.length+' saved draft page'+(u.pages.length===1?' uses':'s use')+' this form.':'This form is not placed on any current draft page.';usage.replaceChildren(p);
++   if(u.pages.length){const ol=document.createElement('ol');for(const page of u.pages){const li=document.createElement('li');li.textContent=page.title+(page.hidden?' (hidden from menu)':'')+' · block '+page.position;ol.append(li);}usage.append(ol);}
++   const note=document.createElement('p');note.className='muted';note.textContent='Current draft pages only. Earlier saved website copies and past inbox receipts are preserved.';usage.append(note);
++  }
++  async function openUsage(id,deleting){
++   if(busy||committing||del.open||!active())return;
++   resetUsage();const n=reviewTicket,display=savedFormUsage(all,id);title.textContent=deleting?'Delete form?':'Where this form is used';no.textContent=deleting?'Cancel':'Close';desc.textContent='Checking the current saved draft…';del.showModal();watchUsage=setInterval(()=>{if(!del.isConnected||!del.open){clearInterval(watchUsage);watchUsage=null;return;}if(!active()){resetUsage();clear('Reopen to check your account.');}},250);
++   if(!display||!siteIdentity||!Number.isSafeInteger(rev)||rev<1){error.textContent='Could not confirm the saved form. Reopen Studio.';return;}
++   const before={id,siteId:siteIdentity,revision:rev,signature:display.signature};
++   const fresh=await exactUsage(id,before,n);if(!live(n))return;
++   if(!fresh){desc.textContent='The current saved draft could not be confirmed.';error.textContent='Close and reopen Studio before trying again.';return;}
++   desc.textContent=deleting?'Remove '+fresh.title+' from My Forms and all the current draft pages listed below?':fresh.title;
++   paintUsage(fresh);if(deleting){review=before;yes.hidden=false;yes.disabled=false;}
++  }
++  for(const b of root.querySelectorAll('[data-delete-form]')){
++   b.onclick=()=>void openUsage(b.dataset.deleteForm,true);
++   const link=document.createElement('button');link.type='button';link.className='action';link.textContent='Where used';link.setAttribute('aria-label','Where used: '+(state.forms.find(f=>f.id===b.dataset.deleteForm)?.title??'form'));link.onclick=()=>void openUsage(b.dataset.deleteForm,false);b.before(link);
++  }
++  yes.onclick=async()=>{
++   const prev=review,n=reviewTicket;if(!prev||!live(n)||committing||busy||yes.disabled)return;
++   committing=true;yes.disabled=true;no.disabled=true;error.textContent='Checking again before removing…';
++   const latest=await exactUsage(prev.id,prev,n);
++   if(!live(n)){committing=false;return;}
++   if(!latest){committing=false;no.disabled=false;review=null;usage.replaceChildren();desc.textContent='The saved draft changed or access was lost.';error.textContent='Nothing removed. Close and reopen Studio to review the current pages.';return;}
++   const ok=await saveState({forms:state.forms.filter(f=>f.id!==prev.id),placed:placed.filter(x=>x!==prev.id)});
++   committing=false;if(!live(n))return;no.disabled=false;
++   if(ok){resetUsage();del.close();show('Form removed from My Forms and all draft pages.');}
++   else{review=null;usage.replaceChildren();desc.textContent='Removal could not be confirmed.';error.textContent='Close and reopen Studio to review the current pages.';}
++  };
++`;
++ return s.slice(0,start)+replacement+s.slice(end);
++}
++export const formUsageScript=enhance(prior.script);
++export const formUsageHash="'sha256-"+createHash('sha256').update(formUsageScript).digest('base64')+"'";
++export function mountFormUsageReview(worker){return {async fetch(request,env,ctx){
++ const r=await worker.fetch(request,env,ctx),u=new URL(request.url);
++ if(request.method!=='GET'||u.origin!==origin||u.pathname!==route||u.searchParams.get('mode')!=='account-tool'||u.searchParams.get('tool')!=='forms'||r.status!==200)return r;
++ const html=await r.text(),h=new Headers(r.headers),csp=h.get('content-security-policy')??'';
++ if(!html.includes('<script>'+prior.script+'</script>')||!csp.includes(prior.hash))return new Response(html,r);
++ h.delete('content-length');h.delete('etag');h.set('content-security-policy',csp.replace(prior.hash,formUsageHash));
++ return new Response(html.replace(prior.script,()=>formUsageScript),{status:r.status,headers:h});
++}};}
+--- /dev/null	2026-12-25 11:54:04.736255333 +0000
++++ candidate/tests/form-usage-review320.test.mjs	2026-12-26 17:42:24.605442597 +0000
+@@ -0,0 +1,11 @@
++import test from 'node:test';import assert from 'node:assert/strict';
++import worker,{beforeFormUsageReview} from '../dist/server/index.js';import {savedFormUsage,formUsageScript,formUsageHash} from '../dist/server/form-usage-review018.mjs';
++import {createHash} from 'node:crypto';
++const a='11111111-1111-4111-8111-111111111111',b='22222222-2222-4222-8222-222222222222',f='form-example';
++const s={forms:[{id:f,title:'Contact',fields:[]}],pages:[{id:a,title:'Home',placed:[f],blocks:[{type:'heading',id:'h'},{type:'form',id:f}]},{id:b,title:'Hidden',placed:[f],inMenu:false}]};
++test('only the exact saved form, all placements including hidden and legacy, exact block position',()=>{const v=savedFormUsage(s,f);assert.deepEqual(v.pages,[{id:a,title:'Home',hidden:false,position:2},{id:b,title:'Hidden',hidden:true,position:1}]);assert.equal(savedFormUsage(s,'wrong'),null);assert.equal(savedFormUsage({...s,pages:[...s.pages,s.pages[0]]},f),null);assert.equal(savedFormUsage({...s,pages:[{...s.pages[0],placed:[]}]},f),null);assert.deepEqual(savedFormUsage({...s,pages:[]},f).pages,[]);assert.notEqual(savedFormUsage({...s,forms:[{...s.forms[0],title:'Changed'}]},f).signature,v.signature);});
++test('only owner-guarded Forms tool changed, matching CSP; no endpoint or other tool mutation',async()=>{const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',path='/v11/connected/stream-bandit-studio-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('No DB in HTML rendering')}}},req=(q,signed=true)=>new Request(origin+path+q,{headers:signed?{'oai-authenticated-user-id':'fictional'}:{}});
++ assert.equal(formUsageHash,"'sha256-"+createHash('sha256').update(formUsageScript).digest('base64')+"'");
++ const r=await worker.fetch(req('?mode=account-tool&tool=forms'),env);assert.equal(r.status,200);assert.ok(r.headers.get('content-security-policy').includes(formUsageHash));assert.ok((await r.text()).includes(formUsageScript));assert.equal((await worker.fetch(req('?mode=account-tool&tool=forms',false),env)).status,401);
++ for(const q of ['','?mode=account-tool&tool=pages','?mode=account-tool&tool=groups','?mode=account-tool&tool=library','?mode=sample','?mode=legacy'])assert.equal(await(await worker.fetch(req(q),env)).text(),await(await beforeFormUsageReview.fetch(req(q),env)).text());
++});
