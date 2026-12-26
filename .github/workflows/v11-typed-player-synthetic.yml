@@ -17,12 +17,8 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Generate three original silent colour clips
-        run: |
-          for colour in red green blue; do
-            case "$colour" in red) n=a;; green) n=b;; blue) n=c;; esac
-            ffmpeg -v error -f lavfi -i "color=c=$colour:s=160x90:r=15" -t 3 -an -c:v libvpx -b:v 100k "$n.webm"
-          done
+      - name: Decode three original generated silent colour clips
+        run: node -e 'const fs=require("fs");for(const [n,b] of Object.entries(JSON.parse(fs.readFileSync("silent-clips.json","utf8")))){if(!/^[abc]\.webm$/.test(n))throw Error("fixture");fs.writeFileSync(n,Buffer.from(b,"base64"))}'
       - name: Install pinned Chromium test runner
         run: |
           npm install --no-save --no-package-lock --ignore-scripts playwright@1.57.0
