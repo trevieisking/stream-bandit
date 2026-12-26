@@ -1,0 +1,389 @@
+diff --git a/dist/server/studio-direct-video-ui018.mjs b/dist/server/studio-direct-video-ui018.mjs
+--- a/dist/server/studio-direct-video-ui018.mjs
++++ b/dist/server/studio-direct-video-ui018.mjs
+@@ -36,11 +36,12 @@
+ }
+-function ownerRuntime(script){
+- script=all(script,ownerKinds,directOwnerKinds,3);
++function ownerRuntime(script,enabled){
++ script=all(script,ownerKinds,directOwnerKinds,2);
+  const add=" if(media.some(b=>b.type==='draft-playlist'))add('Private playlist placements','Capture available'";
+- script=once(script,add," if(media.some(b=>b.type==='draft-video'))add('Direct private uploads','Capture pending','Private upload placements are saved. Individual private playback is connected; release capture and publication remain locked.');\n"+add);
++ script=once(script,add," if(media.some(b=>b.type==='draft-video'))add('Direct private uploads','"+(enabled?'Capture available':'Capture pending')+"','Private upload placements are saved. Individual private playback is connected; "+(enabled?'private candidate capture is available; publication remains locked.':'release capture and publication remain locked.')+"');\n"+add);
+  const capture="if(before.siteId&&before.state.design&&before.state.pages.length){";
+- script=once(script,capture,"if(before.state.pages.some(p=>p.blocks?.some(b=>b.type==='draft-video'))){const lock=document.createElement('button');lock.type='button';lock.className='action';lock.textContent='Save private candidate · connection pending';lock.disabled=true;out.append(lock);const note=document.createElement('p');note.textContent='A direct private upload is placed on a page. Its release capture is not connected yet. Your saved website and uploaded video are unchanged.';out.append(note);}else "+capture);
++ if(!enabled)script=once(script,capture,"if(before.state.pages.some(p=>p.blocks?.some(b=>b.type==='draft-video'))){const lock=document.createElement('button');lock.type='button';lock.className='action';lock.textContent='Save private candidate · connection pending';lock.disabled=true;out.append(lock);const note=document.createElement('p');note.textContent='A direct private upload is placed on a page. Its release capture is not connected yet. Your saved website and uploaded video are unchanged.';out.append(note);}else "+capture);
+  const preflight="const eligibility=await candidateCall({action:'restore-preflight',id:item.id,siteId:r.siteId,revision:before.revision});";
+  script=once(script,preflight,"const directHold=before.state.pages.some(p=>p.blocks?.some(b=>b.type==='draft-video'));const eligibility=directHold?null:await candidateCall({action:'restore-preflight',id:item.id,siteId:r.siteId,revision:before.revision});");
+- script=once(script,"restoreNode('p',validCheck?labels[check.status]","restoreNode('p',directHold?'A direct private upload is placed on this draft. It cannot yet be captured as a rollback copy; restore stays locked.':validCheck?labels[check.status]");
++ script=once(script,"restoreNode('p',validCheck?labels[check.status]","restoreNode('p',directHold?'A direct private upload is placed on this draft. Restore remains locked; saved copies can be compared and downloaded.':validCheck?labels[check.status]");
++ script=once(script,"'private-playlist':'Private playlist draft',channel","'private-playlist':'Private playlist draft','private-video':'Private upload',channel");
+  return script;
+@@ -48,3 +49,3 @@
+ const hash=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
+-export function studioDirectVideoVariants(enabled=true){return [[unifiedAccountToolScript,unifiedAccountToolHash,editRuntime(unifiedAccountToolScript,{compose:true,enabled})],[accountStudioDeleteScript,accountStudioDeleteHash,editRuntime(accountStudioDeleteScript,{enabled})],[studioGenreScript,studioGenreHash,editRuntime(studioGenreScript,{visitor:true,enabled:false})],[unifiedStudioScript,unifiedStudioHash,ownerRuntime(unifiedStudioScript)]].map(([prior,priorHash,script])=>({prior,priorHash,script,hash:hash(script)}));}
++export function studioDirectVideoVariants(enabled=true){return [[unifiedAccountToolScript,unifiedAccountToolHash,editRuntime(unifiedAccountToolScript,{compose:true,enabled})],[accountStudioDeleteScript,accountStudioDeleteHash,editRuntime(accountStudioDeleteScript,{enabled})],[studioGenreScript,studioGenreHash,editRuntime(studioGenreScript,{visitor:true,enabled:false})],[unifiedStudioScript,unifiedStudioHash,ownerRuntime(unifiedStudioScript,enabled)]].map(([prior,priorHash,script])=>({prior,priorHash,script,hash:hash(script)}));}
+ export const directVideoVariant=prior=>{const v=studioDirectVideoVariants().find(v=>v.prior===prior);if(!v)throw Error('Unknown Studio variant');return v;};
+diff --git a/dist/server/studio-draft-export018.mjs b/dist/server/studio-draft-export018.mjs
+--- a/dist/server/studio-draft-export018.mjs
++++ b/dist/server/studio-draft-export018.mjs
+@@ -14,3 +14,3 @@
+   if(formIds.size!==forms.length)return null;
+-  const media=['video','playlist','channel','collection','draft-channel','draft-collection','draft-playlist'];
++  const media=['video','playlist','channel','collection','draft-channel','draft-collection','draft-playlist','draft-video'];
+   const pages=s.pages.map(p=>{
+diff --git a/dist/server/studio-release-candidate018.mjs b/dist/server/studio-release-candidate018.mjs
+--- a/dist/server/studio-release-candidate018.mjs
++++ b/dist/server/studio-release-candidate018.mjs
+@@ -8,3 +8,3 @@
+ export function validFrozenMedia(m,revision){
+- return m&&keys(m)==='captured,groups,revision'&&m.revision===revision&&typeof m.captured==='boolean'&&Array.isArray(m.groups)&&m.groups.length<=1200&&(m.captured||m.groups.length===0)&&m.groups.every(g=>g&&keys(g)==='kind,name,titles'&&['playlist','channel','collection','existing-channel','existing-collection','video','private-playlist'].includes(g.kind)&&frozenText(g.name,400)&&Array.isArray(g.titles)&&g.titles.length<=(g.kind==='private-playlist'?50:200)&&g.titles.every(t=>frozenText(t,480)))&&JSON.stringify(m).length<=180000;
++ return m&&keys(m)==='captured,groups,revision'&&m.revision===revision&&typeof m.captured==='boolean'&&Array.isArray(m.groups)&&m.groups.length<=1200&&(m.captured||m.groups.length===0)&&m.groups.every(g=>g&&keys(g)==='kind,name,titles'&&['playlist','channel','collection','existing-channel','existing-collection','video','private-playlist','private-video'].includes(g.kind)&&frozenText(g.name,400)&&Array.isArray(g.titles)&&g.titles.length<=(g.kind==='private-playlist'?50:200)&&(g.kind!=='private-video'||g.titles.length===1&&g.titles[0]===g.name)&&g.titles.every(t=>frozenText(t,480)))&&JSON.stringify(m).length<=180000;
+ }
+@@ -12,3 +12,3 @@
+ export function validFrozenAudience(a,m){
+- return !!(a&&m&&keys(a)==='captured,groups,revision'&&a.revision===m.revision&&a.captured===m.captured&&Array.isArray(a.groups)&&a.groups.length===m.groups.length&&a.groups.every((g,i)=>g&&keys(g)==='groupIntent,kind,titles'&&g.kind===m.groups[i].kind&&intent(g.groupIntent)&&(g.kind!=='private-playlist'||g.groupIntent==='private')&&Array.isArray(g.titles)&&g.titles.length===m.groups[i].titles.length&&g.titles.every(intent))&&JSON.stringify(a).length<=180000);
++ return !!(a&&m&&keys(a)==='captured,groups,revision'&&a.revision===m.revision&&a.captured===m.captured&&Array.isArray(a.groups)&&a.groups.length===m.groups.length&&a.groups.every((g,i)=>g&&keys(g)==='groupIntent,kind,titles'&&g.kind===m.groups[i].kind&&intent(g.groupIntent)&&(!['private-playlist','private-video'].includes(g.kind)||g.groupIntent==='private')&&Array.isArray(g.titles)&&g.titles.length===m.groups[i].titles.length&&g.titles.every(x=>intent(x)&&(g.kind!=='private-video'||x!=='unspecified')))&&JSON.stringify(a).length<=180000);
+ }
+@@ -63,2 +63,4 @@
+     if(!validFrozenMedia(frozenMedia,saved.revision))throw new GroupError(409);
++    const directCount=Array.isArray(saved.snapshot?.pages)?saved.snapshot.pages.reduce((n,p)=>n+(Array.isArray(p?.blocks)?p.blocks.filter(b=>b?.type==='draft-video').length:0),0):0;
++    if(frozenMedia.groups.filter(g=>g.kind==='private-video').length!==directCount)throw new GroupError(409);
+     const candidates=await list(),after=await scope(),item=candidates.find(x=>x.id===v.id&&x.revision===saved.revision);
+@@ -86,3 +88,2 @@
+    if(capture){if((await scope()).v11_revision!==v.revision)throw new GroupError(409);
+-    if(directHold(await readCurrent()))throw new GroupError(409); // native hold independently prevents omission.
+     // Native transaction validates current exact draft, typed order, frozen manifest and release dependency.
+diff --git a/dist/server/studio-unified018.mjs b/dist/server/studio-unified018.mjs
+--- a/dist/server/studio-unified018.mjs
++++ b/dist/server/studio-unified018.mjs
+@@ -408,3 +408,3 @@
+ export const unifiedStudioScript=s;
+-export const unifiedStudioHash="'sha256-gOFdEEzcT5vJlqMmUYmcvS5nF/GZ2WPF27yTaqsBRdQ='";
++export const unifiedStudioHash="'sha256-2OBJxvLiskqbKIywjycYcIC/ZjSJOK31HdZ1ZWmX6m8='";
+ export const unifiedStudioCss=String.raw`<style data-unified-studio>.studio-account-tool-frame{display:block;width:100%;height:min(65dvh,48rem);min-height:18rem;border:0;border-radius:12px;background:var(--paper)}.studio-tool-body>[hidden]{display:none!important}@media(max-width:440px){.studio-account-tool-frame{height:69dvh;min-height:0}}
+diff --git a/supabase-migrations/20261226024628_sb_v11_freeze_direct_private_video_release.sql b/supabase-migrations/20261226024628_sb_v11_freeze_direct_private_video_release.sql
+new file mode 100644
+--- /dev/null
++++ b/supabase-migrations/20261226024628_sb_v11_freeze_direct_private_video_release.sql
+@@ -0,0 +1,263 @@
++-- Exact private direct-video capture. No publishing, restore write, source grants, or record mutation.
++begin;
++-- Preserve historical copies; include exact owned existing channel and collection link sets.
++alter table public.sb_v11_release_candidates add constraint sb_v11_release_manifest_shape_v5
++check (
++ (group_manifest is null and group_manifest_key='legacy-empty' and not pg_catalog.jsonb_path_exists(snapshot,'$.pages[*].blocks[*] ? (@.type == "draft-channel" || @.type == "draft-collection" || @.type == "draft-playlist" || @.type == "draft-video")'))
++ or (group_manifest is not null and pg_catalog.jsonb_typeof(group_manifest)='object'
++  and group_manifest->'version'='1'::jsonb and pg_catalog.jsonb_typeof(group_manifest->'groups')='array'
++  and pg_catalog.octet_length(group_manifest::text)<=180000
++  and ((pg_catalog.jsonb_array_length(group_manifest->'groups')=0 and group_manifest_key='legacy-empty'
++        and not pg_catalog.jsonb_path_exists(snapshot,'$.pages[*].blocks[*] ? (@.type == "draft-channel" || @.type == "draft-collection" || @.type == "draft-playlist" || @.type == "draft-video")'))
++       or (pg_catalog.jsonb_array_length(group_manifest->'groups')>0 and group_manifest_key~'^[0-9a-f]{64}$'
++        and pg_catalog.jsonb_path_exists(snapshot,'$.pages[*].blocks[*] ? (@.type == "draft-channel" || @.type == "draft-collection" || @.type == "draft-playlist" || @.type == "draft-video" || @.type == "video" || @.type == "playlist" || @.type == "channel" || @.type == "collection")'))))
++);
++alter table public.sb_v11_release_candidates drop constraint sb_v11_release_manifest_shape_v4;
++-- Internal lock: read and lock exact referenced rows in deterministic order before
++-- any source metadata is frozen. The subsequent volatile SQL statement rechecks
++-- current eligibility after a concurrent transaction commits.
++create function sb_v11_group_guard.lock_direct_release_sources(p_owner uuid,p_doc jsonb)
++returns boolean language plpgsql volatile security invoker set search_path='' as $$
++declare v uuid;
++begin
++ for v in select distinct (x->>'videoId')::uuid from jsonb_array_elements(sb_v11_group_guard.private_video_refs(p_doc)) x order by 1 loop
++  perform 1 from public.sb_movies m where m.id=v and m.owner_id=p_owner for share;
++  if not found or not sb_v11_group_guard.private_video_eligible(p_owner,v) then return false;end if;
++ end loop;
++ return true;
++end $$;
++revoke all on function sb_v11_group_guard.lock_direct_release_sources(uuid,jsonb) from public,anon,authenticated,service_role;
++CREATE OR REPLACE FUNCTION sb_v11_group_guard.build_release_manifest(p_owner uuid, p_draft jsonb)
++ RETURNS jsonb
++ LANGUAGE plpgsql
++ STABLE
++ SET search_path TO ''
++AS $function$
++declare
++ page jsonb; block jsonb; p_id uuid; b_id uuid; g_id uuid; group_kind text; label text;
++ total int; eligible int; distinct_count int; playlist_public boolean; channel_official boolean; entries jsonb; manifest jsonb:='[]'::jsonb; mixed jsonb;
++ uuid_re constant text:='^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$';
++ retired constant uuid[]:=array['b9ba8709-0e35-41a4-85b8-9ac9bf7517fe','78bb561d-f07a-4aef-acf7-7a786c483e52','7e69d80f-3638-428c-a3af-300d93c3d830','aa8095a4-f7e0-44db-acf2-8a574bda121f','5012fffd-215c-4b2e-8f0b-415322a130cb','18e3e997-2b5a-44b9-8dba-73d8af60c22d','9b6b9247-30db-448c-94a6-8ffea47ba21b','547e7b4c-cc1e-418a-a54a-ffe496e8c342','96f0a890-6072-4b1e-89fc-bf04f062a425','73ae8ec7-063d-4d2e-9b75-cc572085310b','2cf89c8e-764e-4f59-90a3-47e0253da3ac','752b521d-1f3b-4952-a8d0-c4040704e525','6643a40f-139c-44cd-9bee-0b3796856ce3','f60673c0-731c-458f-8d05-e2398242b3c1','2ff7578c-68e9-4cf3-8b9d-29f8560053c2','2a51a07b-c48a-4994-82ad-f35b23722722']::uuid[];
++begin
++ if p_owner is null or p_draft is null then return null; end if;
++ if pg_catalog.jsonb_typeof(p_draft) is distinct from 'object' or pg_catalog.jsonb_typeof(p_draft->'pages') is distinct from 'array' or pg_catalog.jsonb_array_length(p_draft->'pages')>12 or pg_catalog.octet_length(p_draft::text)>180000 then return null; end if;
++ if not exists(select 1 from public.sb_profiles p where p.id=p_owner and p.account_status='active' and (p.role='admin' or p.admin_level='owner')) then return null; end if;
++ perform sb_v11_group_guard.private_video_refs(p_draft);
++ for page in select value from pg_catalog.jsonb_array_elements(p_draft->'pages') loop
++  if pg_catalog.jsonb_typeof(page) is distinct from 'object' then return null; end if;
++  if not (page ? 'blocks') then continue; end if;
++  if pg_catalog.jsonb_typeof(page->'blocks') is distinct from 'array' or pg_catalog.jsonb_array_length(page->'blocks')>100 then return null; end if;
++  for block in select value from pg_catalog.jsonb_array_elements(page->'blocks') loop
++   if pg_catalog.jsonb_typeof(block) is distinct from 'object' then return null; end if;
++   if coalesce(block->>'type','') not in ('draft-channel','draft-collection','draft-playlist','draft-video','video','playlist','channel','collection') then continue; end if;
++   if page->>'mode' is distinct from 'video' or coalesce(page->>'id','')!~*uuid_re or coalesce(block->>'id','')!~*uuid_re or coalesce(block->>'sourceId','')!~*uuid_re or (select count(*) from pg_catalog.jsonb_object_keys(block))<>3 then return null; end if;
++   p_id:=(page->>'id')::uuid;b_id:=(block->>'id')::uuid;g_id:=(block->>'sourceId')::uuid;group_kind:=case when block->>'type' in ('video','playlist') then block->>'type' when block->>'type' in ('channel','collection') then 'existing-'||(block->>'type') else substring(block->>'type' from 7) end;
++   if exists(select 1 from pg_catalog.jsonb_array_elements(manifest) x where x->>'pageId'=p_id::text and x->>'blockId'=b_id::text) then return null; end if;
++   if block->>'type'='draft-playlist' then
++    mixed:=sb_v11_group_guard.mixed_playlist_snapshot(p_owner,g_id);
++    if mixed is null then return null; end if;
++    manifest:=manifest||pg_catalog.jsonb_build_array(pg_catalog.jsonb_build_object('pageId',p_id,'blockId',b_id,'groupId',g_id,'kind','private-playlist','name',mixed->>'name','groupAudience','private','titles',mixed->'titles'));
++    if pg_catalog.octet_length(manifest::text)>180000 then return null; end if;
++    continue;
++   elsif block->>'type'='draft-video' then
++    select m.title,pg_catalog.jsonb_build_array(pg_catalog.jsonb_build_object('titleId',m.id,'title',m.title,'privateUpload',true,'audienceIntent',coalesce(m.v11_visibility_intent,'private'))) into label,entries
++    from public.sb_movies m where m.id=g_id and m.owner_id=p_owner and sb_v11_group_guard.private_video_eligible(p_owner,m.id);
++    if not found then return null; end if;
++    manifest:=manifest||pg_catalog.jsonb_build_array(pg_catalog.jsonb_build_object('pageId',p_id,'blockId',b_id,'groupId',g_id,'kind','private-video','name',label,'groupAudience','private','titles',entries));
++    if pg_catalog.octet_length(manifest::text)>180000 then return null; end if;
++    continue;
++   elsif group_kind='video' then
++    select m.title,pg_catalog.jsonb_build_array(pg_catalog.jsonb_build_object('titleId',m.id,'title',m.title,'privateUpload',false,'audienceIntent',m.v11_visibility_intent)) into label,entries
++    from public.sb_movies m where m.id=g_id and m.owner_id=p_owner and m.status='published' and not(m.id=any(retired))
++      and char_length(m.title) between 1 and 240 and m.title !~ '[[:cntrl:]]' and char_length(pg_catalog.btrim(m.title))>0;
++    if not found then return null; end if;
++    manifest:=manifest||pg_catalog.jsonb_build_array(pg_catalog.jsonb_build_object('pageId',p_id,'blockId',b_id,'groupId',g_id,'kind','video','name',label,'titles',entries));
++    if pg_catalog.octet_length(manifest::text)>180000 then return null; end if;
++    continue;
++   elsif group_kind='playlist' then
++    select p.name,p.is_public into label,playlist_public from public.sb_playlists p where p.id=g_id and p.owner_id=p_owner;
++    if not found or label is null or char_length(label) not between 1 and 200 or label~'[[:cntrl:]]' or char_length(pg_catalog.btrim(label))=0 then return null; end if;
++    select count(*),count(m.id),count(distinct l.movie_id),coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('titleId',m.id,'title',m.title,'privateUpload',false,'audienceIntent',m.v11_visibility_intent) order by l.sort_order,l.movie_id) filter(where m.id is not null),'[]'::jsonb)
++     into total,eligible,distinct_count,entries
++     from public.sb_playlist_movies l left join public.sb_movies m on m.id=l.movie_id and m.owner_id=p_owner and m.status='published' and not(m.id=any(retired))
++       and char_length(m.title) between 1 and 240 and m.title !~ '[[:cntrl:]]' and char_length(pg_catalog.btrim(m.title))>0
++      where l.playlist_id=g_id;
++    if total<>eligible or total<>distinct_count or total>200 then return null; end if;
++    manifest:=manifest||pg_catalog.jsonb_build_array(pg_catalog.jsonb_build_object('pageId',p_id,'blockId',b_id,'groupId',g_id,'kind','playlist','name',label,'groupAudience',case when playlist_public then 'public' else 'private' end,'titles',entries));
++    if pg_catalog.octet_length(manifest::text)>180000 then return null; end if;
++    continue;
++   end if;
++   if group_kind='existing-channel' then
++    select c.name,c.is_official into label,channel_official from public.sb_channels c where c.id=g_id and c.owner_id=p_owner;
++    if not found or label is null or char_length(label) not between 1 and 200 or label~'[[:cntrl:]]' or char_length(pg_catalog.btrim(label))=0 then return null; end if;
++    -- Existing browse route selects only published channel links in created_at DESC, id ASC order.
++    -- A foreign-owned, retired or invalid published link is not silently shortened.
++    select count(*),count(*) filter(where m.owner_id=p_owner and not(m.id=any(retired)) and char_length(m.title) between 1 and 240 and m.title !~ '[[:cntrl:]]' and char_length(pg_catalog.btrim(m.title))>0),
++     coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('titleId',m.id,'title',m.title,'privateUpload',false,'audienceIntent',m.v11_visibility_intent) order by m.created_at desc nulls last,m.id),'[]'::jsonb)
++     into total,eligible,entries from public.sb_movies m where m.channel_id=g_id and m.status='published';
++    if total<>eligible or total>200 then return null; end if;
++    manifest:=manifest||pg_catalog.jsonb_build_array(pg_catalog.jsonb_build_object('pageId',p_id,'blockId',b_id,'groupId',g_id,'kind',group_kind,'name',label,'official',channel_official,'titles',entries));
++    if pg_catalog.octet_length(manifest::text)>180000 then return null; end if;
++    continue;
++   elsif group_kind='existing-collection' then
++    select c.name into label from public.sb_collections c where c.id=g_id and c.created_by=p_owner;
++    if not found or label is null or char_length(label) not between 1 and 200 or label~'[[:cntrl:]]' or char_length(pg_catalog.btrim(label))=0 then return null; end if;
++    select count(*),count(m.id),count(distinct l.movie_id),coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('titleId',m.id,'title',m.title,'privateUpload',false,'audienceIntent',m.v11_visibility_intent) order by l.sort_order,l.movie_id) filter(where m.id is not null),'[]'::jsonb)
++     into total,eligible,distinct_count,entries from public.sb_collection_movies l left join public.sb_movies m on m.id=l.movie_id and m.owner_id=p_owner and m.status='published'
++      and not(m.id=any(retired)) and char_length(m.title) between 1 and 240 and m.title !~ '[[:cntrl:]]' and char_length(pg_catalog.btrim(m.title))>0 where l.collection_id=g_id;
++    if total<>eligible or total<>distinct_count or total>200 then return null; end if;
++    manifest:=manifest||pg_catalog.jsonb_build_array(pg_catalog.jsonb_build_object('pageId',p_id,'blockId',b_id,'groupId',g_id,'kind',group_kind,'name',label,'titles',entries));
++    if pg_catalog.octet_length(manifest::text)>180000 then return null; end if;
++    continue;
++   end if;
++   select g.name into label from public.sb_v11_creator_groups g where g.id=g_id and g.owner_id=p_owner and g.kind=group_kind;
++   if not found or label is null or char_length(label) not between 1 and 80 or label~'[[:cntrl:]]' then return null; end if;
++   -- All membership rows are retained or none: never silently shorten an ordered group.
++   select count(*),count(m.id),coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('titleId',m.id,'title',m.title,'privateUpload',m.status='draft','audienceIntent',case when m.status='draft' then coalesce(m.v11_visibility_intent,'private') else m.v11_visibility_intent end) order by l.sort_order) filter(where m.id is not null),'[]'::jsonb)
++   into total,eligible,entries
++   from public.sb_v11_creator_group_titles l left join public.sb_movies m
++     on m.id=l.movie_id and m.owner_id=p_owner and not(m.id=any(retired))
++     and char_length(m.title) between 1 and 240 and m.title !~ '[[:cntrl:]]'
++     and (m.status='published' or (m.status='draft' and m.source_type='mux' and '__sb_v11_owner_upload_v1'=any(m.tags) and not('__sb_v11_private_removed_v1'=any(m.tags))))
++   where l.group_id=g_id and l.owner_id=p_owner;
++   if total<>eligible or total>100 then return null; end if;
++   manifest:=manifest||pg_catalog.jsonb_build_array(pg_catalog.jsonb_build_object('pageId',p_id,'blockId',b_id,'groupId',g_id,'kind',group_kind,'name',label,'titles',entries));
++   if pg_catalog.octet_length(manifest::text)>180000 then return null; end if;
++  end loop;
++ end loop;
++ -- Bind exact stored source metadata, without exposing URLs or asserting asset identity.
++ select coalesce(jsonb_agg(jsonb_set(g.item,'{titles}',sb_v11_group_guard.bind_release_sources(p_owner,g.item->'titles')) order by g.ord),'[]'::jsonb) into manifest
++ from jsonb_array_elements(manifest) with ordinality g(item,ord);
++ if pg_catalog.octet_length(manifest::text)>179970 then return null; end if;
++ return pg_catalog.jsonb_build_object('version',1,'groups',manifest);
++end;
++$function$;
++CREATE OR REPLACE FUNCTION public.sb_v11_capture_release_candidate(p_owner uuid, p_site uuid, p_revision bigint, p_id uuid)
++ RETURNS integer
++ LANGUAGE plpgsql
++ SECURITY DEFINER
++ SET search_path TO ''
++AS $function$
++declare draft jsonb; actual bigint; manifest jsonb; manifest_key text; existing record;
++begin
++ if p_owner is null or p_site is null or p_id is null or p_revision is null or p_revision<1 then return 0; end if;
++ perform 1 from public.sb_profiles where id=p_owner and account_status='active' and (role='admin' or admin_level='owner'); if not found then return 0; end if;
++ perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(p_owner::text,11));
++ perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(p_owner::text,23));
++ perform 1 from public.sb_profiles where id=p_owner and account_status='active' and (role='admin' or admin_level='owner') for update; if not found then return 0; end if;
++ select settings_json,v11_revision into draft,actual from public.sb_site_pages where id=p_site and owner_id=p_owner and status='draft' and page_type='v11_account_draft' and slug='v11-account-draft-'||p_owner::text for update;
++ if not found or actual is distinct from p_revision or draft is null or pg_catalog.jsonb_typeof(draft->'design') is distinct from 'object' or pg_catalog.jsonb_typeof(draft->'pages') is distinct from 'array' then return 0; end if;
++ if pg_catalog.jsonb_array_length(draft->'pages')=0 or pg_catalog.octet_length(draft::text)>180000 then return 0; end if;
++ if not sb_v11_group_guard.lock_direct_release_sources(p_owner,draft) then return 0;end if;
++ manifest:=sb_v11_group_guard.build_release_manifest(p_owner,draft);if manifest is null then return 0; end if;
++ manifest_key:=sb_v11_group_guard.release_manifest_key(manifest);
++ select c.snapshot,c.group_manifest into existing from public.sb_v11_release_candidates c where c.owner_id=p_owner and c.site_id=p_site and c.revision=p_revision and c.group_manifest_key=manifest_key;
++ if found then return case when existing.snapshot=draft and coalesce(existing.group_manifest,'{"version":1,"groups":[]}'::jsonb)=manifest then 1 else 0 end; end if;
++ if (select pg_catalog.count(*) from public.sb_v11_release_candidates where owner_id=p_owner and site_id=p_site)>=5 then return 0; end if;
++ insert into public.sb_v11_release_candidates(id,owner_id,site_id,revision,snapshot,group_manifest,group_manifest_key) values(p_id,p_owner,p_site,p_revision,draft,manifest,manifest_key);
++ return 1;
++end;
++$function$;
++CREATE OR REPLACE FUNCTION sb_v11_group_guard.hold_private_video_release()
++ RETURNS trigger
++ LANGUAGE plpgsql
++ SECURITY DEFINER
++ SET search_path TO ''
++AS $function$
++begin
++ if TG_TABLE_SCHEMA<>'public' or TG_TABLE_NAME<>'sb_v11_release_candidates' then raise exception 'Invalid trigger source';end if;
++ -- The existing BEFORE insert trigger now verifies exact saved scope and locks
++ -- sources. validate_frozen_release independently compares the complete manifest
++ -- and hash. Existing immutable UPDATE protection remains in both triggers.
++ if TG_OP<>'INSERT' then raise exception 'Frozen direct video release cannot change' using errcode='23514';end if;
++ perform 1 from public.sb_profiles p where p.id=new.owner_id and p.account_status='active' and (p.role='admin' or p.admin_level='owner') for share;
++ if not found then raise exception 'Private release owner inactive' using errcode='42501';end if;
++ perform 1 from public.sb_site_pages s where s.id=new.site_id and s.owner_id=new.owner_id and s.page_type='v11_account_draft' and s.status='draft' and s.slug='v11-account-draft-'||new.owner_id::text and s.v11_revision=new.revision and s.settings_json=new.snapshot for share;
++ if not found or not sb_v11_group_guard.lock_direct_release_sources(new.owner_id,new.snapshot) then raise exception 'Private release source or saved scope unavailable' using errcode='42501';end if;
++ return new;
++end $function$;
++CREATE OR REPLACE FUNCTION public.sb_v11_release_source_checks(p_owner uuid, p_site uuid, p_id uuid)
++ RETURNS jsonb
++ LANGUAGE plpgsql
++ STABLE SECURITY DEFINER
++ SET search_path TO ''
++AS $function$
++declare manifest jsonb; rev bigint; declarations jsonb; groups jsonb; summary jsonb;
++begin
++ select c.group_manifest,c.revision into manifest,rev
++ from public.sb_v11_release_candidates c
++ join public.sb_site_pages s on s.id=c.site_id and s.owner_id=c.owner_id
++ join public.sb_profiles p on p.id=c.owner_id
++ where c.id=p_id and c.site_id=p_site and c.owner_id=p_owner and s.status='draft'
++ and s.page_type='v11_account_draft' and s.slug='v11-account-draft-'||p_owner::text
++ and p.account_status='active' and (p.role='admin' or p.admin_level='owner');
++ if not found then return null; end if;
++ declarations:=public.sb_v11_release_declaration_status(p_owner,p_site,p_id);
++ if declarations is null then return null; end if;
++ if manifest is null then
++  return jsonb_build_object('releaseDeclarations',declarations,'sourceChecks',jsonb_build_object('revision',rev,'captured',false,'groups','[]'::jsonb,'review',jsonb_build_object('knownSources',0,'knownPlacements',0,'unrecordedPlacements',0)));
++ end if;
++ if jsonb_typeof(manifest) is distinct from 'object' or manifest->'version' is distinct from '1'::jsonb or jsonb_typeof(manifest->'groups') is distinct from 'array' or octet_length(manifest::text)>180000 then return null; end if;
++ with media_groups as (
++  select g.item,g.ord from jsonb_array_elements(manifest->'groups') with ordinality g(item,ord)
++ ), items as (
++  select g.ord group_ord,t.ord title_ord,t.item->>'titleId' title_id,
++   case when t.item->>'sourceVersion'~'^[0-9a-f]{64}$' then t.item->>'sourceVersion' else null end frozen_version,
++   t.item->>'audienceIntent' intent,
++   declarations->'groups'->(g.ord-1)::int->'titles'->>(t.ord-1)::int declaration,
++   case when m.id is null or m.status not in ('draft','published') or '__sb_v11_private_removed_v1'=any(m.tags) or (g.item->>'kind'='private-video' and not sb_v11_group_guard.private_video_eligible(p_owner,m.id)) then 'unavailable'
++   when t.item->>'sourceVersion' is null or t.item->>'sourceVersion' !~ '^[0-9a-f]{64}$' then 'unrecorded'
++   when sb_v11_group_guard.release_source_version(m.source_type,m.video_url,m.mux_playback_url,m.duration_seconds) is null then 'unavailable'
++   when t.item->>'sourceVersion' is distinct from sb_v11_group_guard.release_source_version(m.source_type,m.video_url,m.mux_playback_url,m.duration_seconds) then 'changed'
++   else 'metadata-match' end source_status
++  from media_groups g cross join lateral jsonb_array_elements(g.item->'titles') with ordinality t(item,ord)
++  left join public.sb_movies m on m.id=case when t.item->>'titleId'~'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then (t.item->>'titleId')::uuid else null end and m.owner_id=p_owner
++ ), pending as (
++  select * from items where intent='public' and declaration is distinct from 'recorded-current-source'
++ )
++ select coalesce((select jsonb_agg(jsonb_build_object('kind',g.item->>'kind','titles',coalesce((select jsonb_agg(i.source_status order by i.title_ord) from items i where i.group_ord=g.ord),'[]'::jsonb)) order by g.ord) from media_groups g),'[]'::jsonb),
++ jsonb_build_object('knownSources',(select count(distinct (title_id,frozen_version)) from pending where frozen_version is not null),
++  'knownPlacements',(select count(*) from pending where frozen_version is not null),
++  'unrecordedPlacements',(select count(*) from pending where frozen_version is null))
++ into groups,summary;
++ return jsonb_build_object('releaseDeclarations',declarations,'sourceChecks',jsonb_build_object('revision',rev,'captured',true,'groups',groups,'review',summary));
++end $function$;
++CREATE OR REPLACE FUNCTION public.sb_v11_release_declaration_status(p_owner uuid, p_site uuid, p_id uuid)
++ RETURNS jsonb
++ LANGUAGE plpgsql
++ STABLE SECURITY DEFINER
++ SET search_path TO ''
++AS $function$
++declare manifest jsonb; rev bigint; groups jsonb;
++begin
++ select c.group_manifest,c.revision into manifest,rev
++ from public.sb_v11_release_candidates c
++ join public.sb_site_pages s on s.id=c.site_id and s.owner_id=c.owner_id
++ join public.sb_profiles p on p.id=c.owner_id
++ where c.id=p_id and c.site_id=p_site and c.owner_id=p_owner and s.status='draft'
++ and s.page_type='v11_account_draft' and s.slug='v11-account-draft-'||p_owner::text
++ and p.account_status='active' and (p.role='admin' or p.admin_level='owner');
++ if not found then return null; end if;
++ if manifest is null then return jsonb_build_object('revision',rev,'captured',false,'groups','[]'::jsonb); end if;
++ if jsonb_typeof(manifest) is distinct from 'object' or manifest->'version' is distinct from '1'::jsonb or jsonb_typeof(manifest->'groups') is distinct from 'array' or octet_length(manifest::text)>180000 then return null; end if;
++ select coalesce(jsonb_agg(jsonb_build_object('kind',g.item->>'kind','titles',coalesce((
++  select jsonb_agg(case
++   when t.item->>'audienceIntent'='private' then 'private-plan'
++   when t.item->>'audienceIntent' is distinct from 'public' then 'audience-unrecorded'
++   when m.id is null or m.status not in ('draft','published') or '__sb_v11_private_removed_v1'=any(m.tags) or (g.item->>'kind'='private-video' and not sb_v11_group_guard.private_video_eligible(p_owner,m.id)) then 'unavailable'
++   when m.v11_visibility_intent is distinct from 'public' then 'intent-changed'
++   when m.status is distinct from 'draft' or m.source_type is distinct from 'mux' or not ('__sb_v11_owner_upload_v1'=any(m.tags))
++     or m.video_url is null or m.video_url is distinct from m.mux_playback_url or m.video_url !~ '^https://stream[.]mux[.]com/[A-Za-z0-9_-]{5,128}[.]m3u8$' then 'separate-evidence'
++   when t.item->>'sourceVersion' is null or t.item->>'sourceVersion' !~ '^[0-9a-f]{64}$' or t.item->>'sourceVersion' is distinct from sb_v11_group_guard.release_source_version(m.source_type,m.video_url,m.mux_playback_url,m.duration_seconds) then 'needs-review'
++   when d.movie_id is null then 'not-recorded'
++   when d.state='withdrawn' then 'withdrawn'
++   when d.state='declared' and d.declaration_version=1 and d.source_version=pg_catalog.encode(pg_catalog.sha256(pg_catalog.convert_to(jsonb_build_array(m.source_type,m.video_url,m.mux_playback_url,m.duration_seconds)::text,'UTF8')),'hex') then 'recorded-current-source'
++   else 'needs-review' end order by t.ord)
++  from jsonb_array_elements(g.item->'titles') with ordinality t(item,ord)
++  left join public.sb_movies m on m.id=case when t.item->>'titleId'~'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then (t.item->>'titleId')::uuid else null end and m.owner_id=p_owner
++  left join public.sb_v11_video_rights_declarations d on d.movie_id=m.id and d.owner_id=p_owner
++ ),'[]'::jsonb)) order by g.ord),'[]'::jsonb)
++ into groups from jsonb_array_elements(manifest->'groups') with ordinality g(item,ord);
++ return jsonb_build_object('revision',rev,'captured',true,'groups',groups);
++end $function$;
++commit;
+diff --git a/tests/studio-direct-release273.test.mjs b/tests/studio-direct-release273.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/tests/studio-direct-release273.test.mjs
+@@ -0,0 +1,36 @@
++import test from 'node:test';import assert from 'node:assert/strict';
++import {makeReleaseCandidateHandler,releaseCandidateEdge,validFrozenMedia,validFrozenAudience} from '../dist/server/studio-release-candidate018.mjs';
++import {studioDraftExport} from '../dist/server/studio-draft-export018.mjs';
++import {directVideoVariant,studioDirectVideoVariants} from '../dist/server/studio-direct-video-ui018.mjs';import {unifiedStudioScript} from '../dist/server/studio-unified018.mjs';
++const id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0'),[A,B,S,T,P,V,D]=[1,2,3,4,5,6,7].map(id),origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',projectUrl='https://xzxqfrvqdgkzwujbkdbk.supabase.co',publishableKey='sb_publishable_fixture',serviceKey='fictional service secret for local only';
++const state={design:{title:'Fictional site',description:'Private',nav:'top',theme:{background:'#ffffff',menu:'#ededed',menuText:'#111111',text:'#111111'},brand:{header:'',footer:'',logo:''}},forms:[],pages:[{id:P,title:'Private page',placed:[],blocks:[{id:D,type:'draft-video',sourceId:V}],mode:'video'}]};
++const media={revision:2,captured:true,groups:[{kind:'private-video',name:'Fictional upload',titles:['Fictional upload']}]},aud={revision:2,captured:true,groups:[{kind:'private-video',groupIntent:'private',titles:['public']}]},review={releaseDeclarations:{revision:2,captured:true,groups:[{kind:'private-video',titles:['not-recorded']}]},sourceChecks:{revision:2,captured:true,groups:[{kind:'private-video',titles:['metadata-match']}],review:{knownSources:1,knownPlacements:1,unrecordedPlacements:0}}};
++test('direct frozen group exact length/name and private group intent, normal title intent and reference-only export',()=>{
++ assert.equal(validFrozenMedia(media,2),true);assert.equal(validFrozenAudience(aud,media),true);
++ for(const g of [{...media.groups[0],titles:[]},{...media.groups[0],titles:['Changed']},{...media.groups[0],titles:['Fictional upload','extra']},{...media.groups[0],sourceVersion:'secret'}])assert.equal(validFrozenMedia({...media,groups:[g]},2),false);
++ for(const g of [{...aud.groups[0],groupIntent:'public'},{...aud.groups[0],titles:['unspecified']}])assert.equal(validFrozenAudience({...aud,groups:[g]},media),false);
++ const exported=JSON.parse(studioDraftExport({ok:true,siteId:S,revision:2,state}));assert.deepEqual(exported.pages[0].blocks,state.pages[0].blocks);assert.equal(exported.restore,'not-enabled');assert.equal(exported.media,'references-only');
++ const main=directVideoVariant(unifiedStudioScript).script;assert.match(main,/Direct private uploads','Capture available/);assert.match(main,/private-video':'Private upload'/);assert.match(main,/publishHeld.disabled=true/);assert.match(main,/Restore saved copy','action'\);held.type='button';held.disabled=true/);assert.match(studioDirectVideoVariants(false).find(x=>x.prior===unifiedStudioScript).script,/Save private candidate · connection pending/);
++});
++test('exact native capture and download direct reference, frozen summary and rights; foreign and missing/forged frozen type refused; restore locked',async()=>{
++ let records=[],currentRev=2,mode='good',calls=[];
++ const fetcher=async(raw,o)=>{const u=new URL(raw),p=u.pathname,actor=o.headers.authorization==='Bearer a.b.c'?A:B;calls.push(p);
++ if(p==='/auth/v1/user')return Response.json({id:actor,is_anonymous:false});if(p.endsWith('sb_is_owner'))return Response.json(true);if(p.endsWith('/sb_profiles'))return Response.json([{id:actor,account_status:'active'}]);
++ assert.equal(o.headers.authorization,'Bearer '+serviceKey);
++ if(p.endsWith('/sb_site_pages')){if(u.searchParams.get('select')==='settings_json')return Response.json([{settings_json:state}]);const owner=u.searchParams.get('owner_id').slice(3);return Response.json([{id:owner===A?S:T,owner_id:owner,v11_revision:currentRev}]);}
++ if(p.endsWith('/sb_v11_capture_release_candidate')){const x=JSON.parse(o.body);assert.equal(x.p_owner,A);assert.equal(x.p_site,S);if(x.p_revision!==2)return Response.json(0);if(!records.length)records.push({id:x.p_id,owner_id:A,site_id:S,revision:2,created_at:'2026-12-26T00:00:00Z'});return Response.json(1);}
++ if(p.endsWith('/sb_v11_release_candidates'))return Response.json(records);
++ const x=JSON.parse(o.body);assert.equal(x.p_owner,A);assert.equal(x.p_site,S);if(x.p_id!==records[0]?.id)return Response.json(null);
++ if(p.endsWith('/sb_v11_saved_release_draft'))return Response.json({revision:2,snapshot:state});
++ if(p.endsWith('/sb_v11_frozen_release_labels'))return Response.json(mode==='omitted'?{...media,groups:[]}:mode==='wrong'?{...media,groups:[{...media.groups[0],kind:'video'}]}:media);
++ if(p.endsWith('/sb_v11_frozen_release_audience'))return Response.json(aud);
++ if(p.endsWith('/sb_v11_release_source_checks'))return Response.json(review);
++ if(p.endsWith('/sb_v11_check_release_candidate'))return Response.json({revision:2,currentRevision:currentRev,pageCount:1,formCount:0,hasDesign:true,comparison:currentRev===2?'matches':'earlier'});
++ throw Error('unexpected call '+p);
++ };
++ const h=makeReleaseCandidateHandler({projectUrl,publishableKey,serviceKey,fetcher}),send=(v,auth='Bearer a.b.c')=>h(new Request(projectUrl+'/functions/v1/'+releaseCandidateEdge,{method:'POST',headers:{origin,authorization:auth,'content-type':'application/json'},body:JSON.stringify(v)}));
++ const cap={action:'capture',siteId:S,revision:2};assert.equal((await send(cap)).status,200);assert.equal((await send(cap)).status,200);assert.equal(records.length,1);assert.equal((await send(cap,'Bearer d.e.f')).status,404);const candidate=records[0].id;
++ let r=await send({action:'inspect',siteId:S,id:candidate});assert.equal(r.status,200);assert.deepEqual((await r.json()).frozenMedia,media);
++ currentRev=3;assert.equal((await send(cap)).status,409);const download={action:'download',siteId:S,id:candidate};r=await send(download);assert.equal(r.status,200);const d=await r.json();assert.equal(d.backup.revision,2);assert.equal(d.revision,3);assert.deepEqual(d.backup.pages[0].blocks,state.pages[0].blocks);assert.deepEqual(d.backup.candidate.frozenMedia,media);assert.doesNotMatch(JSON.stringify(d),/https:|sourceVersion|service secret/);
++ for(const x of ['omitted','wrong']){mode=x;assert.equal((await send(download)).status,409);}mode='good';assert.equal((await send(download,'Bearer d.e.f')).status,404);assert.equal((await send({action:'restore-preflight',siteId:S,id:candidate,revision:3})).status,409);assert.ok(!calls.some(p=>p.endsWith('/sb_v11_restore_design_preflight')));
++});
+diff --git a/tests/studio-direct-video-ui018.test.mjs b/tests/studio-direct-video-ui018.test.mjs
+--- a/tests/studio-direct-video-ui018.test.mjs
++++ b/tests/studio-direct-video-ui018.test.mjs
+@@ -8,3 +8,3 @@
+  const tool=directVideoVariant(unifiedAccountToolScript).script,compat=studioDirectVideoVariants(false).find(x=>x.prior===unifiedAccountToolScript).script;assert.equal(tool.split('<option value="draft-video">Private upload</option>').length-1,2);assert.doesNotMatch(compat,/<option value="draft-video">/);assert.match(compat,/b.type==='draft-video'/);assert.match(compat,/Private upload placement/);assert.match(tool,/\['form','video','playlist','collection','channel','draft-channel','draft-collection','draft-playlist','draft-video'\].includes\(t\)/);assert.match(tool,/Play · connection pending/);
+- const main=directVideoVariant(unifiedStudioScript).script;assert.match(main,/Save private candidate · connection pending/);assert.match(main,/directHold\?null:await candidateCall/);assert.match(main,/Direct private uploads','Capture pending'/);assert.equal(main.split("['video','playlist','channel','collection','draft-channel','draft-collection','draft-playlist','draft-video']").length-1,3);
++ const main=directVideoVariant(unifiedStudioScript).script;assert.doesNotMatch(main,/Save private candidate · connection pending/);const rollback=studioDirectVideoVariants(false).find(x=>x.prior===unifiedStudioScript).script;assert.match(rollback,/Save private candidate · connection pending/);assert.match(main,/directHold\?null:await candidateCall/);assert.match(main,/Direct private uploads','Capture available'/);assert.match(rollback,/Direct private uploads','Capture pending'/);assert.equal(main.split("['video','playlist','channel','collection','draft-channel','draft-collection','draft-playlist','draft-video']").length-1,3);
+  for(const x of studioDirectVideoVariants()){assert.doesNotThrow(()=>new Function(x.script));assert.equal(x.hash,"'sha256-"+createHash('sha256').update(x.script).digest('base64')+"'");}
+diff --git a/tests/studio-restore-preflight261.test.mjs b/tests/studio-restore-preflight261.test.mjs
+--- a/tests/studio-restore-preflight261.test.mjs
++++ b/tests/studio-restore-preflight261.test.mjs
+@@ -22,3 +22,3 @@
+  status='new-backup-slot';assert.equal((await send(req)).status,503);wrong=true;assert.equal((await send(req)).status,409);
+- direct=true;wrong=false;const n=calls.filter(p=>p.endsWith('/sb_v11_restore_design_preflight')).length;assert.equal((await send(req)).status,409);assert.equal(calls.filter(p=>p.endsWith('/sb_v11_restore_design_preflight')).length,n);assert.equal((await send({action:'capture',siteId:S,revision:7})).status,409);
++ direct=true;wrong=false;const n=calls.filter(p=>p.endsWith('/sb_v11_restore_design_preflight')).length;assert.equal((await send(req)).status,409);assert.equal(calls.filter(p=>p.endsWith('/sb_v11_restore_design_preflight')).length,n);
+  assert.ok(!calls.some(p=>/capture_release|discard_release|restore_saved_design/.test(p)));
