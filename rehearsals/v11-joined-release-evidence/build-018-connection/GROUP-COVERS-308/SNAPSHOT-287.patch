@@ -1,0 +1,418 @@
+diff --git a/dist/server/group-cover-ui018.mjs b/dist/server/group-cover-ui018.mjs
+new file mode 100644
+index 0000000..8ff2088
+--- /dev/null
++++ b/dist/server/group-cover-ui018.mjs
+@@ -0,0 +1,163 @@
++import {createHash} from 'node:crypto';
++import {makeGroupCoverHandler,groupCoverPath,validCoverWebp,kinds} from './group-cover018.mjs';
++import {jsonResponse} from './group-membership018.mjs';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',cutoff=Date.UTC(2027,0,24);
++const routes=new Map(['playlists','channels','collections'].map(k=>['/v11/connected/stream-bandit-'+k+'-v11.0.001-build-018-test.html',k]));
++const previous={
++ playlists:'e3f6ff21b8592278c993e8e6a363e1af9008e16b8481c50a12bbcfe6e7665c65',
++ channels:'51068615944c4095df2916ed47396ebff913e0fc725ce652b93b9a2978e533c9',
++ collections:'8b4ca394954f81f795cfa0b81fcb262d50974ed8503522f311323392515f1928',
++ mixed:'3afd5d8e1960361953c49e3a317384696e7d9b4ebf1f1c123aee12145325554b',
++ group:'7b804123a6079d56c4e5fd6745f6123d4cf3ab5b04258185cbc759fe2a8b28f4'
++};
++const digest=s=>createHash('sha256').update(s).digest('hex'),hash=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
++const once=(s,a,b)=>{if(s.split(a).length!==2)throw Error('Cover integration anchor changed: '+a.slice(0,90));return s.replace(a,()=>b);};
++function coverClient(){
++ 'use strict';
++ const kinds=['playlist','channel','collection','private-playlist','private-channel','private-collection'];
++ const uuid=x=>typeof x==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(x);
++ const make=(tag,text,cls)=>Object.assign(document.createElement(tag),{...(text===undefined?{}:{textContent:text}),...(cls?{className:cls}:{})});
++ const btn=(t,fn)=>Object.assign(make('button',t,'action'),{type:'button',onclick:fn});
++ const readSession=()=>{try{const s=JSON.parse(sessionStorage.getItem('sb-v11-build018-tab-session-v1')||'null');return typeof s?.token==='string'&&s.token.length<=8185&&/^[\w-]+\.[\w-]+\.[\w-]+$/.test(s.token)&&Number.isFinite(s.until)&&s.until>Date.now()?s:null;}catch{return null;}};
++ const same=s=>!document.hidden&&s&&readSession()?.token===s.token&&readSession()?.until===s.until;
++ const valid=(d,k,id)=>d?.ok===true&&Object.keys(d).sort().join(',')==='changed,id,kind,ok,revision,webp'&&d.id===id&&d.kind===k&&Number.isSafeInteger(d.revision)&&d.revision>=0&&typeof d.changed==='boolean'&&(d.webp===null||d.revision>0&&validCoverWebp(d.webp));
++ const url=v=>'data:image/webp;base64,'+v;
++ async function call(s,k,id,v,signal){
++  if(!same(s))throw Error('Sign in again.');
++  const r=await fetch('/v11/api/private-group-cover',{method:'POST',headers:{authorization:'Bearer '+s.token,'content-type':'application/json'},body:JSON.stringify({kind:k,id,...v}),cache:'no-store',credentials:'same-origin',redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(35000)])});
++  if(!same(s)||signal.aborted)throw Error('Account changed.');
++  if(r.status===409)throw Error('The saved cover changed. Close and reopen before retrying.');
++  if(!r.ok){const error=Error('Could not verify the cover. Nothing has been confirmed.');error.denied=r.status===401||r.status===403;throw error;}
++  const d=await r.json();if(!same(s)||signal.aborted||!valid(d,k,id))throw Error('Could not verify the cover. Nothing has been confirmed.');
++  return d;
++ }
++ const mounts=new Set();let ticket=0,editor=null,loading=0,queued=[];
++ const observer=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){observer.unobserve(e.target);const m=[...mounts].find(x=>x.button===e.target);if(m&&!m.loaded){queued.push(m);pump();}}},{rootMargin:'20px'});
++ const alive=m=>m.button.isConnected&&same(m.session)&&m.valid();
++ function paint(m,img){
++  m.image?.remove();m.image=null;if(!m.hero)m.art.hidden=true;if(!alive(m)||!img)return;
++  const x=make('img',undefined,m.hero?'v11-private-cover-hero':'v11-private-cover-thumb');x.alt='';x.decoding='async';x.referrerPolicy='no-referrer';
++  x.onload=()=>{if(!alive(m)||m.image!==x)x.remove();};x.onerror=()=>x.remove();x.src=url(img);
++  if(m.hero){m.art.insertBefore(x,m.art.querySelector('.v11-channels-avatar'));}else{m.art.replaceChildren(x);m.art.hidden=false;}
++  m.image=x;
++ }
++ function cleanup(m){observer.unobserve(m.button);m.abort.abort();clearTimeout(m.expiry);m.image?.remove();m.image=null;if(!m.hero)m.art.remove();m.button.remove();mounts.delete(m);}
++ function pump(){while(loading<3&&queued.length){const m=queued.shift();if(!alive(m))continue;loading++;m.loaded=true;
++  void call(m.session,m.kind,m.id,{action:'read'},m.abort.signal).then(d=>{if(alive(m)&&(m.revision===undefined||d.revision>=m.revision)){m.revision=d.revision;paint(m,d.webp);}}).catch(()=>{}).finally(()=>{loading--;pump();});
++ }}
++ function prune(){for(const m of mounts)if(!alive(m))cleanup(m);if(editor&&!alive(editor.mount))closeEditor();}
++ new MutationObserver(prune).observe(document.documentElement,{childList:true,subtree:true});
++ function mount(holder,art,kind,id,name,hero=false,guard=()=>true){
++  if(!holder||!kinds.includes(kind)||!uuid(id)||typeof name!=='string'||name.length>240)return;
++  const session=readSession();if(!same(session))return;
++  const coverArt=hero?art:make('span',undefined,'v11-private-cover-thumbbox');
++  if(!coverArt)return;
++  if(!hero){coverArt.hidden=true;holder.append(coverArt);}
++  const button=btn('Edit cover',()=>void openEditor(m));button.setAttribute('aria-label','Edit cover of '+name);
++  const m={button,art:coverArt,hero,kind,id,name,valid:guard,session,abort:new AbortController(),image:null,loaded:false};
++  holder.append(button);mounts.add(m);m.expiry=setTimeout(()=>cleanup(m),Math.max(0,Math.min(2147483647,session.until-Date.now())));
++  queueMicrotask(()=>{if(!alive(m)){cleanup(m);return;}if(hero){queued.push(m);pump();}else observer.observe(button);});
++ }
++ function closeEditor(){ticket++;const e=editor;editor=null;if(!e)return;e.abort.abort();e.image.removeAttribute('src');e.input.value='';if(e.dialog.open)e.dialog.close();e.dialog.remove();}
++ // Chromium's canvas WebP includes a standard ICC profile. Canvas is already
++ // rendered into sRGB; drop the optional profile chunk and its VP8X flag so
++ // the server accepts only our normalized raster, never source metadata.
++ function normalizeCanvasWebp(bytes){
++  const data=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),four=(offset)=>String.fromCharCode(...bytes.subarray(offset,offset+4));
++  if(bytes.length<20||four(0)!=='RIFF'||four(8)!=='WEBP'||data.getUint32(4,true)+8!==bytes.length)throw Error('The browser returned an invalid image.');
++  const pieces=[bytes.slice(0,12)];let p=12,extended=null,profile=false;
++  while(p+8<=bytes.length){
++   const type=four(p),size=data.getUint32(p+4,true),end=p+8+size+(size%2);
++   if(end>bytes.length)throw Error('The browser returned an invalid image.');
++   if(type==='VP8X'){if(p!==12||size!==10)throw Error('The browser returned an invalid image.');extended=bytes.slice(p,end);pieces.push(extended);}
++   else if(type==='ICCP'){if(!extended||profile||!(extended[8]&32))throw Error('The browser returned an invalid image profile.');profile=true;extended[8]&=~32;}
++   else pieces.push(bytes.slice(p,end));
++   p=end;
++  }
++  if(p!==bytes.length)throw Error('The browser returned an invalid image.');
++  const total=pieces.reduce((n,x)=>n+x.length,0),out=new Uint8Array(total);let offset=0;for(const part of pieces){out.set(part,offset);offset+=part.length;}new DataView(out.buffer).setUint32(4,total-8,true);
++  return out;
++ }
++ async function encode(file){
++  if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size<1||file.size>12*1024*1024)throw Error('Choose a PNG, JPEG or WebP up to 12 MB.');
++  const bitmap=await createImageBitmap(file);try{
++   if(!bitmap.width||!bitmap.height||bitmap.width>12000||bitmap.height>12000||bitmap.width*bitmap.height>60000000)throw Error('This image is too large to prepare safely.');
++   let scale=Math.min(1,1280/bitmap.width,1280/bitmap.height,Math.sqrt(921600/(bitmap.width*bitmap.height)));
++   for(let attempt=0;attempt<4;attempt++,scale*=.8){
++    const canvas=make('canvas');canvas.width=Math.max(1,Math.floor(bitmap.width*scale));canvas.height=Math.max(1,Math.floor(bitmap.height*scale));
++    const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
++    for(const quality of [.82,.65,.45]){
++     const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',quality));
++     if(!blob||blob.type!=='image/webp')throw Error('This browser cannot prepare a WebP cover.');
++     if(blob.size>140000)continue;const b=normalizeCanvasWebp(new Uint8Array(await blob.arrayBuffer()));if(b.length>131072)continue;let raw='';for(let i=0;i<b.length;i+=8192)raw+=String.fromCharCode(...b.subarray(i,i+8192));
++     const webp=btoa(raw);if(validCoverWebp(webp))return webp;
++    }
++   }
++   throw Error('Could not prepare a small enough cover. Choose another image.');
++  }finally{bitmap.close();}
++ }
++ async function openEditor(m){
++  if(!alive(m))return;closeEditor();const n=++ticket,dialog=make('dialog',undefined,'v11-cover-overlay'),main=make('section',undefined,'v11-cover-body'),heading=make('h2','Edit cover · '+m.name),label=make('label','Choose cover image (PNG, JPEG or WebP)'),input=make('input'),image=make('img',undefined,'v11-cover-preview'),report=make('p','Checking your saved cover…'),foot=make('div',undefined,'actions v11-cover-footer'),save=btn('Save cover',()=>void commit('save')),remove=btn('Remove private cover',()=>void commit('remove')),cancel=btn('Cancel',closeEditor);
++  dialog.setAttribute('aria-label','Edit cover of '+m.name);input.type='file';input.accept='image/png,image/jpeg,image/webp';input.disabled=true;label.append(input);image.alt='Cover image preview';image.hidden=true;report.setAttribute('role','status');save.disabled=remove.disabled=true;
++  main.append(heading,make('p','Choose a cover for this group. The original image, name, description, title order and saved website copies remain unchanged. The upload is a private, resized copy.'),label,image,report);foot.append(cancel,remove,save);dialog.append(main,foot);document.body.append(dialog);
++  const e={mount:m,dialog,input,image,abort:new AbortController()};editor=e;const live=()=>editor===e&&n===ticket&&dialog.open&&alive(m)&&!e.abort.signal.aborted;
++  let confirmed=null,pending=null,busy=false,committing=false,chooseSeq=0;
++  function update(){input.disabled=busy||!confirmed;save.disabled=busy||!confirmed||pending===null||pending===confirmed.webp;remove.disabled=busy||!confirmed||confirmed.webp===null;cancel.disabled=committing;}
++  function show(v){image.hidden=!v;if(v)image.src=url(v);else image.removeAttribute('src');}
++  function failure(message){report.textContent=message;pending=null;show(confirmed?.webp??null);update();}
++  async function commit(action){
++   if(!live()||busy||!confirmed||(action==='save'?pending===null||pending===confirmed.webp:confirmed.webp===null))return;
++   if(action==='remove'&&!confirm('Remove only this private cover? The original artwork and group details remain.'))return;
++   if(!live())return;
++   busy=true;committing=true;update();const desired=action==='save'?pending:null,revision=confirmed.revision;report.textContent='Saving your private cover…';
++   try{
++    const r=await call(m.session,m.kind,m.id,action==='save'?{action,revision,webp:desired}:{action,revision,confirm:true},e.abort.signal);if(!live())return;
++    if(r.webp!==desired||r.revision!==revision+1||r.changed!==true)throw Error('Could not confirm the cover. Reopen to check.');
++    confirmed=r;pending=null;input.value='';show(r.webp);paint(m,r.webp);m.revision=r.revision;report.textContent=action==='save'?'Private cover saved.':'Private cover removed. Existing artwork and group details are unchanged.';
++   }catch(err){if(live()){if(err.denied)paint(m,null);confirmed=null;pending=null;input.value='';image.removeAttribute('src');image.hidden=true;report.textContent=err.message+' Reopen to check the saved version.';}}
++   finally{if(live()){busy=false;committing=false;update();}}
++  }
++  input.onchange=async()=>{const k=++chooseSeq,file=input.files?.[0];pending=null;if(!file||!live()||busy){show(confirmed?.webp??null);update();return;}busy=true;update();report.textContent='Preparing a private image copy…';
++   try{const value=await encode(file);if(!live()||k!==chooseSeq)return;pending=value;show(value);report.textContent='Image prepared. Save cover to keep this copy, or cancel to leave the saved cover unchanged.';}
++   catch(err){if(live()&&k===chooseSeq){input.value='';failure(err.message);}}
++   finally{if(live()&&k===chooseSeq){busy=false;update();}}
++  };
++  dialog.addEventListener('cancel',event=>{event.preventDefault();if(!committing)closeEditor();});dialog.addEventListener('close',()=>{if(editor===e)closeEditor();});
++  dialog.showModal();
++  try{confirmed=await call(m.session,m.kind,m.id,{action:'read'},e.abort.signal);if(!live())return;if(m.revision!==undefined&&confirmed.revision<m.revision)throw Error('The cover changed. Close and reopen.');m.revision=confirmed.revision;show(confirmed.webp);paint(m,confirmed.webp);report.textContent=confirmed.webp?'Your saved private cover. Choose another to replace it.':'No private cover assigned. Existing artwork will remain until you save a private cover.';update();}
++  catch(err){if(live()){if(err.denied)paint(m,null);report.textContent=err.message;}}
++ }
++ function clear(){closeEditor();for(const m of [...mounts])cleanup(m);queued=[];}
++ window.addEventListener('pagehide',clear);window.addEventListener('storage',clear);document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();});
++ Object.defineProperty(window,'sbV11GroupCover',{value:Object.freeze({mount}),configurable:false});
++}
++const script='(()=>{'+validCoverWebp.toString()+';('+coverClient.toString()+')();})();';
++const style='<style data-v11-cover>.v11-private-cover-hero{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:0;background:var(--panel,#eef2ff)}.v11-private-cover-thumbbox{display:inline-flex;align-items:center;max-width:100%;vertical-align:middle;margin-inline:.3rem}.v11-private-cover-thumbbox[hidden]{display:none}.v11-private-cover-thumb{width:100px;height:60px;object-fit:contain;border-radius:8px;background:#edf1ff}.v11-cover-overlay{position:fixed;inset:0;width:100%;max-width:none;height:100%;max-height:none;margin:0;border:0;border-radius:0;padding:0;overflow:auto;background:var(--panel,#f4f6ff);color:var(--text,#1b2544)}.v11-cover-overlay::backdrop{background:#f4f6ff}.v11-cover-body,.v11-cover-footer{max-width:760px;margin:auto;padding:clamp(1rem,3vw,2rem)}.v11-cover-body label{display:grid;gap:.5rem;margin-block:1rem}.v11-cover-body input{max-width:100%;min-width:0}.v11-cover-preview{display:block;width:min(100%,640px);max-height:50vh;object-fit:contain;background:#e5eaff;border-radius:10px;margin-block:1rem}.v11-cover-preview[hidden]{display:none}.v11-cover-footer{display:flex;flex-wrap:wrap;gap:.65rem;justify-content:flex-end;border-top:1px solid #cdd7f2}.v11-cover-footer button{min-height:44px}</style>';
++export function patchCoverScripts(s,key){
++ if(['playlists','channels','collections'].includes(key)){
++  const kind={playlists:'playlist',channels:'channel',collections:'collection'}[key];
++  return once(s,'hero.append(heroArt,heroCopy);','hero.append(heroArt,heroCopy);if(chosen.own'+(kind==='playlist'?'&&!chosen.public':'')+')window.sbV11GroupCover.mount(heroCopy,heroArt,'+JSON.stringify(kind)+',chosen.id,name,true);');
++ }
++ if(key==='group')return once(s,'li.append(label,actions);list.append(li);','li.append(label,actions);window.sbV11GroupCover.mount(actions,null,"private-"+kind,row.id,row.name,false,()=>same(n));list.append(li);');
++ if(key==='mixed'){
++  // Standalone/copied drafts selected by their own ID; do not touch original playlist or unsaved order.
++  return once(s,'const d=choices.drafts.find(x=>x.id===record.draftId);','const d=choices.drafts.find(x=>x.id===record.draftId);if(d)window.sbV11GroupCover.mount(out,null,"private-playlist",d.id,d.name,false,()=>same(seq)&&record?.draftId===d.id);');
++ }
++ throw Error('unknown cover scope');
++}
++export function mountGroupCovers(worker,opts={}){
++ const handler=makeGroupCoverHandler(opts);
++ return {async fetch(req,env,ctx){
++  const u=new URL(req.url);if(u.pathname===groupCoverPath)return env?.V11_PLAYLIST_DB?handler(req):jsonResponse(404,{ok:false});
++  const r=await worker.fetch(req,env,ctx),kind=routes.get(u.pathname);
++  if(!kind||req.method!=='GET'||u.origin!==origin||u.searchParams.has('mode')||r.status!==200||!env?.V11_PLAYLIST_DB||Date.now()>=cutoff||!r.headers.get('content-type')?.includes('text/html'))return r;
++  const html=await r.text(),h=new Headers(r.headers);let csp=h.get('content-security-policy')??'',found=0;const keys=[kind,kind==='playlists'?'mixed':'group'];
++  const output=html.replace(/<script>([\s\S]*?)<\/script>/g,(all,body)=>{
++   const key=keys.find(k=>previous[k]===digest(body));if(!key||!csp.includes(hash(body)))return all;
++   const newBody=patchCoverScripts(body,key);csp=csp.replace(hash(body),hash(newBody));found++;return '<script>'+newBody+'</script>';
++  });
++  if(found!==2||!output.includes('</head>')||!csp.includes('; style-src'))return new Response(html,r);
++  h.delete('content-length');h.delete('etag');h.set('content-security-policy',csp.replace('; style-src',' '+hash(script)+'; style-src'));
++  return new Response(output.replace('</head>',style+'<script>'+script+'</script></head>'),{status:r.status,headers:h});
++ }};
++}
+diff --git a/dist/server/group-cover018.mjs b/dist/server/group-cover018.mjs
+new file mode 100644
+index 0000000..edefb6d
+--- /dev/null
++++ b/dist/server/group-cover018.mjs
+@@ -0,0 +1,61 @@
++import {parseGroupRequest,GroupError,groupFailure,jsonResponse,isUuid} from './group-membership018.mjs';
++import {actorFor} from './private-accessibility018.mjs';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',projectUrl='https://xzxqfrvqdgkzwujbkdbk.supabase.co',publishableKey='sb_publishable_1wHhSq2xo0XBwsKXO_64HQ_xyVY9xRN',cutoff=Date.UTC(2027,0,24);
++export const groupCoverPath='/v11/api/private-group-cover';
++export const kinds=['playlist','channel','collection','private-playlist','private-channel','private-collection'];
++export function validCoverWebp(s){
++ if(typeof s!=='string'||s.length>174764||!/^[A-Za-z0-9+/]+={0,2}$/.test(s))return false;
++ try{
++  const raw=atob(s);if(raw.length<20||raw.length>131072||btoa(raw)!==s)return false;
++  const b=Uint8Array.from(raw,c=>c.charCodeAt(0)),v=new DataView(b.buffer),ascii=(p,n)=>raw.slice(p,p+n),u24=p=>b[p]+b[p+1]*256+b[p+2]*65536;
++  if(ascii(0,4)!=='RIFF'||ascii(8,4)!=='WEBP'||v.getUint32(4,true)+8!==b.length)return false;
++  let p=12,extended=null,image=null,alpha=false;
++  while(p+8<=b.length){
++   const type=ascii(p,4),n=v.getUint32(p+4,true),o=p+8,end=o+n;if(end>b.length||end+(n%2)>b.length||n%2&&b[end]!==0)return false;
++   if(type==='VP8X'){
++    if(p!==12||extended||n!==10||(b[o]&~16)!==0||b[o+1]||b[o+2]||b[o+3])return false;
++    extended=[u24(o+4)+1,u24(o+7)+1,!!(b[o]&16)];
++   }else if(type==='ALPH'){
++    if(!extended||!extended[2]||alpha||image||n<2)return false;alpha=true;
++   }else if(type==='VP8 '){
++    if(image||n<10||(b[o]&1)!==0||b[o+3]!==0x9d||b[o+4]!==1||b[o+5]!==0x2a)return false;
++    image=[v.getUint16(o+6,true)&0x3fff,v.getUint16(o+8,true)&0x3fff];
++   }else if(type==='VP8L'){
++    if(image||alpha||n<5||b[o]!==0x2f)return false;
++    const bits=v.getUint32(o+1,true);if(bits>>>29)return false;image=[(bits&0x3fff)+1,((bits>>>14)&0x3fff)+1];
++   }else return false; // metadata, animation, arbitrary content or unknown chunk refused
++   p=end+(n%2);
++  }
++  if(p!==b.length||!image||image[0]<1||image[1]<1||image[0]>1280||image[1]>1280||image[0]*image[1]>921600)return false;
++  if(extended&&(extended[0]!==image[0]||extended[1]!==image[1]))return false;
++  return true;
++ }catch{return false;}
++}
++const revision=n=>Number.isSafeInteger(n)&&n>=0&&n<9007199254740990;
++const valid=(d,q)=>d?.ok===true&&Object.keys(d).sort().join(',')==='changed,id,kind,ok,revision,webp'&&d.id===q.id&&d.kind===q.kind&&revision(d.revision)&&typeof d.changed==='boolean'&&(d.webp===null||d.revision>0&&validCoverWebp(d.webp));
++export function makeGroupCoverHandler({fetcher=fetch,isVisitor=r=>!!r.headers.get('oai-authenticated-user-id'),verifyActor=actorFor,now=Date.now}={}){
++ return async req=>{try{
++  const {auth,value:q}=await parseGroupRequest(req,{origin,path:groupCoverPath,isVisitor,maxBytes:176000});
++  if(now()>=cutoff)throw new GroupError(403);
++  const keys=Object.keys(q).sort().join(','),read=q.action==='read'&&keys==='action,id,kind',save=q.action==='save'&&keys==='action,id,kind,revision,webp'&&revision(q.revision)&&validCoverWebp(q.webp),remove=q.action==='remove'&&keys==='action,confirm,id,kind,revision'&&q.confirm===true&&revision(q.revision);
++  if(!kinds.includes(q.kind)||!isUuid(q.id)||!read&&!save&&!remove)throw new GroupError(400);
++  const opts={projectUrl,publishableKey,fetcher},actor=await verifyActor(auth,opts);if(!isUuid(actor))throw new GroupError(403);
++  async function call(action,rev=null,webp=null){
++   const r=await fetcher(projectUrl+'/rest/v1/rpc/sb_v11_own_group_cover',{method:'POST',headers:{authorization:auth,apikey:publishableKey,accept:'application/json','content-type':'application/json'},body:JSON.stringify({p_action:action,p_kind:q.kind,p_group:q.id,p_revision:rev,p_webp:webp}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000)});
++   if(!r.ok)throw new GroupError([400,401,403,409,429].includes(r.status)?r.status:503);
++   const d=await r.json();if(!valid(d,q)||action==='read'&&d.changed)throw new GroupError(503);return d;
++  }
++  const before=await call('read');
++  if(await verifyActor(auth,opts)!==actor||now()>=cutoff)throw new GroupError(403);
++  if(read)return jsonResponse(200,before);
++  if(before.revision!==q.revision)throw new GroupError(409);
++  const desired=save?q.webp:null;
++  const saved=await call(q.action,q.revision,desired);
++  const changed=before.webp!==desired;
++  if(saved.webp!==desired||saved.changed!==changed||saved.revision!==q.revision+(changed?1:0))throw new GroupError(503);
++  const after=await call('read');
++  if(after.revision!==saved.revision||after.webp!==desired)throw new GroupError(409);
++  if(await verifyActor(auth,opts)!==actor||now()>=cutoff)throw new GroupError(403);
++  return jsonResponse(200,{...after,changed});
++ }catch(e){return groupFailure(e);}};
++}
+diff --git a/dist/server/index.js b/dist/server/index.js
+index e33bd25..0355658 100644
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -84,4 +84,6 @@ import {mountGroupImpact} from './group-removal-impact018.mjs';
+ export const beforeGroupImpact=mountRestoreSourceReview(beforeRestoreSourceReview);
+ import {mountPlaylistDraftImpact} from './playlist-draft-impact018.mjs';
+ export const beforePlaylistDraftImpact=mountGroupImpact(beforeGroupImpact);
+-export default mountPlaylistDraftImpact(beforePlaylistDraftImpact);
++import {mountGroupCovers} from './group-cover-ui018.mjs';
++export const beforeGroupCovers=mountPlaylistDraftImpact(beforePlaylistDraftImpact);
++export default mountGroupCovers(beforeGroupCovers);
+diff --git a/supabase-migrations/20261226124417_sb_v11_private_group_covers.sql b/supabase-migrations/20261226124417_sb_v11_private_group_covers.sql
+new file mode 100644
+index 0000000..6eb8d3f
+--- /dev/null
++++ b/supabase-migrations/20261226124417_sb_v11_private_group_covers.sql
+@@ -0,0 +1,70 @@
++-- One bounded V11-only cover per owned exact group, separate from V7 image_url.
++-- No public bucket, arbitrary URL, third-party provider, role change or publication.
++begin;
++create table public.sb_v11_group_covers (
++ owner_id uuid not null references public.sb_profiles(id) on delete cascade,
++ kind text not null check(kind in ('playlist','channel','collection','private-playlist','private-channel','private-collection')),
++ group_id uuid not null,
++ legacy_playlist_id uuid references public.sb_playlists(id) on delete cascade,
++ legacy_channel_id uuid references public.sb_channels(id) on delete cascade,
++ legacy_collection_id uuid references public.sb_collections(id) on delete cascade,
++ private_playlist_id uuid references public.sb_v11_private_playlist_drafts(id) on delete cascade,
++ private_group_id uuid references public.sb_v11_creator_groups(id) on delete cascade,
++ revision bigint not null check(revision>0 and revision<9007199254740991),
++ webp bytea check(webp is null or octet_length(webp) between 20 and 131072),
++ primary key(owner_id,kind,group_id),
++ check(num_nonnulls(legacy_playlist_id,legacy_channel_id,legacy_collection_id,private_playlist_id,private_group_id)=1),
++ check(((kind='playlist' and legacy_playlist_id=group_id) or (kind='channel' and legacy_channel_id=group_id) or (kind='collection' and legacy_collection_id=group_id) or (kind='private-playlist' and private_playlist_id=group_id) or (kind in ('private-channel','private-collection') and private_group_id=group_id)) is true)
++);
++alter table public.sb_v11_group_covers enable row level security;
++revoke all on public.sb_v11_group_covers from public,anon,authenticated,service_role;
++create index sb_v11_group_covers_legacy_playlist on public.sb_v11_group_covers(legacy_playlist_id) where legacy_playlist_id is not null;
++create index sb_v11_group_covers_legacy_channel on public.sb_v11_group_covers(legacy_channel_id) where legacy_channel_id is not null;
++create index sb_v11_group_covers_legacy_collection on public.sb_v11_group_covers(legacy_collection_id) where legacy_collection_id is not null;
++create index sb_v11_group_covers_private_playlist on public.sb_v11_group_covers(private_playlist_id) where private_playlist_id is not null;
++create index sb_v11_group_covers_private_group on public.sb_v11_group_covers(private_group_id) where private_group_id is not null;
++
++create function public.sb_v11_own_group_cover(p_action text,p_kind text,p_group uuid,p_revision bigint,p_webp text)
++returns jsonb language plpgsql security definer set search_path='' as $$
++declare a uuid:=auth.uid(); current_row public.sb_v11_group_covers%rowtype; existing_revision bigint:=0; image_bytes bytea; owned uuid; changed boolean:=false; total bigint;
++begin
++ if a is null or (auth.jwt()->>'is_anonymous') is distinct from 'false' or public.sb_is_owner() is not true or not exists(select 1 from public.sb_profiles p where p.id=a and p.account_status='active') then raise exception 'Denied' using errcode='42501'; end if;
++ if p_action is null or p_action not in ('read','save','remove') or p_kind is null or p_kind not in ('playlist','channel','collection','private-playlist','private-channel','private-collection') or p_group is null then raise exception 'Invalid request' using errcode='22023';end if;
++ if (p_action='read' and (p_revision is not null or p_webp is not null)) or (p_action<>'read' and (p_revision is null or p_revision<0 or p_revision>=9007199254740990)) or (p_action='remove' and p_webp is not null) or (p_action='save' and (p_webp is null or length(p_webp)>174764 or p_webp!~'^[A-Za-z0-9+/]+={0,2}$')) then raise exception 'Invalid request' using errcode='22023';end if;
++ -- Serialize writes with owner group operations. Shared parent locks prevent
++ -- a change of ownership or deletion between eligibility and cover save.
++ perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(a::text,23));
++ case p_kind
++  when 'playlist' then select id into owned from public.sb_playlists where id=p_group and owner_id=a and is_public=false for share;
++  when 'channel' then select id into owned from public.sb_channels where id=p_group and owner_id=a for share;
++  when 'collection' then select id into owned from public.sb_collections where id=p_group and created_by=a for share;
++  when 'private-playlist' then select id into owned from public.sb_v11_private_playlist_drafts where id=p_group and owner_id=a for share;
++  else select id into owned from public.sb_v11_creator_groups where id=p_group and owner_id=a and kind=substring(p_kind from 9) for share;
++ end case;
++ if owned is null then raise exception 'Denied' using errcode='42501';end if;
++ select * into current_row from public.sb_v11_group_covers where owner_id=a and kind=p_kind and group_id=p_group for update;
++ if found then existing_revision:=current_row.revision;end if;
++ if p_action='save' then
++  begin image_bytes:=decode(p_webp,'base64');exception when others then raise exception 'Invalid image' using errcode='22023';end;
++  if length(image_bytes)<20 or length(image_bytes)>131072 or replace(encode(image_bytes,'base64'),E'\n','')<>p_webp or substring(image_bytes from 1 for 4)<>decode('52494646','hex') or substring(image_bytes from 9 for 4)<>decode('57454250','hex') or substring(image_bytes from 13 for 4) not in (decode('56503820','hex'),decode('5650384c','hex'),decode('56503858','hex')) or (get_byte(image_bytes,4)::bigint+get_byte(image_bytes,5)::bigint*256+get_byte(image_bytes,6)::bigint*65536+get_byte(image_bytes,7)::bigint*16777216+8)<>length(image_bytes) then raise exception 'Invalid image' using errcode='22023';end if;
++ end if;
++ if p_action<>'read' then
++  if p_revision<>existing_revision then raise exception 'Cover changed; reopen' using errcode='23505';end if;
++  if image_bytes is distinct from current_row.webp then
++   select coalesce(sum(octet_length(c.webp)),0) into total from public.sb_v11_group_covers c where c.owner_id=a and (c.kind,c.group_id)<>(p_kind,p_group);
++   if total+coalesce(octet_length(image_bytes),0)>33554432 then raise exception 'Private cover storage limit' using errcode='22023';end if;
++   if existing_revision=0 then
++    insert into public.sb_v11_group_covers(owner_id,kind,group_id,legacy_playlist_id,legacy_channel_id,legacy_collection_id,private_playlist_id,private_group_id,revision,webp)
++    values(a,p_kind,p_group,case when p_kind='playlist' then p_group end,case when p_kind='channel' then p_group end,case when p_kind='collection' then p_group end,case when p_kind='private-playlist' then p_group end,case when p_kind in ('private-channel','private-collection') then p_group end,1,image_bytes) returning * into current_row;
++   else
++    update public.sb_v11_group_covers set webp=image_bytes,revision=existing_revision+1 where owner_id=a and kind=p_kind and group_id=p_group and revision=existing_revision returning * into current_row;
++    if not found then raise exception 'Cover changed; reopen' using errcode='23505';end if;
++   end if;
++   changed:=true;existing_revision:=current_row.revision;
++  end if;
++ end if;
++ return jsonb_build_object('ok',true,'kind',p_kind,'id',p_group,'revision',existing_revision,'webp',case when current_row.webp is not null then replace(encode(current_row.webp,'base64'),E'\n','') end,'changed',changed);
++end $$;
++revoke all on function public.sb_v11_own_group_cover(text,text,uuid,bigint,text) from public,anon,authenticated,service_role;
++grant execute on function public.sb_v11_own_group_cover(text,text,uuid,bigint,text) to authenticated;
++commit;
+diff --git a/tests/group-cover-ui018.test.mjs b/tests/group-cover-ui018.test.mjs
+new file mode 100644
+index 0000000..9a4fc8a
+--- /dev/null
++++ b/tests/group-cover-ui018.test.mjs
+@@ -0,0 +1,21 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
++import worker,{beforeGroupCovers as base} from '../dist/server/index.js';
++import {patchCoverScripts} from '../dist/server/group-cover-ui018.mjs';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},path=k=>'/v11/connected/stream-bandit-'+k+'-v11.0.001-build-018-test.html';
++const get=(p,signed=true)=>new Request(origin+p,{headers:signed?{'oai-authenticated-user-id':'fictional'}:{}});
++const scriptRE=/<script>([\s\S]*?)<\/script>/g,hash=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
++test('only three approved group pages, exact old scripts preserved except two surgical insertion points and new private overlay',async()=>{
++ for(const k of ['playlists','channels','collections']){
++  const r=await worker.fetch(get(path(k)),env),b=await base.fetch(get(path(k)),env),a=await r.text(),old=await b.text();
++  const scripts=[...a.matchAll(scriptRE)].map(m=>m[1]),prior=[...old.matchAll(scriptRE)].map(m=>m[1]);assert.equal(scripts.length,prior.length+1);
++  const extra=scripts.shift();assert.match(extra,/function coverClient/);assert.doesNotThrow(()=>new Function(extra));
++  let expected=0,restored=a.replace('<script>'+extra+'</script>','').replace(/<style data-v11-cover>[\s\S]*?<\/style>/,'');
++  for(let i=0;i<prior.length;i++){if(prior[i]===scripts[i])continue;const key=prior[i].includes('hero.append(heroArt,heroCopy);')?k:k==='playlists'?'mixed':'group';assert.equal(scripts[i],patchCoverScripts(prior[i],key));assert.doesNotThrow(()=>new Function(scripts[i]));restored=restored.replace(scripts[i],()=>prior[i]);expected++;}
++  assert.equal(expected,2);assert.equal(restored,old);
++  const csp=r.headers.get('content-security-policy');for(const body of [...scripts,extra])assert.ok(csp.includes(hash(body)));
++  assert.equal((await worker.fetch(get(path(k),false),env)).status,401);
++  assert.equal(await(await worker.fetch(get(path(k)+'?mode=sample'),env)).text(),await(await base.fetch(get(path(k)+'?mode=sample'),env)).text());
++ }
++ for(const k of ['library','studio','player','my-channel','watch'])assert.equal(await(await worker.fetch(get(path(k)),env)).text(),await(await base.fetch(get(path(k)),env)).text());
++ const p='/v11/api/private-group-cover';assert.equal((await worker.fetch(new Request(origin+p,{method:'POST',headers:{origin,'content-type':'application/json'},body:'{}'}),env)).status,401);
++});
+diff --git a/tests/group-cover018.test.mjs b/tests/group-cover018.test.mjs
+new file mode 100644
+index 0000000..0f3271a
+--- /dev/null
++++ b/tests/group-cover018.test.mjs
+@@ -0,0 +1,39 @@
++import test from 'node:test';import assert from 'node:assert/strict';
++import {makeGroupCoverHandler,groupCoverPath,validCoverWebp,kinds} from '../dist/server/group-cover018.mjs';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',owner='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',other='cccccccc-cccc-4ccc-8ccc-cccccccccccc';
++const red='UklGRmAAAABXRUJQVlA4IFQAAABwBACdASpgADYAPpFIoUylpCMiIWgAsBIJaQDU9oAACzUzWmzZs2bNmzYwAAD+7qY//7jsDdeLf/+5wP+5wP+5wP42pv+2z2zGU6iR0VWOg1hAAAA=',blue='UklGRlQAAABXRUJQVlA4IEgAAAAQBACdASpgADYAPpFIoUylpCMiIWgAsBIJaQAAC1SNON2mzZs2bNmeAAD+9Vi///ucD//ZwP/9nA/jr/9eqWuTo/hrR8cAAAA=';
++const req=(v,headers={})=>new Request(origin+groupCoverPath,{method:'POST',headers:{origin,authorization:'Bearer a.b.c','content-type':'application/json','oai-authenticated-user-id':'fixture',...headers},body:JSON.stringify(v)});
++function fixture(){
++ let actor=owner,mode='good',calls=[],rows=new Map();const fetcher=async(url,o)=>{
++  assert.equal(url,'https://xzxqfrvqdgkzwujbkdbk.supabase.co/rest/v1/rpc/sb_v11_own_group_cover');assert.equal(o.headers.authorization,'Bearer a.b.c');assert.equal(o.cache,'no-store');assert.equal(o.redirect,'error');
++  const v=JSON.parse(o.body);calls.push(v);if(actor!==owner)return new Response(null,{status:403});
++  const row=rows.get(v.p_kind)??{ok:true,id,kind:v.p_kind,revision:0,webp:null,changed:false};
++  if(mode==='malformed')return Response.json({...row,webp:'bad'});
++  if(v.p_action==='read')return Response.json({...row,changed:false});
++  if(v.p_revision!==row.revision)return new Response(null,{status:409});
++  const changed=row.webp!==v.p_webp,after={...row,webp:v.p_webp,revision:row.revision+(changed?1:0),changed};rows.set(v.p_kind,after);
++  if(mode==='race')rows.set(v.p_kind,{...after,revision:after.revision+1,webp:blue});if(mode==='revoked')actor=other;
++  return Response.json(after);
++ };
++ const handler=makeGroupCoverHandler({fetcher,verifyActor:async()=>actor,now:()=>Date.UTC(2026,11,26)});
++ const run=async(v,h)=>{const r=await handler(req(v,h));return [r.status,await r.json()]};
++ return {run,rows,calls,setMode:m=>mode=m,setActor:a=>actor=a};
++}
++test('canonical bounded raster WebP accepts generated fixture, rejects fake, animated, malformed sizes and metadata',()=>{
++ assert.equal(validCoverWebp(red),true);assert.equal(validCoverWebp(blue),true);for(const x of ['data:image/webp;base64,'+red,'AAAA',red.slice(0,-4),'A'.repeat(174765),Buffer.from('<svg></svg>').toString('base64'),red.replace(/^./,'A')])assert.equal(validCoverWebp(x),false);
++ for(const type of ['ANIM','EXIF','XMP ']){const b=Buffer.from(red,'base64');b.write(type,12);assert.equal(validCoverWebp(b.toString('base64')),false);}
++});
++test('private exact typed read/write/replace/remove, current revision and no cross-kind crossover',async()=>{
++ const f=fixture();for(const kind of kinds){const r={action:'read',id,kind};assert.equal((await f.run(r))[1].revision,0);const s={action:'save',id,kind,revision:0,webp:red};assert.equal((await f.run(s))[1].revision,1);assert.equal((await f.run(r))[1].webp,red);assert.equal((await f.run({...s,webp:blue}))[0],409);}
++ assert.equal((await f.run({action:'save',kind:'playlist',id,revision:1,webp:blue}))[1].webp,blue);
++ assert.equal((await f.run({action:'remove',kind:'playlist',id,revision:2,confirm:true}))[1].revision,3);
++ assert.equal((await f.run({action:'read',kind:'channel',id}))[1].webp,red);assert.equal(f.rows.size,6);
++});
++test('unsigned/origin/invalid payload/foreign/expired fail without trusting IDs or raw data',async()=>{
++ const f=fixture(),r={action:'read',kind:'playlist',id};assert.equal((await f.run(r,{'oai-authenticated-user-id':''}))[0],401);assert.equal((await f.run(r,{origin:'https://foreign.invalid'}))[0],403);
++ for(const data of [{...r,ownerId:owner},{...r,kind:'other'},{...r,id:'bad'},{...r,action:'remove',revision:0},{...r,action:'save',revision:0,webp:'data:text/html.bad'}])assert.equal((await f.run(data))[0],400);
++ assert.equal(f.calls.length,0);f.setActor(other);assert.equal((await f.run(r))[0],403);assert.equal((await makeGroupCoverHandler({now:()=>Date.UTC(2027,0,24)})(req(r))).status,403);
++});
++test('malformed, revoked, and concurrent readback never claim success',async()=>{
++ for(const mode of ['malformed','revoked','race']){const f=fixture();f.setMode(mode);const r=await f.run({action:'save',kind:'playlist',id,revision:0,webp:red});assert.equal(r[0],mode==='malformed'?503:mode==='revoked'?403:409);}
++});
+diff --git a/tests/group-removal-impact018.test.mjs b/tests/group-removal-impact018.test.mjs
+index 2026967..ad0ef26 100644
+--- a/tests/group-removal-impact018.test.mjs
++++ b/tests/group-removal-impact018.test.mjs
+@@ -1,5 +1,5 @@
+ import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
+-import {makeGroupImpactHandler,groupImpactPath,validGroupImpact,groupImpactVariant as v} from '../dist/server/group-removal-impact018.mjs';import worker,{beforeGroupImpact as base} from '../dist/server/index.js';
++import {makeGroupImpactHandler,groupImpactPath,validGroupImpact,groupImpactVariant as v} from '../dist/server/group-removal-impact018.mjs';import {beforeGroupCovers as worker,beforeGroupImpact as base} from '../dist/server/index.js';
+ const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',id='11111111-1111-4111-8111-111111111111',actor='22222222-2222-4222-8222-222222222222',other='33333333-3333-4333-8333-333333333333';
+ const req=(v,h={})=>new Request(o+groupImpactPath,{method:'POST',headers:{origin:o,'content-type':'application/json','oai-authenticated-user-id':'fixture',authorization:'Bearer a.b.c',...h},body:JSON.stringify(v)}),read={action:'read',kind:'channel',groupId:id},data={groupId:id,kind:'channel',titleLinks:2,draftWebsites:1,savedReleaseCopies:2};
+ test('group impact exact read only, user bearer and current actor before and after',async()=>{
+diff --git a/tests/playlist-draft-impact018.test.mjs b/tests/playlist-draft-impact018.test.mjs
+index 977a64e..3d2b9aa 100644
+--- a/tests/playlist-draft-impact018.test.mjs
++++ b/tests/playlist-draft-impact018.test.mjs
+@@ -1,5 +1,5 @@
+ import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
+-import {makePlaylistDraftImpactHandler,playlistDraftImpactPath,validPlaylistImpact,playlistImpactVariant as v} from '../dist/server/playlist-draft-impact018.mjs';import worker,{beforePlaylistDraftImpact as base} from '../dist/server/index.js';
++import {makePlaylistDraftImpactHandler,playlistDraftImpactPath,validPlaylistImpact,playlistImpactVariant as v} from '../dist/server/playlist-draft-impact018.mjs';import {beforeGroupCovers as worker,beforePlaylistDraftImpact as base} from '../dist/server/index.js';
+ const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',id='11111111-1111-4111-8111-111111111111',actor='22222222-2222-4222-8222-222222222222',other='33333333-3333-4333-8333-333333333333',read={action:'read',draftId:id,revision:4},data={draftId:id,revision:4,isCopy:true,titleLinks:2,draftWebsites:1,savedReleaseCopies:2};
+ const req=(v,h={})=>new Request(o+playlistDraftImpactPath,{method:'POST',headers:{origin:o,'content-type':'application/json','oai-authenticated-user-id':'fixture',authorization:'Bearer a.b.c',...h},body:JSON.stringify(v)});
+ test('exact own revision read-only report with actor before/after, never legacy or discard action',async()=>{
