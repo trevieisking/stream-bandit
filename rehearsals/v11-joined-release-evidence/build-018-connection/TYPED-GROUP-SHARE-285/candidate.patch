@@ -1,0 +1,102 @@
+diff --git a/dist/server/private-creator-groups018.mjs b/dist/server/private-creator-groups018.mjs
+--- a/dist/server/private-creator-groups018.mjs
++++ b/dist/server/private-creator-groups018.mjs
+@@ -44,10 +44,11 @@
+    const edit=v.action==='edit'&&keys==='action,description,expectedDescription,expectedName,id,kind,name'&&kinds.includes(v.kind)&&isUuid(v.id)&&nameOk(v.expectedName)&&descOk(v.expectedDescription)&&nameOk(v.name)&&descOk(v.description);
++   const share=v.action==='share-read'&&keys==='action,id,kind'&&kinds.includes(v.kind)&&isUuid(v.id);
+    const playback=['playback-check','playback-scope'].includes(v.action)&&keys==='action,expectedName,id,kind,order,stamp'&&kinds.includes(v.kind)&&isUuid(v.id)&&ids(v.order)&&v.order.length>0&&(stampOk(v.stamp)&&v.expectedName===null||v.action==='playback-check'&&v.stamp===null&&nameOk(v.expectedName));
+-   if(!read&&!create&&!remove&&!readTitles&&!saveTitles&&!edit&&!playback)throw new GroupError(400);
++   if(!read&&!create&&!remove&&!readTitles&&!saveTitles&&!edit&&!playback&&!share)throw new GroupError(400);
+    const opts={projectUrl,publishableKey,fetcher},actor=await verifyActor(auth,opts);
+    if(playback)return await creatorGroupPlayback(auth,v,opts,actor,verifyActor);
+-   const isTitles=readTitles||saveTitles,args=isTitles?{p_action:readTitles?'read':'replace',p_kind:v.kind,p_group_id:v.id,p_expected:readTitles?null:v.expected,p_order:readTitles?null:v.order}:edit?{p_kind:v.kind,p_id:v.id,p_expected_name:v.expectedName,p_expected_description:v.expectedDescription,p_name:v.name,p_description:v.description}:{p_action:v.action,p_kind:v.kind,p_id:read?null:v.id,p_name:read?null:v.name,p_description:create?v.description:null};
++   const isTitles=readTitles||saveTitles,args=share?{p_action:'read',p_kind:v.kind,p_id:null,p_name:null,p_description:null}:isTitles?{p_action:readTitles?'read':'replace',p_kind:v.kind,p_group_id:v.id,p_expected:readTitles?null:v.expected,p_order:readTitles?null:v.order}:edit?{p_kind:v.kind,p_id:v.id,p_expected_name:v.expectedName,p_expected_description:v.expectedDescription,p_name:v.name,p_description:v.description}:{p_action:v.action,p_kind:v.kind,p_id:read?null:v.id,p_name:read?null:v.name,p_description:create?v.description:null};
+    const r=await fetcher(projectUrl+'/rest/v1/rpc/'+(isTitles?'sb_v11_creator_group_title_editor':edit?'sb_v11_creator_group_details':'sb_v11_creator_group_editor'),{method:'POST',headers:{authorization:auth,apikey:publishableKey,accept:'application/json','content-type':'application/json'},body:JSON.stringify(args),signal:AbortSignal.timeout(12000),redirect:'error',cache:'no-store'});
+    if(!r.ok)throw new GroupError([400,401,403,409].includes(r.status)?r.status:503);
+-   const d=await r.json();if(isTitles?!validOrder(d,v.id,v.kind):read?!safeList(d,v.kind):d?.ok!==true||d.id!==v.id||typeof d.changed!=='boolean'||edit&&(d.kind!==v.kind||d.name!==v.name||d.description!==v.description))throw new GroupError(503);
++   const d=await r.json();if(share){if(!safeList(d,v.kind))throw new GroupError(503);const row=d.groups.find(x=>x.id===v.id);if(!row)throw new GroupError(403);if(await verifyActor(auth,opts)!==actor)throw new GroupError(403);return jsonResponse(200,{ok:true,id:row.id,kind:row.kind,name:row.name,description:row.description,titleCount:row.titleCount});}if(isTitles?!validOrder(d,v.id,v.kind):read?!safeList(d,v.kind):d?.ok!==true||d.id!==v.id||typeof d.changed!=='boolean'||edit&&(d.kind!==v.kind||d.name!==v.name||d.description!==v.description))throw new GroupError(503);
+    if(await verifyActor(auth,opts)!==actor)throw new GroupError(403);
+@@ -57,2 +58,6 @@
+ }
++export function privateCreatorGroupShareUrl(kind,id){
++ if(!['channel','collection'].includes(kind)||typeof id!=='string'||! /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id))return null;
++ return 'https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site/v11/connected/stream-bandit-'+kind+'s-v11.0.001-build-018-test.html?'+new URLSearchParams({privateGroup:id});
++}
+ function creatorGroupClient(){
+@@ -60,9 +65,30 @@
+  const session=()=>{try{const s=JSON.parse(sessionStorage.getItem('sb-v11-build018-tab-session-v1')||'null');return typeof s?.token==='string'&&/^[\w-]+\.[\w-]+\.[\w-]+$/.test(s.token)&&s.until>Date.now()?s:null;}catch{return null;}};
+- let active=null,seq=0,controller=null,timer=null,selected=null,requestId=null,busy=false,mode='create',assignment=null,ordered=[],viewSeq=0;
++ let active=null,seq=0,controller=null,timer=null,selected=null,requestId=null,busy=false,mode='create',assignment=null,ordered=[],viewSeq=0,shareSeq=0;
+  const returnParams=new URLSearchParams(location.search);let returnGroup=returnParams.getAll('privateGroup').length===1&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(returnParams.get('privateGroup'))?returnParams.get('privateGroup'):null;
+  const make=(tag,text,cls)=>{const el=document.createElement(tag);if(text)el.textContent=text;if(cls)el.className=cls;return el;};
++ const shareDlg=make('dialog','','panel v11-share-dialog');shareDlg.id='v11PrivateCreatorGroupShare';shareDlg.setAttribute('aria-label','Share private '+kind);document.body.append(shareDlg);
++ const clearShare=()=>{shareSeq++;if(shareDlg.open)shareDlg.close();shareDlg.replaceChildren();};
++ shareDlg.addEventListener('close',()=>{if(!shareDlg.open){shareSeq++;shareDlg.replaceChildren();}});
+  const same=n=>!document.hidden&&n===seq&&active&&session()?.token===active.token&&session()?.until===active.until;
+- function clear(){seq++;controller?.abort();clearTimeout(timer);active=null;selected=null;requestId=null;busy=false;assignment=null;ordered=[];viewSeq++;out.replaceChildren();q('v11DraftGroupOrderedTitles').replaceChildren();status.textContent='';if(dlg.open)dlg.close();q('v11DraftGroupName').value='';q('v11DraftGroupDescription').value='';feedback.textContent='';}
++ function clear(){clearShare();seq++;controller?.abort();clearTimeout(timer);active=null;selected=null;requestId=null;busy=false;assignment=null;ordered=[];viewSeq++;out.replaceChildren();q('v11DraftGroupOrderedTitles').replaceChildren();status.textContent='';if(dlg.open)dlg.close();q('v11DraftGroupName').value='';q('v11DraftGroupDescription').value='';feedback.textContent='';}
+  function start(){clear();active=session();if(!active){status.textContent='Sign in through Library to manage your private '+kind+' drafts.';return false;}controller=new AbortController();timer=setTimeout(()=>{clear();status.textContent='Sign in again before managing drafts.';},Math.max(0,Math.min(2147483647,active.until-Date.now())));return true;}
+  async function call(v,n){const r=await fetch('/v11/api/private-creator-groups',{method:'POST',headers:{authorization:'Bearer '+active.token,'content-type':'application/json'},body:JSON.stringify({...v,kind}),credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([controller.signal,AbortSignal.timeout(v.action==='playback-check'?45000:20000)])});if(!r.ok||!same(n))throw Error(r.status===409?'duplicate':'unverified');const data=await r.json();if(!same(n)||data?.ok!==true)throw Error('unverified');return data;}
++ function validShare(r,id){return r?.ok===true&&Object.keys(r).sort().join(',')==='description,id,kind,name,ok,titleCount'&&r.id===id&&r.kind===kind&&typeof r.name==='string'&&r.name.length>0&&r.name.length<=80&&typeof r.description==='string'&&r.description.length<=800&&Number.isSafeInteger(r.titleCount)&&r.titleCount>=0&&r.titleCount<=100;}
++ async function share(row,n){
++  if(!same(n)||dlg.open)return;const token=++shareSeq;const valid=()=>same(n)&&token===shareSeq&&shareDlg.open;
++  shareDlg.replaceChildren();const heading=make('h2','Share preview'),content=make('div','','v11-share-content'),footer=make('div','','actions v11-share-footer'),close=make('button','Close','action');close.type='button';close.onclick=()=>clearShare();content.append(make('p','Checking saved private '+kind+'…'));footer.append(close);shareDlg.append(heading,content,footer);shareDlg.showModal();
++  const deny=()=>{content.replaceChildren(make('p','This private '+kind+' changed or is unavailable. Close and reload your drafts.'));footer.replaceChildren(close);};
++  try{
++   const r=await call({action:'share-read',id:row.id},n);if(!valid())return;if(!validShare(r,row.id))throw Error('unverified');
++   const url=privateCreatorGroupShareUrl(kind,r.id);if(!url)throw Error('unverified');
++   const preview=make('section','','panel v11-share-preview');preview.append(make('strong','Stream Bandit'),make('h3',r.name),make('p',r.description||'No description has been added.'),make('p','Private '+kind+' · '+r.titleCount+' saved '+(r.titleCount===1?'title':'titles')),make('p','No separate artwork has been assigned.'));
++   const input=make('input'),label=make('label','Private link'),report=make('p');input.readOnly=true;input.id='v11PrivateGroupShareUrl';input.value=url;label.htmlFor=input.id;report.setAttribute('role','status');
++   content.replaceChildren(preview,make('p','Copying this private link does not grant access. Public sharing stays locked until publication and audience checks.'),label,input,report);
++   const copy=make('button','Copy private link','action primary'),publicShare=make('button','Share publicly','action');copy.type=publicShare.type='button';publicShare.disabled=true;footer.append(copy,publicShare);
++   copy.onclick=async()=>{if(!valid())return;copy.disabled=true;try{
++    const fresh=await call({action:'share-read',id:r.id},n);if(!valid())return;if(!validShare(fresh,r.id)||fresh.name!==r.name||fresh.description!==r.description||fresh.titleCount!==r.titleCount||privateCreatorGroupShareUrl(kind,fresh.id)!==url)throw Error('changed');
++    try{await navigator.clipboard.writeText(url);if(valid())report.textContent='Private link copied. No access has been granted.';}catch{if(valid()){input.focus();input.select();report.textContent='Select and copy the private link above.';}}
++   }catch{if(valid())deny();}finally{if(valid())copy.disabled=false;}};
++  }catch{if(valid())deny();}
++ }
+  function render(rows,n){
+@@ -79,3 +105,4 @@
+    del.setAttribute('aria-label','Remove '+kind+' '+row.name);del.disabled=row.titleCount!==0||row.placementCount!==0;del.title=row.placementCount?'Detach saved Studio placements and release candidates first.':row.titleCount?'Remove all title links before removing this draft.':'Remove this empty unused draft';del.onclick=()=>{if(same(n)&&row.titleCount===0&&row.placementCount===0)void open('delete',row);};
+-   const place=make('button','Place in Studio','action');place.type='button';place.title='Open Creator Studio Groups to place this private group';place.onclick=()=>{if(same(n))location.href='stream-bandit-studio-v11.0.001-build-018-test.html?tool=groups';};actions.append(view,manage,edit,place,del);li.append(label,actions);list.append(li);
++   const shareButton=make('button','Share','action');shareButton.type='button';shareButton.dataset.shareDraft='1';shareButton.setAttribute('aria-label','Share private '+kind+' '+row.name);shareButton.onclick=()=>void share(row,n);
++   const place=make('button','Place in Studio','action');place.type='button';place.title='Open Creator Studio Groups to place this private group';place.onclick=()=>{if(same(n))location.href='stream-bandit-studio-v11.0.001-build-018-test.html?tool=groups';};actions.append(view,manage,edit,place,shareButton,del);li.append(label,actions);list.append(li);
+   }out.append(list);
+@@ -117,3 +144,3 @@
+  }
+- async function show(){if(!start())return;const n=seq;status.textContent='Loading your private '+kind+' drafts…';try{const d=await call({action:'read'},n);render(d.groups,n);status.textContent='Your private '+kind+' drafts. View saved titles to check playback, or place groups in Creator Studio.';const target=returnGroup;returnGroup=null;if(target){const row=d.groups.find(x=>x.id===target);if(!row){status.textContent='That private '+kind+' is no longer available.';return;}await viewTitles(row,n);}}catch{if(same(n))status.textContent='Could not confirm your drafts. Retry.';}}
++ async function show(){if(!start())return;const n=seq;status.textContent='Loading your private '+kind+' drafts…';try{const d=await call({action:'read'},n);render(d.groups,n);status.textContent='Your private '+kind+' drafts. View saved titles to check playback, or place groups in Creator Studio.';const target=returnGroup;returnGroup=null;if(target){const row=d.groups.find(x=>x.id===target);if(!row){out.replaceChildren();status.textContent='That private '+kind+' is no longer available to this account.';return;}await viewTitles(row,n);}}catch{if(same(n))status.textContent='Could not confirm your drafts. Retry.';}}
+  const detailsChanged=()=>selected&&q('v11DraftGroupName').value.trim().length>0&&q('v11DraftGroupName').value.trim().length<=80&&q('v11DraftGroupDescription').value.trim().length<=800&&(q('v11DraftGroupName').value.trim()!==selected.name||q('v11DraftGroupDescription').value.trim()!==selected.description);
+@@ -149,4 +176,4 @@
+ }
+-export const creatorGroupScript='('+creatorGroupClient.toString()+')();';
+-export const creatorGroupHash="'sha256-tcDOZKnqc3QexwgiMxmyeCsEGaAjn1mYbhNNwO+znzo='";
++export const creatorGroupScript='(()=>{'+privateCreatorGroupShareUrl.toString()+';('+creatorGroupClient.toString()+')();})();';
++export const creatorGroupHash="'sha256-tQXqeZ8AaRi1BD5z1Zam0jFvb3MIqJYPY3JKUQjobsk='";
+ export const creatorGroupToolbar=kind=>'<section class="v11-playlist-editor-toolbar" id="v11DraftGroupPanel" data-kind="'+kind+'" aria-label="Private creator drafts"><div class="actions"><button type="button" class="action primary" id="v11DraftGroupAdd">+ Create '+kind+'</button><button type="button" class="action" id="v11DraftGroupShow">Show my private '+kind+'s</button></div><p class="muted">Your own private '+kind+' drafts, separate from the existing catalogue. Choose and order titles privately. Saved Studio references prevent removal. View saved titles to check private playback, or place groups in Creator Studio. Publication stays locked.</p><p role="status" id="v11DraftGroupStatus"></p><div id="v11DraftGroupList"></div><div id="v11DraftGroupOrderedTitles"></div></section>';
+diff --git a/tests/private-creator-groups018.test.mjs b/tests/private-creator-groups018.test.mjs
+--- a/tests/private-creator-groups018.test.mjs
++++ b/tests/private-creator-groups018.test.mjs
+@@ -1,3 +1,3 @@
+ import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
+-import {makeCreatorGroups,creatorGroupsPath,creatorGroupScript,creatorGroupHash,creatorGroupToolbar,creatorGroupDialog,creatorGroupStyle} from '../dist/server/private-creator-groups018.mjs';
++import {makeCreatorGroups,creatorGroupsPath,creatorGroupScript,creatorGroupHash,creatorGroupToolbar,creatorGroupDialog,creatorGroupStyle,privateCreatorGroupShareUrl} from '../dist/server/private-creator-groups018.mjs';
+ import {heldGroupControls} from '../dist/server/private-playlist-editor018.mjs';
+@@ -52 +52,17 @@
+ });
++
++test('private typed group share uses exact authenticated read projection; no cross-kind, owner, access or source fields',async()=>{
++ const other='22222222-2222-4222-8222-222222222222';
++ const row={id:g,kind:'channel',name:'Private channel',description:'Fictional',titleCount:2,placementCount:1},otherRow={...row,id:other,name:'Other channel'},v={action:'share-read',kind:'channel',id:g};let rows=[row,otherRow],calls=0,actorCalls=0,flip=false;
++ const h=makeCreatorGroups({verifyActor:async auth=>{if(auth!=='Bearer a.b.c')throw new GroupError(403);return flip&&++actorCalls===2?other:a;},fetcher:async(url,opts)=>{calls++;assert.match(url,/sb_v11_creator_group_editor$/);assert.deepEqual(JSON.parse(opts.body),{p_action:'read',p_kind:'channel',p_id:null,p_name:null,p_description:null});return Response.json({ok:true,groups:rows});}});
++ for(const bad of [{...v,kind:'playlist'},{...v,owner:a},{...v,public:true},{...v,description:'fake'},{...v,id:'pilot'}])assert.equal((await h(req(bad))).status,400);
++ assert.equal((await h(req(v,'',false))).status,401);assert.equal(calls,0);
++ assert.deepEqual(await(await h(req(v))).json(),{ok:true,id:g,kind:'channel',name:row.name,description:row.description,titleCount:2});
++ rows=[otherRow];assert.equal((await h(req(v))).status,403);
++ rows=[{...row,kind:'collection'}];assert.equal((await h(req(v))).status,503);
++ rows=[row];flip=true;assert.equal((await h(req(v))).status,403);
++ assert.equal(privateCreatorGroupShareUrl('channel',g),o+'/v11/connected/stream-bandit-channels-v11.0.001-build-018-test.html?privateGroup='+g);
++ assert.equal(privateCreatorGroupShareUrl('collection',g),o+'/v11/connected/stream-bandit-collections-v11.0.001-build-018-test.html?privateGroup='+g);
++ assert.equal(privateCreatorGroupShareUrl('playlist',g),null);assert.equal(privateCreatorGroupShareUrl('channel',g+'&token=secret'),null);
++ assert.match(creatorGroupScript,/fresh.description!==r.description/);assert.match(creatorGroupScript,/Private link copied. No access has been granted/);
++});
