@@ -1,0 +1,39 @@
+name: Direct private video native races
+on:
+  push:
+    branches: [rehearsal/v11-direct-video-concurrency-20261226]
+    paths: ['.github/workflows/direct-private-video-races.yml']
+permissions:
+  contents: read
+jobs:
+  races:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: fictional-fixture-password
+          POSTGRES_DB: fictional_fixture
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d fictional_fixture"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGDATABASE: fictional_fixture
+      PGPASSWORD: fictional-fixture-password
+    defaults:
+      run:
+        working-directory: rehearsals/v11-joined-release-evidence/build-018-connection/DIRECT-PRIVATE-VIDEO-271
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test actual PostgreSQL lock ordering and stale refusal
+        run: bash concurrency.sh
