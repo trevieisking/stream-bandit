@@ -1,0 +1,142 @@
+--- a/dist/server/policy-draft-connected018.mjs
++++ b/dist/server/policy-draft-connected018.mjs
+@@ -44,30 +44,47 @@
+  if(!['saved-private-draft','archived-v7-original'].includes(kind)||typeof body!=='string'||!body.trim()||!/^(terms|privacy|cookies|copyright|creator-content|cancellation|family-watch|accessibility)$/.test(slug)||typeof title!=='string'||typeof version!=='string'||kind==='saved-private-draft'&&(!Number.isSafeInteger(revision)||revision<1)||kind==='archived-v7-original'&&revision!==null)throw Error('Unverified policy');
+  return 'Stream Bandit – Private policy review copy\nNOT PUBLISHED · Legal review required\nSource: '+(kind==='saved-private-draft'?'Saved private account draft':'Read-only archived V7 original')+'\nPolicy: '+JSON.stringify(title)+' ('+slug+')\nVersion label: '+JSON.stringify(version)+(revision===null?'':'\nSaved revision: '+revision)+'\n\n--- Exact saved wording begins below ---\n'+body;
+ }
++// Linear exact-text comparison, not a legal assessment or a generated rewrite.
++// A changed range spans the first through last differing lines and can contain
++// unchanged lines. Preserve literal CRLF/whitespace and trailing newlines.
++export function policyWordingComparison(original,draft){
++ if(typeof original!=='string'||typeof draft!=='string'||!original.trim()||!draft.trim()||original.length>12000||draft.length>12000)throw Error('Unverified wording');
++ const a=original.split('\n'),b=draft.split('\n');
++ if(original===draft)return {identical:true,originalLines:a.length,draftLines:b.length,firstLine:null,originalThrough:null,draftThrough:null};
++ let prefix=0,suffix=0;
++ while(prefix<Math.min(a.length,b.length)&&a[prefix]===b[prefix])prefix++;
++ while(suffix<Math.min(a.length-prefix,b.length-prefix)&&a[a.length-1-suffix]===b[b.length-1-suffix])suffix++;
++ return {identical:false,originalLines:a.length,draftLines:b.length,firstLine:prefix+1,originalThrough:a.length-suffix,draftThrough:b.length-suffix};
++}
++export const policyCompareButton='<button type="button" id="comparePolicy" disabled>Compare with archived original</button>';
++export const policyCompareMarkup='<section id="policyComparison" aria-label="Private wording comparison" tabindex="-1" hidden><h3>Wording comparison · Not published</h3><p id="policyComparisonSummary" role="status"></p><p class="muted">This compares the exact archived and saved wording. It does not check legal accuracy or replace solicitor review.</p><details><summary>Read both exact copies</summary><div class="policy-compare-columns"><article><h4>Archived V7 original</h4><p id="policyCompareOriginalVersion"></p><pre id="policyCompareOriginalBody" class="draft"></pre></article><article><h4>Saved private draft</h4><p id="policyCompareDraftVersion"></p><pre id="policyCompareDraftBody" class="draft"></pre></article></div></details><button type="button" id="closePolicyComparison">Close comparison</button></section>';
++export const policyCompareCss='<style data-policy-comparison>.policy-compare-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:.7rem}.policy-compare-columns article{min-width:0;border:1px solid #cdd7f2;border-radius:.6rem;padding:.75rem}.policy-compare-columns pre{font:inherit;max-width:100%;margin:.5rem 0;white-space:pre-wrap;overflow-wrap:anywhere}.policy-compare-columns h4{margin:.1rem 0}.policy-compare-columns p{overflow-wrap:anywhere}#policyComparison{border-top:1px solid #cdd7f2;padding-top:1rem;margin-top:1rem}#policyComparison summary{cursor:pointer;min-height:44px;align-content:center}@media(max-width:700px){.policy-compare-columns{grid-template-columns:minmax(0,1fr)}}</style>';
+ const begin=policyCentreScript.indexOf(' function read(){'),end=policyCentreScript.indexOf(' document.getElementById(\'hideDraft\')',begin);
+ if(begin<0||end<0)throw Error('Policy editor anchors changed');
+-export const connectedPolicyScript=policyCentreScript.slice(0,begin)+policyReviewText.toString()+String.raw`
+- const save=document.getElementById('savePolicy'),editorButton=document.getElementById('editPolicy'),previewButton=document.getElementById('previewPolicy'),discardButton=document.getElementById('discardPolicy'),draftExport=document.getElementById('downloadDraft'),originalExport=document.getElementById('downloadOriginal');
+- let generation=0,busy=false,editSession=null,expectedRevision=0,expectedAnchor=null,reviewed=null,expiry;
++export const connectedPolicyScript=policyCentreScript.slice(0,begin)+policyReviewText.toString()+policyWordingComparison.toString()+String.raw`
++ const save=document.getElementById('savePolicy'),editorButton=document.getElementById('editPolicy'),previewButton=document.getElementById('previewPolicy'),discardButton=document.getElementById('discardPolicy'),draftExport=document.getElementById('downloadDraft'),originalExport=document.getElementById('downloadOriginal'),compareButton=document.getElementById('comparePolicy'),compareBox=document.getElementById('policyComparison');
++ let generation=0,busy=false,editSession=null,expectedRevision=0,expectedAnchor=null,reviewed=null,expiry,sessionWatch;
+  const session=()=>{try{const a=JSON.parse(sessionStorage.getItem('sb-v11-build018-tab-session-v1')||'null');return typeof a?.token==='string'&&/^[\w-]+\.[\w-]+\.[\w-]+$/.test(a.token)&&a.token.length<=8185&&Number.isFinite(a.until)&&a.until>Date.now()?a:null;}catch{return null;}};
+  const same=(a,n)=>{const s=session();return !document.hidden&&n===generation&&s?.token===a?.token&&s?.until===a?.until;};
+  const localDraft=()=>{try{const d=JSON.parse(sessionStorage.getItem(key)||'null');return d&&typeof d.body==='string'&&d.body.length<=12000&&typeof d.version==='string'&&d.version.length<=80?d:null;}catch{return null;}};
+- function clear(msg){generation++;clearTimeout(expiry);busy=false;editSession=null;reviewed=null;expectedAnchor=null;field.value='';version.value='';text.textContent='';versionOut.textContent='';view.hidden=true;if(dialog.open)dialog.close();discardButton.disabled=draftExport.disabled=true;save.disabled=false;editorButton.disabled=false;previewButton.disabled=false;if(msg)status.textContent=msg;}
++ function compareControls(disabled){if(compareButton)compareButton.disabled=disabled;}
++ function clearComparison(){if(!compareBox)return;compareBox.hidden=true;for(const id of ['policyComparisonSummary','policyCompareOriginalVersion','policyCompareOriginalBody','policyCompareDraftVersion','policyCompareDraftBody'])document.getElementById(id).textContent='';compareBox.querySelector('details').open=false;}
++ function clear(msg){generation++;clearTimeout(expiry);clearInterval(sessionWatch);clearComparison();compareControls(true);busy=false;editSession=null;reviewed=null;expectedAnchor=null;field.value='';version.value='';text.textContent='';versionOut.textContent='';view.hidden=true;if(dialog.open)dialog.close();discardButton.disabled=draftExport.disabled=true;save.disabled=false;editorButton.disabled=false;previewButton.disabled=false;if(msg)status.textContent=msg;}
+  async function call(a,n,payload){
+   if(!same(a,n))throw Error('Account changed');
+   const r=await fetch('/v11/api/policy-draft',{method:'POST',headers:{authorization:'Bearer '+a.token,'content-type':'application/json'},body:JSON.stringify({slug,...payload}),credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(30000)});
+   if(!same(a,n))throw Error('Account changed');if(r.status===409)throw Error('A newer draft exists. Reopen the editor before saving or discarding.');if(!r.ok)throw Error('Could not confirm your account draft. Sign in through Library and try again.');
+   const d=await r.json();if(!same(a,n)||d?.ok!==true||d.slug!==slug||!(d.anchor===null||typeof d.anchor==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(d.anchor))||d.draft!==null&&(d.draft.instance!==d.anchor||d.anchor===null||!Number.isSafeInteger(d.draft.revision)||d.draft.revision<1||typeof d.draft.body!=='string'||d.draft.body.length>12000||typeof d.draft.version!=='string'||d.draft.version.length>80))throw Error('Could not verify the draft.');return d;
+  }
+- function arm(a){clearTimeout(expiry);expiry=setTimeout(()=>clear('Account session expired. Sign in again.'),Math.max(0,a.until-Date.now()));}
+- function show(record){const d=record.draft;reviewed=record;versionOut.textContent=(d.version||'No version label')+' · Saved revision '+d.revision;text.textContent=d.body;view.hidden=false;discardButton.disabled=draftExport.disabled=false;view.focus();}
+- function hide(){view.hidden=true;reviewed=null;text.textContent='';versionOut.textContent='';discardButton.disabled=draftExport.disabled=true;}
++ function arm(a){clearTimeout(expiry);clearInterval(sessionWatch);expiry=setTimeout(()=>clear('Account session expired. Sign in again.'),Math.max(0,a.until-Date.now()));sessionWatch=setInterval(()=>{const s=session();if(document.hidden||s?.token!==a.token||s?.until!==a.until)clear('Account changed. Sign in again.');},500);}
++ function show(record){clearComparison();const d=record.draft;reviewed=record;versionOut.textContent=(d.version||'No version label')+' · Saved revision '+d.revision;text.textContent=d.body;view.hidden=false;discardButton.disabled=draftExport.disabled=false;compareControls(false);view.focus();}
++ function hide(){clearComparison();compareControls(true);view.hidden=true;reviewed=null;text.textContent='';versionOut.textContent='';discardButton.disabled=draftExport.disabled=true;}
+  async function open(edit){
+-  if(busy)return;const a=session();if(!a){clear('Sign in through Library to edit or preview your saved policy drafts.');return;}busy=true;const n=++generation;editorButton.disabled=previewButton.disabled=discardButton.disabled=draftExport.disabled=true;status.textContent='Checking your saved policy draft…';
++  if(busy)return;const a=session();if(!a){clear('Sign in through Library to edit or preview your saved policy drafts.');return;}busy=true;clearComparison();compareControls(true);const n=++generation;editorButton.disabled=previewButton.disabled=discardButton.disabled=draftExport.disabled=true;status.textContent='Checking your saved policy draft…';
+   try{const record=await call(a,n,{action:'read'}),d=record.draft;if(!same(a,n))return clear('Account changed. Sign in again.');arm(a);
+    if(edit){const recovered=d||record.anchor!==null?null:localDraft(),initial=d??recovered??await source();if(!same(a,n))return clear('Account changed. Sign in again.');editSession=a;expectedRevision=d?.revision??0;expectedAnchor=record.anchor;field.value=initial?.body??'';version.value=initial?.version??'';dialog.showModal();field.focus();status.textContent=recovered?'Recovered an unsaved draft from this browser tab. Save it to your account when ready.':'Edit your private draft. The original remains unchanged.';}
+    else if(d){show(record);status.textContent='Saved account draft. Nothing published.';}else {hide();status.textContent=record.anchor===null&&localDraft()?'No account draft yet. Open Edit draft to recover your unsaved browser draft.':'No account draft is saved yet.';}
+-  }catch(e){if(n===generation){hide();status.textContent=e.message;}}finally{if(n===generation){busy=false;editorButton.disabled=previewButton.disabled=false;discardButton.disabled=draftExport.disabled=!reviewed||view.hidden||dialog.open;}}
++  }catch(e){if(n===generation){hide();status.textContent=e.message;}}finally{if(n===generation){busy=false;editorButton.disabled=previewButton.disabled=false;discardButton.disabled=draftExport.disabled=!reviewed||view.hidden||dialog.open;compareControls(!reviewed||view.hidden||dialog.open);}}
+  }
+  editorButton.onclick=()=>void open(true);previewButton.onclick=()=>void open(false);
+  save.onclick=async()=>{
+@@ -83,7 +100,7 @@
+  }
+  async function reviewAction(discard){
+   if(busy||view.hidden||!reviewed?.draft||dialog.open)return;const a=session(),shown=reviewed;if(!a)return clear('Sign in through Library before continuing.');
+-  busy=true;const n=++generation;discardButton.disabled=draftExport.disabled=editorButton.disabled=previewButton.disabled=true;status.textContent='Checking the exact saved draft…';
++  busy=true;clearComparison();compareControls(true);const n=++generation;discardButton.disabled=draftExport.disabled=editorButton.disabled=previewButton.disabled=true;status.textContent='Checking the exact saved draft…';
+   try{
+    const fresh=await call(a,n,{action:'read'});if(!same(a,n)||view.hidden)return;
+    if(!sameReview(shown,fresh)){
+@@ -100,13 +117,35 @@
+     download('saved-private-draft',name,fresh.draft.version,fresh.draft.body,fresh.draft.revision);status.textContent='Saved draft review copy downloaded. Nothing published or sent.';
+    }
+   }catch(e){if(n===generation){hide();status.textContent=e.message+' Reopen to check the saved draft.';}}
+-  finally{if(n===generation){busy=false;editorButton.disabled=previewButton.disabled=false;discardButton.disabled=draftExport.disabled=!reviewed||view.hidden;}}
++  finally{if(n===generation){busy=false;editorButton.disabled=previewButton.disabled=false;discardButton.disabled=draftExport.disabled=!reviewed||view.hidden;compareControls(!reviewed||view.hidden);}}
++ }
++ async function compareSaved(){
++  if(!compareButton||busy||view.hidden||!reviewed?.draft||dialog.open)return;const a=session(),shown=reviewed;if(!a)return clear('Sign in through Library before continuing.');
++  clearComparison();busy=true;compareControls(true);const n=++generation;discardButton.disabled=draftExport.disabled=editorButton.disabled=previewButton.disabled=true;status.textContent='Checking archived and saved wording…';
++  try{
++   // Read the immutable archived original afresh, not cached editor or DOM text.
++   const res=await fetch('/v11/api/policy-original?policy='+encodeURIComponent(slug),{method:'GET',credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000)});
++   if(!same(a,n)||view.hidden)return;if(!res.ok)throw Error('Archived original could not be confirmed.');
++   const archived=await res.json();if(!same(a,n)||view.hidden)return;
++   if(archived?.slug!==slug||typeof archived.title!=='string'||!archived.title.trim()||archived.title.length>240||typeof archived.version!=='string'||archived.version.length>80||typeof archived.body!=='string'||!archived.body.trim()||archived.body.length>12000||archived.reviewRequired!==true)throw Error('Archived original could not be confirmed.');
++   const fresh=await call(a,n,{action:'read'});if(!same(a,n)||view.hidden)return;
++   if(!sameReview(shown,fresh)){if(fresh.draft)show(fresh);else hide();status.textContent='The saved draft changed. Review the current copy before comparing.';return;}
++   const difference=policyWordingComparison(archived.body,fresh.draft.body),range=(start,end)=>end<start?'no lines (insertion or removal point)':'line'+(start===end?' '+start:'s '+start+'–'+end);
++   document.getElementById('policyComparisonSummary').textContent=difference.identical?'The wording is identical, including whitespace and line endings. Version labels may differ.':'Wording differs. First differing line: '+difference.firstLine+'. Original range: '+range(difference.firstLine,difference.originalThrough)+'. Saved draft range: '+range(difference.firstLine,difference.draftThrough)+'. These ranges may include unchanged lines.';
++   document.getElementById('policyCompareOriginalVersion').textContent=archived.title+' · '+(archived.version||'No version label');
++   document.getElementById('policyCompareOriginalBody').textContent=archived.body;
++   document.getElementById('policyCompareDraftVersion').textContent=name+' · '+(fresh.draft.version||'No version label')+' · Saved revision '+fresh.draft.revision;
++   document.getElementById('policyCompareDraftBody').textContent=fresh.draft.body;compareBox.hidden=false;compareBox.focus();status.textContent='Exact wording comparison ready. Nothing was published or sent.';
++  }catch(e){if(n===generation){hide();status.textContent=e.message+' Reopen to check the saved draft.';}}
++  finally{if(n===generation){busy=false;editorButton.disabled=previewButton.disabled=false;discardButton.disabled=draftExport.disabled=!reviewed||view.hidden;compareControls(!reviewed||view.hidden);}}
+  }
++ if(compareButton)compareButton.onclick=()=>void compareSaved();
++ document.getElementById('closePolicyComparison')?.addEventListener('click',()=>{clearComparison();compareButton?.focus();});
+  discardButton.onclick=()=>void reviewAction(true);draftExport.onclick=()=>void reviewAction(false);
+  originalExport?.addEventListener('click',async()=>{if(archive.hidden||document.hidden)return;try{const row=await source();if(archive.hidden||document.hidden||row.slug!==slug)return;download('archived-v7-original',row.title,row.version,row.body);status.textContent='Archived original review copy downloaded. Nothing published or sent.';}catch{status.textContent='Could not prepare the archived original.';}});
+- dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});dialog.addEventListener('close',()=>{if(!busy){editSession=null;field.value='';version.value='';}discardButton.disabled=draftExport.disabled=!reviewed||view.hidden;const warning=document.getElementById('policySaveWarning');if(warning)warning.textContent='';});
++ dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});dialog.addEventListener('close',()=>{if(!busy){editSession=null;field.value='';version.value='';}discardButton.disabled=draftExport.disabled=!reviewed||view.hidden;compareControls(!reviewed||view.hidden);const warning=document.getElementById('policySaveWarning');if(warning)warning.textContent='';});
+  window.addEventListener('pagehide',()=>clear());document.addEventListener('visibilitychange',()=>{if(document.hidden)clear('Reopen to check the current account.');});window.addEventListener('storage',()=>clear('Account changed. Sign in again.'));
+-`+policyCentreScript.slice(end);
++`+policyCentreScript.slice(end).replace("view.hidden=true;document.getElementById('previewPolicy').focus();","hide();document.getElementById('previewPolicy').focus();");
+ export const connectedPolicyHash="'sha256-"+createHash('sha256').update(connectedPolicyScript).digest('base64')+"'";
+ export const connectedPolicyCsp=policyCentreCsp.replace(/'sha256-[^']+'/ ,connectedPolicyHash);
+-export const withConnectedPolicy=html=>html.replace(policyCentreScript,()=>connectedPolicyScript).replace('Drafts are saved in this browser tab for testing only. Nothing publishes.','Drafts are saved privately to your account. Nothing publishes.').replace('Save draft in this tab','Save draft').replace('<button type="button" id="hideDraft">','<div class="tools"><button type="button" id="downloadDraft" disabled>Download saved draft for review</button><button type="button" id="discardPolicy" disabled>Discard saved draft</button></div><button type="button" id="hideDraft">').replace('<button type="button" id="hideOriginal">','<button type="button" id="downloadOriginal">Download archived original for review</button> <button type="button" id="hideOriginal">').replace('<div class="tools"><button type="button" class="primary" id="savePolicy">','<p id="policySaveWarning" role="status"></p><div class="tools"><button type="button" class="primary" id="savePolicy">');
++export const withConnectedPolicy=html=>{const hasOriginal=html.includes('id="originalPolicy"');const connected=html.replace(policyCentreScript,()=>connectedPolicyScript).replace('Drafts are saved in this browser tab for testing only. Nothing publishes.','Drafts are saved privately to your account. Nothing publishes.').replace('Save draft in this tab','Save draft').replace('<button type="button" id="hideDraft">','<div class="tools"><button type="button" id="downloadDraft" disabled>Download saved draft for review</button><button type="button" id="discardPolicy" disabled>Discard saved draft</button></div><button type="button" id="hideDraft">').replace('<button type="button" id="hideOriginal">','<button type="button" id="downloadOriginal">Download archived original for review</button> <button type="button" id="hideOriginal">').replace('<div class="tools"><button type="button" class="primary" id="savePolicy">','<p id="policySaveWarning" role="status"></p><div class="tools"><button type="button" class="primary" id="savePolicy">');return hasOriginal?connected.replace('<button type="button" id="discardPolicy"',policyCompareButton+'<button type="button" id="discardPolicy"').replace('<button type="button" id="hideDraft">',policyCompareMarkup+'<button type="button" id="hideDraft">').replace('</head>',policyCompareCss+'</head>'):connected;};
+--- a/tests/policy-draft-connected018.test.mjs
++++ b/tests/policy-draft-connected018.test.mjs
+@@ -1,5 +1,5 @@
+ import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
+-import worker from '../dist/server/index.js';import {makePolicyDraftHandler,policyDraftPath,connectedPolicyScript,connectedPolicyHash,connectedPolicyCsp,policyReviewText} from '../dist/server/policy-draft-connected018.mjs';
++import worker from '../dist/server/index.js';import {makePolicyDraftHandler,policyDraftPath,connectedPolicyScript,connectedPolicyHash,connectedPolicyCsp,policyReviewText,policyWordingComparison,policyCompareButton,policyCompareMarkup,policyCompareCss} from '../dist/server/policy-draft-connected018.mjs';
+ import {policyCentreName,policyCentreScript,policyCentreCsp} from '../dist/server/policy-centre018.mjs';
+ const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',projectUrl='https://xzxqfrvqdgkzwujbkdbk.supabase.co',a='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',b='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',id1='11111111-1111-4111-8111-111111111111',id2='22222222-2222-4222-8222-222222222222';
+ const req=(data,token='a.b.c',extra={})=>new Request(origin+policyDraftPath,{method:'POST',headers:{origin,authorization:'Bearer '+token,'content-type':'application/json','oai-authenticated-user-id':'fixture',...extra},body:JSON.stringify(data)});
+@@ -38,6 +38,23 @@
+ test('actual policy centre preserves approved markup and all original links; only private draft tools and script change',async()=>{
+  const path=origin+'/v11/connected/'+policyCentreName+'?policy=terms',env={V11_PLAYLIST_DB:{prepare(){throw Error('unexpected db')}}},r=new Request(path,{headers:{'oai-authenticated-user-id':'fixture'}});
+  const connected=await worker.fetch(r,env),legacy=await worker.fetch(r,{});assert.equal(connected.status,200);const h=await connected.text(),old=await legacy.text();assert.equal(connected.headers.get('content-security-policy'),connectedPolicyCsp);assert.equal(legacy.headers.get('content-security-policy'),policyCentreCsp);
+- assert.equal(h.replace(connectedPolicyScript,()=>policyCentreScript).replace('Drafts are saved privately to your account. Nothing publishes.','Drafts are saved in this browser tab for testing only. Nothing publishes.').replace('Save draft</button>','Save draft in this tab</button>').replace('<p id="policySaveWarning" role="status"></p>','').replace('<div class="tools"><button type="button" id="downloadDraft" disabled>Download saved draft for review</button><button type="button" id="discardPolicy" disabled>Discard saved draft</button></div>','').replace('<button type="button" id="downloadOriginal">Download archived original for review</button> ','').replace('stream-bandit-site-contact-v11.0.001-build-018-test.html?mode=account-contact','stream-bandit-site-contact-v11.0.001-build-018-test.html?site=garden-film-club').replace('Open your private website contact form','Try the sample contact form'),old);
++ assert.equal(h.replace(policyCompareButton,'').replace(policyCompareMarkup,'').replace(policyCompareCss,'').replace(connectedPolicyScript,()=>policyCentreScript).replace('Drafts are saved privately to your account. Nothing publishes.','Drafts are saved in this browser tab for testing only. Nothing publishes.').replace('Save draft</button>','Save draft in this tab</button>').replace('<p id="policySaveWarning" role="status"></p>','').replace('<div class="tools"><button type="button" id="downloadDraft" disabled>Download saved draft for review</button><button type="button" id="discardPolicy" disabled>Discard saved draft</button></div>','').replace('<button type="button" id="downloadOriginal">Download archived original for review</button> ','').replace('stream-bandit-site-contact-v11.0.001-build-018-test.html?mode=account-contact','stream-bandit-site-contact-v11.0.001-build-018-test.html?site=garden-film-club').replace('Open your private website contact form','Try the sample contact form'),old);
+  assert.equal(connectedPolicyHash,"'sha256-"+createHash('sha256').update(connectedPolicyScript).digest('base64')+"'");assert.doesNotThrow(()=>new Function(connectedPolicyScript));assert.equal((await worker.fetch(new Request(path),env)).status,401);assert.equal((await worker.fetch(req({action:'read',slug:'terms'},'a.b.c',{'oai-authenticated-user-id':''}),env)).status,401);
+ });
++
++test('line comparison preserves exact literal whitespace, one-sided insertions, deletion and changed ranges without claiming legality',()=>{
++ assert.deepEqual(policyWordingComparison('A\nB\n','A\nB\n'),{identical:true,originalLines:3,draftLines:3,firstLine:null,originalThrough:null,draftThrough:null});
++ assert.deepEqual(policyWordingComparison('A\nB\nC','A\nNew\nC'),{identical:false,originalLines:3,draftLines:3,firstLine:2,originalThrough:2,draftThrough:2});
++ assert.deepEqual(policyWordingComparison('A\nC','A\nB\nC'),{identical:false,originalLines:2,draftLines:3,firstLine:2,originalThrough:1,draftThrough:2});
++ assert.deepEqual(policyWordingComparison('A\nB\nC','A\nC'),{identical:false,originalLines:3,draftLines:2,firstLine:2,originalThrough:2,draftThrough:1});
++ assert.equal(policyWordingComparison('A\r\nB','A\nB').identical,false);assert.equal(policyWordingComparison(' A ','A').firstLine,1);
++ assert.throws(()=>policyWordingComparison('','a'));assert.throws(()=>policyWordingComparison('a','x'.repeat(12001)));
++ assert.equal(policyWordingComparison('a\n'.repeat(5999),'a\n'.repeat(5998)+'b\n').firstLine,5999);
++});
++test('comparison is available only on archived agreement connected routes, copyright neither simulated original nor comparison',async()=>{
++ const env={V11_PLAYLIST_DB:{prepare(){throw Error('unexpected db')}}}, get=slug=>worker.fetch(new Request(origin+'/v11/connected/'+policyCentreName+'?policy='+slug,{headers:{'oai-authenticated-user-id':'fixture'}}),env);
++ for(const slug of ['privacy','terms','cancellation','cookies','creator-content','accessibility','family-watch']){
++  const r=await get(slug),h=await r.text();assert.equal(r.status,200);assert.ok(h.includes(policyCompareButton)&&h.includes(policyCompareMarkup)&&h.includes(policyCompareCss));assert.ok(r.headers.get('content-security-policy').includes(connectedPolicyHash));
++ }
++ const r=await get('copyright'),h=await r.text();assert.ok(!h.includes(policyCompareButton)&&!h.includes(policyCompareMarkup)&&!h.includes(policyCompareCss));assert.ok(h.includes('No legacy document was found'));
++});
