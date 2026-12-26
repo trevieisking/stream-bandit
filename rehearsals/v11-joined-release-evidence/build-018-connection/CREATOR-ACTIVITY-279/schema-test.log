@@ -1,0 +1,5 @@
+PASS exact current website and owner; retained receipt counts, excludes legacy, other site, other actor, out-of-window and future
+PASS other owner independently scoped; member and signed-out denied
+PASS no current site explicitly no data
+PASS duplicate draft or suspended owner fails closed
+PASS authenticated-only RPC, exact owner verified inside
