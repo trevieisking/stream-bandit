@@ -1,0 +1,30 @@
+name: V11 design restore isolated concurrency
+on:
+  push:
+    branches: [rehearsal/v11-design-restore-race-20261226]
+    paths: ['.github/workflows/v11-design-restore-race.yml']
+permissions:
+  contents: read
+jobs:
+  concurrent-restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: fictional-disposable-only
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 20
+    steps:
+      - name: Check out exact isolated branch
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify independent PostgreSQL restore and ordinary-save races
+        run: bash rehearsals/v11-joined-release-evidence/build-018-connection/DESIGN-RESTORE-RACE-263/race.sh
+        env:
+          PG_CONTAINER_ID: ${{ job.services.postgres.id }}
