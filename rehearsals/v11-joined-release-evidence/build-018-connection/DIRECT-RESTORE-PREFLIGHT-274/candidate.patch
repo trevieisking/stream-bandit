@@ -1,0 +1,50 @@
+diff --git a/dist/server/studio-direct-video-ui018.mjs b/dist/server/studio-direct-video-ui018.mjs
+--- a/dist/server/studio-direct-video-ui018.mjs
++++ b/dist/server/studio-direct-video-ui018.mjs
+@@ -43,4 +43,4 @@
+  const preflight="const eligibility=await candidateCall({action:'restore-preflight',id:item.id,siteId:r.siteId,revision:before.revision});";
+- script=once(script,preflight,"const directHold=before.state.pages.some(p=>p.blocks?.some(b=>b.type==='draft-video'));const eligibility=directHold?null:await candidateCall({action:'restore-preflight',id:item.id,siteId:r.siteId,revision:before.revision});");
+- script=once(script,"restoreNode('p',validCheck?labels[check.status]","restoreNode('p',directHold?'A direct private upload is placed on this draft. Restore remains locked; saved copies can be compared and downloaded.':validCheck?labels[check.status]");
++ if(!enabled)script=once(script,preflight,"const directHold=before.state.pages.some(p=>p.blocks?.some(b=>b.type==='draft-video'));const eligibility=directHold?null:await candidateCall({action:'restore-preflight',id:item.id,siteId:r.siteId,revision:before.revision});");
++ if(!enabled)script=once(script,"restoreNode('p',validCheck?labels[check.status]","restoreNode('p',directHold?'A direct private upload is placed on this draft. Restore remains locked; saved copies can be compared and downloaded.':validCheck?labels[check.status]");
+  script=once(script,"'private-playlist':'Private playlist draft',channel","'private-playlist':'Private playlist draft','private-video':'Private upload',channel");
+diff --git a/dist/server/studio-release-candidate018.mjs b/dist/server/studio-release-candidate018.mjs
+--- a/dist/server/studio-release-candidate018.mjs
++++ b/dist/server/studio-release-candidate018.mjs
+@@ -46,5 +46,5 @@
+    const readCurrent=async()=>{const current=await rest('sb_site_pages','GET',{id:'eq.'+site.id,owner_id:'eq.'+actor,page_type:'eq.v11_account_draft',status:'eq.draft',slug:'eq.v11-account-draft-'+actor,v11_revision:'eq.'+v.revision,select:'settings_json',limit:'2'});if(!Array.isArray(current)||current.length!==1||!Array.isArray(current[0]?.settings_json?.pages)||current[0].settings_json.pages.length>12)throw new GroupError(409);return current[0].settings_json;};
+-   const directHold=d=>d.pages.some(p=>Array.isArray(p?.blocks)&&p.blocks.some(b=>b?.type==='draft-video'));
+    if(restorePreflight){
+-    if((await scope()).v11_revision!==v.revision||directHold(await readCurrent()))throw new GroupError(409);
++    if((await scope()).v11_revision!==v.revision)throw new GroupError(409);
++    await readCurrent(); // Native preflight now includes exact direct private video source eligibility.
+     const result=await rest('rpc/sb_v11_restore_design_preflight','POST',null,{p_owner:actor,p_site:site.id,p_candidate:v.id,p_expected:v.revision});
+diff --git a/tests/studio-direct-release273.test.mjs b/tests/studio-direct-release273.test.mjs
+--- a/tests/studio-direct-release273.test.mjs
++++ b/tests/studio-direct-release273.test.mjs
+@@ -22,3 +22,3 @@
+  if(p.endsWith('/sb_v11_release_candidates'))return Response.json(records);
+- const x=JSON.parse(o.body);assert.equal(x.p_owner,A);assert.equal(x.p_site,S);if(x.p_id!==records[0]?.id)return Response.json(null);
++ const x=JSON.parse(o.body);assert.equal(x.p_owner,A);assert.equal(x.p_site,S);if(p.endsWith('/sb_v11_restore_design_preflight')){assert.equal(x.p_candidate,records[0].id);assert.equal(x.p_expected,currentRev);return Response.json({revision:currentRev,savedRevision:2,slots:1,status:'media-unavailable',restoreEnabled:false});}if(x.p_id!==records[0]?.id)return Response.json(null);
+  if(p.endsWith('/sb_v11_saved_release_draft'))return Response.json({revision:2,snapshot:state});
+@@ -34,3 +34,3 @@
+  currentRev=3;assert.equal((await send(cap)).status,409);const download={action:'download',siteId:S,id:candidate};r=await send(download);assert.equal(r.status,200);const d=await r.json();assert.equal(d.backup.revision,2);assert.equal(d.revision,3);assert.deepEqual(d.backup.pages[0].blocks,state.pages[0].blocks);assert.deepEqual(d.backup.candidate.frozenMedia,media);assert.doesNotMatch(JSON.stringify(d),/https:|sourceVersion|service secret/);
+- for(const x of ['omitted','wrong']){mode=x;assert.equal((await send(download)).status,409);}mode='good';assert.equal((await send(download,'Bearer d.e.f')).status,404);assert.equal((await send({action:'restore-preflight',siteId:S,id:candidate,revision:3})).status,409);assert.ok(!calls.some(p=>p.endsWith('/sb_v11_restore_design_preflight')));
++ for(const x of ['omitted','wrong']){mode=x;assert.equal((await send(download)).status,409);}mode='good';assert.equal((await send(download,'Bearer d.e.f')).status,404);r=await send({action:'restore-preflight',siteId:S,id:candidate,revision:3});assert.equal(r.status,200);assert.deepEqual((await r.json()).restorePreflight,{revision:3,savedRevision:2,slots:1,status:'media-unavailable',restoreEnabled:false});assert.equal((await send({action:'restore',siteId:S,id:candidate,revision:3})).status,400);assert.ok(!calls.some(p=>p.includes('restore_saved_design')));
+ });
+diff --git a/tests/studio-direct-video-ui018.test.mjs b/tests/studio-direct-video-ui018.test.mjs
+--- a/tests/studio-direct-video-ui018.test.mjs
++++ b/tests/studio-direct-video-ui018.test.mjs
+@@ -8,3 +8,3 @@
+  const tool=directVideoVariant(unifiedAccountToolScript).script,compat=studioDirectVideoVariants(false).find(x=>x.prior===unifiedAccountToolScript).script;assert.equal(tool.split('<option value="draft-video">Private upload</option>').length-1,2);assert.doesNotMatch(compat,/<option value="draft-video">/);assert.match(compat,/b.type==='draft-video'/);assert.match(compat,/Private upload placement/);assert.match(tool,/\['form','video','playlist','collection','channel','draft-channel','draft-collection','draft-playlist','draft-video'\].includes\(t\)/);assert.match(tool,/Play · connection pending/);
+- const main=directVideoVariant(unifiedStudioScript).script;assert.doesNotMatch(main,/Save private candidate · connection pending/);const rollback=studioDirectVideoVariants(false).find(x=>x.prior===unifiedStudioScript).script;assert.match(rollback,/Save private candidate · connection pending/);assert.match(main,/directHold\?null:await candidateCall/);assert.match(main,/Direct private uploads','Capture available'/);assert.match(rollback,/Direct private uploads','Capture pending'/);assert.equal(main.split("['video','playlist','channel','collection','draft-channel','draft-collection','draft-playlist','draft-video']").length-1,3);
++ const main=directVideoVariant(unifiedStudioScript).script;assert.doesNotMatch(main,/Save private candidate · connection pending/);const rollback=studioDirectVideoVariants(false).find(x=>x.prior===unifiedStudioScript).script;assert.match(rollback,/Save private candidate · connection pending/);assert.doesNotMatch(main,/directHold\?null:await candidateCall/);assert.match(rollback,/directHold\?null:await candidateCall/);assert.match(main,/Direct private uploads','Capture available'/);assert.match(rollback,/Direct private uploads','Capture pending'/);assert.equal(main.split("['video','playlist','channel','collection','draft-channel','draft-collection','draft-playlist','draft-video']").length-1,3);
+  for(const x of studioDirectVideoVariants()){assert.doesNotThrow(()=>new Function(x.script));assert.equal(x.hash,"'sha256-"+createHash('sha256').update(x.script).digest('base64')+"'");}
+diff --git a/tests/studio-restore-preflight261.test.mjs b/tests/studio-restore-preflight261.test.mjs
+--- a/tests/studio-restore-preflight261.test.mjs
++++ b/tests/studio-restore-preflight261.test.mjs
+@@ -22,3 +22,3 @@
+  status='new-backup-slot';assert.equal((await send(req)).status,503);wrong=true;assert.equal((await send(req)).status,409);
+- direct=true;wrong=false;const n=calls.filter(p=>p.endsWith('/sb_v11_restore_design_preflight')).length;assert.equal((await send(req)).status,409);assert.equal(calls.filter(p=>p.endsWith('/sb_v11_restore_design_preflight')).length,n);
++ direct=true;wrong=false;slots=1;status='new-backup-slot';const n=calls.filter(p=>p.endsWith('/sb_v11_restore_design_preflight')).length;assert.equal((await send(req)).status,200);assert.equal(calls.filter(p=>p.endsWith('/sb_v11_restore_design_preflight')).length,n+1);for(const next of ['media-unavailable','matching-backup','unchanged']){status=next;const response=await send(req);assert.equal(response.status,200);const d=await response.json();assert.equal(d.restorePreflight.status,next);assert.equal(d.restorePreflight.restoreEnabled,false);}
+  assert.ok(!calls.some(p=>/capture_release|discard_release|restore_saved_design/.test(p)));
