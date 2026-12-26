@@ -32,7 +32,7 @@ class FixtureHls{static version='1.7.5';static isSupported(){return true;}static
 constructor(){this.handlers={};this.levels=[];}on(e,fn){this.handlers[e]=fn;}attachMedia(media){this.media=media;this.handlers.attached?.();}
 loadSource(url){const n=Number(new URL(url).pathname.match(/fixture-([123])/)?.[1]);if(!n||activeId!==items[n-1].id)throw Error('fictional source mismatch');const m=this.media;
 m.addEventListener('timeupdate',()=>{if(m.currentTime>=.25)fixtureState.clock[n]=Math.max(fixtureState.clock[n]||0,m.currentTime);});
-m.addEventListener('loadedmetadata',()=>{this.handlers.manifest?.();},{once:true});m.src='/'+['a','b','c'][n-1]+'.webm';}
+m.addEventListener('loadedmetadata',()=>{this.handlers.manifest?.();},{once:true});m.src='/'+['a','b','c'][n-1]+'.webm';m.load();this.handlers.manifest?.();}
 destroy(){this.handlers={};}}
 window.Hls=FixtureHls;
 </script>`;
