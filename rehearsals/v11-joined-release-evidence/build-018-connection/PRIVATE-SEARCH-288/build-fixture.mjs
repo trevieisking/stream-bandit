@@ -1,0 +1,9 @@
+import worker from './candidate/dist/server/index.js';import {writeFile} from 'node:fs/promises';
+const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',r=await worker.fetch(new Request(origin+'/v11/connected/stream-bandit-search-v11.0.001-build-018-test.html?q=Space',{headers:{'oai-authenticated-user-id':'fictional'}}),{V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}});if(r.status!==200)throw Error(r.status);
+const mock=`<script>sessionStorage.setItem('sb-v11-build018-tab-session-v1',JSON.stringify({token:'a.b.c',until:Date.now()+600000}));const id=n=>n.repeat(8)+'-'+n.repeat(4)+'-4111-8111-'+n.repeat(12);
+ window.fetch=async(u,o={})=>{const url=new URL(u,location.href);let v;try{v=JSON.parse(o.body)}catch{};if(url.pathname.endsWith('sb-v11-browse-read'))return Response.json({ok:true,movies:[],genres:[{name:'Space legacy',description:'Legacy genre',slug:'space'}],channels:[],playlists:[],collections:[]});
+ if(url.pathname.endsWith('/private-creator-genres'))return Response.json({ok:true,genres:[{id:id('1'),name:'Space custom',assignedCount:2}]});
+ if(url.pathname.endsWith('/private-mixed-playlist-draft'))return Response.json({ok:true,drafts:[{id:id('2'),name:'Space playlist',legacyId:null,parentAvailable:true,revision:1},{id:id('3'),name:'Space unavailable',legacyId:id('4'),parentAvailable:false,revision:1}]});
+ if(url.pathname.endsWith('/private-creator-groups')){if(v.kind==='collection'&&new URLSearchParams(location.search).get('q')==='Denied')return Response.json({}, {status:403});return Response.json({ok:true,groups:[{id:id(v.kind==='channel'?'5':'6'),kind:v.kind,name:'Space '+v.kind,description:'Private fictional '+v.kind,titleCount:1,placementCount:0}]});}
+ return Response.json({}, {status:404});};</script>`;
+await writeFile('fixture/dist/index.html',(await r.text()).replace('<head>','<head>'+mock));
