@@ -38,7 +38,7 @@ m.addEventListener('loadedmetadata',()=>{this.handlers.manifest?.();},{once:true
 destroy(){this.handlers={};}}
 window.Hls=FixtureHls;
 </script>`;
-const pageHtml='<!doctype html><html><head><meta charset="utf-8">'+fixture+'</head><body data-view="player"><main id="content"></main><div id="v11-player-config" data-auth-project="https://fixture.invalid" data-auth-key="sb_publishable_fixture"></div><script src="/player-runtime.js"></script></body></html>';
+const pageHtml='<!doctype html><html><head><meta charset="utf-8">'+fixture+'</head><body data-view="player"><aside id="rail"></aside><header><button id="menu" type="button">Menu</button><a id="v11-account-link">Account</a></header><button id="scrim" hidden>Close navigation</button><main id="content" hidden></main><div id="v11-player-config" data-auth-project="https://fixture.invalid" data-auth-key="sb_publishable_fixture"></div><script src="/player-runtime.js"></script></body></html>';
 const films=new Map(await Promise.all(['a','b','c'].map(async n=>['/'+n+'.webm',await readFile(new URL('./'+n+'.webm',import.meta.url))])));
 const srv=createServer((req,res)=>{
  const path=new URL(req.url,'http://127.0.0.1').pathname;
@@ -56,7 +56,7 @@ async function run(mode,fn){
  await ctx.route('**/*',route=>{if(new URL(route.request().url()).origin===local)return route.continue();external.push(new URL(route.request().url()).origin);return route.abort();});
  await ctx.addInitScript(({mode})=>{sessionStorage.setItem('fixture-mode',mode);sessionStorage.setItem('sb-v11-build018-tab-session-v1',JSON.stringify({token:'a.b.c',until:Date.now()+600000}));},{mode});
  const page=await ctx.newPage();page.on('pageerror',e=>errors.push(String(e)));
- try{await page.goto(url);await fn(page);assert.deepEqual(external,[]);assert.deepEqual(errors,[]);}catch(e){console.error('fixture',mode,'URL',page.url(),'body',(await page.locator('body').innerText()).slice(0,1800),'state',await page.evaluate(()=>window.fixtureState));throw e;}finally{await ctx.close();}
+ try{await page.goto(url);await fn(page);assert.deepEqual(external,[]);assert.deepEqual(errors,[]);}catch(e){console.error('fixture',mode,'URL',page.url(),'body',(await page.locator('body').innerText()).slice(0,1800),'state',await page.evaluate(()=>window.fixtureState),'page errors',errors,'network',external);throw e;}finally{await ctx.close();}
 }
 async function clock(page,n){await page.waitForFunction(n=>(window.fixtureState.clock[n]||0)>.6,n,{timeout:15000});}
 async function exactBack(page){const link=page.getByRole('link',{name:'Back to saved page',exact:false});assert.equal(await link.count(),1);const t=new URL(await link.getAttribute('href'),local+player);assert.equal(t.pathname,visitor);assert.equal(t.searchParams.get('mode'),'account-pages');assert.equal(t.searchParams.get('page'),p);}
