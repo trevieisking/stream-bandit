@@ -1,0 +1,2 @@
+PASS 390 exact Settings cover count/bytes/remain, original artwork/catalogue controls, zero, malformed/denied, session cleared, signed-out no request, no overflow/network
+PASS 1366 exact Settings cover count/bytes/remain, original artwork/catalogue controls, zero, malformed/denied, session cleared, signed-out no request, no overflow/network
