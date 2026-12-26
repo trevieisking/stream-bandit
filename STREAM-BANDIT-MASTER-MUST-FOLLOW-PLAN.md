@@ -3404,3 +3404,6 @@ Owner approved existing pages and explicitly requested Edit and upload cover ima
 
 
 **14:24 — coordinated Chatternet core connections:** [12 native wrapper/cutover/rollback checks](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/2406617f427fa99731ddadc948fe6e0d760994bf/docs/drafts/shared-combined-wrappers-20261226/COMBINED-WRAPPER-EVIDENCE.md). Local exact core group/personal Feed, Chat/Sent and asset metadata with optional scopes default off; actual legacy ACLs untouched and both previews preserved. Next dedicated trusted server/browser transport rebase; hosted access and activation held. No extra costs.
+
+
+**14:35 — Chatternet secure transport:** [8 native same-origin controller/server/DB tests](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/21bebddaa76fcd4a8d1e43cd8365d45209ca916b/docs/drafts/shared-combined-transport-20261226/COMBINED-TRANSPORT-EVIDENCE.md). Local opaque encrypted session removes direct provider bearer exposure; hosted gate/credentials and activation held. Next paired group visual scopes, both previews unchanged, no extra cost.
