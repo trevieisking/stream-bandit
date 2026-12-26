@@ -1,0 +1,7 @@
+waiting for server to start.... done
+server started
+PASS Real owner creates and reopens exact private schedule; retry unchanged, cumulative list sorted
+PASS Exact owner and revision; cross-owner cannot read/change/delete; separate same ID does not affect first
+PASS Invalid times, form fields or action denied; non-owner anonymous restricted and direct reads denied
+PASS Exact confirmed deletion only removes own schedule, other owner remains; no provider state
+4 native checks passed.
