@@ -1,0 +1,58 @@
+diff --git a/dist/server/private-mixed-playlist-editor018.mjs b/dist/server/private-mixed-playlist-editor018.mjs
+--- a/dist/server/private-mixed-playlist-editor018.mjs
++++ b/dist/server/private-mixed-playlist-editor018.mjs
+@@ -42,10 +42,11 @@
+  const freshCreate=v.action==='standalone-create'&&keys(v)==='action,draftId,name'&&isUuid(v.draftId)&&str(v.name,200)&&v.name===v.name.trim(),freshRead=v.action==='standalone-read'&&keys(v)==='action,draftId'&&isUuid(v.draftId),freshSave=v.action==='standalone-save'&&keys(v)==='action,draftId,order,revision'&&isUuid(v.draftId)&&ids(v.order)&&positive(v.revision)&&v.revision<Number.MAX_SAFE_INTEGER-1,fresh=freshCreate||freshRead||freshSave;
++ const rename=v.action==='standalone-rename'&&keys(v)==='action,draftId,expectedName,name,order,revision'&&isUuid(v.draftId)&&positive(v.revision)&&v.revision<Number.MAX_SAFE_INTEGER-1&&str(v.expectedName,200)&&str(v.name,200)&&v.expectedName===v.expectedName.trim()&&v.name===v.name.trim()&&v.name!==v.expectedName&&ids(v.order);
+  const playback=['playback-check','playback-scope'].includes(v.action)&&keys(v)==='action,draftId,legacyId,order,revision'&&isUuid(v.draftId)&&(v.legacyId===null||isUuid(v.legacyId))&&positive(v.revision)&&ids(v.order)&&v.order.length>0;
+- if(!choice&&!read&&!start&&!save&&!discard&&!fresh&&!playback)throw new GroupError(400);
++ if(!choice&&!read&&!start&&!save&&!discard&&!fresh&&!playback&&!rename)throw new GroupError(400);
+  const opts={projectUrl,publishableKey,fetcher},actor=await verifyActor(auth,opts);
+  if(playback)return await privatePlaylistPlayback(auth,v,opts,actor,verifyActor);
+- const rpc=fresh?'sb_v11_standalone_playlist_draft':choice?'sb_v11_private_playlist_draft_choices':discard?'sb_v11_private_playlist_draft_discard':'sb_v11_private_playlist_draft';
+- const args=fresh?{p_action:v.action.slice(11),p_draft:v.draftId,p_name:freshCreate?v.name:null,p_revision:freshSave?v.revision:null,p_order:freshSave?v.order:null}:choice?{}:discard?{p_id:v.draftId,p_revision:v.revision,p_confirm:true}:{p_action:v.action,p_legacy:v.legacyId,p_draft:read?null:v.draftId,p_expected_revision:read?null:start?0:v.revision,p_expected_base:read?null:v.base,p_order:save?v.order:null};
++ const rpc=rename?'sb_v11_rename_standalone_playlist':fresh?'sb_v11_standalone_playlist_draft':choice?'sb_v11_private_playlist_draft_choices':discard?'sb_v11_private_playlist_draft_discard':'sb_v11_private_playlist_draft';
++ const args=rename?{p_draft:v.draftId,p_revision:v.revision,p_expected_name:v.expectedName,p_name:v.name,p_order:v.order}:fresh?{p_action:v.action.slice(11),p_draft:v.draftId,p_name:freshCreate?v.name:null,p_revision:freshSave?v.revision:null,p_order:freshSave?v.order:null}:choice?{}:discard?{p_id:v.draftId,p_revision:v.revision,p_confirm:true}:{p_action:v.action,p_legacy:v.legacyId,p_draft:read?null:v.draftId,p_expected_revision:read?null:start?0:v.revision,p_expected_base:read?null:v.base,p_order:save?v.order:null};
+  const r=await fetcher(projectUrl+'/rest/v1/rpc/'+rpc,{method:'POST',headers:{authorization:auth,apikey:publishableKey,accept:'application/json','content-type':'application/json'},body:JSON.stringify(args),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)});if(!r.ok)throw new GroupError([400,401,403,409].includes(r.status)?r.status:503);
+- const d=await r.json();if(fresh?!validStandalone(d,v):choice?!validChoices(d):discard?d?.ok!==true||keys(d)!=='discarded,id,ok'||d.id!==v.draftId||d.discarded!==true:!validState(d,v))throw new GroupError(503);if(await verifyActor(auth,opts)!==actor)throw new GroupError(403);return jsonResponse(200,d);
++ const d=await r.json();if(rename?d?.ok!==true||keys(d)!=='draftId,name,ok,ordered,revision'||d.draftId!==v.draftId||d.name!==v.name||d.revision!==v.revision+1||!ids(d.ordered)||!same(d.ordered,v.order):fresh?!validStandalone(d,v):choice?!validChoices(d):discard?d?.ok!==true||keys(d)!=='discarded,id,ok'||d.id!==v.draftId||d.discarded!==true:!validState(d,v))throw new GroupError(503);if(await verifyActor(auth,opts)!==actor)throw new GroupError(403);return jsonResponse(200,d);
+  }catch(e){return groupFailure(e);}};
+@@ -93,3 +94,16 @@
+  if(choices.moreTitles)out.append(make('p','First 200 eligible titles shown; existing unlisted links remain until explicitly removed.'));
+- const changed=order.length!==record.ordered.length||order.some((id,i)=>id!==record.ordered[i]);form.append(button('Save private order',()=>void run(async n=>{record=await call(record.legacyId===null?{action:'standalone-save',draftId:record.draftId,revision:record.revision,order:[...order]}:{action:'save',legacyId:record.legacyId,draftId:record.draftId,revision:record.revision,base:record.base,order:[...order]},n);order=[...record.ordered];choices=await call({action:'choices'},n);renderRecord();status.textContent='Private title order saved. Other playlists and videos unchanged.';}),!changed));if(d)form.append(discardButton(d));}
++ const changed=order.length!==record.ordered.length||order.some((id,i)=>id!==record.ordered[i]);
++ if(record.legacyId===null&&d){
++  const name=make('input'),label=make('label','Playlist name');name.id='renameStandalonePlaylist';name.maxLength=200;name.value=d.name;name.disabled=changed;label.htmlFor=name.id;
++  const editName=button('Save playlist name',()=>{const next=name.value.trim();if(changed||!next||next===d.name)return;name.disabled=true;void run(async n=>{
++   const v={action:'standalone-rename',draftId:record.draftId,revision:record.revision,expectedName:d.name,name:next,order:[...record.ordered]};const r=await call(v,n);
++   if(r.draftId!==v.draftId||r.name!==v.name||r.revision!==v.revision+1||!Array.isArray(r.ordered)||r.ordered.length!==v.order.length||r.ordered.some((id,i)=>id!==v.order[i]))throw Error('Unverified name');
++   const opened=await call({action:'standalone-read',draftId:r.draftId},n);choices=await call({action:'choices'},n);const row=choices.drafts.find(x=>x.id===r.draftId);
++   if(!row||row.name!==r.name||row.revision!==r.revision||opened.draftId!==r.draftId||opened.revision!==r.revision||opened.state!=='private-draft'||opened.ordered.length!==r.ordered.length||opened.ordered.some((id,i)=>id!==r.ordered[i]))throw Error('Unverified reopen');
++   record=opened;order=[...record.ordered];renderRecord();status.textContent='Private playlist name saved. Title order, website placements and previous release copies unchanged.';
++  });},true);
++  name.oninput=()=>{editName.disabled=changed||!name.value.trim()||name.value.trim()===d.name;};
++  const wrap=make('div');wrap.className='panel sidefield';wrap.append(label,name,editName,make('p',changed?'Save your title order before renaming.':'Rename this private playlist without changing its titles or saved release copies.'));out.append(wrap);
++ }
++ form.append(button('Save private order',()=>void run(async n=>{record=await call(record.legacyId===null?{action:'standalone-save',draftId:record.draftId,revision:record.revision,order:[...order]}:{action:'save',legacyId:record.legacyId,draftId:record.draftId,revision:record.revision,base:record.base,order:[...order]},n);order=[...record.ordered];choices=await call({action:'choices'},n);renderRecord();status.textContent='Private title order saved. Other playlists and videos unchanged.';}),!changed));if(d)form.append(discardButton(d));}
+  async function run(fn){if(busy||!session)return;busy=true;const n=seq;close.disabled=true;for(const b of [...out.querySelectorAll('button'),...form.querySelectorAll('button')])b.disabled=true;status.textContent='Checking private draft…';try{await fn(n);}catch{if(same(n)){out.replaceChildren();form.replaceChildren();status.textContent='Unable to confirm the change. Close and reopen the private drafts before retrying.';}}finally{if(same(n)){busy=false;close.disabled=false;}}}
+@@ -99,3 +113,3 @@
+ export const mixedScript='('+client.toString()+')();';
+-export const mixedHash="'sha256-qk30vEeArtdkqmhPsABf3s7MuIYd+PZqkONhuPZ5Zng='";
++export const mixedHash="'sha256-Q8KxI1aDNvIN9gcYfzD82l9ne5xPSBukCav62kpNDxI='";
+ export const mixedToolbar='<section class="panel" aria-label="Private mixed playlist drafts"><button type="button" class="action" id="mixedPlaylistOpen">Private playlist drafts</button><p>Create a new private playlist from your uploads, or copy an existing private playlist without changing the original. Place saved playlists in Creator Studio, or check their saved order for private playback.</p></section>';
+diff --git a/tests/standalone-playlist245.test.mjs b/tests/standalone-playlist245.test.mjs
+--- a/tests/standalone-playlist245.test.mjs
++++ b/tests/standalone-playlist245.test.mjs
+@@ -24 +24,12 @@
+ });
++test('standalone playlist rename exact prior order/name/revision, no legacy or other fields, rejects malformed results',async()=>{
++ const v={action:'standalone-rename',draftId:draft,expectedName:'First series',name:'Renamed series',order:[episode],revision:2};
++ let calls=0,reply={ok:true,draftId:draft,revision:3,name:v.name,ordered:[episode]},deny=false,changed=false;
++ const h=makeMixedHandler({verifyActor:async auth=>auth==='Bearer a.b.c'&&!changed?a:second,fetcher:async(url,{body,headers})=>{calls++;assert.match(url,/rpc\/sb_v11_rename_standalone_playlist$/);assert.deepEqual(JSON.parse(body),{p_draft:draft,p_revision:2,p_expected_name:v.expectedName,p_name:v.name,p_order:[episode]});if(deny)return Response.json({}, {status:409});if(headers.authorization!=='Bearer a.b.c')return Response.json({}, {status:403});return Response.json(reply);}});
++ for(const x of [{...v,legacyId:second},{...v,name:' '},{...v,name:v.expectedName},{...v,name:' trailing '},{...v,revision:0},{...v,order:[episode,episode]},{...v,owner:a}])assert.equal((await h(req(x))).status,400);
++ assert.equal(calls,0);
++ assert.deepEqual(await(await h(req(v))).json(),reply);assert.equal((await h(req(v,{authorization:'Bearer d.e.f'}))).status,403);
++ deny=true;assert.equal((await h(req(v))).status,409);deny=false;
++ const good=reply;for(const x of [{...good,draftId:second},{...good,revision:2},{...good,name:'Other'},{...good,ordered:[]},{...good,legacyId:null}]){reply=x;assert.equal((await h(req(v))).status,503);}
++ reply=good;assert.match(mixedScript,/Save playlist name/);assert.match(mixedScript,/Save your title order before renaming/);assert.match(mixedScript,/Private playlist name saved. Title order, website placements and previous release copies unchanged/);
++});
