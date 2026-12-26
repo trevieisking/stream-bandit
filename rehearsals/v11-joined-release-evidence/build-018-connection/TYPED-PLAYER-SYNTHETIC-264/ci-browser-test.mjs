@@ -27,7 +27,7 @@ window.fetch=async function(u,o={}){let v;try{v=JSON.parse(o.body)}catch{};const
  }
  return Response.json({ok:false},{status:404});};
 const nativePlay=HTMLMediaElement.prototype.play;
-HTMLMediaElement.prototype.play=function(){const n=items.findIndex(x=>x.id===activeId)+1;fixtureState.attempts[n]=(fixtureState.attempts[n]||0)+1;if(fixtureMode()==='block'&&n===2&&!fixtureState.blocked){fixtureState.blocked=true;return Promise.reject(new DOMException('Fixture autoplay policy','NotAllowedError'));}return nativePlay.call(this);};
+HTMLMediaElement.prototype.play=function(){const n=items.findIndex(x=>x.id===activeId)+1;fixtureState.attempts[n]=(fixtureState.attempts[n]||0)+1;if(fixtureMode()==='block'&&n===2&&!fixtureState.blocked){fixtureState.blocked=true;return Promise.reject(new DOMException('Fixture autoplay policy','NotAllowedError'));}return nativePlay.call(this).catch(e=>{fixtureState.nativePlayError={name:e.name,message:e.message,src:this.currentSrc,readyState:this.readyState,networkState:this.networkState,mediaError:this.error?.code};throw e;});};
 class FixtureHls{static version='1.7.5';static isSupported(){return true;}static DefaultConfig={loader:class{}};static Events={MEDIA_ATTACHED:'attached',MANIFEST_PARSED:'manifest',ERROR:'error'};
 constructor(){this.handlers={};this.levels=[];}on(e,fn){this.handlers[e]=fn;}attachMedia(media){this.media=media;this.handlers.attached?.();}
 loadSource(url){const n=Number(new URL(url).pathname.match(/fixture-([123])/)?.[1]);if(!n||activeId!==items[n-1].id)throw Error('fictional source mismatch');const m=this.media;
@@ -48,13 +48,13 @@ const srv=createServer((req,res)=>{
 });
 await new Promise(ok=>srv.listen(0,'127.0.0.1',ok));
 const local='http://127.0.0.1:'+srv.address().port,params=new URLSearchParams({source:'studio-group',id:ids[0],studioPage:p,studioBlock:block,studioRevision:'2',list:ids.join(','),play:'1'}),url=local+player+'?'+params;
-const browser=await chromium.launch({headless:true});
+const browser=await chromium.launch({headless:true,args:['--autoplay-policy=no-user-gesture-required']});
 async function run(mode,fn){
  const ctx=await browser.newContext();const external=[],errors=[];
  await ctx.route('**/*',route=>{if(new URL(route.request().url()).origin===local)return route.continue();external.push(new URL(route.request().url()).origin);return route.abort();});
  await ctx.addInitScript(({mode})=>{sessionStorage.setItem('fixture-mode',mode);sessionStorage.setItem('sb-v11-build018-tab-session-v1',JSON.stringify({token:'a.b.c',until:Date.now()+600000}));},{mode});
  const page=await ctx.newPage();page.on('pageerror',e=>errors.push(String(e)));
- try{await page.goto(url);await fn(page);assert.deepEqual(external,[]);assert.deepEqual(errors,[]);}catch(e){console.error('fixture',mode,'URL',page.url(),'body',(await page.locator('body').innerText()).slice(0,1800),'state',await page.evaluate(()=>window.fixtureState),'page errors',errors,'external requests',external);throw e;}finally{await ctx.close();}
+ try{await page.goto(url);await fn(page);assert.deepEqual(external,[]);assert.deepEqual(errors,[]);}catch(e){console.error('fixture',mode,'URL',page.url(),'body',(await page.locator('body').innerText()).slice(0,1800),'state',await page.evaluate(()=>window.fixtureState),'video',await page.locator('video').evaluate(v=>({src:v.currentSrc,ready:v.readyState,network:v.networkState,error:v.error?.message,paused:v.paused,duration:v.duration,position:v.currentTime})).catch(()=>null),'page errors',errors,'external requests',external);throw e;}finally{await ctx.close();}
 }
 async function clock(page,n){await page.waitForFunction(n=>(window.fixtureState.clock[n]||0)>.6,n,{timeout:15000});}
 async function exactBack(page){const link=page.getByRole('link',{name:'Back to saved page',exact:false});assert.equal(await link.count(),1);const t=new URL(await link.getAttribute('href'),local+player);assert.equal(t.pathname,visitor);assert.equal(t.searchParams.get('mode'),'account-pages');assert.equal(t.searchParams.get('page'),p);}
