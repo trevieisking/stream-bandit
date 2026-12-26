@@ -1,0 +1,96 @@
+diff --git a/dist/server/creator-members-connected018.mjs b/dist/server/creator-members-connected018.mjs
+--- a/dist/server/creator-members-connected018.mjs
++++ b/dist/server/creator-members-connected018.mjs
+@@ -9,2 +9,6 @@
+ const text=(v,n)=>typeof v==='string'&&v.trim()&&v.length<=n&&!/[\u0000-\u001f\u007f]/.test(v);
++const readinessAction=v=>v?.action==='team-read'&&keys(v)==='action,expectedRevision,membershipId,siteId'&&isUuid(v.membershipId)&&isUuid(v.siteId)&&revisionOk(v.expectedRevision)&&v.expectedRevision>0;
++export function validMemberReviewReadiness(d,v){
++ return d&&keys(d)==='accountActive,destinations,draftActive,memberIntakeEnabled,membershipId,membershipRevision,reviewerAccessEnabled,siteId,submissionFlag'&&d.siteId===v.siteId&&d.membershipId===v.membershipId&&d.membershipRevision===v.expectedRevision&&typeof d.draftActive==='boolean'&&typeof d.accountActive==='boolean'&&typeof d.submissionFlag==='boolean'&&(!d.submissionFlag||d.accountActive)&&d.memberIntakeEnabled===false&&d.reviewerAccessEnabled===false&&Array.isArray(d.destinations)&&d.destinations.length<=100&&new Set(d.destinations.map(c=>c?.id)).size===d.destinations.length&&d.destinations.every(c=>c&&keys(c)==='id,title'&&isUuid(c.id)&&text(c.title,200));
++}
+ const nextStatus=(old,action)=>old==='Pending'&&action==='activate'?'Active':old==='Active'&&action==='suspend'?'Suspended':old==='Suspended'&&action==='restore'?'Active':null;
+@@ -18,3 +22,3 @@
+    const change=['activate','suspend','restore'].includes(v.action)&&keys(v)==='action,expectedRevision,membershipId,siteId'&&isUuid(v.membershipId)&&isUuid(v.siteId)&&revisionOk(v.expectedRevision)&&v.expectedRevision>0;
+-   const plan=memberPlanAction(v);if(!read&&!change&&!plan)throw new GroupError(400);
++   const plan=memberPlanAction(v),team=readinessAction(v);if(!read&&!change&&!plan&&!team)throw new GroupError(400);
+    const opts={projectUrl,publishableKey,fetcher},actor=await actorFor(auth,opts),verify=async()=>{if(await actorFor(auth,opts)!==actor)throw new GroupError(403);};
+@@ -29,4 +33,11 @@
+    }
+-   const s=await site();if((change||plan)&&(!s||v.siteId!==s.id))throw new GroupError(404);
++   const s=await site();if((change||plan||team)&&(!s||v.siteId!==s.id))throw new GroupError(404);
+    if(!s){await verify();return jsonResponse(200,{ok:true,site:null,offset:0,hasMore:false,members:[]});}
++   if(team){
++    const result=await rest('rpc/sb_v11_read_member_review_readiness','POST',null,{p_owner:actor,p_site:s.id,p_membership:v.membershipId,p_revision:v.expectedRevision});
++    if(result===null)throw new GroupError(409);
++    if(!validMemberReviewReadiness(result,v))throw new GroupError(503);
++    await verify();if((await site())?.id!==s.id)throw new GroupError(409);
++    return jsonResponse(200,{ok:true,readiness:result});
++   }
+    if(plan){
+@@ -71,2 +82,3 @@
+   if(!r.ok)return jsonResponse([400,401,403,404,405,409,413,415,429,503].includes(r.status)?r.status:503,{ok:false});const d=await r.json();if(d?.ok!==true)throw new GroupError(503);
++  if(readinessAction(value)){if(!validMemberReviewReadiness(d.readiness,value))throw new GroupError(503);return jsonResponse(200,{ok:true,readiness:d.readiness});}
+   if(memberPlanAction(value)){if(!validMemberPlan(d.plan,value)||value.action!=='plan-read'&&!matchesMemberPlanWrite(d.plan,value))throw new GroupError(503);return jsonResponse(200,{ok:true,plan:d.plan});}
+diff --git a/dist/server/creator-members-page018.mjs b/dist/server/creator-members-page018.mjs
+--- a/dist/server/creator-members-page018.mjs
++++ b/dist/server/creator-members-page018.mjs
+@@ -13,2 +13,16 @@
+  let planSeq=0,planCtrl=null,planBase=null,planBusy=false;
++ let teamSeq=0,teamCtrl=null;
++ const teamOut=by('memberTeamOutput'),teamChannels=by('memberTeamChannels');
++ function resetTeam(){teamSeq++;teamCtrl?.abort();teamOut.textContent='';teamChannels.replaceChildren();}
++ async function loadTeam(row){
++  const a=active,siteId=base?.site?.id,n=++teamSeq;teamCtrl?.abort();teamCtrl=new AbortController();teamChannels.replaceChildren();teamOut.textContent='Checking saved membership and review destinations…';
++  const scope=()=>n===teamSeq&&same(a)&&detail.open&&selected?.id===row.id&&selected.revision===row.revision&&base?.site?.id===siteId;
++  try{const r=await fetch('/v11/api/creator-members-draft',{method:'POST',headers:{authorization:'Bearer '+a.token,'content-type':'application/json'},body:JSON.stringify({action:'team-read',siteId,membershipId:row.id,expectedRevision:row.revision}),credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([teamCtrl.signal,AbortSignal.timeout(30000)])});
++   if(!scope())return;if(!r.ok)throw Error('unavailable');const x=await r.json(),d=x?.readiness;if(!scope())return;
++   if(x.ok!==true||d?.siteId!==siteId||d.membershipId!==row.id||d.membershipRevision!==row.revision||d.draftActive!==(row.status==='Active')||typeof d.accountActive!=='boolean'||typeof d.submissionFlag!=='boolean'||d.submissionFlag&&!d.accountActive||d.memberIntakeEnabled!==false||d.reviewerAccessEnabled!==false||!Array.isArray(d.destinations)||d.destinations.length>100||d.destinations.some(c=>typeof c.title!=='string'))throw Error('scope');
++   teamOut.textContent=(d.draftActive?'Active membership draft':'Membership draft is not active')+' · '+(d.accountActive?'Active account':'Account not active')+' · '+(d.submissionFlag?'Account submission flag present':'Account submission flag not present')+'. '+(d.draftActive&&d.accountActive?'Basic member checks passed; reviewer access is not granted.':'Not ready for member access.');
++   if(d.destinations.length)for(const c of d.destinations)teamChannels.append(make('li',c.title));else teamChannels.append(make('li','No prepared review destinations for this website.'));
++  }catch{if(scope()){teamOut.textContent='Could not confirm readiness. Close Actions and reopen to check again.';teamChannels.replaceChildren();}}
++ }
++
+  const planPanel=by('memberPlanDraft'),tier=by('memberPlanTier'),deal=by('memberPlanDeal'),savePlan=by('memberPlanSave'),clearPlanButton=by('memberPlanClear'),planNote=by('memberPlanNote'),planOut=by('memberPlanOutput');
+@@ -43,3 +57,3 @@
+  function lock(on){busy=on;by('loadMembership').disabled=on;by('membershipPrev').disabled=on;by('membershipNext').disabled=on;by('confirmMembership').disabled=on;for(const b of list.querySelectorAll('button'))b.disabled=on;}
+- function close(){resetPlan();selected=null;confirmed=false;if(detail.open)detail.close();}
++ function close(){resetPlan();resetTeam();selected=null;confirmed=false;if(detail.open)detail.close();}
+  function clear(message){seq++;ctrl?.abort();active=null;base=null;offset=0;close();if(site.open)site.close();if(filter.open)filter.close();list.replaceChildren();by('actualSiteTitle').textContent='Not loaded';by('siteDialogTitle').textContent='No website loaded';by('results-count').textContent='0 shown';for(const el of document.querySelectorAll('[data-count]'))el.textContent='0';by('membershipPrev').hidden=true;by('membershipNext').hidden=true;by('memberSearch').value='';by('memberFilter').value='All statuses';lock(false);status.textContent=message;}
+@@ -52,3 +66,3 @@
+  }
+- function open(row){if(busy||!base?.site||!same(active))return;selected=row;confirmed=false;by('memberDetailName').textContent=row.name;by('memberDetailStatus').textContent=row.status;by('memberDetailDate').textContent=day(row.joinedAt);by('confirmMembership').textContent=states[row.status][0];by('memberActionFeedback').textContent='This changes the membership draft only. It does not grant or restrict live website access.';detail.showModal();planPanel.hidden=false;void planRequest('plan-read',row);}
++ function open(row){if(busy||!base?.site||!same(active))return;selected=row;confirmed=false;by('memberDetailName').textContent=row.name;by('memberDetailStatus').textContent=row.status;by('memberDetailDate').textContent=day(row.joinedAt);by('confirmMembership').textContent=states[row.status][0];by('memberActionFeedback').textContent='This changes the membership draft only. It does not grant or restrict live website access.';detail.showModal();planPanel.hidden=false;void planRequest('plan-read',row);void loadTeam(row);}
+  async function call(body,a,n){const r=await fetch('/v11/api/creator-members-draft',{method:'POST',headers:{authorization:'Bearer '+a.token,'content-type':'application/json'},body:JSON.stringify(body),credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([ctrl.signal,AbortSignal.timeout(30000)])});if(n!==seq||!same(a))throw Error('stale session');if(r.status===401||r.status===403)throw Error('access');if(r.status===409||r.status===404)throw Error('stale');if(!r.ok)throw Error('unavailable');return r.json();}
+@@ -66,6 +80,6 @@
+  by('site-open').onclick=()=>site.showModal();by('filters-open').onclick=()=>filter.showModal();by('applyMemberFilter').onclick=()=>{filter.close();fmt();};by('resetMemberFilter').onclick=()=>{by('memberSearch').value='';by('memberFilter').value='All statuses';fmt();filter.close();};by('closeMembership').onclick=()=>{if(!busy&&!planBusy)close();};
+- detail.addEventListener('cancel',e=>{if(busy||planBusy)e.preventDefault();});detail.addEventListener('close',resetPlan);
++ detail.addEventListener('cancel',e=>{if(busy||planBusy)e.preventDefault();});detail.addEventListener('close',()=>{resetPlan();resetTeam();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clear('Private members hidden. Load again when you return.');});window.addEventListener('pagehide',()=>clear('Private members hidden.'));window.addEventListener('pageshow',e=>{if(e.persisted)load(0);});load(0);
+ })();`;
+-export const memberDirectoryHash="'sha256-Q8XCRm97+5TOhRtRPrwJMrZmUbKeiE5zmxgE304kgIE='";
++export const memberDirectoryHash="'sha256-Q3gs5zWavN7IXjOtYKOCN4vDOL7XjBoy29mKptAWNZw='";
+ export const memberDirectoryCsp="default-src 'none'; script-src "+memberDirectoryHash+"; style-src 'unsafe-inline'; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'";
+@@ -78,3 +92,3 @@
+  <dialog id="membershipFilters"><h2>Search and filter members</h2><p>Filters apply to the currently loaded page.</p><label for="memberSearch">Search by name</label><input id="memberSearch" type="search" maxlength="80"><label for="memberFilter">Draft status</label><select id="memberFilter"><option>All statuses</option><option>Active</option><option>Pending</option><option>Suspended</option></select><div class="toolbar"><button id="applyMemberFilter">Apply filters</button><button id="resetMemberFilter">Reset filters</button><form method="dialog"><button>Close</button></form></div></dialog>
+- <dialog id="membershipAction"><p class="eyebrow">Private membership record</p><h2 id="memberDetailName"></h2><dl><dt>Draft membership status</dt><dd id="memberDetailStatus"></dd><dt>Recorded on</dt><dd id="memberDetailDate"></dd></dl><section class="plan-box"><h3>Plan &amp; billing</h3><p>Actual subscription, payment and live permission enforcement are not connected. Do not treat draft status as paid membership.</p><a class="button" href="stream-bandit-creator-pricing-v11.0.001-build-018-test.html">Creator pricing and deals</a><div id="memberPlanDraft" hidden><h4>Planned membership tier</h4><p id="memberPlanOutput"></p><label for="memberPlanTier">Saved tier and price</label><select id="memberPlanTier" disabled></select><label for="memberPlanDeal">Optional introductory offer</label><select id="memberPlanDeal" disabled></select><p id="memberPlanNote" role="status"></p><div class="toolbar"><button type="button" class="primary" id="memberPlanSave" disabled>Save plan draft</button><button type="button" id="memberPlanClear" disabled>Remove plan draft</button></div></div></section><p role="status" id="memberActionFeedback"></p><div class="toolbar"><button class="primary" id="confirmMembership">Change draft status</button><button id="closeMembership">Close</button></div></dialog>
++ <dialog id="membershipAction"><p class="eyebrow">Private membership record</p><h2 id="memberDetailName"></h2><dl><dt>Draft membership status</dt><dd id="memberDetailStatus"></dd><dt>Recorded on</dt><dd id="memberDetailDate"></dd></dl><section class="plan-box"><h3>Plan &amp; billing</h3><p>Actual subscription, payment and live permission enforcement are not connected. Do not treat draft status as paid membership.</p><a class="button" href="stream-bandit-creator-pricing-v11.0.001-build-018-test.html">Creator pricing and deals</a><div id="memberPlanDraft" hidden><h4>Planned membership tier</h4><p id="memberPlanOutput"></p><label for="memberPlanTier">Saved tier and price</label><select id="memberPlanTier" disabled></select><label for="memberPlanDeal">Optional introductory offer</label><select id="memberPlanDeal" disabled></select><p id="memberPlanNote" role="status"></p><div class="toolbar"><button type="button" class="primary" id="memberPlanSave" disabled>Save plan draft</button><button type="button" id="memberPlanClear" disabled>Remove plan draft</button></div></div></section><section class="plan-box"><h3>Member access &amp; team readiness</h3><p id="memberTeamOutput" role="status"></p><h4>Prepared review channels for this website</h4><ul id="memberTeamChannels"></ul><p>These are readiness checks, not a reviewer assignment. Invitations, reviewer permissions and member intake are locked.</p><button type="button" disabled>Grant reviewer access · Locked</button></section><p role="status" id="memberActionFeedback"></p><div class="toolbar"><button class="primary" id="confirmMembership">Change draft status</button><button id="closeMembership">Close</button></div></dialog>
+  </main><script>${memberDirectoryScript}</script></body></html>`;
+diff --git a/tests/creator-members-connected018.test.mjs b/tests/creator-members-connected018.test.mjs
+--- a/tests/creator-members-connected018.test.mjs
++++ b/tests/creator-members-connected018.test.mjs
+@@ -36 +36,16 @@
+ });
++
++test('exact member readiness reads only prepared channels, revision and current account indicators; never grants access',async()=>{
++ const v={action:'team-read',siteId:s,membershipId:m,expectedRevision:1},ready={siteId:s,membershipId:m,membershipRevision:1,draftActive:false,accountActive:true,submissionFlag:true,destinations:[{id:t,title:'Fictional review channel'}],memberIntakeEnabled:false,reviewerAccessEnabled:false};
++ let response=ready,calls=[];
++ const f=async(raw,o)=>{const u=new URL(raw),p=u.pathname,actor=o.headers.authorization==='Bearer a.b.c'?a:b;calls.push(p);if(p==='/auth/v1/user')return Response.json({id:actor,is_anonymous:false});if(p.endsWith('sb_is_owner'))return Response.json(true);if(p.endsWith('/sb_profiles'))return Response.json([{id:actor,account_status:'active'}]);assert.equal(o.headers.authorization,'Bearer '+serviceKey);
++ if(p.endsWith('/sb_site_pages')){const owner=u.searchParams.get('owner_id').slice(3);return Response.json([{id:owner===a?s:t,owner_id:owner,design_title:'Fictional site'}]);}
++ if(p.endsWith('sb_v11_read_member_review_readiness')){assert.deepEqual(JSON.parse(o.body),{p_owner:a,p_site:s,p_membership:m,p_revision:1});return Response.json(response);}throw Error('unexpected fetch');};
++ const handler=makeCreatorMembersHandler({projectUrl,publishableKey,serviceKey,fetcher:f}),send=(x,auth='Bearer a.b.c')=>handler(new Request(projectUrl+'/functions/v1/'+creatorMembersEdge,{method:'POST',headers:{origin,authorization:auth,'content-type':'application/json'},body:JSON.stringify(x)}));
++ assert.deepEqual(await(await send(v)).json(),{ok:true,readiness:ready});assert.equal((await send(v,'Bearer d.e.f')).status,404);assert.equal((await send({...v,role:'reviewer'})).status,400);
++ for(const bad of [{...ready,memberIntakeEnabled:true},{...ready,reviewerAccessEnabled:true},{...ready,membershipId:t},{...ready,membershipRevision:2},{...ready,accountActive:false},{...ready,destinations:[{id:t,title:'a'},{id:t,title:'b'}]},{...ready,memberId:b}]){response=bad;assert.equal((await send(v)).status,503);}
++ response=null;assert.equal((await send(v)).status,409);assert.ok(!calls.some(x=>x.includes('save_')||x.includes('transition_')));
++ const proxy=async(r)=>creatorMembersProxy(new Request(origin+creatorMembersPath,{method:'POST',headers:{origin,authorization:'Bearer a.b.c','content-type':'application/json'},body:JSON.stringify(v)}),{origin,projectUrl,publishableKey,isVisitor:()=>true,fetcher:async()=>Response.json({ok:true,readiness:r})});
++ assert.deepEqual(await(await proxy(ready)).json(),{ok:true,readiness:ready});assert.equal((await proxy({...ready,reviewerAccessEnabled:true})).status,503);
++ assert.match(renderConnectedCreatorMembers(),/Grant reviewer access · Locked/);assert.match(memberDirectoryScript,/Basic member checks passed; reviewer access is not granted/);
++});
