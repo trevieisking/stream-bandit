@@ -3401,3 +3401,6 @@ Owner approved existing pages and explicitly requested Edit and upload cover ima
 
 
 **14:16 — coordinated Chatternet safe prerequisite:** [shared original DB metadata and 11 native session checks](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/858b7893ca6272ec8f03b87ebd75e736f1b668ea/docs/drafts/shared-combined-prerequisite-20261226/COMBINED-PREREQUISITE-EVIDENCE.md). Exact protected app-bound foundation locally verified; no separate database, hosted sign-in, legacy permissions or actual user changes. V11 292 preserved; held draft removal remains held. Next rebase immediate bound wrappers on combined prerequisite, keeping both public releases locked.
+
+
+**14:24 — coordinated Chatternet core connections:** [12 native wrapper/cutover/rollback checks](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/2406617f427fa99731ddadc948fe6e0d760994bf/docs/drafts/shared-combined-wrappers-20261226/COMBINED-WRAPPER-EVIDENCE.md). Local exact core group/personal Feed, Chat/Sent and asset metadata with optional scopes default off; actual legacy ACLs untouched and both previews preserved. Next dedicated trusted server/browser transport rebase; hosted access and activation held. No extra costs.
