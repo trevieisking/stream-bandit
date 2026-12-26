@@ -1,0 +1,103 @@
+diff --git a/dist/server/search-private-upload018.mjs b/dist/server/search-private-upload018.mjs
+new file mode 100644
+--- /dev/null
++++ b/dist/server/search-private-upload018.mjs
+@@ -0,0 +1,55 @@
++import {createHash} from 'node:crypto';
++import {privateSearchBrowse,privateSearchBrowseHash} from './search-private-directory018.mjs';
++import {genreDetailsReturn,genreDetailsReturnHash} from './genres-return.mjs';
++import {playerAccountVariants} from './account-player-comfort018.mjs';
++export function projectOwnUploadSearch(d,publishedIds){
++ const uuid=x=>typeof x==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(x);
++ if(d?.ok!==true||!Array.isArray(d.items)||d.items.length>100||!d.items.every(x=>x&&typeof x.state==='string'&&uuid(x.id))||new Set(d.items.map(x=>x.id)).size!==d.items.length)throw Error('Unverified upload list');
++ const str=(x,max)=>typeof x==='string'&&x.length<=max?x:'',owned=[];
++ for(const x of d.items){
++  if(x.state!=='saved'||publishedIds.includes(x.id))continue;
++  if(typeof x.title!=='string'||!x.title.trim()||x.title.length>120)throw Error('Unverified saved upload');
++  const duration=Number.isFinite(x.duration)&&x.duration>0?x.duration:0,mins=Math.floor(duration/60),runtime=mins?(mins>=60?Math.floor(mins/60)+'h '+mins%60+'m':mins+'m'):'',genres=Array.isArray(x.genres)?x.genres.filter(g=>typeof g==='string'&&g.trim()&&g.length<=100).slice(0,50):[];
++  owned.push({id:x.id,title:x.title,description:str(x.description,10000),year:str(x.year,24),rating:str(x.ageRating,80),runtime,genres,cover:typeof x.cover==='string'&&x.cover.length<=98000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(x.cover)?x.cover:null,privateUpload:true});
++ }
++ return {owned,atLimit:d.items.length===100};
++}
++const once=(s,a,b)=>{if(s.split(a).length!==2)throw Error('Private upload search anchor changed: '+a.slice(0,80));return s.replace(a,()=>b);};
++let s=privateSearchBrowse;
++s=once(s,' function globalSearch(data){',projectOwnUploadSearch.toString()+'\n function globalSearch(data){');
++s=once(s,"details=route?page('details',{id:m.id,from:'search',...route}):detailHref(m)","details=route?page('details',{id:m.id,...(m.privateUpload?{source:'owner-upload'}:{}),from:'search',...route}):detailHref(m)");
++s=once(s,"page('player',{id:m.id,play:'1',searchFrom:'1',...route})","page('player',{id:m.id,...(m.privateUpload?{source:'owner-upload'}:{}),play:'1',searchFrom:'1',...route})");
++s=once(s,"body.append(controls);c.append(art(m),body);return c;}","body.append(controls);if(m.privateUpload){const poster=make('div','','poster');if(m.cover){const img=make('img');img.src=m.cover;img.alt='Cover for '+m.title;img.loading='lazy';img.decoding='async';poster.append(img);}const label=make('span','Private upload','tag');label.style.cssText='position:absolute;top:.5rem;left:.5rem';poster.style.position='relative';poster.append(label);c.append(poster,body);}else c.append(art(m),body);return c;}");
++s=once(s,"Checking your private genres and groups…","Checking your private uploads, genres and groups…");
++s=once(s,"void Promise.allSettled(sources.map(async ([type,path,body])=>{",String.raw`const uploadTask=(async()=>{
++   const r=await fetch(project+'/functions/v1/sb-v11-owner-upload',{method:'POST',headers:{apikey:key,authorization:'Bearer '+savedSession.token,'content-type':'application/json'},body:JSON.stringify({action:'list-private-cards'}),credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(18000)])});
++   if(r.status===401||r.status===403)throw Error('private-directory-auth');if(!r.ok)throw Error('unverified');const d=await r.json();if(!current())throw Error('inactive');const {owned,atLimit}=projectOwnUploadSearch(d,data.movies.map(m=>m.id));
++   // Use the same saved-state contract as Library and Details for private uploads.
++   let savesUnavailable=false;if(owned.length){try{const ids=owned.map(m=>m.id),sr=await saveCall({action:'read',movieIds:ids},savedSession.token,AbortSignal.any([signal,AbortSignal.timeout(18000)]));if(sr.status===401||sr.status===403)throw Error('private-directory-auth');if(!sr.ok)throw Error('unverified');const st=parseSaved(await sr.json(),ids);if(!current())throw Error('inactive');for(const m of owned)setMovieState(m,st);}catch(e){if(e.message==='private-directory-auth'||e.message==='inactive')throw e;savesUnavailable=true;}}
++   return {rows:owned.map(m=>({kind:'movie',title:m.title,description:m.description,terms:[m.year,...m.genres].join(' '),m})),atLimit,savesUnavailable};
++  })();
++  void Promise.allSettled([uploadTask,...sources.map(async ([type,path,body])=>{`);
++s=once(s,"return projectPrivateSearchRows(type,data);\n  })).then(items=>{","return projectPrivateSearchRows(type,data);\n  })]).then(items=>{");
++s=once(s,"let unavailable=0,limited=false;for(const item of items){if(item.status!=='fulfilled'){unavailable++;continue;}inventory.push(...item.value.rows);limited||=item.value.atLimit;}","let unavailable=0,limited=false,savesUnavailable=false;for(const item of items){if(item.status!=='fulfilled'){unavailable++;continue;}inventory.push(...item.value.rows);limited||=item.value.atLimit;savesUnavailable||=!!item.value.savesUnavailable;}");
++s=once(s,"privateDirectoryStatus.textContent=unavailable?'Some private genre or group results could not be checked. Existing results remain available.':limited?'Verified private genres and groups added, up to the saved list limits.':'Private genres and groups are included in these results.';","privateDirectoryStatus.textContent=(unavailable?'Some private uploads, genre or group results could not be checked. Existing results remain available.':limited?'Verified private uploads, genres and groups added, up to the saved list limits.':'Private uploads, genres and groups are included in these results.')+(savesUnavailable?' Some private saved indicators could not be checked.':'');");
++export const ownUploadSearchBrowse=s;
++let detail=genreDetailsReturn;
++detail=once(detail,"saved=params.get('from')==='saved'?savedOrigin(params):null,back=mode?'watch':['saved','media-library'].includes(params.get('from'))?params.get('from'):'library';","saved=params.get('from')==='saved'?savedOrigin(params):null,search=params.get('from')==='search'?searchState(params):null,back=mode?'watch':search?'search':['saved','media-library'].includes(params.get('from'))?params.get('from'):'library';");
++detail=once(detail,"...(mode?{watchFrom:mode}:saved?{savedFrom:'1',...saved}:filters?{libraryFrom:'1',...filters}:{})}),'button primary'),link('Edit details or cover'","...(mode?{watchFrom:mode}:search?{searchFrom:'1',...search}:saved?{savedFrom:'1',...saved}:filters?{libraryFrom:'1',...filters}:{})}),'button primary'),link('Edit details or cover'");
++detail=once(detail,"back==='media-library'?'Media Library':'Library'),page(back,mode?watchArgs(mode):back==='library'?filters??{}:back==='saved'?saved??{}:{}))","back==='media-library'?'Media Library':back==='search'?'Search':'Library'),page(back,mode?watchArgs(mode):back==='search'?search:back==='library'?filters??{}:back==='saved'?saved??{}:{}))");
++export const ownUploadSearchDetails=detail;
++const oldPlayer=playerAccountVariants[7];
++export const ownUploadSearchPlayer=once(once(oldPlayer.script,"if(!params.has('source')&&params.getAll('searchFrom').length===1&&params.get('searchFrom')==='1')","if((!params.has('source')||params.getAll('source').length===1&&params.get('source')==='owner-upload')&&params.getAll('searchFrom').length===1&&params.get('searchFrom')==='1')"),"Return to the Library to pick a connected title.","Return to Search to pick a connected title.");
++const hash=v=>"'sha256-"+createHash('sha256').update(v).digest('base64')+"'";
++export const ownUploadSearchVariants=[{prior:privateSearchBrowse,priorHash:privateSearchBrowseHash,script:ownUploadSearchBrowse,hash:hash(ownUploadSearchBrowse)},{prior:genreDetailsReturn,priorHash:genreDetailsReturnHash,script:ownUploadSearchDetails,hash:hash(ownUploadSearchDetails)},{prior:oldPlayer.script,priorHash:oldPlayer.hash,script:ownUploadSearchPlayer,hash:hash(ownUploadSearchPlayer)}];
++export function mountOwnUploadSearch(worker){
++ return {async fetch(request,env,ctx){
++  const r=await worker.fetch(request,env,ctx),u=new URL(request.url),prefix='/v11/connected/stream-bandit-',suffix='-v11.0.001-build-018-test.html',p=u.searchParams;
++  if(request.method!=='GET'||u.origin!=='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site'||r.status!==200||!env?.V11_PLAYLIST_DB||Date.now()>=Date.UTC(2027,0,24))return r;
++  const kind=u.pathname===prefix+'search'+suffix?0:p.getAll('source').length===1&&p.get('source')==='owner-upload'?(u.pathname===prefix+'details'+suffix&&p.getAll('from').length===1&&p.get('from')==='search'?1:u.pathname===prefix+'player'+suffix&&p.getAll('searchFrom').length===1&&p.get('searchFrom')==='1'?2:-1):-1;
++  if(kind<0)return r;const v=ownUploadSearchVariants[kind],h=new Headers(r.headers),html=await r.text(),csp=h.get('content-security-policy')??'';
++  if(!html.includes('<script>'+v.prior+'</script>')||!csp.includes(v.priorHash))return new Response(html,r);
++  h.set('content-security-policy',csp.replace(v.priorHash,v.hash));h.delete('content-length');h.delete('etag');
++  return new Response(html.replace('<script>'+v.prior+'</script>',()=>'<script>'+v.script+'</script>'),{status:r.status,headers:h});
++ }};
++}
+diff --git a/dist/server/index.js b/dist/server/index.js
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -1 +1,2 @@
++import {mountOwnUploadSearch} from './search-private-upload018.mjs';
+ import {mountPrivateSearchDirectory} from './search-private-directory018.mjs';
+@@ -70,2 +71,3 @@
+ export const beforePrivateSearchDirectory=mountViewingExport(beforeViewingExport);
+-export default mountPrivateSearchDirectory(beforePrivateSearchDirectory);
++export const beforeOwnUploadSearch=mountPrivateSearchDirectory(beforePrivateSearchDirectory);
++export default mountOwnUploadSearch(beforeOwnUploadSearch);
+diff --git a/tests/private-upload-search018.test.mjs b/tests/private-upload-search018.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/tests/private-upload-search018.test.mjs
+@@ -0,0 +1,19 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
++import {projectOwnUploadSearch,ownUploadSearchVariants,ownUploadSearchBrowse,ownUploadSearchDetails,ownUploadSearchPlayer} from '../dist/server/search-private-upload018.mjs';import worker,{beforeOwnUploadSearch as base} from '../dist/server/index.js';
++const id='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222',o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site/v11/connected/',file=(v,q)=>'stream-bandit-'+v+'-v11.0.001-build-018-test.html'+(q?'?'+new URLSearchParams(q):'');
++test('only saved private uploads, exclude published duplicate, sanitize metadata and never include source URLs',()=>{
++ const item={id,state:'saved',title:'Private upload',description:'Private',year:'2026',ageRating:'PG',duration:100,genres:['Action'],cover:'data:image/jpeg;base64,YQ==',url:'https://example.com/private',muxPlaybackId:'secret'};
++ const x=projectOwnUploadSearch({ok:true,items:[item,{...item,id:other,state:'processing'}]},[]);assert.equal(x.owned.length,1);assert.deepEqual(x.owned[0],{id,title:item.title,description:'Private',year:'2026',rating:'PG',runtime:'1m',genres:['Action'],cover:item.cover,privateUpload:true});assert.doesNotMatch(JSON.stringify(x),/secret|example.com/);
++ assert.equal(projectOwnUploadSearch({ok:true,items:[item]},[id]).owned.length,0);assert.equal(projectOwnUploadSearch({ok:true,items:[{...item,cover:'https://example.com/file'}]},[]).owned[0].cover,null);
++ for(const bad of [{ok:false,items:[item]},{ok:true,items:[item,item]},{ok:true,items:[{...item,id:'bad'}]},{ok:true,items:[{...item,title:''}]},{ok:true,items:[{...item,state:null}]}])assert.throws(()=>projectOwnUploadSearch(bad,[]));
++});
++test('owner upload search return alters only exact search origin and preserves ordinary player and details bytes',async()=>{
++ for(const v of ownUploadSearchVariants){assert.equal(v.hash,"'sha256-"+createHash('sha256').update(v.script).digest('base64')+"'");assert.doesNotThrow(()=>new Function(v.script));}
++ assert.match(ownUploadSearchBrowse,/list-private-cards/);assert.match(ownUploadSearchBrowse,/Private upload/);assert.match(ownUploadSearchDetails,/back==='search'\?search/);assert.match(ownUploadSearchPlayer,/Return to Search to pick a connected title/);assert.match(ownUploadSearchPlayer,/params.get\('source'\)==='owner-upload'\)&&params.getAll\('searchFrom'\)/);
++ const env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},get=name=>new Request(o+name,{headers:{'oai-authenticated-user-id':'fixture'}});
++ for(const [name,n] of [[file('search',{q:'test'}),0],[file('details',{id,source:'owner-upload',from:'search',q:'test',type:'movie',order:'title'}),1],[file('player',{id,source:'owner-upload',searchFrom:'1',q:'test',type:'movie',order:'title',play:'1'}),2]]){
++  const r=await worker.fetch(get(name),env),old=await base.fetch(get(name),env),v=ownUploadSearchVariants[n],h=await r.text();assert.equal(r.status,200);assert.ok(h.includes(v.script));assert.equal(h.replace(v.script,v.prior),await old.text());assert.equal(r.headers.get('content-security-policy').replace(v.hash,v.priorHash),old.headers.get('content-security-policy'));
++ }
++ for(const name of [file('library'),file('player',{id,source:'owner-upload',play:'1'}),file('details',{id,source:'owner-upload',from:'library'}),file('player',{id,play:'1',searchFrom:'1'}),file('details',{id,from:'search'})]){const r=await worker.fetch(get(name),env),old=await base.fetch(get(name),env);assert.equal(await r.text(),await old.text());assert.equal(r.headers.get('content-security-policy'),old.headers.get('content-security-policy'));}
++ assert.equal((await worker.fetch(new Request(o+file('details',{id,source:'owner-upload',from:'search'})),env)).status,401);
++});
+diff --git a/tests/private-search-directory018.test.mjs b/tests/private-search-directory018.test.mjs
+--- a/tests/private-search-directory018.test.mjs
++++ b/tests/private-search-directory018.test.mjs
+@@ -1,3 +1,3 @@
+ import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
+-import {projectPrivateSearchRows,privateSearchBrowse,privateSearchBrowseHash} from '../dist/server/search-private-directory018.mjs';import {searchBrowse,searchBrowseHash} from '../dist/server/global-search-return.mjs';import worker from '../dist/server/index.js';
++import {projectPrivateSearchRows,privateSearchBrowse,privateSearchBrowseHash} from '../dist/server/search-private-directory018.mjs';import {searchBrowse,searchBrowseHash} from '../dist/server/global-search-return.mjs';import {beforeOwnUploadSearch as worker} from '../dist/server/index.js';
+ const id='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222',o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',file=(v,q)=>'stream-bandit-'+v+'-v11.0.001-build-018-test.html?'+new URLSearchParams(q);
