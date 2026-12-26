@@ -1,0 +1,397 @@
+diff --git a/dist/server/index.js b/dist/server/index.js
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -1 +1,2 @@
++import {mountStudioDirectVideo} from './studio-direct-video-ui018.mjs';
+ import {mountAccountPlayerComfort} from './account-player-comfort018.mjs';
+@@ -59,2 +60,4 @@
+ export const beforeAccountPlayerComfort=mountStudioGenre(beforeStudioGenre);
+-export default mountAccountPlayerComfort(beforeAccountPlayerComfort);
++export const beforeDirectVideo=mountAccountPlayerComfort(beforeAccountPlayerComfort);
++export const directVideoCompatibility=mountStudioDirectVideo(beforeDirectVideo,{enabled:false});
++export default mountStudioDirectVideo(beforeDirectVideo);
+diff --git a/dist/server/private-studio-media018.mjs b/dist/server/private-studio-media018.mjs
+--- a/dist/server/private-studio-media018.mjs
++++ b/dist/server/private-studio-media018.mjs
+@@ -3,3 +3,3 @@
+ import {retiredTitles} from './retired-title018.mjs';
+-export const draftMediaKinds=['draft-channel','draft-collection','draft-playlist'];
++export const draftMediaKinds=['draft-channel','draft-collection','draft-playlist','draft-video'];
+ export const mediaKinds=['video','playlist','collection','channel',...draftMediaKinds];
+@@ -39,2 +39,12 @@
+ }
++// Distinct private upload placement, never resolved as a shared catalogue title.
++const privateVideoRow=t=>t&&Object.keys(t).sort().join(',')==='id,privateUpload,title'&&isUuid(t.id)&&visible(t.id)&&safeTitle(t.title)&&t.privateUpload===true;
++export function projectPrivateVideo(b,d){
++ if(d===null)return null;if(!privateVideoRow(d)||d.id!==b.sourceId)throw new GroupError(503);
++ return {blockId:b.id,type:'draft-video',id:d.id,title:d.title,items:[{id:d.id,title:d.title,privateUpload:true}]};
++}
++async function privateVideoChoices(auth,opts){const d=await draftRPC(auth,opts,'sb_v11_private_video_studio_metadata',{p_video:null});
++ if(Object.keys(d).sort().join(',')!=='choices,ok'||!Array.isArray(d.choices)||d.choices.length>200||d.choices.some(t=>!privateVideoRow(t))||new Set(d.choices.map(t=>t.id)).size!==d.choices.length)throw new GroupError(503);
++ return d.choices.map(t=>({type:'draft-video',id:t.id,title:t.title,items:[{id:t.id,title:t.title,privateUpload:true}]}));}
++async function resolvePrivateVideo(auth,opts,b){const d=await draftRPC(auth,opts,'sb_v11_private_video_studio_metadata',{p_video:b.sourceId});if(d.available===false&&Object.keys(d).sort().join(',')==='available,ok')return null;if(d.available!==true||Object.keys(d).sort().join(',')!=='available,ok,video')throw new GroupError(503);return projectPrivateVideo(b,d.video);}
+ const groupKind=t=>t.slice(6);
+@@ -58,2 +68,3 @@
+  if(kind==='draft-playlist')return mixedChoices(auth,opts);
++ if(kind==='draft-video')return privateVideoChoices(auth,opts);
+  if(draftMediaKinds.includes(kind))return draftChoices(auth,opts,kind);
+@@ -84,3 +95,3 @@
+  // Bound concurrent private group lookups, never retrieve or sign a playback source.
+- let next=0;await Promise.all(Array.from({length:Math.min(5,pending.length)},async()=>{while(next<pending.length){const b=pending[next++],r=await (b.type==='draft-playlist'?resolveMixed(auth,opts,b):resolveDraftGroup(auth,opts,b));if(r)found.set(b.id,r);}}));
++ let next=0;await Promise.all(Array.from({length:Math.min(5,pending.length)},async()=>{while(next<pending.length){const b=pending[next++],r=await (b.type==='draft-playlist'?resolveMixed(auth,opts,b):b.type==='draft-video'?resolvePrivateVideo(auth,opts,b):resolveDraftGroup(auth,opts,b));if(r)found.set(b.id,r);}}));
+  return refs.flatMap(b=>{if(draftMediaKinds.includes(b.type))return found.has(b.id)?[found.get(b.id)]:[];const c=candidates.find(c=>c.type===b.type&&c.id===b.sourceId);return c?[{blockId:b.id,...c}]:[]});
+diff --git a/dist/server/private-studio-sites018.mjs b/dist/server/private-studio-sites018.mjs
+--- a/dist/server/private-studio-sites018.mjs
++++ b/dist/server/private-studio-sites018.mjs
+@@ -8,3 +8,3 @@
+ import {formIdOk,validateAnswers,answerTypes} from './site-receipts018.mjs';
+-import {mediaKinds,draftMediaKinds,studioMediaCandidates,resolveStudioMedia,projectMixedPlaylist} from './private-studio-media018.mjs';
++import {mediaKinds,draftMediaKinds,studioMediaCandidates,resolveStudioMedia,projectMixedPlaylist,projectPrivateVideo} from './private-studio-media018.mjs';
+ export const studioSitesPath='/v11/api/private-studio-sites';
+@@ -91,2 +91,3 @@
+    if(!blocks.length)throw new GroupError(404);
++   if(blocks.some(b=>b.type==='draft-video'))throw new GroupError(423); // direct scoped playback intentionally not connected yet
+    const typed=v.blockId!==null&&blocks.length===1&&draftMediaKinds.includes(blocks[0].type);
+@@ -157,8 +158,8 @@
+    if(pageView){
+-    const blocks=blocksFor(page),mixed=blocks.filter(b=>b.type==='draft-playlist');
+-    let media=page.mode==='video'?await resolveStudioMedia(auth,opts,blocks.filter(b=>b.type!=='draft-playlist')):[];
+-    if(mixed.length){
+-     if(typeof db.readSavedMixed!=='function')throw new GroupError(503);
++    const blocks=blocksFor(page),scoped=blocks.filter(b=>['draft-playlist','draft-video'].includes(b.type));
++    let media=page.mode==='video'?await resolveStudioMedia(auth,opts,blocks.filter(b=>!['draft-playlist','draft-video'].includes(b.type))):[];
++    if(scoped.length){
++     if(scoped.some(b=>b.type==='draft-playlist')&&typeof db.readSavedMixed!=='function'||scoped.some(b=>b.type==='draft-video')&&typeof db.readSavedPrivateVideo!=='function')throw new GroupError(503);
+      const byId=new Map(media.map(m=>[m.blockId,m]));
+-     let nextMixed=0;await Promise.all(Array.from({length:Math.min(5,mixed.length)},async()=>{while(nextMixed<mixed.length){const b=mixed[nextMixed++],current=projectMixedPlaylist(b,await db.readSavedMixed(actor,before.siteId,before.revision,page.id,b.id));if(current)byId.set(b.id,current);}}));
++     let nextScoped=0;await Promise.all(Array.from({length:Math.min(5,scoped.length)},async()=>{while(nextScoped<scoped.length){const b=scoped[nextScoped++],current=b.type==='draft-video'?projectPrivateVideo(b,await db.readSavedPrivateVideo(actor,before.siteId,before.revision,page.id,b.id)):projectMixedPlaylist(b,await db.readSavedMixed(actor,before.siteId,before.revision,page.id,b.id));if(current)byId.set(b.id,current);}}));
+      const after=await load();if(after.siteId!==before.siteId||after.revision!==before.revision)throw new GroupError(409);
+@@ -189,3 +190,3 @@
+    const media=v.blocks.filter(b=>mediaKinds.includes(b.type));
+-   if(media.some(b=>b.type==='draft-playlist')&&typeof db.readSavedMixed!=='function')throw new GroupError(503);
++   if(media.some(b=>b.type==='draft-playlist')&&typeof db.readSavedMixed!=='function'||media.some(b=>b.type==='draft-video')&&typeof db.readSavedPrivateVideo!=='function')throw new GroupError(503);
+    if(media.length&&(await resolveStudioMedia(auth,opts,media)).length!==media.length)throw new GroupError(403);
+@@ -228,3 +229,3 @@
+    const added=v.blocks.filter(b=>mediaKinds.includes(b.type)&&!blocksFor(p).some(x=>x.id===b.id&&x.type===b.type&&x.sourceId===b.sourceId));
+-   if(added.some(b=>b.type==='draft-playlist')&&typeof db.readSavedMixed!=='function')throw new GroupError(503);
++   if(added.some(b=>b.type==='draft-playlist')&&typeof db.readSavedMixed!=='function'||added.some(b=>b.type==='draft-video')&&typeof db.readSavedPrivateVideo!=='function')throw new GroupError(503);
+    if(added.length){
+diff --git a/dist/server/studio-direct-video-ui018.mjs b/dist/server/studio-direct-video-ui018.mjs
+new file mode 100644
+--- /dev/null
++++ b/dist/server/studio-direct-video-ui018.mjs
+@@ -0,0 +1,41 @@
++import {createHash} from 'node:crypto';
++import {unifiedAccountToolScript,unifiedAccountToolHash,unifiedStudioScript,unifiedStudioHash} from './studio-unified018.mjs';
++import {accountStudioDeleteScript,accountStudioDeleteHash} from './private-studio-page-delete018.mjs';
++import {studioGenreScript,studioGenreHash} from './studio-genre-filter018.mjs';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site';
++const allowed=new Set(['/v11/connected/stream-bandit-studio-v11.0.001-build-018-test.html','/v11/connected/stream-bandit-site-preview-v11.0.001-build-018-test.html']);
++const once=(s,a,b)=>{if(s.split(a).length!==2)throw Error('Direct upload Studio anchor moved: '+a.slice(0,80));return s.replace(a,()=>b);};
++const all=(s,a,b,n)=>{if(s.split(a).length!==n+1)throw Error('Direct upload Studio repeated anchor moved: '+a.slice(0,80));return s.replaceAll(a,b);};
++const editorKinds="['video','playlist','collection','channel','draft-channel','draft-collection','draft-playlist']",directEditorKinds=editorKinds.slice(0,-1)+",'draft-video']",ownerKinds="['video','playlist','channel','collection','draft-channel','draft-collection','draft-playlist']",directOwnerKinds=ownerKinds.slice(0,-1)+",'draft-video']";
++function editRuntime(script,{visitor=false,compose=false,enabled=true}={}){
++ script=all(script,editorKinds,directEditorKinds,compose?5:1);
++ if(compose)script=once(script,"['form','video','playlist','collection','channel','draft-channel','draft-collection','draft-playlist']","['form','video','playlist','collection','channel','draft-channel','draft-collection','draft-playlist','draft-video']");
++ const label="const mediaLabel=t=>t==='draft-channel'?'Private channel':t==='draft-collection'?'Private collection':t==='draft-playlist'?'Private playlist draft':t;";
++ script=once(script,label,label.replace(":t;",":t==='draft-video'?'Private upload':t;"));
++ const option='<option value="draft-playlist">Private playlist draft</option>';
++ if(enabled&&!visitor)script=all(script,option,option+'<option value="draft-video">Private upload</option>',compose?2:1);
++ const anchor=visitor?" function renderBlock(b,defs,media=[],visitor=false){\n":" function renderBlock(b,defs,media=[]){\n";
++ script=once(script,anchor,anchor+String.raw`  if(b.type==='draft-video'){const found=media.find(m=>m.blockId===b.id);return '<article class="panel sidefield"><h4>'+escape(found?.title??'Private upload')+'</h4><p>'+escape(found?'Private upload placement · Not published':'This private upload is unavailable. The saved placement can be removed without deleting a video.')+'</p><button type="button" class="button" disabled>Play · connection pending</button></article>';}
++`);
++ if(visitor){
++  // Entire legacy page queue and typed group checks stay separate from this single-video placeholder.
++  script=once(script,"page.media?.some(m=>!['draft-channel','draft-collection','draft-playlist'].includes(m.type))","page.media?.some(m=>!['draft-channel','draft-collection','draft-playlist','draft-video'].includes(m.type))");
++  script=once(script,"id==='all'?!['draft-channel','draft-collection','draft-playlist'].includes(m.type)","id==='all'?!['draft-channel','draft-collection','draft-playlist','draft-video'].includes(m.type)");
++ }
++ return script;
++}
++function ownerRuntime(script){
++ script=all(script,ownerKinds,directOwnerKinds,3);
++ const add=" if(media.some(b=>b.type==='draft-playlist'))add('Private playlist placements','Capture available'";
++ script=once(script,add," if(media.some(b=>b.type==='draft-video'))add('Direct private uploads','Capture pending','Private upload placements are saved. Individual playback and release capture must be connected separately; publication is locked.');\n"+add);
++ const capture="if(before.siteId&&before.state.design&&before.state.pages.length){";
++ script=once(script,capture,"if(before.state.pages.some(p=>p.blocks?.some(b=>b.type==='draft-video'))){const lock=document.createElement('button');lock.type='button';lock.className='action';lock.textContent='Save private candidate · connection pending';lock.disabled=true;out.append(lock);const note=document.createElement('p');note.textContent='A direct private upload is placed on a page. Its release capture is not connected yet. Your saved website and uploaded video are unchanged.';out.append(note);}else "+capture);
++ const preflight="const eligibility=await candidateCall({action:'restore-preflight',id:item.id,siteId:r.siteId,revision:before.revision});";
++ script=once(script,preflight,"const directHold=before.state.pages.some(p=>p.blocks?.some(b=>b.type==='draft-video'));const eligibility=directHold?null:await candidateCall({action:'restore-preflight',id:item.id,siteId:r.siteId,revision:before.revision});");
++ script=once(script,"restoreNode('p',validCheck?labels[check.status]","restoreNode('p',directHold?'A direct private upload is placed on this draft. It cannot yet be captured as a rollback copy; restore stays locked.':validCheck?labels[check.status]");
++ return script;
++}
++const hash=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
++export function studioDirectVideoVariants(enabled=true){return [[unifiedAccountToolScript,unifiedAccountToolHash,editRuntime(unifiedAccountToolScript,{compose:true,enabled})],[accountStudioDeleteScript,accountStudioDeleteHash,editRuntime(accountStudioDeleteScript,{enabled})],[studioGenreScript,studioGenreHash,editRuntime(studioGenreScript,{visitor:true,enabled:false})],[unifiedStudioScript,unifiedStudioHash,ownerRuntime(unifiedStudioScript)]].map(([prior,priorHash,script])=>({prior,priorHash,script,hash:hash(script)}));}
++export const directVideoVariant=prior=>{const v=studioDirectVideoVariants().find(v=>v.prior===prior);if(!v)throw Error('Unknown Studio variant');return v;};
++export function mountStudioDirectVideo(worker,{enabled=true}={}){const variants=studioDirectVideoVariants(enabled);return {async fetch(request,env,ctx){const r=await worker.fetch(request,env,ctx),u=new URL(request.url);if(request.method!=='GET'||u.origin!==origin||!allowed.has(u.pathname)||r.status!==200||!r.headers.get('content-type')?.includes('text/html'))return r;const html=await r.text(),h=new Headers(r.headers),csp=h.get('content-security-policy')??'',v=variants.find(v=>html.includes('<script>'+v.prior+'</script>')&&csp.includes(v.priorHash));if(!v)return new Response(html,r);h.delete('content-length');h.delete('etag');h.set('content-security-policy',csp.replace(v.priorHash,v.hash));return new Response(html.replace(v.prior,()=>v.script),{status:r.status,headers:h});}};}
+diff --git a/dist/server/studio-genre-filter018.mjs b/dist/server/studio-genre-filter018.mjs
+--- a/dist/server/studio-genre-filter018.mjs
++++ b/dist/server/studio-genre-filter018.mjs
+@@ -17,3 +17,3 @@
+  const groups=p.media.map(m=>{
+-  if(!isUuid(m?.blockId)||!isUuid(m.id)||!['video','playlist','channel','collection','draft-playlist','draft-channel','draft-collection'].includes(m.type)||!nameOk(m.title,240)||!Array.isArray(m.items)||m.items.length>200||!p.blocks.some(b=>b?.id===m.blockId&&b.type===m.type&&b.sourceId===m.id))throw new GroupError(503);
++  if(!isUuid(m?.blockId)||!isUuid(m.id)||!['video','playlist','channel','collection','draft-playlist','draft-channel','draft-collection','draft-video'].includes(m.type)||!nameOk(m.title,240)||!Array.isArray(m.items)||m.items.length>200||!p.blocks.some(b=>b?.id===m.blockId&&b.type===m.type&&b.sourceId===m.id))throw new GroupError(503);
+   const items=m.items.map(t=>{if(!isUuid(t?.id)||!nameOk(t.title,240)||!(t.privateUpload===undefined||typeof t.privateUpload==='boolean'))throw new GroupError(503);return {id:t.id,title:t.title,privateUpload:t.privateUpload===true};});
+diff --git a/dist/server/studio-release-candidate018.mjs b/dist/server/studio-release-candidate018.mjs
+--- a/dist/server/studio-release-candidate018.mjs
++++ b/dist/server/studio-release-candidate018.mjs
+@@ -45,4 +45,6 @@
+    const list=async()=>{const r=await rest('sb_v11_release_candidates','GET',{owner_id:'eq.'+actor,site_id:'eq.'+site.id,select:'id,owner_id,site_id,revision,created_at',order:'revision.desc',limit:'6'});if(!Array.isArray(r)||r.length>5||new Set(r.map(x=>x.id)).size!==r.length||r.some(x=>x.owner_id!==actor||x.site_id!==site.id||!isUuid(x.id)||!revisionOk(x.revision)||x.revision<1||!Number.isFinite(Date.parse(x.created_at))))throw new GroupError(503);return r.map(x=>({id:x.id,revision:x.revision,createdAt:x.created_at}));};
++   const readCurrent=async()=>{const current=await rest('sb_site_pages','GET',{id:'eq.'+site.id,owner_id:'eq.'+actor,page_type:'eq.v11_account_draft',status:'eq.draft',slug:'eq.v11-account-draft-'+actor,v11_revision:'eq.'+v.revision,select:'settings_json',limit:'2'});if(!Array.isArray(current)||current.length!==1||!Array.isArray(current[0]?.settings_json?.pages)||current[0].settings_json.pages.length>12)throw new GroupError(409);return current[0].settings_json;};
++   const directHold=d=>d.pages.some(p=>Array.isArray(p?.blocks)&&p.blocks.some(b=>b?.type==='draft-video'));
+    if(restorePreflight){
+-    if((await scope()).v11_revision!==v.revision)throw new GroupError(409);
++    if((await scope()).v11_revision!==v.revision||directHold(await readCurrent()))throw new GroupError(409);
+     const result=await rest('rpc/sb_v11_restore_design_preflight','POST',null,{p_owner:actor,p_site:site.id,p_candidate:v.id,p_expected:v.revision});
+@@ -84,4 +86,3 @@
+    if(capture){if((await scope()).v11_revision!==v.revision)throw new GroupError(409);
+-    const current=await rest('sb_site_pages','GET',{id:'eq.'+site.id,owner_id:'eq.'+actor,page_type:'eq.v11_account_draft',status:'eq.draft',slug:'eq.v11-account-draft-'+actor,v11_revision:'eq.'+v.revision,select:'settings_json',limit:'2'});
+-    if(!Array.isArray(current)||current.length!==1||!Array.isArray(current[0]?.settings_json?.pages)||current[0].settings_json.pages.length>12)throw new GroupError(409);
++    if(directHold(await readCurrent()))throw new GroupError(409); // native hold independently prevents omission.
+     // Native transaction validates current exact draft, typed order, frozen manifest and release dependency.
+diff --git a/dist/server/supabase-studio-proxy018.mjs b/dist/server/supabase-studio-proxy018.mjs
+--- a/dist/server/supabase-studio-proxy018.mjs
++++ b/dist/server/supabase-studio-proxy018.mjs
+@@ -8,3 +8,3 @@
+   const upstream=await fetcher(project+'/functions/v1/sb-v11-studio-account',{method:'POST',headers:{origin,authorization:auth,apikey:publishableKey,'content-type':'application/json'},body:JSON.stringify(value),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(value.action==='playback-check'?42000:13000)});
+-  if(!upstream.ok){const status=[400,401,403,404,405,409,413,415,429,503].includes(upstream.status)?upstream.status:503;return jsonResponse(status,{ok:false});}
++  if(!upstream.ok){const status=[400,401,403,404,405,409,413,415,423,429,503].includes(upstream.status)?upstream.status:503;return jsonResponse(status,{ok:false});}
+   const data=await upstream.json();if(!data||data.ok!==true||Array.isArray(data))throw new GroupError(503);
+diff --git a/dist/server/supabase-studio-store018.mjs b/dist/server/supabase-studio-store018.mjs
+--- a/dist/server/supabase-studio-store018.mjs
++++ b/dist/server/supabase-studio-store018.mjs
+@@ -68,3 +68,6 @@
+  }
+- return {prepare,readLegacyScope,readSavedMixed};
++ async function readSavedPrivateVideo(a,site,revision,page,block){
++  owner(a);return rest('rpc/sb_v11_read_saved_private_video','POST',{}, {p_owner:actor,p_site:uid(site),p_revision:rev(revision),p_page:uid(page),p_block:uid(block)});
++ }
++ return {prepare,readLegacyScope,readSavedMixed,readSavedPrivateVideo};
+ }
+diff --git a/supabase-migrations/20261226022424_sb_v11_direct_private_video_placement.sql b/supabase-migrations/20261226022424_sb_v11_direct_private_video_placement.sql
+new file mode 100644
+--- /dev/null
++++ b/supabase-migrations/20261226022424_sb_v11_direct_private_video_placement.sql
+@@ -0,0 +1,118 @@
++-- Candidate only: distinct private upload block, no public release or provider grant.
++-- Reuses the existing account draft document and private-upload source eligibility;
++-- no new table, existing data mutation, permission change or source URLs returned.
++create function sb_v11_group_guard.private_video_eligible(p_owner uuid,p_video uuid)
++returns boolean language sql stable security invoker set search_path='' as $$
++ select exists(select 1 from public.sb_movies m where m.id=p_video and m.owner_id=p_owner and not(m.id=any(array['b9ba8709-0e35-41a4-85b8-9ac9bf7517fe','78bb561d-f07a-4aef-acf7-7a786c483e52','7e69d80f-3638-428c-a3af-300d93c3d830','aa8095a4-f7e0-44db-acf2-8a574bda121f','5012fffd-215c-4b2e-8f0b-415322a130cb','18e3e997-2b5a-44b9-8dba-73d8af60c22d','9b6b9247-30db-448c-94a6-8ffea47ba21b','547e7b4c-cc1e-418a-a54a-ffe496e8c342','96f0a890-6072-4b1e-89fc-bf04f062a425','73ae8ec7-063d-4d2e-9b75-cc572085310b','2cf89c8e-764e-4f59-90a3-47e0253da3ac','752b521d-1f3b-4952-a8d0-c4040704e525','6643a40f-139c-44cd-9bee-0b3796856ce3','f60673c0-731c-458f-8d05-e2398242b3c1','2ff7578c-68e9-4cf3-8b9d-29f8560053c2','2a51a07b-c48a-4994-82ad-f35b23722722']::uuid[])) and m.status='draft' and m.source_type='mux'
++  and '__sb_v11_owner_upload_v1'=any(m.tags) and not('__sb_v11_private_removed_v1'=any(m.tags))
++  and m.video_url=m.mux_playback_url and m.video_url~'^https://stream[.]mux[.]com/[A-Za-z0-9_-]{5,128}[.]m3u8$'
++  and m.duration_seconds>0 and m.duration_seconds<=86400 and char_length(m.title) between 1 and 240 and char_length(pg_catalog.btrim(m.title))>0 and m.title!~'[[:cntrl:]]'
++  and (m.v11_visibility_intent is null or m.v11_visibility_intent in ('private','public')));
++$$;
++revoke all on function sb_v11_group_guard.private_video_eligible(uuid,uuid) from public,anon,authenticated,service_role;
++
++create function sb_v11_group_guard.private_video_refs(p_doc jsonb)
++returns jsonb language plpgsql immutable security invoker set search_path='' as $$
++declare pg jsonb;b jsonb;refs jsonb:='[]'::jsonb;re constant text:='^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$';
++begin
++ if p_doc is null or not jsonb_path_exists(p_doc,'$.pages[*].blocks[*] ? (@.type == "draft-video")') then return refs;end if;
++ if jsonb_typeof(p_doc) is distinct from 'object' or jsonb_typeof(p_doc->'pages') is distinct from 'array' or jsonb_array_length(p_doc->'pages')>12 or octet_length(p_doc::text)>180000 then raise exception 'Invalid private video page document' using errcode='22023';end if;
++ for pg in select value from jsonb_array_elements(p_doc->'pages') loop
++  if not jsonb_path_exists(pg,'$.blocks[*] ? (@.type == "draft-video")') then continue;end if;
++  if pg->>'mode' is distinct from 'video' or coalesce(pg->>'id','')!~re or jsonb_typeof(pg->'blocks') is distinct from 'array' or jsonb_array_length(pg->'blocks')>30 then raise exception 'Invalid private video page' using errcode='22023';end if;
++  if (select count(*) from jsonb_array_elements(p_doc->'pages') x where x->>'id'=pg->>'id')<>1 then raise exception 'Duplicate page identity' using errcode='22023';end if;
++  for b in select value from jsonb_array_elements(pg->'blocks') loop
++   if b->>'type' is distinct from 'draft-video' then continue;end if;
++   if jsonb_typeof(b) is distinct from 'object' or (select count(*) from jsonb_object_keys(b))<>3 or coalesce(b->>'id','')!~re or coalesce(b->>'sourceId','')!~re then raise exception 'Invalid private video block' using errcode='22023';end if;
++   if (select count(*) from jsonb_array_elements(pg->'blocks') x where x->>'id'=b->>'id')<>1 or (select count(*) from jsonb_array_elements(pg->'blocks') x where x->>'type'='draft-video' and x->>'sourceId'=b->>'sourceId')<>1 then raise exception 'Duplicate private video block' using errcode='22023';end if;
++   refs:=refs||jsonb_build_array(jsonb_build_object('pageId',pg->>'id','blockId',b->>'id','videoId',b->>'sourceId'));
++  end loop;
++ end loop;
++ return refs;
++end $$;
++revoke all on function sb_v11_group_guard.private_video_refs(jsonb) from public,anon,authenticated,service_role;
++
++-- Writes of the newly recognized type cannot move it into legacy/public pages.
++-- Lock each newly linked source until document commit. Unchanged stale links
++-- may be kept or removed so later removal of an upload never traps the editor.
++create function sb_v11_group_guard.validate_private_video_draft()
++returns trigger language plpgsql security definer set search_path='' as $$
++declare prev jsonb:='[]'::jsonb;next_refs jsonb;ref jsonb;v uuid;
++begin
++ if TG_TABLE_SCHEMA<>'public' or TG_TABLE_NAME<>'sb_site_pages' then raise exception 'Invalid trigger source';end if;
++ if TG_OP='UPDATE' then
++  prev:=sb_v11_group_guard.private_video_refs(old.settings_json);
++  if jsonb_array_length(prev)>0 and (old.page_type is distinct from 'v11_account_draft' or old.status is distinct from 'draft' or old.slug is distinct from ('v11-account-draft-'||old.owner_id::text) or new.id is distinct from old.id or new.owner_id is distinct from old.owner_id or new.page_type is distinct from old.page_type or new.status is distinct from old.status or new.slug is distinct from old.slug) then raise exception 'Private video scope cannot transfer' using errcode='42501';end if;
++ end if;
++ next_refs:=sb_v11_group_guard.private_video_refs(new.settings_json);
++ if jsonb_array_length(next_refs)>0 and (new.owner_id is null or new.page_type is distinct from 'v11_account_draft' or new.status is distinct from 'draft' or new.slug is distinct from ('v11-account-draft-'||new.owner_id::text) ) then raise exception 'Private video unavailable outside owner draft' using errcode='42501';end if;
++ if jsonb_array_length(next_refs)>0 then
++  perform 1 from public.sb_profiles p where p.id=new.owner_id and p.account_status='active' and (p.role='admin' or p.admin_level='owner') for share;
++  if not found then raise exception 'Private video owner inactive' using errcode='42501';end if;
++ end if;
++ for ref in select value from jsonb_array_elements(next_refs) order by value->>'videoId',value->>'pageId',value->>'blockId' loop
++  if prev @> jsonb_build_array(ref) then continue;end if;
++  v:=(ref->>'videoId')::uuid;
++  -- Exact predicate in the row-locking statement: PostgreSQL rechecks
++  -- it after waiting for concurrent source edits.
++  perform 1 from public.sb_movies m where m.id=v and m.owner_id=new.owner_id and not(m.id=any(array['b9ba8709-0e35-41a4-85b8-9ac9bf7517fe','78bb561d-f07a-4aef-acf7-7a786c483e52','7e69d80f-3638-428c-a3af-300d93c3d830','aa8095a4-f7e0-44db-acf2-8a574bda121f','5012fffd-215c-4b2e-8f0b-415322a130cb','18e3e997-2b5a-44b9-8dba-73d8af60c22d','9b6b9247-30db-448c-94a6-8ffea47ba21b','547e7b4c-cc1e-418a-a54a-ffe496e8c342','96f0a890-6072-4b1e-89fc-bf04f062a425','73ae8ec7-063d-4d2e-9b75-cc572085310b','2cf89c8e-764e-4f59-90a3-47e0253da3ac','752b521d-1f3b-4952-a8d0-c4040704e525','6643a40f-139c-44cd-9bee-0b3796856ce3','f60673c0-731c-458f-8d05-e2398242b3c1','2ff7578c-68e9-4cf3-8b9d-29f8560053c2','2a51a07b-c48a-4994-82ad-f35b23722722']::uuid[])) and m.status='draft' and m.source_type='mux'
++  and '__sb_v11_owner_upload_v1'=any(m.tags) and not('__sb_v11_private_removed_v1'=any(m.tags))
++  and m.video_url=m.mux_playback_url and m.video_url~'^https://stream[.]mux[.]com/[A-Za-z0-9_-]{5,128}[.]m3u8$'
++  and m.duration_seconds>0 and m.duration_seconds<=86400 and char_length(m.title) between 1 and 240 and char_length(pg_catalog.btrim(m.title))>0 and m.title!~'[[:cntrl:]]'
++  and (m.v11_visibility_intent is null or m.v11_visibility_intent in ('private','public')) for share;
++  if not found then raise exception 'Private video unavailable' using errcode='42501';end if;
++ end loop;
++ return new;
++end $$;
++revoke all on function sb_v11_group_guard.validate_private_video_draft() from public,anon,authenticated,service_role;
++create trigger sb_v11_private_video_draft_insert before insert on public.sb_site_pages for each row when(jsonb_path_exists(new.settings_json,'$.pages[*].blocks[*] ? (@.type == "draft-video")')) execute function sb_v11_group_guard.validate_private_video_draft();
++create trigger sb_v11_private_video_draft_update before update of id,settings_json,owner_id,page_type,slug,status on public.sb_site_pages for each row when(jsonb_path_exists(old.settings_json,'$.pages[*].blocks[*] ? (@.type == "draft-video")') or jsonb_path_exists(new.settings_json,'$.pages[*].blocks[*] ? (@.type == "draft-video")')) execute function sb_v11_group_guard.validate_private_video_draft();
++
++-- Owner-only picker. Internal helper is not externally callable. 200 max, fail
++-- closed instead of silently omitting a choice. Exact ID reads reveal no source.
++create function public.sb_v11_private_video_studio_metadata(p_video uuid)
++returns jsonb language plpgsql stable security definer set search_path='' as $$
++declare a uuid:=auth.uid();rows jsonb;
++begin
++ if a is null or (auth.jwt()->>'is_anonymous') is distinct from 'false' or public.sb_is_owner() is not true or not exists(select 1 from public.sb_profiles p where p.id=a and p.account_status='active') then raise exception 'Denied' using errcode='42501';end if;
++ if p_video is not null then
++  select jsonb_build_object('id',m.id,'title',m.title,'privateUpload',true) into rows from public.sb_movies m where m.id=p_video and sb_v11_group_guard.private_video_eligible(a,m.id);
++  if rows is null then return jsonb_build_object('ok',true,'available',false);end if;
++  return jsonb_build_object('ok',true,'available',true,'video',rows);
++ end if;
++ select coalesce(jsonb_agg(jsonb_build_object('id',m.id,'title',m.title,'privateUpload',true) order by m.title,m.id),'[]'::jsonb) into rows from (select id,title from public.sb_movies m where m.owner_id=a and sb_v11_group_guard.private_video_eligible(a,m.id) order by m.title,m.id limit 201) m;
++ if jsonb_array_length(rows)>200 then raise exception 'Private video selection limit' using errcode='22023';end if;
++ return jsonb_build_object('ok',true,'choices',rows);
++end $$;
++revoke all on function public.sb_v11_private_video_studio_metadata(uuid) from public,anon,authenticated,service_role;
++grant execute on function public.sb_v11_private_video_studio_metadata(uuid) to authenticated;
++
++-- Service-only data behind the existing Edge active owner authentication. Exact
++-- site/id/revision/page/block; the caller never provides a video ID to this RPC.
++create function public.sb_v11_read_saved_private_video(p_owner uuid,p_site uuid,p_revision bigint,p_page uuid,p_block uuid)
++returns jsonb language plpgsql stable security definer set search_path='' as $$
++declare d jsonb;refs jsonb;v uuid;r jsonb;
++begin
++ if p_owner is null or p_site is null or p_revision is null or p_revision<1 or p_page is null or p_block is null or not exists(select 1 from public.sb_profiles p where p.id=p_owner and p.account_status='active' and (p.role='admin' or p.admin_level='owner')) then return null;end if;
++ select settings_json into d from public.sb_site_pages s where s.id=p_site and s.owner_id=p_owner and s.v11_revision=p_revision and s.page_type='v11_account_draft' and s.status='draft' and s.slug='v11-account-draft-'||p_owner::text;
++ if not found then return null;end if;
++ refs:=sb_v11_group_guard.private_video_refs(d);
++ select (x->>'videoId')::uuid into v from jsonb_array_elements(refs) x where x->>'pageId'=p_page::text and x->>'blockId'=p_block::text;
++ if not found or not sb_v11_group_guard.private_video_eligible(p_owner,v) then return null;end if;
++ select jsonb_build_object('id',m.id,'title',m.title,'privateUpload',true) into r from public.sb_movies m where m.id=v and m.owner_id=p_owner;
++ return r;
++end $$;
++revoke all on function public.sb_v11_read_saved_private_video(uuid,uuid,bigint,uuid,uuid) from public,anon,authenticated,service_role;
++grant execute on function public.sb_v11_read_saved_private_video(uuid,uuid,bigint,uuid,uuid) to service_role;
++
++-- Older immutable release builder does not know draft-video. Until a dedicated
++-- manifest capture is verified, even direct candidate inserts/updates fail closed.
++create function sb_v11_group_guard.hold_private_video_release()
++returns trigger language plpgsql security definer set search_path='' as $$
++begin
++ if TG_TABLE_SCHEMA<>'public' or TG_TABLE_NAME<>'sb_v11_release_candidates' then raise exception 'Invalid trigger source';end if;
++ raise exception 'Private video release capture not connected' using errcode='42501';
++end $$;
++revoke all on function sb_v11_group_guard.hold_private_video_release() from public,anon,authenticated,service_role;
++create trigger sb_v11_private_video_release_hold_insert before insert on public.sb_v11_release_candidates for each row when(jsonb_path_exists(new.snapshot,'$.pages[*].blocks[*] ? (@.type == "draft-video")')) execute function sb_v11_group_guard.hold_private_video_release();
++create trigger sb_v11_private_video_release_hold_update before update of snapshot on public.sb_v11_release_candidates for each row when(jsonb_path_exists(new.snapshot,'$.pages[*].blocks[*] ? (@.type == "draft-video")')) execute function sb_v11_group_guard.hold_private_video_release();
+diff --git a/tests/private-studio-sites018.test.mjs b/tests/private-studio-sites018.test.mjs
+--- a/tests/private-studio-sites018.test.mjs
++++ b/tests/private-studio-sites018.test.mjs
+@@ -1 +1,2 @@
++import {directVideoVariant} from '../dist/server/studio-direct-video-ui018.mjs';
+ import {accountContactInboxScript as accountStudioInboxScript,accountContactInboxHash as accountStudioInboxHash} from '../dist/server/creator-contact-edit018.mjs';
+@@ -71,6 +72,6 @@
+  const {db}=setup(),path='/v11/connected/stream-bandit-studio-v11.0.001-build-018-test.html',req=(s,ok=true)=>new Request(origin+path+s,{headers:ok?{'oai-authenticated-user-id':'fixture'}:{}});
+- const ordinary=await worker.fetch(req(''),{V11_PLAYLIST_DB:db});assert.ok((await ordinary.text()).includes(unifiedStudioScript));
++ const ordinary=await worker.fetch(req(''),{V11_PLAYLIST_DB:db});assert.ok((await ordinary.text()).includes(directVideoVariant(unifiedStudioScript).script));
+  const alias=await worker.fetch(req('?mode=account-pages'),{V11_PLAYLIST_DB:db});assert.equal(alias.status,302);assert.equal(alias.headers.get('location'),origin+path+'?tool=pages');
+  const r=await worker.fetch(req('?mode=account-tool&tool=pages'),{V11_PLAYLIST_DB:db}),html=await r.text();
+- assert.equal(r.status,200);assert.ok(html.includes(unifiedAccountToolScript));assert.ok(r.headers.get('content-security-policy').includes(unifiedAccountToolHash));assert.equal(accountStudioHash,"'sha256-"+createHash('sha256').update(accountStudioScript).digest('base64')+"'");
++ assert.equal(r.status,200);assert.ok(html.includes(directVideoVariant(unifiedAccountToolScript).script));assert.ok(r.headers.get('content-security-policy').includes(directVideoVariant(unifiedAccountToolScript).hash));assert.equal(accountStudioHash,"'sha256-"+createHash('sha256').update(accountStudioScript).digest('base64')+"'");
+  assert.match(html,/Add block → Form/);assert.match(html,/Open the saved visitor preview/);assert.match(html,/fieldset disabled/);
+diff --git a/tests/private-video-studio-placement271.test.mjs b/tests/private-video-studio-placement271.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/tests/private-video-studio-placement271.test.mjs
+@@ -0,0 +1,11 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {DatabaseSync} from 'node:sqlite';import {readFileSync} from 'node:fs';
++import {studioSitesRequest,studioSitesPath,validStudioSite} from '../dist/server/private-studio-sites018.mjs';import {makeSupabaseStudioStore} from '../dist/server/supabase-studio-store018.mjs';
++const u=n=>n.repeat(8)+'-'+n.repeat(4)+'-4111-8111-'+n.repeat(12),a=u('1'),b=u('2'),video=u('3'),foreign=u('4'),block=u('5'),requestId=u('6'),origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',projectUrl='https://xzxqfrvqdgkzwujbkdbk.supabase.co',row={id:video,title:'Fictional private upload',privateUpload:true};
++function setup(){const sql=new DatabaseSync(':memory:');sql.exec(readFileSync(new URL('../drizzle/0008_v11_private_studio_sites.sql',import.meta.url),'utf8'));const reads=[];let removed=false;
++ const db={prepare:q=>({bind:(...args)=>({first:async()=>sql.prepare(q).get(...args)??null,run:async()=>({success:true,meta:sql.prepare(q).run(...args)})})}),readSavedPrivateVideo:async(owner,site,rev,page,blockId)=>{reads.push([owner,site,rev,page,blockId]);const r=sql.prepare('select * from v11_preview_studio_sites where owner_id=? and site_id=? and revision=?').get(owner,site,rev);if(!r)return null;const x=JSON.parse(r.site_state).pages.find(p=>p.id===page)?.blocks.find(b=>b.id===blockId&&b.type==='draft-video');return !removed&&owner===a&&x?.sourceId===video?row:null;}};
++ const fetcher=async(url,o)=>{const path=new URL(url).pathname,id=o.headers.authorization==='Bearer a.b.c'?a:b;if(path.endsWith('/auth/v1/user'))return Response.json({id,is_anonymous:false});if(path.endsWith('/sb_is_owner'))return Response.json(true);if(path.endsWith('/sb_profiles'))return Response.json([{id,account_status:'active'}]);if(path.endsWith('/sb_v11_private_video_studio_metadata')){const v=JSON.parse(o.body);assert.deepEqual(Object.keys(v),['p_video']);if(v.p_video===null)return Response.json({ok:true,choices:id===a&&!removed?[row]:[]});return Response.json(id===a&&v.p_video===video&&!removed?{ok:true,available:true,video:row}:{ok:true,available:false});}throw Error('unexpected source request');};
++ const send=(v,who=a)=>studioSitesRequest(new Request(origin+studioSitesPath,{method:'POST',headers:{origin,'content-type':'application/json',authorization:who===a?'Bearer a.b.c':'Bearer d.e.f','oai-authenticated-user-id':'fixture'},body:JSON.stringify(v)}),db,{projectUrl,publishableKey:'sb_publishable_fixture',origin,fetcher,isVisitor:r=>!!r.headers.get('oai-authenticated-user-id')});return {send,reads,remove:()=>removed=true};}
++const json=async r=>{assert.equal(r.status,200);return r.json();};
++test('direct private video picker, compose, exact saved metadata and stale removal are account-scoped; playback pending and old full page queue separate',async()=>{const {send,reads,remove}=setup();assert.deepEqual((await json(await send({action:'media-candidates',kind:'draft-video',pageId:null}))).choices,[{type:'draft-video',id:video,title:row.title,items:[row]}]);const compose={action:'compose-page',blocks:[{id:block,type:'draft-video',sourceId:video}],expectedRevision:0,inMenu:true,mode:'video',requestId,title:'Private video page'};
++ assert.equal((await send({...compose,mode:'website'})).status,400);assert.equal((await send({...compose,blocks:[{...compose.blocks[0],sourceId:foreign}]})).status,403);const saved=await json(await send(compose)),page=saved.selectedPageId;assert.equal(saved.revision,1);assert.equal(validStudioSite(saved.state),true);const r=await json(await send({action:'page-view',pageId:page}));assert.deepEqual(r.page.media,[{blockId:block,type:'draft-video',id:video,title:row.title,items:[row]}]);assert.deepEqual(reads,[[a,saved.siteId,1,page,block]]);assert.equal((await send({action:'page-view',pageId:page},b)).status,404);assert.equal((await send({action:'playback-check',pageId:page,revision:1,blockId:block})).status,423);assert.equal((await send({action:'playback-check',pageId:page,revision:1,blockId:null})).status,404);remove();const stale=await json(await send({action:'page-view',pageId:page}));assert.deepEqual(stale.page.media,[]);assert.deepEqual(stale.page.blocks,compose.blocks);const next=await json(await send({action:'save-blocks',expectedRevision:1,pageId:page,blocks:[]}));assert.deepEqual(next.state.pages[0].blocks,[]);});
++test('native adapter uses service-only exact saved site, revision, page, block; wrong actor never calls backend',async()=>{let calls=0;const store=makeSupabaseStudioStore({actor:a,projectUrl,serviceKey:'fictional-service-key-not-live',fetcher:async(url,o)=>{calls++;assert.match(url,/rpc\/sb_v11_read_saved_private_video$/);assert.equal(o.method,'POST');assert.deepEqual(JSON.parse(o.body),{p_owner:a,p_site:u('7'),p_revision:2,p_page:u('8'),p_block:block});return Response.json(row);}});assert.deepEqual(await store.readSavedPrivateVideo(a,u('7'),2,u('8'),block),row);await assert.rejects(store.readSavedPrivateVideo(b,u('7'),2,u('8'),block));assert.equal(calls,1);});
+diff --git a/tests/studio-direct-video-ui018.test.mjs b/tests/studio-direct-video-ui018.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/tests/studio-direct-video-ui018.test.mjs
+@@ -0,0 +1,12 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
++import {studioDirectVideoVariants,directVideoVariant} from '../dist/server/studio-direct-video-ui018.mjs';import {unifiedStudioScript,unifiedAccountToolScript} from '../dist/server/studio-unified018.mjs';import {studioGenreScript,projectPlacedMedia,matchingPlacedTitles} from '../dist/server/studio-genre-filter018.mjs';import worker,{beforeDirectVideo,directVideoCompatibility} from '../dist/server/index.js';
++const u=n=>n.repeat(8)+'-'+n.repeat(4)+'-4111-8111-'+n.repeat(12),o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',p=u('1'),b=u('2'),v=u('3'),prefix='/v11/connected/stream-bandit-',suffix='-v11.0.001-build-018-test.html';
++const get=(route,q='',auth=true)=>new Request(o+prefix+route+suffix+q,{headers:auth?{'oai-authenticated-user-id':'fixture'}:{}}),env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}};
++test('actual exact Studio and visitor routes have direct-upload variants, compatibility hides new creation and retains saved block, sample and unrelated route byte identical',async()=>{
++ for(const [route,q,prior]of [['studio','',unifiedStudioScript],...['pages','forms','library','groups'].map(t=>['studio','?mode=account-tool&tool='+t,unifiedAccountToolScript]),['site-preview','?mode=account-pages&page='+p,studioGenreScript]]){const r=await worker.fetch(get(route,q),env),old=await beforeDirectVideo.fetch(get(route,q),env),compat=await directVideoCompatibility.fetch(get(route,q),env),cv=studioDirectVideoVariants(false).find(x=>x.prior===prior),d=directVideoVariant(prior);assert.equal(r.status,200);assert.equal(r.headers.get('content-security-policy').replace(d.hash,d.priorHash),old.headers.get('content-security-policy'));assert.ok(compat.headers.get('content-security-policy').includes(cv.hash));const html=await r.text(),oldHtml=await old.text();assert.ok(html.includes(d.script));assert.equal(html.replace(d.script,()=>d.prior),oldHtml);assert.ok((await compat.text()).includes(cv.script));assert.equal((await worker.fetch(get(route,q,false),env)).status,401);}
++ for(const [route,q]of [['studio','?mode=sample'],['studio','?mode=legacy'],['studio','?mode=private-forms'],['site-preview','?mode=private-draft&site=private-draft'],['library',''],['site-inbox','?mode=account-pages']])assert.equal(await worker.fetch(get(route,q),env).then(r=>r.text()),await beforeDirectVideo.fetch(get(route,q),env).then(r=>r.text()));
++ const tool=directVideoVariant(unifiedAccountToolScript).script,compat=studioDirectVideoVariants(false).find(x=>x.prior===unifiedAccountToolScript).script;assert.equal(tool.split('<option value="draft-video">Private upload</option>').length-1,2);assert.doesNotMatch(compat,/<option value="draft-video">/);assert.match(compat,/b.type==='draft-video'/);assert.match(compat,/Private upload placement/);assert.match(tool,/\['form','video','playlist','collection','channel','draft-channel','draft-collection','draft-playlist','draft-video'\].includes\(t\)/);assert.match(tool,/Play · connection pending/);
++ const main=directVideoVariant(unifiedStudioScript).script;assert.match(main,/Save private candidate · connection pending/);assert.match(main,/directHold\?null:await candidateCall/);assert.match(main,/Direct private uploads','Capture pending'/);assert.equal(main.split("['video','playlist','channel','collection','draft-channel','draft-collection','draft-playlist','draft-video']").length-1,3);
++ for(const x of studioDirectVideoVariants()){assert.doesNotThrow(()=>new Function(x.script));assert.equal(x.hash,"'sha256-"+createHash('sha256').update(x.script).digest('base64')+"'");}
++});
++test('saved direct video genre filter counts only an exact placed private identity, no unplaced or provider-mismatch rows',()=>{const doc={ok:true,page:{id:p,revision:2,blocks:[{id:b,type:'draft-video',sourceId:v}],media:[{blockId:b,id:v,type:'draft-video',title:'Fictional private',items:[{id:v,title:'Fictional private',privateUpload:true}]}]}};const groups=projectPlacedMedia(doc,p,2);assert.equal(matchingPlacedTitles(groups,{items:[{id:v,privateUpload:true},{id:u('4'),privateUpload:true}]}).length,1);assert.deepEqual(matchingPlacedTitles(groups,{items:[{id:v,privateUpload:false}]}),[]);});
+diff --git a/tests/studio-genre-filter018.test.mjs b/tests/studio-genre-filter018.test.mjs
+--- a/tests/studio-genre-filter018.test.mjs
++++ b/tests/studio-genre-filter018.test.mjs
+@@ -1 +1,2 @@
++import {directVideoVariant} from '../dist/server/studio-direct-video-ui018.mjs';
+ import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
+@@ -11,2 +12,2 @@
+ test('denies wrong actor, untrusted request input, wrong visibility, stale revision, changed order, revoked page and changed genre',async()=>{let f=fixture();assert.equal((await studioGenreRequest(req(v,'Bearer d.e.f'),f.forward)).status,403);assert.equal((await studioGenreRequest(req(v,'',false),f.forward)).status,401);assert.equal((await studioGenreRequest(req({...v,titleIds:[outside]}),f.forward)).status,400);for(const opt of [{changePage:true},{changeGenre:true},{stale:true}])assert.equal((await studioGenreRequest(req(),fixture(opt).forward)).status,409);assert.equal((await studioGenreRequest(req(),fixture({denySecond:true}).forward)).status,403);const d=await (await studioGenreRequest(req(),fixture({wrongProvider:true}).forward)).json();assert.deepEqual(d.groups[0].items.map(t=>t.id),[pub]);});
+-test('actual private preview route receives exact CSP script; legacy/sample routes and previous wrapper stay intact',async()=>{const env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},path='/v11/connected/stream-bandit-site-preview-v11.0.001-build-018-test.html',get=(q,visitor=true)=>new Request(origin+path+q,{headers:visitor?{'oai-authenticated-user-id':'fixture'}:{}}),q='?mode=account-pages&page='+page;const r=await worker.fetch(get(q),env);assert.equal(r.status,200);assert.ok((await r.text()).includes(studioGenreScript));assert.ok(r.headers.get('content-security-policy').includes(studioGenreHash));assert.equal(studioGenreHash,"'sha256-"+createHash('sha256').update(studioGenreScript).digest('base64')+"'");assert.doesNotThrow(()=>new Function(studioGenreScript));assert.ok((await beforeStudioGenre.fetch(get(q),env).then(r=>r.text())).includes(accountVisitorPlaybackScript));assert.equal((await worker.fetch(get(q,false),env)).status,401);assert.equal((await worker.fetch(req(v,'',false),env)).status,401);for(const suffix of ['','?mode=sample','?mode=private-draft&site=private-draft'])assert.equal(await worker.fetch(get(suffix),env).then(r=>r.text()),await beforeStudioGenre.fetch(get(suffix),env).then(r=>r.text()));});
++test('actual private preview route receives exact CSP script; legacy/sample routes and previous wrapper stay intact',async()=>{const env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},path='/v11/connected/stream-bandit-site-preview-v11.0.001-build-018-test.html',get=(q,visitor=true)=>new Request(origin+path+q,{headers:visitor?{'oai-authenticated-user-id':'fixture'}:{}}),q='?mode=account-pages&page='+page;const r=await worker.fetch(get(q),env);assert.equal(r.status,200);assert.ok((await r.text()).includes(directVideoVariant(studioGenreScript).script));assert.ok(r.headers.get('content-security-policy').includes(directVideoVariant(studioGenreScript).hash));assert.equal(studioGenreHash,"'sha256-"+createHash('sha256').update(studioGenreScript).digest('base64')+"'");assert.doesNotThrow(()=>new Function(studioGenreScript));assert.ok((await beforeStudioGenre.fetch(get(q),env).then(r=>r.text())).includes(accountVisitorPlaybackScript));assert.equal((await worker.fetch(get(q,false),env)).status,401);assert.equal((await worker.fetch(req(v,'',false),env)).status,401);for(const suffix of ['','?mode=sample','?mode=private-draft&site=private-draft'])assert.equal(await worker.fetch(get(suffix),env).then(r=>r.text()),await beforeStudioGenre.fetch(get(suffix),env).then(r=>r.text()));});
+diff --git a/tests/studio-private-group-picker018.test.mjs b/tests/studio-private-group-picker018.test.mjs
+--- a/tests/studio-private-group-picker018.test.mjs
++++ b/tests/studio-private-group-picker018.test.mjs
+@@ -3,3 +3,3 @@
+ import {createHash} from 'node:crypto';
+-import worker,{beforeStudioPrivateGroupPicker as base} from '../dist/server/index.js';
++import {beforeDirectVideo as worker,beforeStudioPrivateGroupPicker as base} from '../dist/server/index.js';
+ import {groupPickerProjection,groupPickerScript,groupPickerHash,groupPickerStyle} from '../dist/server/studio-private-group-picker018.mjs';
+diff --git a/tests/studio-restore-preflight261.test.mjs b/tests/studio-restore-preflight261.test.mjs
+--- a/tests/studio-restore-preflight261.test.mjs
++++ b/tests/studio-restore-preflight261.test.mjs
+@@ -5,3 +5,3 @@
+ test('preflight exact owner/candidate/current revision, safe status and slot count, only read paths invoked',async()=>{
+- let calls=[],status='new-backup-slot',slots=1,rev=7,wrong=false;
++ let calls=[],status='new-backup-slot',slots=1,rev=7,wrong=false,direct=false;
+  const fetcher=async(raw,o)=>{const u=new URL(raw),p=u.pathname,actor=o.headers.authorization==='Bearer a.b.c'?A:B;calls.push(p);
+@@ -11,3 +11,3 @@
+   assert.equal(o.headers.authorization,'Bearer '+serviceKey);
+-  if(p.endsWith('/sb_site_pages')){const owner=u.searchParams.get('owner_id').slice(3);return Response.json([{id:owner===A?S:T,owner_id:owner,v11_revision:rev}]);}
++  if(p.endsWith('/sb_site_pages')){const owner=u.searchParams.get('owner_id').slice(3);if(u.searchParams.get('select')==='settings_json')return Response.json([{settings_json:{pages:direct?[{blocks:[{type:'draft-video'}]}]:[]}}]);return Response.json([{id:owner===A?S:T,owner_id:owner,v11_revision:rev}]);}
+   if(p.endsWith('/sb_v11_restore_design_preflight')){const x=JSON.parse(o.body);return Response.json(x.p_owner===A&&x.p_site===S&&x.p_candidate===R&&x.p_expected===rev?{revision:rev,savedRevision:3,slots,status,restoreEnabled:wrong}:null);}
+@@ -22,2 +22,3 @@
+  status='new-backup-slot';assert.equal((await send(req)).status,503);wrong=true;assert.equal((await send(req)).status,409);
++ direct=true;wrong=false;const n=calls.filter(p=>p.endsWith('/sb_v11_restore_design_preflight')).length;assert.equal((await send(req)).status,409);assert.equal(calls.filter(p=>p.endsWith('/sb_v11_restore_design_preflight')).length,n);assert.equal((await send({action:'capture',siteId:S,revision:7})).status,409);
+  assert.ok(!calls.some(p=>/capture_release|discard_release|restore_saved_design/.test(p)));
+diff --git a/tests/studio-unified018.test.mjs b/tests/studio-unified018.test.mjs
+--- a/tests/studio-unified018.test.mjs
++++ b/tests/studio-unified018.test.mjs
+@@ -1 +1,2 @@
++import {directVideoVariant} from '../dist/server/studio-direct-video-ui018.mjs';
+ import test from 'node:test';
+@@ -11,3 +12,3 @@
+  const main=await worker.fetch(req(),env),html=await main.text();assert.equal(main.status,200);
+- assert.ok(html.includes(unifiedStudioScript));assert.ok(main.headers.get('content-security-policy').includes(unifiedStudioHash));assert.ok(main.headers.get('content-security-policy').endsWith("; frame-src 'self'"));
++ assert.ok(html.includes(directVideoVariant(unifiedStudioScript).script));assert.ok(main.headers.get('content-security-policy').includes(directVideoVariant(unifiedStudioScript).hash));assert.ok(main.headers.get('content-security-policy').endsWith("; frame-src 'self'"));
+  assert.match(unifiedStudioScript,/\['site','Sites'\],\['design','Design'\],\['pages','Pages'\],\['forms','Forms'\],\['library','Library'\],\['groups','Groups'\],\['existing','Existing pages'\],\['checks','Review'\],\['hosting','Domain & Hosting'\],\['release','Release preparation'\]/);
+@@ -20,3 +21,3 @@
+  for(const tool of ['pages','forms','library','groups']){
+-  const r=await worker.fetch(req('?mode=account-tool&tool='+tool),env),body=await r.text();assert.equal(r.status,200);assert.ok(body.includes(unifiedAccountToolScript));assert.ok(r.headers.get('content-security-policy').includes(unifiedAccountToolHash));assert.ok(r.headers.get('content-security-policy').endsWith("; frame-ancestors 'self'"));
++  const r=await worker.fetch(req('?mode=account-tool&tool='+tool),env),body=await r.text();assert.equal(r.status,200);assert.ok(body.includes(directVideoVariant(unifiedAccountToolScript).script));assert.ok(r.headers.get('content-security-policy').includes(directVideoVariant(unifiedAccountToolScript).hash));assert.ok(r.headers.get('content-security-policy').endsWith("; frame-ancestors 'self'"));
+   assert.match(body,new RegExp('data-account-tool="'+tool+'"'));assert.match(body,/data-account-tool.*#rail/);
+@@ -27,4 +28,4 @@
+  const alias=await worker.fetch(req('?mode=account-pages'),env);assert.equal(alias.status,302);assert.equal(alias.headers.get('location'),origin+path+'?tool=pages');assert.equal((await worker.fetch(req('?mode=account-pages',false),env)).status,401);
+- const legacy=await worker.fetch(req('?mode=legacy'),env);assert.ok((await legacy.text()).includes(studioToolbarScript));assert.ok(!legacy.headers.get('content-security-policy').includes(unifiedStudioHash));
+- const sample=await worker.fetch(req('?mode=sample'),env);assert.ok(!(await sample.text()).includes(unifiedStudioScript));
++ const legacy=await worker.fetch(req('?mode=legacy'),env);assert.ok((await legacy.text()).includes(studioToolbarScript));assert.ok(!legacy.headers.get('content-security-policy').includes(directVideoVariant(unifiedStudioScript).hash));
++ const sample=await worker.fetch(req('?mode=sample'),env);assert.ok(!(await sample.text()).includes(directVideoVariant(unifiedStudioScript).script));
+ });
