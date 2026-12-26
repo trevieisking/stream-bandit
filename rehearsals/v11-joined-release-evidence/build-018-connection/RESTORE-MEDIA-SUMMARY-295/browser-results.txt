@@ -1,0 +1,5 @@
+Browser 158.0.8127.0
+PASS 390 restore comparison shows exact direct-upload reference count; restore and publication locked, no real provider requests
+Blocked external requests: 0
+PASS 1366 restore comparison shows exact direct-upload reference count; restore and publication locked, no real provider requests
+Blocked external requests: 0
