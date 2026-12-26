@@ -1,0 +1,12 @@
+diff -ru base/dist/server/index.js candidate/dist/server/index.js
+--- base/dist/server/index.js	2026-12-26 19:05:26.000000000 +0000
++++ candidate/dist/server/index.js	2026-12-26 19:14:22.764953212 +0000
+@@ -106,4 +106,6 @@
+ export const beforeStaleMemberReviews=mountCatalogueImpact(beforeCatalogueImpact);
+ import {mountMemberDirectoryFilter} from './member-directory-filter018.mjs';
+ export const beforeMemberDirectoryFilter=mountStaleMemberReviews(beforeStaleMemberReviews);
+-export default mountMemberDirectoryFilter(beforeMemberDirectoryFilter);
++import {mountPlatformSearch} from './platform-account-search018.mjs';
++export const beforePlatformSearch=mountMemberDirectoryFilter(beforeMemberDirectoryFilter);
++export default mountPlatformSearch(beforePlatformSearch);
+Only in candidate/dist/server: platform-account-search018.mjs
