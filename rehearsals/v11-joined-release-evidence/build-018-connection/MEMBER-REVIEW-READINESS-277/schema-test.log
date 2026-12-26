@@ -1,0 +1,5 @@
+PASS exact member, pending status, only opted in exact owned site destination; no writes
+PASS wrong actor/site/member/revision denied; other creator does not leak
+PASS service only RPC
+PASS active draft is not a grant; suspended account cannot qualify
+PASS withdrawal removes destination; inactive owner denied
