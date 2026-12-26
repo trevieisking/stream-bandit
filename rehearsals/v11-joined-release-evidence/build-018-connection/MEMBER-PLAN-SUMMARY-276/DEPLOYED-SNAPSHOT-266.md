@@ -1,0 +1,7 @@
+# Snapshot 266 — private member plan summary
+03:13 UK, 26 Dec 2026. Same exact owner-only Build 018, source 669fc767a8951a730d9623c64a81c62defd4e1ba, deployment appgdep_6b2f30ca56c88191b9e1751ac28ac4b7. Rollback 265 ec357cc419e31328ecc9cb6d796d699cf786192a.
+- Read-only batched RPC 20261226031229_sb_v11_read_member_plan_summaries; SHA256 370d09fc7cde95524ee95aac16e14f2ab2a8b4a8182b00737b584a23f85626fc. Exact native body readback, service-only execute, no tables or real records changed.
+- Exact requested 1–25 distinct membership IDs, private site/owner status, no other site's records or catalogue details; invalid/nonexistent/mixed batch denied, quote stale upon membership/catalogue revision or UK offer expiry. Native Edge sb-v11-creator-members-draft v3, all seven files verified byte-for-byte; only handler and contract changed.
+- 294/294 candidate and exact checkout tests, 9 native isolated PGlite cases, 44/45 previous routes byte-identical; only Creator Admin changed. No CSP hash failure; 36 protected API denials 401 and 2 disabled 404; three actual unsigned probes 401.
+- Fictional Chromium: no tier, select £4.99 monthly plus £1.99 intro for two periods, save/close and card immediately shows exact quote, change catalogue to £5.99 and Load members -> old quote with Needs review, reopen and remove only quote -> No planned tier. Membership remained Pending. Actual signed-in private data not mutated/tested. No real charges, permission changes, signup or publishing.
+- Next: Creator team/reviewer eligibility draft readiness; actual access grants locked.
