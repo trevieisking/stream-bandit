@@ -2,7 +2,7 @@ name: V11 typed player synthetic browser proof
 on:
   push:
     branches: [rehearsal/v11-typed-player-synthetic-20261226]
-    paths: ['.github/workflows/v11-typed-player-synthetic.yml']
+    paths: ['.github/workflows/v11-typed-player-synthetic.yml', 'rehearsals/v11-joined-release-evidence/build-018-connection/TYPED-PLAYER-SYNTHETIC-264/ci-browser-test.mjs']
 permissions:
   contents: read
 jobs:
