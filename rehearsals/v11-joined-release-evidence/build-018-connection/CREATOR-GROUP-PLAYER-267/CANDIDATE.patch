@@ -1,0 +1,226 @@
+diff --git a/dist/server/connected018.mjs b/dist/server/connected018.mjs
+--- a/dist/server/connected018.mjs
++++ b/dist/server/connected018.mjs
+@@ -27,6 +27,7 @@
+ import {studioReturnPlayer,studioReturnHash} from './studio-player-return018.mjs';
+ import {parseStudioGroupParams,studioGroupPlayer,studioGroupPlayerHash} from './studio-group-player018.mjs';
+ import {parsePrivatePlaylistParams,privatePlaylistPlayer,privatePlaylistPlayerHash} from './private-playlist-player018.mjs';
++import {parsePrivateCreatorGroupParams,privateCreatorGroupPlayer,privateCreatorGroupPlayerHash} from './private-creator-group-player018.mjs';
+ import {withStudioHeaderShortcuts} from './studio-header-shortcuts018.mjs';
+ import {studioSitesPath} from './private-studio-sites018.mjs';
+ import {accountStudioScript,accountStudioHash} from './private-studio-sites-edit018.mjs';
+@@ -254,8 +255,10 @@
+    if(source.includes('studio-group')&&(!typedGroup||check))return reject(404);
+    const draftPlaylist=source.includes('private-playlist-draft')?parsePrivatePlaylistParams(u.searchParams):null;
+    if(source.includes('private-playlist-draft')&&(!draftPlaylist||check))return reject(404);
+-   const activePlayer=draftPlaylist?privatePlaylistPlayer:typedGroup?studioGroupPlayer:studioReturn?studioReturnPlayer:check?renewalPlayer:smoothRenewal?singleRenewalPlayer:queuePlayer;
+-   const activePlayerHash=draftPlaylist?privatePlaylistPlayerHash:typedGroup?studioGroupPlayerHash:studioReturn?studioReturnHash:check?renewalHash:smoothRenewal?singleRenewalHash:queuePlayerHash;
++   const creatorGroup=source.includes('private-creator-group')?parsePrivateCreatorGroupParams(u.searchParams):null;
++   if(source.includes('private-creator-group')&&(!creatorGroup||check))return reject(404);
++   const activePlayer=creatorGroup?privateCreatorGroupPlayer:draftPlaylist?privatePlaylistPlayer:typedGroup?studioGroupPlayer:studioReturn?studioReturnPlayer:check?renewalPlayer:smoothRenewal?singleRenewalPlayer:queuePlayer;
++   const activePlayerHash=creatorGroup?privateCreatorGroupPlayerHash:draftPlaylist?privatePlaylistPlayerHash:typedGroup?studioGroupPlayerHash:studioReturn?studioReturnHash:check?renewalHash:smoothRenewal?singleRenewalHash:queuePlayerHash;
+    const playerConfig=config.replace('v11-library-config','v11-player-config');
+    const label=badge.replace('Sample page · connection pending','Private signed player · Owner check');
+    const page=assets[name].replace('<script>'+sampleClipScript+'</script>','')
+diff --git a/dist/server/private-creator-group-player018.mjs b/dist/server/private-creator-group-player018.mjs
+new file mode 100644
+--- /dev/null
++++ b/dist/server/private-creator-group-player018.mjs
+@@ -0,0 +1,26 @@
++import {privatePlaylistPlayer,parsePrivatePlaylistParams,samePrivatePlaylist} from './private-playlist-player018.mjs';
++// This scope is distinct from legacy groups and saved website placements.
++export function parsePrivateCreatorGroupParams(params){
++ const id=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i,keys=['source','id','group','kind','stamp','list'];
++ if(params.get('source')!=='private-creator-group'||keys.some(k=>params.getAll(k).length!==1)||[...params.keys()].some(k=>!keys.includes(k)&&k!=='play')||params.getAll('play').length>1||params.has('play')&&params.get('play')!=='1')return null;
++ const group=params.get('group'),kind=params.get('kind'),stamp=params.get('stamp'),current=params.get('id'),ids=params.get('list').split(',');
++ if(!id.test(group)||!['channel','collection'].includes(kind)||!/^[0-9a-f]{64}$/.test(stamp)||!id.test(current)||!ids.length||ids.length>100||ids.some(x=>!id.test(x))||new Set(ids).size!==ids.length||!ids.includes(current))return null;
++ return {block:group,groupId:group,kind,stamp,ids,current};
++}
++export function samePrivateCreatorGroup(d,scope,verified){
++ if(d?.ok!==true||d.id!==scope.groupId||d.kind!==scope.kind||d.stamp!==scope.stamp||d.groupType!=='draft-'+scope.kind||d.expectedCount!==scope.ids.length||d.unchecked!==0||!Array.isArray(d.queue)||d.queue.length!==scope.ids.length||!Array.isArray(d.blocks)||d.blocks.length!==1||d.blocks[0]?.blockId!==scope.groupId||!Array.isArray(d.blocks[0].items)||d.blocks[0].items.length!==scope.ids.length)return false;
++ return d.queue.every((m,i)=>m?.id===scope.ids[i]&&m.id===verified.items[i]?.id&&m.title===verified.items[i]?.title&&m.privateUpload===verified.items[i]?.privateUpload&&m.id===d.blocks[0].items[i]?.id&&m.title===d.blocks[0].items[i]?.title&&m.privateUpload===d.blocks[0].items[i]?.privateUpload);
++}
++const once=(s,a,b)=>{if(s.split(a).length!==2)throw Error('Creator group player anchor moved: '+a.slice(0,100));return s.replace(a,()=>b);};
++let script=privatePlaylistPlayer;
++script=once(script,parsePrivatePlaylistParams.toString(),parsePrivateCreatorGroupParams.toString());
++script=once(script,samePrivatePlaylist.toString(),samePrivateCreatorGroup.toString());
++script=once(script,"const studioReturn=params=>{const scope=parsePrivatePlaylistParams(params);return scope?href('playlists',{privateDraft:scope.draftId}):null;};","const studioReturn=params=>{const scope=parsePrivateCreatorGroupParams(params);return scope?href(scope.kind==='channel'?'channels':'collections',{privateGroup:scope.groupId}):null;};");
++script=once(script,'const typedScope=parsePrivatePlaylistParams(params);','const typedScope=parsePrivateCreatorGroupParams(params);');
++script=once(script,"fetch('/v11/api/private-mixed-playlist-draft'","fetch('/v11/api/private-creator-groups'");
++for(const action of ['playback-scope','playback-check']){
++ script=once(script,"{action:'"+action+"',draftId:typedScope.draftId,legacyId:typedScope.legacyId,revision:typedScope.revision,order:typedScope.ids}","{action:'"+action+"',id:typedScope.groupId,kind:typedScope.kind,stamp:typedScope.stamp,expectedName:null,order:typedScope.ids}");
++}
++script=script.replaceAll('samePrivatePlaylist(', 'samePrivateCreatorGroup(').replaceAll('private playlist','private group');
++export const privateCreatorGroupPlayer=script;
++export const privateCreatorGroupPlayerHash="'sha256-0DtSopxqjdVpRBgBa7x+B5wjIcjUwskLNPxvoVNXFCA='";
+diff --git a/dist/server/private-creator-groups018.mjs b/dist/server/private-creator-groups018.mjs
+--- a/dist/server/private-creator-groups018.mjs
++++ b/dist/server/private-creator-groups018.mjs
+@@ -1,6 +1,8 @@
+ import {parseGroupRequest,GroupError,groupFailure,jsonResponse,isUuid} from './group-membership018.mjs';
+ import {actorFor} from './private-accessibility018.mjs';
+ import {heldGroupControls} from './private-playlist-editor018.mjs';
++import {checkTypedStudioPlayback} from './private-studio-playback018.mjs';
++import {retiredTitles} from './retired-title018.mjs';
+ export const creatorGroupsPath='/v11/api/private-creator-groups';
+ const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site';
+ const projectUrl='https://xzxqfrvqdgkzwujbkdbk.supabase.co',publishableKey='sb_publishable_1wHhSq2xo0XBwsKXO_64HQ_xyVY9xRN';
+@@ -10,6 +12,29 @@
+ const ids=x=>Array.isArray(x)&&x.length<=100&&x.every(isUuid)&&new Set(x).size===x.length;
+ const validOrder=(r,id,kind)=>r?.ok===true&&r.id===id&&r.kind===kind&&nameOk(r.name)&&ids(r.ordered)&&Array.isArray(r.titles)&&r.titles.length<=201&&r.titles.every(t=>isUuid(t.id)&&typeof t.title==='string'&&t.title.length<=240&&typeof t.year==='string'&&t.year.length<=24&&typeof t.privateUpload==='boolean')&&new Set(r.titles.map(t=>t.id)).size===r.titles.length;
+ const safeList=(r,kind)=>r?.ok===true&&Array.isArray(r.groups)&&r.groups.length<=100&&r.groups.every(x=>isUuid(x.id)&&nameOk(x.name)&&descOk(x.description)&&x.kind===kind&&Number.isSafeInteger(x.titleCount)&&x.titleCount>=0&&x.titleCount<=100&&Number.isSafeInteger(x.placementCount)&&x.placementCount>=0)&&new Set(r.groups.map(x=>x.id)).size===r.groups.length;
++const stampOk=x=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x);
++const sameOrder=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
++// The existing owner-only read returns the exact saved membership, not a
++// version number. Bind the queue to a deterministic fingerprint of that
++// membership and its current selected title metadata, never an access token.
++async function creatorGroupPlayback(auth,v,opts,actor,verifyActor){
++ const read=async()=>{
++  const r=await opts.fetcher(projectUrl+'/rest/v1/rpc/sb_v11_creator_group_title_editor',{method:'POST',headers:{authorization:auth,apikey:publishableKey,accept:'application/json','content-type':'application/json'},body:JSON.stringify({p_action:'read',p_kind:v.kind,p_group_id:v.id,p_expected:null,p_order:null}),signal:AbortSignal.timeout(12000),redirect:'error',cache:'no-store'});
++  if(!r.ok)throw new GroupError([400,401,403,409].includes(r.status)?r.status:503);
++  const d=await r.json();if(!validOrder(d,v.id,v.kind)||!sameOrder(d.ordered,v.order)||v.expectedName!==null&&d.name!==v.expectedName)throw new GroupError(409);
++  const choices=new Map(d.titles.map(t=>[t.id,t])),items=[];
++  for(const id of d.ordered){const m=choices.get(id);if(!m||retiredTitles.includes(id.toLowerCase())||!m.title.trim()||/[\x00-\x1f\x7f]/.test(m.title))throw new GroupError(409);items.push({id,title:m.title,privateUpload:m.privateUpload});}
++  const media={blockId:v.id,type:'draft-'+v.kind,id:v.id,title:d.name,items};
++  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(media))),stamp=[...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,'0')).join('');
++  if(v.stamp!==null&&stamp!==v.stamp)throw new GroupError(409);
++  return {media,stamp};
++ };
++ const first=await read();
++ const result=v.action==='playback-check'?await checkTypedStudioPlayback(auth,{...opts,origin},first.media):{groupType:first.media.type,expectedCount:first.media.items.length,blocks:[{blockId:v.id,items:first.media.items}],queue:first.media.items,unchecked:0};
++ const last=await read();if(last.stamp!==first.stamp)throw new GroupError(409);
++ if(await verifyActor(auth,opts)!==actor)throw new GroupError(403);
++ return jsonResponse(200,{ok:true,id:v.id,kind:v.kind,stamp:first.stamp,...result});
++}
+ export function makeCreatorGroups({fetcher=fetch,isVisitor=r=>!!r.headers.get('oai-authenticated-user-id'),verifyActor=actorFor}={}){
+  return async request=>{
+   try{
+@@ -17,8 +42,10 @@
+    const keys=Object.keys(v).sort().join(','),read=v.action==='read'&&keys==='action,kind'&&kinds.includes(v.kind),create=v.action==='create'&&keys==='action,description,id,kind,name'&&kinds.includes(v.kind)&&isUuid(v.id)&&nameOk(v.name)&&descOk(v.description),remove=v.action==='delete'&&keys==='action,confirm,id,kind,name'&&kinds.includes(v.kind)&&v.confirm===true&&isUuid(v.id)&&nameOk(v.name);
+    const readTitles=v.action==='titles'&&keys==='action,id,kind'&&kinds.includes(v.kind)&&isUuid(v.id),saveTitles=v.action==='save-titles'&&keys==='action,expected,id,kind,order'&&kinds.includes(v.kind)&&isUuid(v.id)&&ids(v.expected)&&ids(v.order);
+    const edit=v.action==='edit'&&keys==='action,description,expectedDescription,expectedName,id,kind,name'&&kinds.includes(v.kind)&&isUuid(v.id)&&nameOk(v.expectedName)&&descOk(v.expectedDescription)&&nameOk(v.name)&&descOk(v.description);
+-   if(!read&&!create&&!remove&&!readTitles&&!saveTitles&&!edit)throw new GroupError(400);
++   const playback=['playback-check','playback-scope'].includes(v.action)&&keys==='action,expectedName,id,kind,order,stamp'&&kinds.includes(v.kind)&&isUuid(v.id)&&ids(v.order)&&v.order.length>0&&(stampOk(v.stamp)&&v.expectedName===null||v.action==='playback-check'&&v.stamp===null&&nameOk(v.expectedName));
++   if(!read&&!create&&!remove&&!readTitles&&!saveTitles&&!edit&&!playback)throw new GroupError(400);
+    const opts={projectUrl,publishableKey,fetcher},actor=await verifyActor(auth,opts);
++   if(playback)return await creatorGroupPlayback(auth,v,opts,actor,verifyActor);
+    const isTitles=readTitles||saveTitles,args=isTitles?{p_action:readTitles?'read':'replace',p_kind:v.kind,p_group_id:v.id,p_expected:readTitles?null:v.expected,p_order:readTitles?null:v.order}:edit?{p_kind:v.kind,p_id:v.id,p_expected_name:v.expectedName,p_expected_description:v.expectedDescription,p_name:v.name,p_description:v.description}:{p_action:v.action,p_kind:v.kind,p_id:read?null:v.id,p_name:read?null:v.name,p_description:create?v.description:null};
+    const r=await fetcher(projectUrl+'/rest/v1/rpc/'+(isTitles?'sb_v11_creator_group_title_editor':edit?'sb_v11_creator_group_details':'sb_v11_creator_group_editor'),{method:'POST',headers:{authorization:auth,apikey:publishableKey,accept:'application/json','content-type':'application/json'},body:JSON.stringify(args),signal:AbortSignal.timeout(12000),redirect:'error',cache:'no-store'});
+    if(!r.ok)throw new GroupError([400,401,403,409].includes(r.status)?r.status:503);
+@@ -32,11 +59,12 @@
+  const q=id=>document.getElementById(id),dlg=q('v11DraftGroupDialog'),out=q('v11DraftGroupList'),status=q('v11DraftGroupStatus'),form=q('v11DraftGroupForm'),feedback=q('v11DraftGroupFeedback');if(!dlg)return;const kind=q('v11DraftGroupPanel').dataset.kind;if(!['channel','collection'].includes(kind))return;
+  const session=()=>{try{const s=JSON.parse(sessionStorage.getItem('sb-v11-build018-tab-session-v1')||'null');return typeof s?.token==='string'&&/^[\w-]+\.[\w-]+\.[\w-]+$/.test(s.token)&&s.until>Date.now()?s:null;}catch{return null;}};
+  let active=null,seq=0,controller=null,timer=null,selected=null,requestId=null,busy=false,mode='create',assignment=null,ordered=[],viewSeq=0;
++ const returnParams=new URLSearchParams(location.search);let returnGroup=returnParams.getAll('privateGroup').length===1&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(returnParams.get('privateGroup'))?returnParams.get('privateGroup'):null;
+  const make=(tag,text,cls)=>{const el=document.createElement(tag);if(text)el.textContent=text;if(cls)el.className=cls;return el;};
+  const same=n=>!document.hidden&&n===seq&&active&&session()?.token===active.token&&session()?.until===active.until;
+  function clear(){seq++;controller?.abort();clearTimeout(timer);active=null;selected=null;requestId=null;busy=false;assignment=null;ordered=[];viewSeq++;out.replaceChildren();q('v11DraftGroupOrderedTitles').replaceChildren();status.textContent='';if(dlg.open)dlg.close();q('v11DraftGroupName').value='';q('v11DraftGroupDescription').value='';feedback.textContent='';}
+  function start(){clear();active=session();if(!active){status.textContent='Sign in through Library to manage your private '+kind+' drafts.';return false;}controller=new AbortController();timer=setTimeout(()=>{clear();status.textContent='Sign in again before managing drafts.';},Math.max(0,Math.min(2147483647,active.until-Date.now())));return true;}
+- async function call(v,n){const r=await fetch('/v11/api/private-creator-groups',{method:'POST',headers:{authorization:'Bearer '+active.token,'content-type':'application/json'},body:JSON.stringify({...v,kind}),credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([controller.signal,AbortSignal.timeout(20000)])});if(!r.ok||!same(n))throw Error(r.status===409?'duplicate':'unverified');const data=await r.json();if(!same(n)||data?.ok!==true)throw Error('unverified');return data;}
++ async function call(v,n){const r=await fetch('/v11/api/private-creator-groups',{method:'POST',headers:{authorization:'Bearer '+active.token,'content-type':'application/json'},body:JSON.stringify({...v,kind}),credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([controller.signal,AbortSignal.timeout(v.action==='playback-check'?45000:20000)])});if(!r.ok||!same(n))throw Error(r.status===409?'duplicate':'unverified');const data=await r.json();if(!same(n)||data?.ok!==true)throw Error('unverified');return data;}
+  function render(rows,n){
+   if(!same(n)||!Array.isArray(rows))throw Error('unverified');out.replaceChildren();
+   if(!rows.length){out.append(make('p','No private '+kind+' drafts yet.'));return;}
+@@ -56,6 +84,21 @@
+  function renderOrdered(data){const target=q('v11DraftGroupOrderedTitles');target.replaceChildren(make('h3',data.name+' · titles in saved order'));const rows=new Map(data.titles.map(t=>[t.id,t])),list=make('ol');
+   for(const id of data.ordered){const t=rows.get(id);list.append(make('li',t?titleLabel(t):'Unavailable title link'));}
+   target.append(data.ordered.length?list:make('p','No titles assigned yet.'));
++  if(!data.ordered.length)return;
++  const n=seq,token=++viewSeq,button=make('button','Check playback','action'),result=make('div');button.type='button';result.setAttribute('role','status');target.append(button,result);
++  button.disabled=data.ordered.some(id=>!rows.has(id));
++  if(button.disabled){result.textContent='One or more titles are unavailable. No partial queue will be played.';return;}
++  button.onclick=async()=>{if(!same(n)||token!==viewSeq)return;button.disabled=true;result.textContent='Checking saved group playback…';
++   try{
++    const v={action:'playback-check',id:data.id,order:[...data.ordered],expectedName:data.name,stamp:null},r=await call(v,n);
++    if(!same(n)||token!==viewSeq)return;
++    const exact=r.id===data.id&&r.kind===kind&&/^[0-9a-f]{64}$/.test(r.stamp??'')&&r.groupType==='draft-'+kind&&r.expectedCount===v.order.length&&r.blocks?.length===1&&r.blocks[0].blockId===data.id&&Array.isArray(r.blocks[0].items)&&Array.isArray(r.queue)&&Number.isInteger(r.unchecked)&&r.unchecked>=0&&r.unchecked<=v.order.length;
++    if(!exact||r.unchecked&&(r.queue.length||r.blocks[0].items.length)||!r.unchecked&&(r.queue.length!==v.order.length||r.blocks[0].items.length!==v.order.length||r.queue.some((m,i)=>m.id!==v.order[i]||m.title!==rows.get(m.id)?.title||m.privateUpload!==rows.get(m.id)?.privateUpload||m.id!==r.blocks[0].items[i]?.id||m.title!==r.blocks[0].items[i]?.title||m.privateUpload!==r.blocks[0].items[i]?.privateUpload)))throw Error('unverified');
++    if(r.unchecked){result.textContent=r.unchecked+' of '+v.order.length+' titles could not be verified. Play All remains unavailable.';return;}
++    const link=make('a',r.queue.length===1?'Play':'Play All ('+r.queue.length+')','action');link.href='stream-bandit-player-v11.0.001-build-018-test.html?'+new URLSearchParams({source:'private-creator-group',id:v.order[0],group:data.id,kind,stamp:r.stamp,list:v.order.join(','),play:'1'});result.replaceChildren(make('p',r.queue.length+' of '+r.queue.length+' titles verified in saved order.'),link);
++   }catch{if(same(n)&&token===viewSeq)result.textContent='The group could not be verified. View titles again before retrying.';}
++   finally{if(same(n)&&token===viewSeq)button.disabled=false;}
++  };
+  }
+  async function viewTitles(row,n){const token=++viewSeq;const target=q('v11DraftGroupOrderedTitles');target.replaceChildren(make('p','Loading saved title order…'));try{const d=await call({action:'titles',id:row.id},n);if(same(n)&&token===viewSeq)renderOrdered(d);}catch{if(same(n)&&token===viewSeq)target.replaceChildren(make('p','Could not confirm saved title order. Retry.'));}}
+  function drawOrder(){
+@@ -72,7 +115,7 @@
+    box.onchange=()=>{if(box.checked){if(ordered.length>=100||!available.has(t.id)){box.checked=false;return;}ordered.push(t.id);}else ordered=ordered.filter(id=>id!==t.id);drawOrder();};label.append(box,make('span',titleLabel(t)));wrap.append(label);
+   }if(!wrap.childElementCount)wrap.append(make('p','No eligible titles available.'));drawOrder();
+  }
+- async function show(){if(!start())return;const n=seq;status.textContent='Loading your private '+kind+' drafts…';try{const d=await call({action:'read'},n);render(d.groups,n);status.textContent='Your private '+kind+' drafts. Manage or view ordered titles here. Place groups in Creator Studio. Playback is not connected yet.';}catch{if(same(n))status.textContent='Could not confirm your drafts. Retry.';}}
++ async function show(){if(!start())return;const n=seq;status.textContent='Loading your private '+kind+' drafts…';try{const d=await call({action:'read'},n);render(d.groups,n);status.textContent='Your private '+kind+' drafts. View saved titles to check playback, or place groups in Creator Studio.';const target=returnGroup;returnGroup=null;if(target){const row=d.groups.find(x=>x.id===target);if(!row){status.textContent='That private '+kind+' is no longer available.';return;}await viewTitles(row,n);}}catch{if(same(n))status.textContent='Could not confirm your drafts. Retry.';}}
+  const detailsChanged=()=>selected&&q('v11DraftGroupName').value.trim().length>0&&q('v11DraftGroupName').value.trim().length<=80&&q('v11DraftGroupDescription').value.trim().length<=800&&(q('v11DraftGroupName').value.trim()!==selected.name||q('v11DraftGroupDescription').value.trim()!==selected.description);
+  async function open(which,row=null){
+   if(which==='create'&&!start())return;if(!active||!same(seq))return;
+@@ -102,10 +145,11 @@
+   finally{if(same(n)){busy=false;q('v11DraftGroupSubmit').disabled=false;q('v11DraftGroupClose').disabled=false;if(mode==='titles'&&assignment&&dlg.open)drawOrder();if(mode==='edit'&&dlg.open)q('v11DraftGroupSubmit').disabled=!detailsChanged();}}
+  };
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();});window.addEventListener('pagehide',clear);
++ if(returnGroup)void show();
+ }
+ export const creatorGroupScript='('+creatorGroupClient.toString()+')();';
+-export const creatorGroupHash="'sha256-CT+REbTAK9OA+hAozjzTZXq34LIMQtrxlhS57vy34sg='";
+-export const creatorGroupToolbar=kind=>'<section class="v11-playlist-editor-toolbar" id="v11DraftGroupPanel" data-kind="'+kind+'" aria-label="Private creator drafts"><div class="actions"><button type="button" class="action primary" id="v11DraftGroupAdd">+ Create '+kind+'</button><button type="button" class="action" id="v11DraftGroupShow">Show my private '+kind+'s</button></div><p class="muted">Your own private '+kind+' drafts, separate from the existing catalogue. Choose and order titles privately. Saved Studio references prevent removal. Place private groups in Creator Studio; group playback and publication stay locked.</p><p role="status" id="v11DraftGroupStatus"></p><div id="v11DraftGroupList"></div><div id="v11DraftGroupOrderedTitles"></div></section>';
++export const creatorGroupHash="'sha256-tcDOZKnqc3QexwgiMxmyeCsEGaAjn1mYbhNNwO+znzo='";
++export const creatorGroupToolbar=kind=>'<section class="v11-playlist-editor-toolbar" id="v11DraftGroupPanel" data-kind="'+kind+'" aria-label="Private creator drafts"><div class="actions"><button type="button" class="action primary" id="v11DraftGroupAdd">+ Create '+kind+'</button><button type="button" class="action" id="v11DraftGroupShow">Show my private '+kind+'s</button></div><p class="muted">Your own private '+kind+' drafts, separate from the existing catalogue. Choose and order titles privately. Saved Studio references prevent removal. View saved titles to check private playback, or place groups in Creator Studio. Publication stays locked.</p><p role="status" id="v11DraftGroupStatus"></p><div id="v11DraftGroupList"></div><div id="v11DraftGroupOrderedTitles"></div></section>';
+ export const creatorGroupDialog='<dialog class="panel v11-draft-group-dialog" id="v11DraftGroupDialog" aria-labelledby="v11DraftGroupDialogTitle"><h2 id="v11DraftGroupDialogTitle">Create private draft</h2><form id="v11DraftGroupForm"><div class="v11-draft-group-content"><label id="v11DraftGroupNameField">Name<input id="v11DraftGroupName" maxlength="80" required></label><label id="v11DraftGroupDescriptionField">Description (optional)<input id="v11DraftGroupDescription" maxlength="800"></label><p id="v11DraftGroupDeleteWarning" hidden></p><section id="v11DraftGroupAssignment" hidden><h3>Choose existing titles</h3><div id="v11DraftGroupChoices" class="sidefield"></div><h3>Selected title order</h3><p role="status" id="v11DraftGroupSelectionCount"></p><ol id="v11DraftGroupSelection"></ol></section><p role="status" id="v11DraftGroupFeedback"></p></div><div class="actions v11-draft-group-footer"><button type="button" class="action" id="v11DraftGroupClose">Cancel</button><button class="action primary" id="v11DraftGroupSubmit">Save draft</button></div></form></dialog>';
+ export const creatorGroupStyle='<style data-v11-creator-groups>.v11-draft-group-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;overflow-wrap:anywhere}.v11-draft-group-row span{min-width:0}.v11-draft-choice{display:flex;align-items:center;gap:.6rem;padding:.35rem 0}.v11-draft-choice input{width:1.125rem!important;height:1.125rem!important;margin:0!important;flex:none}#v11DraftGroupSelection li{padding:.4rem 0;overflow-wrap:anywhere}.v11-draft-group-row .actions{flex-wrap:wrap}@media(max-width:600px){.v11-draft-group-row{align-items:flex-start;flex-direction:column;gap:.35rem}}.v11-draft-group-dialog:modal{display:flex;flex-direction:column;overflow:hidden!important}.v11-draft-group-dialog form{display:flex;flex-direction:column;flex:1;min-height:0}.v11-draft-group-content{flex:1;overflow:auto;min-height:0}.v11-draft-group-content input{display:block;width:100%;max-width:42rem!important}.v11-draft-group-footer{flex:none;padding-top:1rem}.v11-draft-group-dialog [hidden]{display:none!important}</style>';
+ export function mountCreatorGroups(worker,opts={}){
+diff --git a/tests/private-creator-group-player018.test.mjs b/tests/private-creator-group-player018.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/tests/private-creator-group-player018.test.mjs
+@@ -0,0 +1,53 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
++import {makeCreatorGroups,creatorGroupsPath,creatorGroupScript,creatorGroupHash} from '../dist/server/private-creator-groups018.mjs';
++import {parsePrivateCreatorGroupParams,samePrivateCreatorGroup,privateCreatorGroupPlayer,privateCreatorGroupPlayerHash} from '../dist/server/private-creator-group-player018.mjs';
++import {privatePlaylistPlayer} from '../dist/server/private-playlist-player018.mjs';
++import {studioGroupPlayer} from '../dist/server/studio-group-player018.mjs';import worker from '../dist/server/index.js';
++const u=n=>n.repeat(8)+'-'+n.repeat(4)+'-4111-8111-'+n.repeat(12),owner=u('1'),other=u('2'),group=u('3'),a=u('4'),b=u('5'),o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site';
++const items=[{id:b,title:'Private upload',privateUpload:true},{id:a,title:'Published title',privateUpload:false}],order=items.map(x=>x.id);
++const body={action:'playback-check',id:group,kind:'channel',order,stamp:null,expectedName:'Private series'};
++const req=(v,token='a.b.c')=>new Request(o+creatorGroupsPath,{method:'POST',headers:{origin:o,'oai-authenticated-user-id':'fixture',authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify(v)});
++function fixture(){
++ let current=[...order],deny=false,drift=false,missing=false,name='Private series',reads=0;const calls=[];
++ const handler=makeCreatorGroups({verifyActor:async auth=>auth==='Bearer a.b.c'?owner:other,fetcher:async(url,opts)=>{
++  const p=new URL(url).pathname,v=opts.body?JSON.parse(opts.body):null;calls.push([p,v]);if(opts.headers.authorization!=='Bearer a.b.c')return Response.json({}, {status:403});
++  if(p.endsWith('/sb_v11_creator_group_title_editor')){
++   assert.deepEqual(v,{p_action:'read',p_kind:v.p_kind,p_group_id:group,p_expected:null,p_order:null});assert.ok(['channel','collection'].includes(v.p_kind));reads++;
++   const list=missing?[items[1]]:items.map(m=>({...m,...(drift&&reads===2&&m.id===b?{title:'Changed title'}:{})}));
++   return Response.json({ok:true,id:group,kind:v.p_kind,name,ordered:current,titles:list.map(m=>({...m,year:''}))});
++  }
++  if(p.endsWith('/sb-v11-library-read'))return Response.json({ok:true,items:[{id:a,title:'Published title'}],next:null});
++  if(p.endsWith('/sb-v11-owner-upload')||p.endsWith('/sb-v11-title-playback')){assert.equal(v.action,'info');assert.equal(v.id,p.endsWith('/sb-v11-owner-upload')?b:a);if(deny&&v.id===b)return Response.json({}, {status:404});return Response.json({ok:true,id:v.id,title:'Verified title',duration:20,rehearsal:false,privateUpload:v.id===b,stream:'must not escape'});}
++  throw Error('unexpected');
++ }});
++ return {handler,calls,deny:()=>deny=true,drift:()=>{drift=true;reads=0},reorder:()=>current.reverse(),rename:()=>name='Renamed series',missing:()=>missing=true};
++}
++test('private channel and collection check exact saved title flags/order; every grant scope uses a deterministic fingerprint',async()=>{
++ const f=fixture();let stamp=null;
++ for(const kind of ['channel','collection']){
++ const r=await f.handler(req({...body,kind}));assert.equal(r.status,200);const d=await r.json();assert.deepEqual(d.queue,items);assert.equal(d.id,group);assert.equal(d.groupType,'draft-'+kind);assert.match(d.stamp,/^[0-9a-f]{64}$/);assert.notEqual(d.stamp,stamp);stamp=d.stamp;assert.doesNotMatch(JSON.stringify(d),/must not escape/);
++ const n=f.calls.length;const s=await f.handler(req({...body,kind,action:'playback-scope',stamp,expectedName:null}));assert.equal(s.status,200);assert.deepEqual((await s.json()).queue,items);assert.ok(f.calls.slice(n).every(([p])=>p.includes('/rest/v1/rpc/')));
++ }
++ f.deny();const partial=await f.handler(req(body));assert.equal(partial.status,200);const d=await partial.json();assert.equal(d.unchecked,1);assert.deepEqual(d.queue,[]);
++});
++test('foreign, forged scope/name/order, missing title and mid-check metadata drift refuse without mutation',async()=>{
++ const f=fixture();assert.equal((await f.handler(req(body,'d.e.f'))).status,403);
++ for(const v of [{...body,order:[b,b]},{...body,kind:'playlist'},{...body,stamp:'bad'},{...body,order:[]},{...body,owner},{...body,action:'playback-scope'}])assert.equal((await f.handler(req(v))).status,400);
++ for(const v of [{...body,expectedName:'Wrong'},{...body,order:[a,b]},{...body,stamp:'f'.repeat(64),expectedName:null}])assert.equal((await f.handler(req(v))).status,409);
++ assert.ok(!f.calls.some(([p])=>p.includes('/functions/')));
++ f.drift();assert.equal((await f.handler(req(body))).status,409);
++ f.missing();assert.equal((await f.handler(req(body))).status,409);
++});
++test('exact private group player route checks scope and return, ordinary studio/playlist players unchanged',async()=>{
++ const stamp='a'.repeat(64),params=new URLSearchParams({source:'private-creator-group',id:b,group,kind:'collection',stamp,list:order.join(','),play:'1'}),scope=parsePrivateCreatorGroupParams(params);
++ assert.deepEqual(scope,{block:group,groupId:group,kind:'collection',stamp,ids:order,current:b});
++ for(const [k,v] of [['stamp','07'],['kind','playlist'],['list',a],['source','studio-group'],['play','0']]){const p=new URLSearchParams(params);p.set(k,v);assert.equal(parsePrivateCreatorGroupParams(p),null);}
++ const dup=new URLSearchParams(params);dup.append('group',group);assert.equal(parsePrivateCreatorGroupParams(dup),null);
++ const d={ok:true,id:group,kind:'collection',stamp,groupType:'draft-collection',expectedCount:2,unchecked:0,queue:items,blocks:[{blockId:group,items}]};
++ assert.equal(samePrivateCreatorGroup(d,scope,{items}),true);assert.equal(samePrivateCreatorGroup({...d,kind:'channel'},scope,{items}),false);assert.equal(samePrivateCreatorGroup({...d,stamp:'b'.repeat(64)},scope,{items}),false);assert.equal(samePrivateCreatorGroup({...d,queue:[items[1],items[0]]},scope,{items}),false);
++ const path='/v11/connected/stream-bandit-player-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},get=(q,auth=true)=>worker.fetch(new Request(o+path+'?'+q,{headers:auth?{'oai-authenticated-user-id':'fixture'}:{}}),env);
++ const r=await get(params);assert.equal(r.status,200);assert.ok((await r.text()).includes(privateCreatorGroupPlayer));assert.ok(r.headers.get('content-security-policy').includes(privateCreatorGroupPlayerHash));assert.equal(privateCreatorGroupPlayerHash,"'sha256-"+createHash('sha256').update(privateCreatorGroupPlayer).digest('base64')+"'");assert.equal((await get(params,false)).status,401);assert.equal((await get(dup)).status,404);
++ const studio=new URLSearchParams({source:'studio-group',id:b,studioPage:u('7'),studioBlock:u('8'),studioRevision:'7',list:order.join(',')});assert.ok((await (await get(studio)).text()).includes(studioGroupPlayer));
++ const playlist=new URLSearchParams({source:'private-playlist-draft',id:b,draft:group,legacy:'none',draftRevision:'7',list:order.join(',')});assert.ok((await (await get(playlist)).text()).includes(privatePlaylistPlayer));
++ assert.match(privateCreatorGroupPlayer,/href\(scope.kind==='channel'\?'channels':'collections',\{privateGroup:scope.groupId\}\)/);assert.match(privateCreatorGroupPlayer,/action:'playback-scope'/);assert.match(creatorGroupScript,/Play All remains unavailable/);assert.equal(creatorGroupHash,"'sha256-"+createHash('sha256').update(creatorGroupScript).digest('base64')+"'");
++});
