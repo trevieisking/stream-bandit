@@ -1,0 +1,148 @@
+{
+  "before": {
+    "id": "6ff1d4f5-6c2d-4f65-81bc-830fa0c1a1c6",
+    "submittedAt": "2026-12-26T18:02:09.794Z",
+    "pageId": "de7118ec-8349-4536-b69c-74dd073789e3",
+    "formId": "form-acce55",
+    "revision": 2,
+    "form": "Contact feedback",
+    "pageTitle": "Original contact page",
+    "answers": [
+      {
+        "id": "answer-0",
+        "label": "Date of issue",
+        "type": "date",
+        "value": "2026-12-20"
+      },
+      {
+        "id": "answer-1",
+        "label": "Name (optional)",
+        "type": "short",
+        "value": ""
+      },
+      {
+        "id": "answer-2",
+        "label": "Reply email (optional)",
+        "type": "email",
+        "value": ""
+      },
+      {
+        "id": "answer-3",
+        "label": "Your report",
+        "type": "long",
+        "value": "Fictional original report <img src=x>"
+      }
+    ]
+  },
+  "removed": [
+    {
+      "id": "6ff1d4f5-6c2d-4f65-81bc-830fa0c1a1c6",
+      "submittedAt": "2026-12-26T18:02:09.794Z",
+      "pageId": "de7118ec-8349-4536-b69c-74dd073789e3",
+      "formId": "form-acce55",
+      "revision": 2,
+      "form": "Contact feedback",
+      "pageTitle": "Original contact page",
+      "answers": [
+        {
+          "id": "answer-0",
+          "label": "Date of issue",
+          "type": "date",
+          "value": "2026-12-20"
+        },
+        {
+          "id": "answer-1",
+          "label": "Name (optional)",
+          "type": "short",
+          "value": ""
+        },
+        {
+          "id": "answer-2",
+          "label": "Reply email (optional)",
+          "type": "email",
+          "value": ""
+        },
+        {
+          "id": "answer-3",
+          "label": "Your report",
+          "type": "long",
+          "value": "Fictional original report <img src=x>"
+        }
+      ]
+    }
+  ],
+  "final": [
+    {
+      "id": "6ff1d4f5-6c2d-4f65-81bc-830fa0c1a1c6",
+      "submittedAt": "2026-12-26T18:02:09.794Z",
+      "pageId": "de7118ec-8349-4536-b69c-74dd073789e3",
+      "formId": "form-acce55",
+      "revision": 2,
+      "form": "Contact feedback",
+      "pageTitle": "Original contact page",
+      "answers": [
+        {
+          "id": "answer-0",
+          "label": "Date of issue",
+          "type": "date",
+          "value": "2026-12-20"
+        },
+        {
+          "id": "answer-1",
+          "label": "Name (optional)",
+          "type": "short",
+          "value": ""
+        },
+        {
+          "id": "answer-2",
+          "label": "Reply email (optional)",
+          "type": "email",
+          "value": ""
+        },
+        {
+          "id": "answer-3",
+          "label": "Your report",
+          "type": "long",
+          "value": "Fictional original report <img src=x>"
+        }
+      ]
+    },
+    {
+      "id": "ede90179-5df9-4a9c-8cd1-1aae1c43aa41",
+      "submittedAt": "2026-12-26T18:02:09.831Z",
+      "pageId": "de7118ec-8349-4536-b69c-74dd073789e3",
+      "formId": "form-bb22",
+      "revision": 6,
+      "form": "Contact feedback",
+      "pageTitle": "Renamed contact page",
+      "answers": [
+        {
+          "id": "answer-0",
+          "label": "Event date",
+          "type": "date",
+          "value": "2026-12-24"
+        },
+        {
+          "id": "answer-1",
+          "label": "Name (optional)",
+          "type": "short",
+          "value": "New fictional name"
+        },
+        {
+          "id": "answer-2",
+          "label": "Reply email (optional)",
+          "type": "email",
+          "value": "new@example.invalid"
+        },
+        {
+          "id": "answer-3",
+          "label": "Your report",
+          "type": "long",
+          "value": "New report"
+        }
+      ]
+    }
+  ],
+  "oldId": "6ff1d4f5-6c2d-4f65-81bc-830fa0c1a1c6",
+  "newId": "ede90179-5df9-4a9c-8cd1-1aae1c43aa41"
+}
