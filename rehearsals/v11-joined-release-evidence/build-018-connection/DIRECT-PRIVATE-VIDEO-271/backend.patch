@@ -1,0 +1,93 @@
+diff --git a/dist/server/private-studio-media018.mjs b/dist/server/private-studio-media018.mjs
+--- a/dist/server/private-studio-media018.mjs
++++ b/dist/server/private-studio-media018.mjs
+@@ -3,3 +3,3 @@
+ import {retiredTitles} from './retired-title018.mjs';
+-export const draftMediaKinds=['draft-channel','draft-collection','draft-playlist'];
++export const draftMediaKinds=['draft-channel','draft-collection','draft-playlist','draft-video'];
+ export const mediaKinds=['video','playlist','collection','channel',...draftMediaKinds];
+@@ -39,2 +39,12 @@
+ }
++// Distinct private upload placement, never resolved as a shared catalogue title.
++const privateVideoRow=t=>t&&Object.keys(t).sort().join(',')==='id,privateUpload,title'&&isUuid(t.id)&&visible(t.id)&&safeTitle(t.title)&&t.privateUpload===true;
++export function projectPrivateVideo(b,d){
++ if(d===null)return null;if(!privateVideoRow(d)||d.id!==b.sourceId)throw new GroupError(503);
++ return {blockId:b.id,type:'draft-video',id:d.id,title:d.title,items:[{id:d.id,title:d.title,privateUpload:true}]};
++}
++async function privateVideoChoices(auth,opts){const d=await draftRPC(auth,opts,'sb_v11_private_video_studio_metadata',{p_video:null});
++ if(Object.keys(d).sort().join(',')!=='choices,ok'||!Array.isArray(d.choices)||d.choices.length>200||d.choices.some(t=>!privateVideoRow(t))||new Set(d.choices.map(t=>t.id)).size!==d.choices.length)throw new GroupError(503);
++ return d.choices.map(t=>({type:'draft-video',id:t.id,title:t.title,items:[{id:t.id,title:t.title,privateUpload:true}]}));}
++async function resolvePrivateVideo(auth,opts,b){const d=await draftRPC(auth,opts,'sb_v11_private_video_studio_metadata',{p_video:b.sourceId});if(d.available===false&&Object.keys(d).sort().join(',')==='available,ok')return null;if(d.available!==true||Object.keys(d).sort().join(',')!=='available,ok,video')throw new GroupError(503);return projectPrivateVideo(b,d.video);}
+ const groupKind=t=>t.slice(6);
+@@ -58,2 +68,3 @@
+  if(kind==='draft-playlist')return mixedChoices(auth,opts);
++ if(kind==='draft-video')return privateVideoChoices(auth,opts);
+  if(draftMediaKinds.includes(kind))return draftChoices(auth,opts,kind);
+@@ -84,3 +95,3 @@
+  // Bound concurrent private group lookups, never retrieve or sign a playback source.
+- let next=0;await Promise.all(Array.from({length:Math.min(5,pending.length)},async()=>{while(next<pending.length){const b=pending[next++],r=await (b.type==='draft-playlist'?resolveMixed(auth,opts,b):resolveDraftGroup(auth,opts,b));if(r)found.set(b.id,r);}}));
++ let next=0;await Promise.all(Array.from({length:Math.min(5,pending.length)},async()=>{while(next<pending.length){const b=pending[next++],r=await (b.type==='draft-playlist'?resolveMixed(auth,opts,b):b.type==='draft-video'?resolvePrivateVideo(auth,opts,b):resolveDraftGroup(auth,opts,b));if(r)found.set(b.id,r);}}));
+  return refs.flatMap(b=>{if(draftMediaKinds.includes(b.type))return found.has(b.id)?[found.get(b.id)]:[];const c=candidates.find(c=>c.type===b.type&&c.id===b.sourceId);return c?[{blockId:b.id,...c}]:[]});
+diff --git a/dist/server/private-studio-sites018.mjs b/dist/server/private-studio-sites018.mjs
+--- a/dist/server/private-studio-sites018.mjs
++++ b/dist/server/private-studio-sites018.mjs
+@@ -8,3 +8,3 @@
+ import {formIdOk,validateAnswers,answerTypes} from './site-receipts018.mjs';
+-import {mediaKinds,draftMediaKinds,studioMediaCandidates,resolveStudioMedia,projectMixedPlaylist} from './private-studio-media018.mjs';
++import {mediaKinds,draftMediaKinds,studioMediaCandidates,resolveStudioMedia,projectMixedPlaylist,projectPrivateVideo} from './private-studio-media018.mjs';
+ export const studioSitesPath='/v11/api/private-studio-sites';
+@@ -91,2 +91,3 @@
+    if(!blocks.length)throw new GroupError(404);
++   if(blocks.some(b=>b.type==='draft-video'))throw new GroupError(423); // direct scoped playback intentionally not connected yet
+    const typed=v.blockId!==null&&blocks.length===1&&draftMediaKinds.includes(blocks[0].type);
+@@ -157,8 +158,8 @@
+    if(pageView){
+-    const blocks=blocksFor(page),mixed=blocks.filter(b=>b.type==='draft-playlist');
+-    let media=page.mode==='video'?await resolveStudioMedia(auth,opts,blocks.filter(b=>b.type!=='draft-playlist')):[];
+-    if(mixed.length){
+-     if(typeof db.readSavedMixed!=='function')throw new GroupError(503);
++    const blocks=blocksFor(page),scoped=blocks.filter(b=>['draft-playlist','draft-video'].includes(b.type));
++    let media=page.mode==='video'?await resolveStudioMedia(auth,opts,blocks.filter(b=>!['draft-playlist','draft-video'].includes(b.type))):[];
++    if(scoped.length){
++     if(scoped.some(b=>b.type==='draft-playlist')&&typeof db.readSavedMixed!=='function'||scoped.some(b=>b.type==='draft-video')&&typeof db.readSavedPrivateVideo!=='function')throw new GroupError(503);
+      const byId=new Map(media.map(m=>[m.blockId,m]));
+-     let nextMixed=0;await Promise.all(Array.from({length:Math.min(5,mixed.length)},async()=>{while(nextMixed<mixed.length){const b=mixed[nextMixed++],current=projectMixedPlaylist(b,await db.readSavedMixed(actor,before.siteId,before.revision,page.id,b.id));if(current)byId.set(b.id,current);}}));
++     let nextScoped=0;await Promise.all(Array.from({length:Math.min(5,scoped.length)},async()=>{while(nextScoped<scoped.length){const b=scoped[nextScoped++],current=b.type==='draft-video'?projectPrivateVideo(b,await db.readSavedPrivateVideo(actor,before.siteId,before.revision,page.id,b.id)):projectMixedPlaylist(b,await db.readSavedMixed(actor,before.siteId,before.revision,page.id,b.id));if(current)byId.set(b.id,current);}}));
+      const after=await load();if(after.siteId!==before.siteId||after.revision!==before.revision)throw new GroupError(409);
+@@ -189,3 +190,3 @@
+    const media=v.blocks.filter(b=>mediaKinds.includes(b.type));
+-   if(media.some(b=>b.type==='draft-playlist')&&typeof db.readSavedMixed!=='function')throw new GroupError(503);
++   if(media.some(b=>b.type==='draft-playlist')&&typeof db.readSavedMixed!=='function'||media.some(b=>b.type==='draft-video')&&typeof db.readSavedPrivateVideo!=='function')throw new GroupError(503);
+    if(media.length&&(await resolveStudioMedia(auth,opts,media)).length!==media.length)throw new GroupError(403);
+@@ -228,3 +229,3 @@
+    const added=v.blocks.filter(b=>mediaKinds.includes(b.type)&&!blocksFor(p).some(x=>x.id===b.id&&x.type===b.type&&x.sourceId===b.sourceId));
+-   if(added.some(b=>b.type==='draft-playlist')&&typeof db.readSavedMixed!=='function')throw new GroupError(503);
++   if(added.some(b=>b.type==='draft-playlist')&&typeof db.readSavedMixed!=='function'||added.some(b=>b.type==='draft-video')&&typeof db.readSavedPrivateVideo!=='function')throw new GroupError(503);
+    if(added.length){
+diff --git a/dist/server/supabase-studio-store018.mjs b/dist/server/supabase-studio-store018.mjs
+--- a/dist/server/supabase-studio-store018.mjs
++++ b/dist/server/supabase-studio-store018.mjs
+@@ -68,3 +68,6 @@
+  }
+- return {prepare,readLegacyScope,readSavedMixed};
++ async function readSavedPrivateVideo(a,site,revision,page,block){
++  owner(a);return rest('rpc/sb_v11_read_saved_private_video','POST',{}, {p_owner:actor,p_site:uid(site),p_revision:rev(revision),p_page:uid(page),p_block:uid(block)});
++ }
++ return {prepare,readLegacyScope,readSavedMixed,readSavedPrivateVideo};
+ }
+diff --git a/tests/private-video-studio-placement271.test.mjs b/tests/private-video-studio-placement271.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/tests/private-video-studio-placement271.test.mjs
+@@ -0,0 +1,11 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {DatabaseSync} from 'node:sqlite';import {readFileSync} from 'node:fs';
++import {studioSitesRequest,studioSitesPath,validStudioSite} from '../dist/server/private-studio-sites018.mjs';import {makeSupabaseStudioStore} from '../dist/server/supabase-studio-store018.mjs';
++const u=n=>n.repeat(8)+'-'+n.repeat(4)+'-4111-8111-'+n.repeat(12),a=u('1'),b=u('2'),video=u('3'),foreign=u('4'),block=u('5'),requestId=u('6'),origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',projectUrl='https://xzxqfrvqdgkzwujbkdbk.supabase.co',row={id:video,title:'Fictional private upload',privateUpload:true};
++function setup(){const sql=new DatabaseSync(':memory:');sql.exec(readFileSync(new URL('../drizzle/0008_v11_private_studio_sites.sql',import.meta.url),'utf8'));const reads=[];let removed=false;
++ const db={prepare:q=>({bind:(...args)=>({first:async()=>sql.prepare(q).get(...args)??null,run:async()=>({success:true,meta:sql.prepare(q).run(...args)})})}),readSavedPrivateVideo:async(owner,site,rev,page,blockId)=>{reads.push([owner,site,rev,page,blockId]);const r=sql.prepare('select * from v11_preview_studio_sites where owner_id=? and site_id=? and revision=?').get(owner,site,rev);if(!r)return null;const x=JSON.parse(r.site_state).pages.find(p=>p.id===page)?.blocks.find(b=>b.id===blockId&&b.type==='draft-video');return !removed&&owner===a&&x?.sourceId===video?row:null;}};
++ const fetcher=async(url,o)=>{const path=new URL(url).pathname,id=o.headers.authorization==='Bearer a.b.c'?a:b;if(path.endsWith('/auth/v1/user'))return Response.json({id,is_anonymous:false});if(path.endsWith('/sb_is_owner'))return Response.json(true);if(path.endsWith('/sb_profiles'))return Response.json([{id,account_status:'active'}]);if(path.endsWith('/sb_v11_private_video_studio_metadata')){const v=JSON.parse(o.body);assert.deepEqual(Object.keys(v),['p_video']);if(v.p_video===null)return Response.json({ok:true,choices:id===a&&!removed?[row]:[]});return Response.json(id===a&&v.p_video===video&&!removed?{ok:true,available:true,video:row}:{ok:true,available:false});}throw Error('unexpected source request');};
++ const send=(v,who=a)=>studioSitesRequest(new Request(origin+studioSitesPath,{method:'POST',headers:{origin,'content-type':'application/json',authorization:who===a?'Bearer a.b.c':'Bearer d.e.f','oai-authenticated-user-id':'fixture'},body:JSON.stringify(v)}),db,{projectUrl,publishableKey:'sb_publishable_fixture',origin,fetcher,isVisitor:r=>!!r.headers.get('oai-authenticated-user-id')});return {send,reads,remove:()=>removed=true};}
++const json=async r=>{assert.equal(r.status,200);return r.json();};
++test('direct private video picker, compose, exact saved metadata and stale removal are account-scoped; playback pending and old full page queue separate',async()=>{const {send,reads,remove}=setup();assert.deepEqual((await json(await send({action:'media-candidates',kind:'draft-video',pageId:null}))).choices,[{type:'draft-video',id:video,title:row.title,items:[row]}]);const compose={action:'compose-page',blocks:[{id:block,type:'draft-video',sourceId:video}],expectedRevision:0,inMenu:true,mode:'video',requestId,title:'Private video page'};
++ assert.equal((await send({...compose,mode:'website'})).status,400);assert.equal((await send({...compose,blocks:[{...compose.blocks[0],sourceId:foreign}]})).status,403);const saved=await json(await send(compose)),page=saved.selectedPageId;assert.equal(saved.revision,1);assert.equal(validStudioSite(saved.state),true);const r=await json(await send({action:'page-view',pageId:page}));assert.deepEqual(r.page.media,[{blockId:block,type:'draft-video',id:video,title:row.title,items:[row]}]);assert.deepEqual(reads,[[a,saved.siteId,1,page,block]]);assert.equal((await send({action:'page-view',pageId:page},b)).status,404);assert.equal((await send({action:'playback-check',pageId:page,revision:1,blockId:block})).status,423);assert.equal((await send({action:'playback-check',pageId:page,revision:1,blockId:null})).status,404);remove();const stale=await json(await send({action:'page-view',pageId:page}));assert.deepEqual(stale.page.media,[]);assert.deepEqual(stale.page.blocks,compose.blocks);const next=await json(await send({action:'save-blocks',expectedRevision:1,pageId:page,blocks:[]}));assert.deepEqual(next.state.pages[0].blocks,[]);});
++test('native adapter uses service-only exact saved site, revision, page, block; wrong actor never calls backend',async()=>{let calls=0;const store=makeSupabaseStudioStore({actor:a,projectUrl,serviceKey:'fictional-service-key-not-live',fetcher:async(url,o)=>{calls++;assert.match(url,/rpc\/sb_v11_read_saved_private_video$/);assert.equal(o.method,'POST');assert.deepEqual(JSON.parse(o.body),{p_owner:a,p_site:u('7'),p_revision:2,p_page:u('8'),p_block:block});return Response.json(row);}});assert.deepEqual(await store.readSavedPrivateVideo(a,u('7'),2,u('8'),block),row);await assert.rejects(store.readSavedPrivateVideo(b,u('7'),2,u('8'),block));assert.equal(calls,1);});
