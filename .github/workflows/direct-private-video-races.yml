@@ -1,4 +1,4 @@
-name: Direct private video native races
+name: Direct private release native races
 on:
   push:
     branches: [rehearsal/v11-direct-video-concurrency-20261226]
@@ -30,7 +30,7 @@ jobs:
       PGPASSWORD: fictional-fixture-password
     defaults:
       run:
-        working-directory: rehearsals/v11-joined-release-evidence/build-018-connection/DIRECT-PRIVATE-VIDEO-271
+        working-directory: rehearsals/v11-joined-release-evidence/build-018-connection/DIRECT-PRIVATE-RELEASE-273
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
