@@ -1,0 +1,5 @@
+Browser 158.0.8127.0
+PASS channel 390 read-only counts, used Remove disabled; empty still uses original confirm; stale, denied, network, malformed and late-close handled; zero delete or external requests
+PASS channel 1366 read-only counts, used Remove disabled; empty still uses original confirm; stale, denied, network, malformed and late-close handled; zero delete or external requests
+PASS collection 390 read-only counts, used Remove disabled; empty still uses original confirm; stale, denied, network, malformed and late-close handled; zero delete or external requests
+PASS collection 1366 read-only counts, used Remove disabled; empty still uses original confirm; stale, denied, network, malformed and late-close handled; zero delete or external requests
