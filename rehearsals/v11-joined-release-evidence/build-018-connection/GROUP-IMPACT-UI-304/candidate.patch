@@ -1,0 +1,140 @@
+diff --git a/dist/server/group-removal-impact018.mjs b/dist/server/group-removal-impact018.mjs
+new file mode 100644
+index 0000000..e97d924
+--- /dev/null
++++ b/dist/server/group-removal-impact018.mjs
+@@ -0,0 +1,66 @@
++import {createHash} from 'node:crypto';
++import {parseGroupRequest,GroupError,groupFailure,jsonResponse,isUuid} from './group-membership018.mjs';
++import {actorFor} from './private-accessibility018.mjs';
++import {creatorGroupScript,creatorGroupHash} from './private-creator-groups018.mjs';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',projectUrl='https://xzxqfrvqdgkzwujbkdbk.supabase.co',publishableKey='sb_publishable_1wHhSq2xo0XBwsKXO_64HQ_xyVY9xRN',cutoff=Date.UTC(2027,0,24);
++const routes=new Set(['/v11/connected/stream-bandit-channels-v11.0.001-build-018-test.html','/v11/connected/stream-bandit-collections-v11.0.001-build-018-test.html']);
++export const groupImpactPath='/v11/api/private-group-impact';
++export function validGroupImpact(d,kind,id){
++ return !!d&&Object.keys(d).sort().join(',')==='draftWebsites,groupId,kind,savedReleaseCopies,titleLinks'&&d.kind===kind&&d.groupId===id&&['titleLinks','draftWebsites','savedReleaseCopies'].every(k=>Number.isSafeInteger(d[k])&&d[k]>=0)&&d.titleLinks<=100&&Number.isSafeInteger(d.draftWebsites+d.savedReleaseCopies);
++}
++export function makeGroupImpactHandler({fetcher=fetch,isVisitor=r=>!!r.headers.get('oai-authenticated-user-id'),verifyActor=actorFor,now=Date.now}={}){
++ return async request=>{try{
++  const {auth,value:v}=await parseGroupRequest(request,{origin,path:groupImpactPath,isVisitor,maxBytes:256});
++  if(now()>=cutoff)throw new GroupError(403);
++  if(v.action!=='read'||Object.keys(v).sort().join(',')!=='action,groupId,kind'||!['channel','collection'].includes(v.kind)||!isUuid(v.groupId))throw new GroupError(400);
++  const opts={projectUrl,publishableKey,fetcher},a=await verifyActor(auth,opts);
++  const r=await fetcher(projectUrl+'/rest/v1/rpc/sb_v11_own_private_group_impact',{method:'POST',headers:{authorization:auth,apikey:publishableKey,accept:'application/json','content-type':'application/json'},body:JSON.stringify({p_kind:v.kind,p_group:v.groupId}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000)});
++  if(!r.ok)throw new GroupError([401,403,429].includes(r.status)?r.status:503);
++  const d=await r.json();if(!validGroupImpact(d,v.kind,v.groupId))throw new GroupError(d===null?403:503);
++  if(await verifyActor(auth,opts)!==a||now()>=cutoff)throw new GroupError(403);
++  return jsonResponse(200,{ok:true,...d});
++ }catch(e){return groupFailure(e);}};
++}
++const once=(s,a,b)=>{if(s.split(a).length!==2)throw Error('Group impact anchor changed: '+a.slice(0,80));return s.replace(a,()=>b);};
++const initial="let active=null,seq=0,controller=null,timer=null,selected=null,requestId=null,busy=false,mode='create',assignment=null,ordered=[],viewSeq=0,shareSeq=0;";
++const extra=String.raw`
++ let impactSeq=0,impactRequest=null;
++ const impactPanel=document.createElement('section');impactPanel.className='panel sidefield';impactPanel.hidden=true;impactPanel.setAttribute('aria-label','Recorded group removal dependencies');
++ function clearImpact(){impactSeq++;impactRequest?.abort();impactRequest=null;impactPanel.replaceChildren();impactPanel.hidden=true;}
++ const impactValid=`+validGroupImpact.toString()+String.raw`;
++ async function showImpact(row,n,removeButton){
++  if(!same(n)||!impactPanel.isConnected||dlg.open)return;
++  clearImpact();const ticket=impactSeq;impactRequest=new AbortController();
++  const current=()=>same(n)&&ticket===impactSeq&&impactPanel.isConnected&&!impactPanel.hidden&&!impactRequest.signal.aborted;
++  const heading=make('h3','Review removal · '+row.name),intro=make('p','These counts are recorded title links, distinct website drafts and saved website copies, not copies of video files. Existing removal rules still apply. This check does not remove anything.'),report=make('p','Checking recorded dependencies…'),details=make('div'),actions=make('div','','actions'),close=make('button','Close review','action'),refresh=make('button','Refresh dependency check','action');
++  report.setAttribute('role','status');close.type=refresh.type='button';close.onclick=clearImpact;refresh.onclick=()=>void showImpact(row,n,removeButton);refresh.disabled=true;actions.append(refresh,close);impactPanel.append(heading,intro,report,details,actions);impactPanel.hidden=false;impactPanel.scrollIntoView({block:'nearest'});
++  try{
++   const r=await fetch('/v11/api/private-group-impact',{method:'POST',headers:{authorization:'Bearer '+active.token,'content-type':'application/json'},body:JSON.stringify({action:'read',kind,groupId:row.id}),credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([controller.signal,impactRequest.signal,AbortSignal.timeout(15000)])});
++   if(!current())return;
++   if(r.status===401||r.status===403){removeButton.disabled=true;report.textContent='This group or your account could not be verified. Reload your private list before considering removal.';return;}
++   if(!r.ok)throw Error('unverified');
++   const data=await r.json();if(!current())return;const {ok,...d}=data;if(ok!==true||!impactValid(d,kind,row.id))throw Error('unverified');
++   const list=make('ul');for(const [label,count] of [['Linked titles',d.titleLinks],['Current website drafts',d.draftWebsites],['Saved website copies',d.savedReleaseCopies]])list.append(make('li',label+': '+count));details.replaceChildren(list);
++   const changed=d.titleLinks!==row.titleCount||d.draftWebsites+d.savedReleaseCopies!==row.placementCount;
++   if(changed){removeButton.disabled=true;report.textContent='Recorded dependencies changed since the list loaded. Reload your private drafts before considering removal.';}
++   else report.textContent='Recorded dependencies checked just now. Counts may change; existing removal rules still apply.';
++   if(d.titleLinks||d.draftWebsites||d.savedReleaseCopies){removeButton.disabled=true;details.append(make('p','Remove remains unavailable while titles, website drafts or saved copies reference this group. Do not discard a saved copy just to clear this warning.'));}
++   else details.append(make('p','No recorded dependencies at this check. This does not authorize removal; the existing confirmation and database checks still apply.'));
++  }catch{if(current()){details.replaceChildren();report.textContent='Could not confirm the recorded dependencies. No counts assumed; nothing has changed.';}}
++  finally{if(current())refresh.disabled=false;}
++ }
++`;
++let script=once(creatorGroupScript,initial,initial+extra);
++script=once(script,'function clear(){clearShare();','function clear(){clearImpact();clearShare();');
++script=once(script,"if(!same(n)||!Array.isArray(rows))throw Error('unverified');out.replaceChildren();","if(!same(n)||!Array.isArray(rows))throw Error('unverified');clearImpact();out.replaceChildren();");
++script=once(script,'actions.append(view,manage,edit,place,shareButton,del);',"const review=make('button','Review removal','action');review.type='button';review.setAttribute('aria-label','Review removal of '+kind+' '+row.name);review.onclick=()=>void showImpact(row,n,del);actions.append(view,manage,edit,place,shareButton,review,del);");
++script=once(script,'}out.append(list);','}out.append(list,impactPanel);');
++export const groupImpactVariant=Object.freeze({prior:creatorGroupScript,priorHash:creatorGroupHash,script,hash:"'sha256-"+createHash('sha256').update(script).digest('base64')+"'"});
++export function mountGroupImpact(worker,opts={}){const handler=makeGroupImpactHandler(opts);return {async fetch(req,env,ctx){
++ const u=new URL(req.url);if(u.pathname===groupImpactPath){if(!env?.V11_PLAYLIST_DB)return jsonResponse(404,{ok:false});return handler(req);}
++ const r=await worker.fetch(req,env,ctx);
++ if(req.method!=='GET'||u.origin!==origin||!routes.has(u.pathname)||u.searchParams.has('mode')||r.status!==200||!env?.V11_PLAYLIST_DB||Date.now()>=cutoff||!r.headers.get('content-type')?.includes('text/html'))return r;
++ const h=new Headers(r.headers),html=await r.text(),csp=h.get('content-security-policy')??'',v=groupImpactVariant;
++ if(!html.includes('<script>'+v.prior+'</script>')||!csp.includes(v.priorHash))return new Response(html,r);
++ h.delete('content-length');h.delete('etag');h.set('content-security-policy',csp.replace(v.priorHash,v.hash));return new Response(html.replace('<script>'+v.prior+'</script>',()=>'<script>'+v.script+'</script>'),{status:r.status,headers:h});
++}};}
+diff --git a/dist/server/index.js b/dist/server/index.js
+index 7c707e0..f2d592b 100644
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -80,4 +80,6 @@ export const beforeRestoreMediaSummary=mountReadinessMap(beforeReadinessMap);
+ export const beforeUploadImpact=mountRestoreMediaSummary(beforeRestoreMediaSummary);
+ import {mountRestoreSourceReview} from './restore-source-review018.mjs';
+ export const beforeRestoreSourceReview=mountUploadImpact(beforeUploadImpact);
+-export default mountRestoreSourceReview(beforeRestoreSourceReview);
++import {mountGroupImpact} from './group-removal-impact018.mjs';
++export const beforeGroupImpact=mountRestoreSourceReview(beforeRestoreSourceReview);
++export default mountGroupImpact(beforeGroupImpact);
+diff --git a/supabase-migrations/20261226115226_sb_v11_own_private_group_impact.sql b/supabase-migrations/20261226115226_sb_v11_own_private_group_impact.sql
+new file mode 100644
+index 0000000..08eefbe
+--- /dev/null
++++ b/supabase-migrations/20261226115226_sb_v11_own_private_group_impact.sql
+@@ -0,0 +1,20 @@
++-- Owner-only read-only dependency summary for one exact V11 private channel / collection.
++-- Reuses the existing RLS-protected restrictive-FK registry. Counts distinct
++-- registered draft sites and saved release copies, NOT block occurrences.
++-- No title names, site IDs, release IDs, access changes or removal authorization.
++create function public.sb_v11_own_private_group_impact(p_kind text,p_group uuid)
++returns jsonb language sql stable security invoker set search_path='' as $$
++ select pg_catalog.jsonb_build_object(
++  'groupId',g.id,'kind',g.kind,
++  'titleLinks',(select pg_catalog.count(*) from public.sb_v11_creator_group_titles t where t.group_id=g.id and t.owner_id=g.owner_id),
++  'draftWebsites',(select pg_catalog.count(*) from public.sb_v11_group_placements p where p.group_id=g.id and p.owner_id=g.owner_id and p.kind=g.kind and p.scope='draft'),
++  'savedReleaseCopies',(select pg_catalog.count(*) from public.sb_v11_group_placements p where p.group_id=g.id and p.owner_id=g.owner_id and p.kind=g.kind and p.scope='release')
++ )
++ from public.sb_v11_creator_groups g
++ where p_kind in ('channel','collection') and p_group is not null and g.id=p_group and g.kind=p_kind
++ and g.owner_id=(select auth.uid()) and (select auth.jwt()->>'is_anonymous')='false'
++ and (select public.sb_is_owner()) is true
++ and exists(select 1 from public.sb_profiles a where a.id=g.owner_id and a.account_status='active')
++$$;
++revoke all on function public.sb_v11_own_private_group_impact(text,uuid) from public,anon,authenticated,service_role;
++grant execute on function public.sb_v11_own_private_group_impact(text,uuid) to authenticated;
+diff --git a/tests/group-removal-impact018.test.mjs b/tests/group-removal-impact018.test.mjs
+new file mode 100644
+index 0000000..2026967
+--- /dev/null
++++ b/tests/group-removal-impact018.test.mjs
+@@ -0,0 +1,24 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
++import {makeGroupImpactHandler,groupImpactPath,validGroupImpact,groupImpactVariant as v} from '../dist/server/group-removal-impact018.mjs';import worker,{beforeGroupImpact as base} from '../dist/server/index.js';
++const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',id='11111111-1111-4111-8111-111111111111',actor='22222222-2222-4222-8222-222222222222',other='33333333-3333-4333-8333-333333333333';
++const req=(v,h={})=>new Request(o+groupImpactPath,{method:'POST',headers:{origin:o,'content-type':'application/json','oai-authenticated-user-id':'fixture',authorization:'Bearer a.b.c',...h},body:JSON.stringify(v)}),read={action:'read',kind:'channel',groupId:id},data={groupId:id,kind:'channel',titleLinks:2,draftWebsites:1,savedReleaseCopies:2};
++test('group impact exact read only, user bearer and current actor before and after',async()=>{
++ let calls=0,actors=0;const handler=makeGroupImpactHandler({verifyActor:async()=>{actors++;return actor},fetcher:async(url,opts)=>{calls++;assert.match(url,/rpc\/sb_v11_own_private_group_impact$/);assert.equal(opts.headers.authorization,'Bearer a.b.c');assert.deepEqual(JSON.parse(opts.body),{p_kind:'channel',p_group:id});return Response.json(data);}});
++ for(const x of [{...read,action:'delete'},{...read,ownerId:actor},{...read,kind:'playlist'},{...read,groupId:'pilot'}])assert.equal((await handler(req(x))).status,400);
++ assert.equal((await handler(req(read,{authorization:''}))).status,401);assert.equal(calls,0);
++ const r=await handler(req(read));assert.equal(r.status,200);assert.deepEqual(await r.json(),{ok:true,...data});assert.equal(calls,1);assert.equal(actors,2);assert.match(r.headers.get('cache-control'),/no-store/);
++});
++test('malformed/foreign, denied actor after read and cutoff cannot return counts',async()=>{
++ for(const d of [null,{...data,groupId:other},{...data,kind:'collection'},{...data,owner:actor},{...data,titleLinks:-1},{...data,titleLinks:101},{...data,draftWebsites:'1'}]){
++  const h=makeGroupImpactHandler({verifyActor:async()=>actor,fetcher:async()=>Response.json(d)});assert.equal((await h(req(read))).status,d===null?403:503);
++ }
++ let n=0;const h=makeGroupImpactHandler({verifyActor:async()=>++n===1?actor:other,fetcher:async()=>Response.json(data)});assert.equal((await h(req(read))).status,403);
++ assert.equal((await makeGroupImpactHandler({now:()=>Date.UTC(2027,0,24),verifyActor:()=>assert.fail('actor'),fetcher:()=>assert.fail('rpc')})(req(read))).status,403);assert.equal(validGroupImpact(data,read.kind,id),true);
++});
++test('two exact private routes only, preserve old removal guards, strict CSP and unsigned API rejection',async()=>{
++ const p=n=>'/v11/connected/stream-bandit-'+n+'-v11.0.001-build-018-test.html',get=(x,s=true)=>new Request(o+x,{headers:s?{'oai-authenticated-user-id':'fictional'}:{}}),env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}};
++ assert.doesNotThrow(()=>new Function(v.script));assert.equal(v.hash,"'sha256-"+createHash('sha256').update(v.script).digest('base64')+"'");assert.match(v.script,/del.disabled=row.titleCount!==0\|\|row.placementCount!==0/);assert.match(v.script,/No counts assumed/);
++ for(const path of [p('channels'),p('collections')]){const r=await worker.fetch(get(path),env),old=await base.fetch(get(path),env);assert.equal(r.status,200);const a=await r.text(),b=await old.text();assert.ok(a.includes('<script>'+v.script+'</script>'));assert.equal(a.replace(v.script,()=>v.prior),b);assert.equal(r.headers.get('content-security-policy').replace(v.hash,v.priorHash),old.headers.get('content-security-policy'));assert.equal((await worker.fetch(get(path,false),env)).status,401);}
++ for(const path of [p('channels')+'?mode=sample',p('collections')+'?mode=sample',p('studio'),p('library'),p('media-library')])assert.equal(await(await worker.fetch(get(path),env)).text(),await(await base.fetch(get(path),env)).text());
++ assert.equal((await worker.fetch(req(read,{authorization:''}),env)).status,401);
++});
