@@ -1,0 +1,10 @@
+waiting for server to start.... done
+server started
+PASS Deployed choices/discard/standalone bodies and grants match replay; exact new definer stable, protected tables unchanged
+PASS Copied and standalone exact own draft report, current registry and immutable copy distinct, no parent/title/source IDs
+PASS Malformed ordered array fails closed; exact current revision and no table access as ordinary client
+PASS Nonowner, suspended, anonymous and service roles cannot retrieve counts; no direct table grants
+PASS Unavailable original and removed private video do not erase stored copy dependencies; only exact draft identity read
+PASS Detaching only current draft does not remove original frozen copies or release guard
+PASS After separate fictional release discards zero website copies does not imply video deletion; recorded title links remain
+PASS 7 exact new native impact checks plus prior mixed/legacy replay. No real records.
