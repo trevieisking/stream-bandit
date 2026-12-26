@@ -1,0 +1,382 @@
+{
+  "cutoff": "2027-01-24T00:00:00.000Z",
+  "routeCount": 45,
+  "pathCount": 43,
+  "baselineSha256": "4ccee97b9505a9f6c407c0b5876754eddda97ca59c97f0e7046550016ecdc6eb",
+  "candidateSha256": "8267401f65ac5e9c828ee6152321d010a5fd4ce78fd1d62588fb7da3b476a7cf",
+  "actualSha256": "8267401f65ac5e9c828ee6152321d010a5fd4ce78fd1d62588fb7da3b476a7cf",
+  "delta": {
+    "before": {
+      "routes": {},
+      "api": {}
+    },
+    "at": {
+      "routes": {},
+      "api": {}
+    },
+    "after": {
+      "routes": {},
+      "api": {}
+    },
+    "missingBinding": {
+      "api": {},
+      "routes": {}
+    },
+    "explicitFlagAndBinding": {
+      "api": {
+        "/v11/api/group-membership": {
+          "before": {
+            "signed": 401,
+            "providerCalls": [
+              "/auth/v1/user"
+            ],
+            "db": 0
+          },
+          "after": {
+            "signed": 404,
+            "providerCalls": [],
+            "db": 0
+          }
+        }
+      },
+      "routes": {
+        "stream-bandit-media-library-v11.0.001-build-018-test.html": {
+          "before": {
+            "status": 200,
+            "hash": "001fa68ae22a016ecdb17bd2dc2f78cd2b95b4a1928fb0a05b5be58c739a9b90",
+            "unsigned": 401,
+            "cspBad": 0,
+            "network": 0,
+            "db": 0
+          },
+          "after": {
+            "status": 200,
+            "hash": "4c2adb45233abe6b122fb9a8547c8c78989357fad7c58486b5cea5b46c3619e3",
+            "unsigned": 401,
+            "cspBad": 0,
+            "network": 0,
+            "db": 0
+          }
+        }
+      }
+    }
+  },
+  "baselineExpiryRouteDeltas": [
+    {
+      "route": "stream-bandit-channels-v11.0.001-build-018-test.html",
+      "before": 200,
+      "at": 200
+    },
+    {
+      "route": "stream-bandit-collections-v11.0.001-build-018-test.html",
+      "before": 200,
+      "at": 200
+    },
+    {
+      "route": "stream-bandit-details-v11.0.001-build-018-test.html",
+      "before": 200,
+      "at": 200
+    },
+    {
+      "route": "stream-bandit-genres-v11.0.001-build-018-test.html",
+      "before": 200,
+      "at": 200
+    },
+    {
+      "route": "stream-bandit-library-v11.0.001-build-018-test.html",
+      "before": 200,
+      "at": 200
+    },
+    {
+      "route": "stream-bandit-media-library-v11.0.001-build-018-test.html",
+      "before": 200,
+      "at": 200
+    },
+    {
+      "route": "stream-bandit-my-channel-v11.0.001-build-018-test.html",
+      "before": 200,
+      "at": 200
+    },
+    {
+      "route": "stream-bandit-player-v11.0.001-build-018-test.html",
+      "before": 200,
+      "at": 200
+    },
+    {
+      "route": "stream-bandit-playlists-v11.0.001-build-018-test.html",
+      "before": 200,
+      "at": 200
+    },
+    {
+      "route": "stream-bandit-queue-v11.0.001-build-018-test.html",
+      "before": 200,
+      "at": 200
+    },
+    {
+      "route": "stream-bandit-review-queue-v11.0.001-build-018-test.html",
+      "before": 200,
+      "at": 200
+    },
+    {
+      "route": "stream-bandit-saved-v11.0.001-build-018-test.html",
+      "before": 200,
+      "at": 200
+    },
+    {
+      "route": "stream-bandit-search-v11.0.001-build-018-test.html",
+      "before": 200,
+      "at": 200
+    },
+    {
+      "route": "stream-bandit-settings-v11.0.001-build-018-test.html",
+      "before": 200,
+      "at": 200
+    },
+    {
+      "route": "stream-bandit-studio-v11.0.001-build-018-test.html",
+      "before": 200,
+      "at": 200
+    },
+    {
+      "route": "stream-bandit-watch-v11.0.001-build-018-test.html",
+      "before": 200,
+      "at": 200
+    },
+    {
+      "route": "stream-bandit-creator-pricing-v11.0.001-build-018-test.html",
+      "before": 200,
+      "at": 200
+    },
+    {
+      "route": "stream-bandit-creator-admin-v11.0.001-build-018-test.html",
+      "before": 200,
+      "at": 200
+    },
+    {
+      "route": "stream-bandit-platform-owner-admin-v11.0.001-build-018-test.html",
+      "before": 200,
+      "at": 200
+    },
+    {
+      "route": "stream-bandit-policy-centre-v11.0.001-build-018-test.html",
+      "before": 200,
+      "at": 200
+    },
+    {
+      "route": "stream-bandit-creator-review-11.002.002-test.html",
+      "before": 200,
+      "at": 200
+    },
+    {
+      "route": "stream-bandit-submit-video-11.002.001-test.html",
+      "before": 200,
+      "at": 200
+    },
+    {
+      "route": "stream-bandit-settings-v11.0.001-build-018-test.html?tab=privacy",
+      "before": 200,
+      "at": 200
+    },
+    {
+      "route": "stream-bandit-settings-v11.0.001-build-018-test.html?tab=accessibility",
+      "before": 200,
+      "at": 200
+    },
+    {
+      "route": "stream-bandit-studio-v11.0.001-build-018-test.html?mode=legacy",
+      "before": 200,
+      "at": 200
+    },
+    {
+      "route": "stream-bandit-studio-v11.0.001-build-018-test.html?mode=account-pages",
+      "before": 302,
+      "at": 200
+    },
+    {
+      "route": "stream-bandit-studio-v11.0.001-build-018-test.html?mode=account-tool&tool=pages",
+      "before": 200,
+      "at": 404
+    },
+    {
+      "route": "stream-bandit-studio-v11.0.001-build-018-test.html?mode=account-tool&tool=forms",
+      "before": 200,
+      "at": 404
+    },
+    {
+      "route": "stream-bandit-studio-v11.0.001-build-018-test.html?mode=account-tool&tool=groups",
+      "before": 200,
+      "at": 404
+    },
+    {
+      "route": "stream-bandit-studio-v11.0.001-build-018-test.html?mode=account-tool&tool=library",
+      "before": 200,
+      "at": 404
+    },
+    {
+      "route": "stream-bandit-site-preview-v11.0.001-build-018-test.html?mode=account-pages&page=11111111-1111-4111-8111-111111111111",
+      "before": 200,
+      "at": 200
+    },
+    {
+      "route": "stream-bandit-site-contact-v11.0.001-build-018-test.html?mode=account-contact",
+      "before": 200,
+      "at": 200
+    },
+    {
+      "route": "stream-bandit-site-inbox-v11.0.001-build-018-test.html?mode=account-pages",
+      "before": 200,
+      "at": 200
+    },
+    {
+      "route": "stream-bandit-player-v11.0.001-build-018-test.html?id=11111111-1111-4111-8111-111111111111&studioPage=11111111-1111-4111-8111-111111111111&play=1",
+      "before": 200,
+      "at": 200
+    }
+  ],
+  "baselineExpiryApiStatusDeltas": [
+    {
+      "path": "/v11/api/accessibility-preferences",
+      "before": 401,
+      "at": 404
+    },
+    {
+      "path": "/v11/api/account-appearance",
+      "before": 401,
+      "at": 404
+    },
+    {
+      "path": "/v11/api/account-artwork-usage",
+      "before": 401,
+      "at": 404
+    },
+    {
+      "path": "/v11/api/account-catalogue-usage",
+      "before": 401,
+      "at": 404
+    },
+    {
+      "path": "/v11/api/account-closure-impact",
+      "before": 401,
+      "at": 404
+    },
+    {
+      "path": "/v11/api/account-plan-status",
+      "before": 401,
+      "at": 404
+    },
+    {
+      "path": "/v11/api/account-private-preferences",
+      "before": 401,
+      "at": 404
+    },
+    {
+      "path": "/v11/api/account-viewing-export",
+      "before": 401,
+      "at": 404
+    },
+    {
+      "path": "/v11/api/creator-account-contact",
+      "before": 401,
+      "at": 404
+    },
+    {
+      "path": "/v11/api/creator-members-draft",
+      "before": 401,
+      "at": 404
+    },
+    {
+      "path": "/v11/api/creator-pricing-draft",
+      "before": 401,
+      "at": 404
+    },
+    {
+      "path": "/v11/api/creator-review",
+      "before": 401,
+      "at": 404
+    },
+    {
+      "path": "/v11/api/creator-site-activity",
+      "before": 401,
+      "at": 404
+    },
+    {
+      "path": "/v11/api/creator-subscription-drafts",
+      "before": 401,
+      "at": 404
+    },
+    {
+      "path": "/v11/api/group-membership",
+      "before": 401,
+      "at": 404
+    },
+    {
+      "path": "/v11/api/platform-offers",
+      "before": 401,
+      "at": 404
+    },
+    {
+      "path": "/v11/api/policy-draft",
+      "before": 400,
+      "at": 404
+    },
+    {
+      "path": "/v11/api/private-draft-contact",
+      "before": 400,
+      "at": 404
+    },
+    {
+      "path": "/v11/api/private-group-drafts",
+      "before": 401,
+      "at": 404
+    },
+    {
+      "path": "/v11/api/private-saved-forms",
+      "before": 401,
+      "at": 404
+    },
+    {
+      "path": "/v11/api/private-studio-genre",
+      "before": 401,
+      "at": 404
+    },
+    {
+      "path": "/v11/api/private-studio-placement",
+      "before": 400,
+      "at": 404
+    },
+    {
+      "path": "/v11/api/private-studio-sites",
+      "before": 401,
+      "at": 404
+    },
+    {
+      "path": "/v11/api/studio-notifications",
+      "before": 401,
+      "at": 404
+    },
+    {
+      "path": "/v11/api/studio-release-candidates",
+      "before": 401,
+      "at": 404
+    }
+  ],
+  "atWithFlagMatchesNormal": true,
+  "remainingAuthChecksAtCutoff": [
+    "/v11/api/account-status",
+    "/v11/api/catalogue-read",
+    "/v11/api/creator-owned-page-read",
+    "/v11/api/private-creator-genres",
+    "/v11/api/private-creator-groups",
+    "/v11/api/private-mixed-playlist-draft",
+    "/v11/api/private-playlist-editor",
+    "/v11/api/private-upload-genre-append",
+    "/v11/api/private-upload-group-append",
+    "/v11/api/private-upload-playlist-append",
+    "/v11/api/video-rights-draft"
+  ],
+  "unsignedUpstreamCalls": 0,
+  "unsignedConnectedStatuses": [
+    401
+  ],
+  "cspErrors": 0
+}
