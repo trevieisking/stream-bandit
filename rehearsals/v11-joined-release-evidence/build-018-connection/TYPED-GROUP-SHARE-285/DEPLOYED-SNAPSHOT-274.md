@@ -1,0 +1,7 @@
+# Snapshot 274 — owner-only creator channel and collection share cards
+
+26 December 05:03 UK. Same private Build 018 Site, rollback 273. Source `0237592ef8ab55688183dc3dcf2b29b4e20f015b`, deploy `appgdep_6b2f4ab10be481919a41e97390548620`, version `appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_4df0296fad5c819197bc9ff0079065c6`. One owner, zero external visitors/groups, three unsigned hosted 401s for exact channel and collection links and API.
+
+Show my private channels/collections → Share. Existing group RPC protected by active actor verification; share-read projects only exact id/kind/name/description/title count, denies unknown and cross-kind; does not add permission or query provider media. Copy rechecks exact metadata, canonical privateGroup route only; public share disabled; missing/other-account draft destination does not substitute another group. Opaque full modal uses existing share styles, no separate artwork assigned or fabricated. Existing legacy share controls preserved.
+
+303/303 candidate/installed JS checks; 43/45 existing routes byte-identical, only Channels/Collections change, CSP valid. Fictional Chromium channel exact link → actual saved title order → share card → copy success → return to group; collection correct kind/link and simulated remote description change removes all link/copy UI, missing destination shows unavailable. Singular title grammar polished after browser test and rerun 303 checks. No database migration/data write, public/grant changes, extra cost or existing site release/public promotion.
