@@ -1,4 +1,4 @@
-name: V11 typed player synthetic browser proof
+name: V11 current Player 2 decoded queue regression
 on:
   push:
     branches: [rehearsal/v11-typed-player-synthetic-20261226]
@@ -11,7 +11,7 @@ jobs:
     timeout-minutes: 8
     defaults:
       run:
-        working-directory: rehearsals/v11-joined-release-evidence/build-018-connection/TYPED-PLAYER-SYNTHETIC-264
+        working-directory: rehearsals/v11-joined-release-evidence/build-018-connection/CURRENT-QUEUE-REGRESSION-281
     steps:
       - name: Check out exact isolated branch
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
