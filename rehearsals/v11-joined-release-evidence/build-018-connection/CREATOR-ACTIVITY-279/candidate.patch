@@ -1,0 +1,108 @@
+diff --git a/dist/server/connected018.mjs b/dist/server/connected018.mjs
+--- a/dist/server/connected018.mjs
++++ b/dist/server/connected018.mjs
+@@ -1 +1,2 @@
++import {creatorActivityPath,makeCreatorActivityHandler} from './creator-site-activity018.mjs';
+ import {catalogueUsagePath,makeCatalogueUsageHandler} from './account-catalogue-usage018.mjs';
+@@ -132,2 +133,3 @@
+  const accountPlanStatus=makeAccountPlanStatus({origin,projectUrl,publishableKey,fetcher,isVisitor:visitor});
++ const creatorActivity=makeCreatorActivityHandler({origin,projectUrl,publishableKey,fetcher,isVisitor:visitor});
+  const catalogueUsage=makeCatalogueUsageHandler({origin,projectUrl,publishableKey,fetcher,isVisitor:visitor});
+@@ -172,2 +174,3 @@
+   const groupDraft=pilot&&Date.now()<playlistPilotUntil;
++  if(u.pathname===creatorActivityPath)return groupDraft?creatorActivity(request):reject(404);
+   if(u.pathname===catalogueUsagePath)return groupDraft?catalogueUsage(request):reject(404);
+diff --git a/dist/server/creator-site-activity018.mjs b/dist/server/creator-site-activity018.mjs
+new file mode 100644
+--- /dev/null
++++ b/dist/server/creator-site-activity018.mjs
+@@ -0,0 +1,55 @@
++import {parseGroupRequest,GroupError,groupFailure,jsonResponse} from './group-membership018.mjs';
++import {actorFor} from './private-accessibility018.mjs';
++export const creatorActivityPath='/v11/api/creator-site-activity';
++export function validCreatorActivity(d){
++ if(!d||Object.keys(d).sort().join(',')!=='days,fromDate,siteExists,throughDate'||typeof d.siteExists!=='boolean'||!Array.isArray(d.days))return false;
++ const date=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s+'T00:00:00Z'))&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s;
++ if(!date(d.fromDate)||!date(d.throughDate)||Date.parse(d.throughDate)-Date.parse(d.fromDate)!==29*86400000)return false;
++ if(!d.siteExists)return d.days.length===0;
++ return d.days.length===30&&d.days.every((x,i)=>x&&Object.keys(x).sort().join(',')==='contacts,date,forms,members,releases,reviews'&&x.date===new Date(Date.parse(d.fromDate)+i*86400000).toISOString().slice(0,10)&&['forms','contacts','reviews','members','releases'].every(k=>Number.isSafeInteger(x[k])&&x[k]>=0&&x[k]<=Math.floor(Number.MAX_SAFE_INTEGER/30)));
++}
++export function makeCreatorActivityHandler(opts){
++ return async request=>{try{
++  const {auth,value}=await parseGroupRequest(request,{...opts,path:creatorActivityPath,maxBytes:256});if(value.action!=='read'||Object.keys(value).length!==1)throw new GroupError(400);
++  const actor=await actorFor(auth,opts);
++  const r=await (opts.fetcher??fetch)(opts.projectUrl+'/rest/v1/rpc/sb_v11_own_site_activity',{method:'POST',headers:{authorization:auth,apikey:opts.publishableKey,accept:'application/json','content-type':'application/json'},body:'{}',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000)});
++  if(!r.ok)throw new GroupError([401,403,429].includes(r.status)?r.status:503);const d=await r.json();if(!validCreatorActivity(d))throw new GroupError(d===null?403:503);
++  if(await actorFor(auth,opts)!==actor)throw new GroupError(403);return jsonResponse(200,{ok:true,...d});
++ }catch(e){return groupFailure(e);}};
++}
++function activityClient(validate){
++ const box=document.getElementById('v11-real-account-status'),actions=box?.querySelector('.actions');if(!actions||document.getElementById('v11CreatorActivity'))return;
++ const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e;};
++ const b=el('button','Check website activity','button');b.type='button';b.id='v11CreatorActivity';actions.append(b);
++ const out=el('section','','muted');out.id='v11CreatorActivityOutput';out.hidden=true;box.append(out);
++ const status=el('p','');status.setAttribute('role','status');out.append(status);
++ const details=el('details','');details.hidden=true;details.append(el('summary','Daily retained records'));out.append(details);
++ const lines=el('div','','v11-activity-days');details.append(lines);
++ const session=()=>{try{const s=JSON.parse(sessionStorage.getItem('sb-v11-build018-tab-session-v1')||'null');return typeof s?.token==='string'&&s.token.length<=8185&&/^[\w-]+\.[\w-]+\.[\w-]+$/.test(s.token)&&Number.isFinite(s.until)&&s.until>Date.now()?s:null;}catch{return null;}};
++ let seq=0,ctrl,timer;
++ const clear=()=>{seq++;ctrl?.abort();clearTimeout(timer);status.textContent='';details.hidden=true;details.open=false;lines.replaceChildren();out.hidden=true;b.disabled=false;};
++ const same=(s,n)=>{const a=session();return n===seq&&!document.hidden&&a?.token===s.token&&a.until===s.until;};
++ const fields=[['forms','Form responses'],['contacts','Contact notes'],['reviews','Own review receipts'],['members','New membership drafts'],['releases','Saved release copies']];
++ const date=s=>new Date(s+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Europe/London'});
++ b.onclick=async()=>{clear();out.hidden=false;const s=session();if(!s||document.hidden){status.textContent='Sign in through Library to check your website activity.';return;}
++  const n=seq;ctrl=new AbortController();b.disabled=true;status.textContent='Checking your retained website records…';timer=setTimeout(clear,Math.min(60000,s.until-Date.now()));
++  try{const r=await fetch('/v11/api/creator-site-activity',{method:'POST',headers:{authorization:'Bearer '+s.token,'content-type':'application/json'},body:'{"action":"read"}',credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([ctrl.signal,AbortSignal.timeout(15000)])});if(!r.ok||!same(s,n))throw Error('unavailable');const d=await r.json();if(!same(s,n)||d?.ok!==true)throw Error('invalid');const {ok,...v}=d;if(!validate(v))throw Error('invalid');
++   if(!v.siteExists){status.textContent='Save your website in Creator Studio first. No website activity is available.';return;}
++   status.textContent='Last 30 UK calendar days ('+date(v.fromDate)+' to '+date(v.throughDate)+'): '+fields.map(([k,label])=>{const n=v.days.reduce((n,x)=>n+x[k],0);return n+' '+(n===1?label.toLowerCase().replace(/s$/,''):label.toLowerCase());}).join(' · ')+'. Currently retained private records, not visits, play counts, Mux usage or billing.';
++   for(const x of [...v.days].reverse()){const row=el('div','','v11-activity-day');row.append(el('strong',date(x.date)),el('span',fields.map(([k,label])=>label+': '+x[k]).join(' · ')));lines.append(row);}details.hidden=false;
++  }catch{if(same(s,n))status.textContent='Website activity could not be verified. No figures assumed.';}finally{if(n===seq)b.disabled=false;}
++ };
++ document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();});window.addEventListener('pagehide',clear);window.addEventListener('pageshow',e=>{if(e.persisted)clear();});
++}
++export const creatorActivityScript='('+activityClient.toString()+')('+validCreatorActivity.toString()+');';
++export const creatorActivityHash="'sha256-KU1PxE+LZUwbrGb4AlxPcxJ40ZmHx0Z3AXzs9one/lw='";
++export function mountCreatorActivity(worker){
++ return {async fetch(request,env,ctx){
++  const r=await worker.fetch(request,env,ctx),u=new URL(request.url);
++  if(request.method!=='GET'||u.origin!=='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site'||u.pathname!=='/v11/connected/stream-bandit-settings-v11.0.001-build-018-test.html'||u.searchParams.get('mode')==='sample'||r.status!==200||!env?.V11_PLAYLIST_DB||Date.now()>=Date.UTC(2027,0,24))return r;
++  const h=new Headers(r.headers),html=await r.text(),csp=h.get('content-security-policy')??'';
++  if(!html.includes('id="v11-real-account-status"')||!csp.includes("connect-src 'self'")||!csp.includes('; style-src'))return new Response(html,r);
++  h.set('content-security-policy',csp.replace('; style-src',' '+creatorActivityHash+'; style-src'));h.delete('content-length');h.delete('etag');
++  return new Response(html.replace('</head>','<style data-creator-activity>.v11-activity-days{display:grid;gap:.5rem;max-height:18rem;overflow:auto}.v11-activity-day{display:grid;gap:.2rem;padding:.5rem;border-bottom:1px solid #cbd5e1;overflow-wrap:anywhere}</style></head>').replace('</body>',()=>'<script>'+creatorActivityScript+'</script></body>'),{status:r.status,headers:h});
++ }};
++}
+diff --git a/dist/server/index.js b/dist/server/index.js
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -1 +1,2 @@
++import {mountCreatorActivity} from './creator-site-activity018.mjs';
+ import {mountStudioDirectVideo} from './studio-direct-video-ui018.mjs';
+@@ -62,2 +63,3 @@
+ export const directVideoCompatibility=mountStudioDirectVideo(beforeDirectVideo,{enabled:false});
+-export default mountStudioDirectVideo(beforeDirectVideo);
++export const beforeCreatorActivity=mountStudioDirectVideo(beforeDirectVideo);
++export default mountCreatorActivity(beforeCreatorActivity);
+diff --git a/tests/creator-site-activity279.test.mjs b/tests/creator-site-activity279.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/tests/creator-site-activity279.test.mjs
+@@ -0,0 +1,18 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
++import {creatorActivityPath,makeCreatorActivityHandler,creatorActivityScript,creatorActivityHash,validCreatorActivity} from '../dist/server/creator-site-activity018.mjs';
++import worker,{beforeCreatorActivity as base} from '../dist/server/index.js';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',projectUrl='https://xzxqfrvqdgkzwujbkdbk.supabase.co',a='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',b='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
++const data={siteExists:true,fromDate:'2026-11-27',throughDate:'2026-12-26',days:Array.from({length:30},(_,i)=>({date:new Date(Date.parse('2026-11-27')+i*86400000).toISOString().slice(0,10),forms:i===29?2:0,contacts:0,reviews:0,members:0,releases:0}))};
++test('activity exact owner auth and narrow aggregate; no IDs, invalid date/shape/scope denied',async()=>{
++ assert.equal(validCreatorActivity(data),true);const noSite={...data,siteExists:false,days:[]};assert.equal(validCreatorActivity(noSite),true);
++ for(const x of [{...data,owner:a},{...data,days:data.days.slice(1)},{...data,days:[...data.days.slice(0,29),{...data.days[29],forms:-1}]},{...data,days:[...data.days.slice(0,29),{...data.days[29],submitter:b}]},{...data,fromDate:'2026-11-26'},{...data,siteExists:false}])assert.equal(validCreatorActivity(x),false);
++ let active=true,bad=false,calls=0;const fetcher=async(raw,o)=>{const u=new URL(raw),actor=o.headers.authorization==='Bearer a.b.c'?a:b;if(u.pathname==='/auth/v1/user')return Response.json({id:actor,is_anonymous:false});if(u.pathname.endsWith('/sb_is_owner'))return Response.json(active);if(u.pathname.endsWith('/sb_profiles'))return Response.json([{id:actor,account_status:'active'}]);assert.equal(u.pathname,'/rest/v1/rpc/sb_v11_own_site_activity');assert.equal(o.body,'{}');calls++;return Response.json(bad?{...data,fromDate:'wrong'}:actor===a?data:noSite);};
++ const h=makeCreatorActivityHandler({origin,projectUrl,publishableKey:'sb_publishable_fixture',isVisitor:r=>!!r.headers.get('oai-authenticated-user-id'),fetcher});const req=(v,t='a.b.c')=>new Request(origin+creatorActivityPath,{method:'POST',headers:{origin,authorization:'Bearer '+t,'content-type':'application/json','oai-authenticated-user-id':'fixture'},body:JSON.stringify(v)});
++ assert.deepEqual(await(await h(req({action:'read'}))).json(),{ok:true,...data});assert.deepEqual(await(await h(req({action:'read'},'d.e.f'))).json(),{ok:true,...noSite});assert.equal((await h(req({action:'read',owner_id:b}))).status,400);assert.equal(calls,2);bad=true;assert.equal((await h(req({action:'read'}))).status,503);active=false;assert.equal((await h(req({action:'read'}))).status,403);
++});
++test('private settings only, exact CSP hash, previous buttons preserved',async()=>{const env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},path=n=>'/v11/connected/stream-bandit-'+n+'-v11.0.001-build-018-test.html',get=p=>new Request(origin+p,{headers:{'oai-authenticated-user-id':'fixture'}});
++ assert.equal(creatorActivityHash,"'sha256-"+createHash('sha256').update(creatorActivityScript).digest('base64')+"'");assert.doesNotThrow(()=>new Function(creatorActivityScript));
++ for(const p of [path('settings'),path('settings')+'?tab=privacy']){const a=await worker.fetch(get(p),env),b=await base.fetch(get(p),env);assert.equal((await a.text()).replace('<script>'+creatorActivityScript+'</script>','').replace(/<style data-creator-activity>.*?<\/style>/,''),await b.text());assert.equal(a.headers.get('content-security-policy').replace(' '+creatorActivityHash,''),b.headers.get('content-security-policy'));}
++ for(const p of [path('library'),path('studio'),path('settings')+'?mode=sample'])assert.equal(await(await worker.fetch(get(p),env)).text(),await(await base.fetch(get(p),env)).text());
++ assert.equal((await worker.fetch(new Request(origin+creatorActivityPath,{method:'POST',body:'{}'}),env)).status,401);
++});
