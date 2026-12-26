@@ -3407,3 +3407,6 @@ Owner approved existing pages and explicitly requested Edit and upload cover ima
 
 
 **14:35 — Chatternet secure transport:** [8 native same-origin controller/server/DB tests](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/21bebddaa76fcd4a8d1e43cd8365d45209ca916b/docs/drafts/shared-combined-transport-20261226/COMBINED-TRANSPORT-EVIDENCE.md). Local opaque encrypted session removes direct provider bearer exposure; hosted gate/credentials and activation held. Next paired group visual scopes, both previews unchanged, no extra cost.
+
+
+**14:43 — coordinated Chatternet group controls:** [4 actual local browser fixtures](https://github.com/trevieisking/Chatterfriends-Chatternet/blob/a62cb66232c0f914b789ec00b1970b9a95f2bbc3/docs/drafts/shared-paired-group-ui-20261226/PAIRED-GROUP-UI-EVIDENCE.md). Exact paired-group add/edit/delete overlays tested at phone/desktop and default-off. Both previews unchanged, no hosted activation or cost. Next local Profile/Friends/Block/Directory prerequisite rebase.
