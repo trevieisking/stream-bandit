@@ -1,0 +1,7 @@
+import {rightsCard,rightsDialog,rightsScript,rightsStyle} from '../.sites-checkout/dist/server/video-rights-draft018.mjs';import {writeFile} from 'node:fs/promises';
+const mock=`<script>
+sessionStorage.setItem('sb-v11-build018-tab-session-v1',JSON.stringify({token:'a.b.c',until:Date.now()+600000}));
+const id='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222',sourceVersion='a'.repeat(64);let row=JSON.parse(sessionStorage.getItem('rights-fixture')||'null')||{id,title:'Fictional video',intent:'public',sourceVersion,revision:0,state:'not-recorded'},privateRow={id:other,title:'Private fictional video',intent:'private',sourceVersion,revision:0,state:'not-recorded'};
+window.fetch=async(url,o)=>{if(url!=='/v11/api/video-rights-draft')return Response.json({},{status:404});const v=JSON.parse(o.body);if(v.action==='read')return Response.json({ok:true,items:[row,privateRow],more:false});if(v.id!==row.id||v.revision!==row.revision||v.sourceVersion!==row.sourceVersion||v.confirm!==true)return Response.json({},{status:409});row.state=v.action==='declare'?'declared':'withdrawn';row.revision++;sessionStorage.setItem('rights-fixture',JSON.stringify(row));return Response.json({ok:true,id,revision:row.revision,state:row.state});};
+</script>`;
+await writeFile('fixture/dist/index.html','<!doctype html><html><head><meta charset="UTF-8"><title>Fictional video rights declarations</title>'+rightsStyle+mock+'</head><body>'+rightsCard+rightsDialog+'<script>'+rightsScript+'</script></body></html>');

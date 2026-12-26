@@ -1,0 +1,206 @@
+import {PGlite} from '../release218/node_modules/@electric-sql/pglite/dist/index.js';
+import {readFile} from 'node:fs/promises';import assert from 'node:assert/strict';
+const db=new PGlite(),u=n=>n.repeat(8)+'-'+n.repeat(4)+'-4111-8111-'+n.repeat(12),a=u('1'),b=u('2'),site=u('3'),p=u('4'),block=u('5'),g=u('6'),v1=u('7'),v2=u('8'),v3=u('9'),old=u('a'),first=u('b'),second=u('c'),third=u('d'),fourth=u('e'),fifth=u('f');
+const base={design:{},forms:[],pages:[{id:p,mode:'video',blocks:[]}]},typed={...base,pages:[{id:p,mode:'video',blocks:[{id:block,type:'draft-channel',sourceId:g}]}]};
+await db.exec(`create role anon;create role authenticated;create role service_role;create schema auth;
+create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('test.actor',true),'')::uuid$$;
+create function auth.jwt() returns jsonb language sql stable as $$select jsonb_build_object('is_anonymous',false)$$;
+grant usage on schema auth to authenticated,anon,service_role;
+create table public.sb_profiles(id uuid primary key,account_status text,owner boolean,role text,admin_level text);
+create function public.sb_is_owner() returns boolean language sql stable as $$select coalesce((select owner from public.sb_profiles where id=auth.uid()),false)$$;
+create table public.sb_movies(id uuid primary key,owner_id uuid,status text,title text,year text,source_type text,tags text[],v11_visibility_intent text);
+create table public.sb_site_pages(id uuid primary key,owner_id uuid,page_type text,status text,slug text,settings_json jsonb,v11_revision bigint);
+create table public.sb_v11_release_candidates(id uuid primary key,owner_id uuid not null,site_id uuid not null,revision bigint not null,snapshot jsonb not null,created_at timestamptz default now(),unique(owner_id,site_id,revision));
+insert into public.sb_profiles values('${a}','active',true,'admin','owner'),('${b}','active',true,'admin','owner');
+grant select on public.sb_profiles,public.sb_movies to authenticated;
+insert into sb_site_pages values('${site}','${a}','v11_account_draft','draft','v11-account-draft-${a}','${JSON.stringify(base)}',1);
+insert into sb_v11_release_candidates(id,owner_id,site_id,revision,snapshot) values('${old}','${a}','${site}',1,'${JSON.stringify(base)}');
+insert into sb_movies values('${v1}','${a}','published','A','2026','mux','{}',null),('${v2}','${a}','draft','B','2026','mux',array['__sb_v11_owner_upload_v1'],null),('${v3}','${a}','published','C','2026','mux','{}',null);`);
+const load=async p=>db.exec(await readFile(new URL(p,import.meta.url),'utf8'));
+await load('../typed-player220/base219/supabase-migrations/20261224133058_sb_v11_creator_groups.sql');
+await load('../typed-player220/base219/supabase-migrations/20261224135125_sb_v11_creator_group_titles.sql');
+await load('../groups215/studio-group-dependencies.sql');
+await load('../release218/release-group-order-hold.sql');
+await load('../typed-player220/base219/supabase-migrations/20261223230114_sb_v11_check_release_candidate.sql');
+await load('../release-manifest220/manifest.sql');
+await load('../release-capture221/capture.sql');
+const q=async(s,p=[])=>(await db.query(s,p)).rows;
+const cap=async(id,rev,owner=a)=>{await db.exec('set role service_role');try{return (await q('select public.sb_v11_capture_release_candidate($1,$2,$3,$4) n',[owner,site,rev,id]))[0].n;}finally{await db.exec('reset role');}};
+const inspect=async(id,owner=a)=>{await db.exec('set role service_role');try{return (await q('select public.sb_v11_check_release_candidate($1,$2,$3) evidence',[owner,site,id]))[0].evidence;}finally{await db.exec('reset role');}};
+const get=async(id)=>(await q('select snapshot,group_manifest,group_manifest_key from sb_v11_release_candidates where id=$1',[id]))[0];
+const count=async()=>Number((await q('select count(*) n from sb_v11_release_candidates'))[0].n);
+await db.exec(`create table public.sb_playlists(id uuid primary key,owner_id uuid,name text not null,description text,is_public boolean not null);create table public.sb_playlist_movies(playlist_id uuid references public.sb_playlists, movie_id uuid references public.sb_movies,sort_order integer not null,unique(playlist_id,movie_id));
+alter table public.sb_movies add column channel_id uuid,add column created_at timestamptz not null default now();create table public.sb_channels(id uuid primary key,owner_id uuid,name text not null,is_official boolean not null);create table public.sb_collections(id uuid primary key,created_by uuid,name text not null);create table public.sb_collection_movies(collection_id uuid references public.sb_collections,movie_id uuid references public.sb_movies,sort_order int not null,unique(collection_id,movie_id));
+grant select,update on public.sb_playlists to authenticated;alter table public.sb_playlists enable row level security;create policy own on public.sb_playlists for all using(owner_id=auth.uid()) with check(owner_id=auth.uid());`);
+await load('../legacy-manifest222/extend.sql');await load('../legacy-groups223/extend.sql');
+
+await db.exec("alter table public.sb_movies add column video_url text,add column mux_playback_url text,add column duration_seconds numeric not null default 5");
+await q('update sb_movies set video_url=$1,mux_playback_url=$1 where id=$2',['https://stream.mux.com/fictional-B.m3u8',v2]);
+const legacy='10101010-1010-4111-8111-101010101010',draftId='20202020-2020-4111-8111-202020202020',block2='30303030-3030-4111-8111-303030303030',foreignSite='40404040-4040-4111-8111-404040404040',fakeCandidate='50505050-5050-4111-8111-505050505050';
+await q('insert into sb_playlists values($1,$2,$3,$4,false)',[legacy,a,'Series','']);await q('insert into sb_playlist_movies values($1,$2,0),($1,$3,1)',[legacy,v3,v1]);
+const legacyDoc={...base,pages:[{id:p,mode:'video',blocks:[{id:block,type:'playlist',sourceId:legacy}]}]};
+await q('update sb_site_pages set settings_json=$1,v11_revision=2 where id=$2',[JSON.stringify(legacyDoc),site]);assert.equal(await cap(first,2),1);const legacyFrozen=await get(first);assert.deepEqual(legacyFrozen.group_manifest.groups[0].titles.map(x=>x.titleId),[v3,v1]);
+
+const before=await q("select pg_get_functiondef('sb_v11_group_guard.build_release_manifest(uuid,jsonb)'::regprocedure) manifest,pg_get_functiondef('public.sb_v11_capture_release_candidate(uuid,uuid,bigint,uuid)'::regprocedure) capture,pg_get_constraintdef((select oid from pg_constraint where conname='sb_v11_release_manifest_shape_v3')) shape");
+
+await load('../private-playlist-core246/core-migration.sql');await load('../studio-playlist-placement248/placement-migration.sql');
+assert.deepEqual(await get(first),legacyFrozen);assert.equal((await inspect(first)).comparison,'matches');
+const rpc=async(owner,fn,args)=>{await db.exec('set role authenticated');try{await q("select set_config('test.actor',$1,false)",[owner]);return (await q('select public.'+fn+'('+args.map((_,i)=>'$'+(i+1)).join(',')+') r',args))[0].r;}finally{await db.exec('reset role');}};
+const copied=await rpc(a,'sb_v11_private_playlist_draft',['start',legacy,draftId,0,'{'+[v3,v1].join(',')+'}',null]);assert.deepEqual(copied.ordered,[v3,v1]);
+const fresh='71717171-7171-4171-8171-717171717171',episode='72727272-7272-4272-8272-727272727272',otherPage='74747474-7474-4474-8474-747474747474',otherBlock='73737373-7373-4373-8373-737373737373',copy2='75757575-7575-4575-8575-757575757575';
+await q("insert into public.sb_movies(id,owner_id,status,title,year,source_type,tags,v11_visibility_intent,video_url,mux_playback_url) values($1,$2,'draft','First episode','2026','mux',array['__sb_v11_owner_upload_v1'],'private','https://stream.mux.com/fictional-episode.m3u8','https://stream.mux.com/fictional-episode.m3u8')",[episode,a]);
+assert.equal((await rpc(a,'sb_v11_standalone_playlist_draft',['create',fresh,'Fresh private',null,null])).revision,1);
+await rpc(a,'sb_v11_private_upload_playlist_append',['append',episode,fresh,1,'Fresh private']);
+const choice=await rpc(a,'sb_v11_private_playlist_studio_metadata',[null]);assert.equal(choice.choices.length,2);
+assert.deepEqual((await rpc(b,'sb_v11_private_playlist_studio_metadata',[null])).choices,[]);
+const oldRef={id:block,type:'draft-playlist',sourceId:draftId},newRef={id:otherBlock,type:'draft-playlist',sourceId:fresh};
+const two={...base,pages:[{id:p,mode:'video',blocks:[oldRef]},{id:otherPage,mode:'video',blocks:[newRef]}]};
+const put=async(doc,rev)=>q('update sb_site_pages set settings_json=$1,v11_revision=$2 where id=$3',[JSON.stringify(doc),rev,site]);
+const reg=async()=> (await q("select draft_id from public.sb_v11_private_playlist_placements where scope='draft' and owner_id=$1 and reference_id=$2 order by draft_id",[a,site])).map(x=>x.draft_id);
+const scope=async(owner=a,siteId=site,rev=3,page=p,blockId=block)=>{await db.exec('set role service_role');try{return (await q('select public.sb_v11_read_saved_mixed_playlist($1,$2,$3,$4,$5) r',[owner,siteId,rev,page,blockId]))[0].r;}finally{await db.exec('reset role');}};
+await assert.rejects(put({...two,pages:[{id:p,mode:'video',blocks:[{...oldRef,sourceId:legacy}]}]},3));
+await assert.rejects(put({...two,pages:[{id:p,mode:'website',blocks:[oldRef]}]},3));
+await assert.rejects(put({...two,pages:[{id:p,mode:'video',blocks:[oldRef,{...oldRef,id:otherBlock}]}]},3));
+await put(two,3);assert.deepEqual(await reg(),[draftId,fresh].sort());
+assert.deepEqual((await scope()).snapshot.titles.map(x=>x.titleId),[v3,v1]);assert.deepEqual((await scope(a,site,3,otherPage,otherBlock)).snapshot.titles.map(x=>x.titleId),[episode]);
+assert.equal(await scope(b),null);assert.equal(await scope(a,site,2),null);assert.equal(await scope(a,site,3,p,otherBlock),null);
+await assert.rejects(q('update sb_site_pages set status=$1 where id=$2',['published',site]));
+await assert.rejects(q('update sb_site_pages set owner_id=$1 where id=$2',[b,site]));
+// Existing old capture must not silently omit the new block: native barrier rejects direct mixed insert.
+await assert.rejects(q('insert into sb_v11_release_candidates(id,owner_id,site_id,revision,snapshot,group_manifest,group_manifest_key) values($1,$2,$3,3,$4::jsonb,$5::jsonb,$6)',[fakeCandidate,a,site,JSON.stringify(two),JSON.stringify(legacyFrozen.group_manifest),legacyFrozen.group_manifest_key]));
+let rejected=false;try{rejected=(await cap(second,3))===0;}catch{rejected=true;}assert.equal(rejected,true);
+
+assert.deepEqual(await get(first),legacyFrozen);await load('../mixed-playlist-release249/capture-migration.sql');await load('../mixed-playlist-release249/native-discard-fixture.sql');
+await load('../mixed-playlist-release249/base/supabase-migrations/20261225185426_sb_v11_frozen_release_labels.sql');await load('../mixed-playlist-release249/base/supabase-migrations/20261225191312_sb_v11_frozen_release_audience.sql');await load('../mixed-playlist-release249/base/supabase-migrations/20261225192428_sb_v11_video_rights_declarations.sql');await load('../mixed-playlist-release249/base/supabase-migrations/20261225193213_sb_v11_release_declaration_status.sql');
+assert.deepEqual(await get(first),legacyFrozen);
+const releaseRefs=async(id)=>(await q("select draft_id from public.sb_v11_private_playlist_placements where scope='release' and reference_id=$1 and owner_id=$2 order by draft_id",[id,a])).map(x=>x.draft_id);
+assert.equal(await cap(second,3),1);const frozen=await get(second);assert.deepEqual(frozen.group_manifest.groups.map(g=>[g.kind,g.groupId,g.titles.map(t=>t.titleId)]),[['private-playlist',draftId,[v3,v1]],['private-playlist',fresh,[episode]]]);
+assert.deepEqual(await releaseRefs(second),[draftId,fresh].sort());assert.equal(await cap(third,3),1);assert.equal(await get(third),undefined);assert.deepEqual(await get(second),frozen);
+assert.equal(await cap(fourth,3,b),0);await assert.rejects(q('update sb_v11_release_candidates set group_manifest=$1 where id=$2',[JSON.stringify(legacyFrozen.group_manifest),second]));
+await assert.rejects(q('insert into sb_v11_release_candidates(id,owner_id,site_id,revision,snapshot,group_manifest,group_manifest_key) values($1,$2,$3,3,$4::jsonb,$5::jsonb,$6)',[fakeCandidate,a,site,JSON.stringify(two),JSON.stringify(legacyFrozen.group_manifest),legacyFrozen.group_manifest_key]));
+assert.equal((await inspect(second)).comparison,'matches');
+await rpc(a,'sb_v11_standalone_playlist_draft',['save',fresh,null,2,'{'+[v1,episode].join(',')+'}']);assert.equal((await inspect(second)).comparison,'mismatch');
+assert.equal(await cap(third,3),1);const newer=await get(third);assert.deepEqual(newer.group_manifest.groups[1].titles.map(t=>t.titleId),[v1,episode]);assert.deepEqual(await releaseRefs(third),[draftId,fresh].sort());assert.deepEqual(await get(second),frozen);
+const frozenRead=async(name,id=second,owner=a)=>{await db.exec('set role service_role');try{return (await q('select public.'+name+'($1,$2,$3) r',[owner,site,id]))[0].r;}finally{await db.exec('reset role');}};
+const labels=await frozenRead('sb_v11_frozen_release_labels'),audience=await frozenRead('sb_v11_frozen_release_audience'),rights=await frozenRead('sb_v11_release_declaration_status');
+assert.deepEqual(labels.groups[1],{kind:'private-playlist',name:'Fresh private',titles:['First episode']});assert.deepEqual(audience.groups[1],{kind:'private-playlist',groupIntent:'private',titles:['private']});assert.deepEqual(rights.groups[1],{kind:'private-playlist',titles:['private-plan']});
+assert.equal(await frozenRead('sb_v11_frozen_release_labels',second,b),null);
+await q('update sb_playlists set is_public=true where id=$1',[legacy]);await q("update sb_movies set tags=array_append(tags,'__sb_v11_private_removed_v1') where id=$1",[episode]);
+assert.equal(await scope(),null);assert.equal(await scope(a,site,3,otherPage,otherBlock),null);
+assert.equal(await cap(fourth,3),0);assert.equal((await inspect(third)).comparison,'mismatch');assert.deepEqual(await frozenRead('sb_v11_frozen_release_labels'),labels);assert.deepEqual(await get(second),frozen);assert.deepEqual(await get(third),newer);
+const discard=(id,rev)=>rpc(a,'sb_v11_private_playlist_draft_discard',[id,rev,true]);await assert.rejects(discard(draftId,1));await assert.rejects(discard(fresh,3));
+const headed={...two,pages:[{...two.pages[0],blocks:[{id:'81818181-8181-4181-8181-818181818181',type:'heading',text:'Keep me'},oldRef]},two.pages[1]]};await put(headed,4);assert.deepEqual(await reg(),[draftId,fresh].sort());
+const one={...headed,pages:[{...headed.pages[0],blocks:[headed.pages[0].blocks[0]]},headed.pages[1]]};await put(one,5);assert.deepEqual(await reg(),[fresh]);await assert.rejects(discard(draftId,1));
+const none={...one,pages:[one.pages[0],{...one.pages[1],blocks:[]}]};await put(none,6);assert.deepEqual(await reg(),[]);await assert.rejects(discard(fresh,3));
+assert.equal(await frozenRead('sb_v11_discard_release_candidate',second,b),0);assert.equal(await frozenRead('sb_v11_discard_release_candidate',second),1);assert.deepEqual(await releaseRefs(second),[]);await assert.rejects(discard(draftId,1));await assert.rejects(discard(fresh,3));
+assert.equal(await frozenRead('sb_v11_discard_release_candidate',third),1);assert.deepEqual(await releaseRefs(third),[]);assert.equal((await discard(draftId,1)).discarded,true);assert.equal((await discard(fresh,3)).discarded,true);
+assert.equal((await q('select count(*)::int n from sb_movies where id=$1',[episode]))[0].n,1);
+await q('update sb_playlists set is_public=false where id=$1',[legacy]);await put(legacyDoc,7);assert.equal(await cap(fourth,7),1);assert.deepEqual(await get(first),legacyFrozen);
+assert.deepEqual((await q('select movie_id from sb_playlist_movies where playlist_id=$1 order by sort_order',[legacy])).map(x=>x.movie_id),[v3,v1]);
+for(const role of ['anon','authenticated','service_role'])assert.equal((await q("select has_function_privilege($1,'sb_v11_group_guard.sync_mixed_playlist_frozen_release()','execute') ok",[role]))[0].ok,false);
+// Replay ALL exactly-used preceding mixed/private release tests before adding this type.
+const legacyBefore=await get(first),legacyCurrent=await get(fourth),originalReleaseFn=(await q("select pg_get_functiondef('public.sb_v11_capture_release_candidate(uuid,uuid,bigint,uuid)'::regprocedure) as body"))[0].body;
+await load('../private-video-placement271/placement.sql');let checks=0;const check=async(label,fn)=>{await fn();checks++;console.log('PASS '+label);};
+const direct='61616161-6161-4161-8161-616161616161',secondDirect='62626262-6262-4262-8262-626262626262',foreign='63636363-6363-4363-8363-636363636363',pending='64646464-6464-4464-8464-646464646464',broken='65656565-6565-4565-8565-656565656565',unmarked='66666666-6666-4666-8666-666666666666',badDuration='67676767-6767-4767-8767-676767676767',retired='b9ba8709-0e35-41a4-85b8-9ac9bf7517fe',directBlock='68686868-6868-4868-8868-686868686868',directBlock2='69696969-6969-4969-8969-696969696969',otherDirectSite='60606060-6060-4060-8060-606060606060',g3='56565656-5656-4565-8565-565656565656';
+const insertVideo=(id,owner,title,{state='draft',tag=true,removed=false,same=true,url='https://stream.mux.com/fictional-direct.m3u8',duration=25,intent='private'}={})=>q('insert into sb_movies(id,owner_id,status,title,year,source_type,tags,v11_visibility_intent,video_url,mux_playback_url,duration_seconds) values($1,$2,$3,$4,\'2026\',\'mux\',$5,$6,$7,$8,$9)',[id,owner,state,title,tag?(removed?['__sb_v11_owner_upload_v1','__sb_v11_private_removed_v1']:['__sb_v11_owner_upload_v1']):[],intent,url,same?url:'https://stream.mux.com/fictional-other.m3u8',duration]);
+await insertVideo(direct,a,'Direct private upload');await insertVideo(secondDirect,a,'Second private upload',{intent:'public'});await insertVideo(foreign,b,'Other account');await insertVideo(pending,a,'Pending',{state:'pending'});await insertVideo(broken,a,'Broken source',{same:false});await insertVideo(unmarked,a,'Unmarked',{tag:false});await insertVideo(badDuration,a,'Invalid duration',{duration:0});await insertVideo(retired,a,'Retired title');
+const read=async(owner=a,id=null)=>rpc(owner,'sb_v11_private_video_studio_metadata',[id]);
+const saved=async(owner=a,siteId=site,rev=8,page=p,blockId=directBlock)=>{await db.exec('set role service_role');try{return (await q('select public.sb_v11_read_saved_private_video($1,$2,$3,$4,$5) r',[owner,siteId,rev,page,blockId]))[0].r;}finally{await db.exec('reset role');}};
+const ref={id:directBlock,type:'draft-video',sourceId:direct},ref2={id:directBlock2,type:'draft-video',sourceId:secondDirect},doc={...legacyDoc,pages:[{...legacyDoc.pages[0],blocks:[...legacyDoc.pages[0].blocks,ref,ref2]}]};
+const snapshot=async()=>(await q('select settings_json,v11_revision,status,owner_id from sb_site_pages where id=$1',[site]))[0];
+await check('existing legacy/frozen manifest functions and candidate untouched',async()=>{assert.deepEqual(await get(first),legacyBefore);assert.deepEqual(await get(fourth),legacyCurrent);assert.equal((await q("select pg_get_functiondef('public.sb_v11_capture_release_candidate(uuid,uuid,bigint,uuid)'::regprocedure) as body"))[0].body,originalReleaseFn);});
+await check('exact owner picker returns only eligible private IDs and titles; no URLs or foreign metadata',async()=>{const r=await read();assert.deepEqual(r.choices.map(x=>x.id),[v2,direct,secondDirect]);assert.ok(r.choices.every(x=>Object.keys(x).sort().join(',')==='id,privateUpload,title'&&x.privateUpload===true));assert.doesNotMatch(JSON.stringify(r),/mux|http|Retired|Other account/);assert.deepEqual((await read(b)).choices.map(x=>x.id),[foreign]);});
+await check('exact reads deny published, pending, broken, unmarked, retired, removed, wrong-account and invalid-duration without disclosing existence',async()=>{assert.deepEqual(await read(a,direct),{ok:true,available:true,video:{id:direct,title:'Direct private upload',privateUpload:true}});for(const bad of [v1,pending,broken,unmarked,badDuration,retired,episode,foreign])assert.deepEqual(await read(a,bad),{ok:true,available:false});assert.deepEqual(await read(b,direct),{ok:true,available:false});});
+await check('unsigned, inactive owners and non-owner accounts fail closed',async()=>{for(const role of ['anon','service_role'])assert.equal((await q("select has_function_privilege($1,'public.sb_v11_private_video_studio_metadata(uuid)','execute') ok",[role]))[0].ok,false);await q('update sb_profiles set owner=false where id=$1',[b]);await assert.rejects(read(b));await q('update sb_profiles set owner=true,account_status=$2 where id=$1',[b,'suspended']);await assert.rejects(read(b));await q('update sb_profiles set account_status=$2 where id=$1',[b,'active']);});
+await check('website-only, forged input, duplicate block/page and duplicate source on one page denied without mutation',async()=>{let original=await snapshot();for(const invalid of [{...doc,pages:[{...doc.pages[0],mode:'website'}]},{...doc,pages:[{...doc.pages[0],blocks:[ref,{...ref,id:directBlock2}]}]},{...doc,pages:[{...doc.pages[0],blocks:[ref,ref2,{id:directBlock,type:'heading',text:'Duplicate'}]}]},{...doc,pages:[...doc.pages,doc.pages[0]]},{...doc,pages:[{...doc.pages[0],blocks:[{...ref,url:'https://example.invalid/forged'}]}]},{...doc,pages:[{...doc.pages[0],blocks:[{...ref,sourceId:'bad'}]}]}])await assert.rejects(put(invalid,8));assert.deepEqual(await snapshot(),original);});
+await check('new direct block cannot point to foreign, legacy public, unavailable or retired source',async()=>{for(const id of [foreign,v1,pending,broken,unmarked,badDuration,retired,episode])await assert.rejects(put({...doc,pages:[{...doc.pages[0],blocks:[{...ref,sourceId:id}]}]},8));assert.equal((await snapshot()).v11_revision,7);});
+await check('valid distinct direct uploads save on exact private draft without modifying legacy content or source',async()=>{await put(doc,8);assert.deepEqual((await snapshot()).settings_json,doc);assert.equal((await snapshot()).status,'draft');assert.deepEqual(await saved(),{id:direct,title:'Direct private upload',privateUpload:true});assert.deepEqual(await saved(a,site,8,p,directBlock2),{id:secondDirect,title:'Second private upload',privateUpload:true});assert.deepEqual((await q('select status,v11_visibility_intent from sb_movies where id=$1',[secondDirect]))[0],{status:'draft',v11_visibility_intent:'public'});});
+await check('saved metadata service exact owner/site/revision/page/block; no arbitrary video ID; other roles denied',async()=>{for(const args of [[b],[a,otherDirectSite],[a,site,7],[a,site,8,otherPage],[a,site,8,p,block]])assert.equal(await saved(...args),null);for(const role of ['anon','authenticated'])assert.equal((await q("select has_function_privilege($1,'public.sb_v11_read_saved_private_video(uuid,uuid,bigint,uuid,uuid)','execute') ok",[role]))[0].ok,false);});
+await check('cannot transfer private block to another owner, site identity, slug, public status or type even while removing it',async()=>{for(const [sql,args] of [['update sb_site_pages set owner_id=$1 where id=$2',[b,site]],['update sb_site_pages set status=$1 where id=$2',['published',site]],['update sb_site_pages set page_type=$1 where id=$2',['legacy',site]],['update sb_site_pages set slug=$1 where id=$2',['public-page',site]],['update sb_site_pages set id=$1 where id=$2',[otherDirectSite,site]],['update sb_site_pages set status=$1,settings_json=$2 where id=$3',['published',JSON.stringify(legacyDoc),site]]])await assert.rejects(q(sql,args));assert.equal((await snapshot()).v11_revision,8);await assert.rejects(q('insert into sb_site_pages values($1,$2,$3,$4,$5,$6,1)',[otherDirectSite,a,'v11_account_draft','published','v11-account-draft-'+a,JSON.stringify(doc)]));});
+await check('older release capture and forged frozen insert refused; no silent omission, no historical copy changed',async()=>{const n=await count();let held=false;try{held=(await cap(fifth,8))===0;}catch{held=true;}assert.equal(held,true);await assert.rejects(q('insert into sb_v11_release_candidates(id,owner_id,site_id,revision,snapshot,group_manifest,group_manifest_key) values($1,$2,$3,8,$4::jsonb,$5::jsonb,$6)',[fakeCandidate,a,site,JSON.stringify(doc),JSON.stringify(legacyBefore.group_manifest),legacyBefore.group_manifest_key]));assert.equal(await count(),n);assert.deepEqual(await get(first),legacyBefore);assert.deepEqual(await get(fourth),legacyCurrent);});
+await check('source changes or removal fail saved reads; same stale link can remain; moved or additional stale reference denied',async()=>{await q("update sb_movies set tags=array_append(tags,'__sb_v11_private_removed_v1') where id=$1",[direct]);assert.equal(await saved(),null);assert.deepEqual(await read(a,direct),{ok:true,available:false});const withHeading={...doc,pages:[{...doc.pages[0],blocks:[{id:g3,type:'heading',text:'Keep'},...doc.pages[0].blocks]}]};await put(withHeading,9);assert.equal(await saved(a,site,9),null);const moved={...withHeading,pages:[{...withHeading.pages[0],blocks:withHeading.pages[0].blocks.filter(x=>x.id!==directBlock)},{id:otherPage,mode:'video',blocks:[ref]}]};await assert.rejects(put(moved,10));await assert.rejects(put({...withHeading,pages:[...withHeading.pages,{id:otherPage,mode:'video',blocks:[{...ref,id:g3}]}]},10));await put({...withHeading,pages:[{...withHeading.pages[0],blocks:withHeading.pages[0].blocks.filter(x=>x.id!==directBlock)}]},10);assert.equal(await saved(a,site,10),null);assert.equal((await saved(a,site,10,p,directBlock2)).id,secondDirect);});
+await check('detach direct block leaves underlying titles and legacy playlist; ordinary release capture works again',async()=>{await put(legacyDoc,11);assert.equal(await cap(fifth,11),1);assert.deepEqual((await get(fifth)).group_manifest.groups[0].titles.map(x=>x.titleId),[v3,v1]);assert.equal((await q('select count(*)::int n from sb_movies where id in ($1,$2)',[direct,secondDirect]))[0].n,2);assert.deepEqual(await get(first),legacyBefore);assert.deepEqual(await get(fourth),legacyCurrent);});
+await check('list limit refuses instead of silently truncating eligible records',async()=>{await q("insert into sb_movies(id,owner_id,status,title,year,source_type,tags,v11_visibility_intent,video_url,mux_playback_url,duration_seconds) select gen_random_uuid(),$1,'draft','Fictional choice '||i,'2026','mux',array['__sb_v11_owner_upload_v1'],'private','https://stream.mux.com/fictional-many.m3u8','https://stream.mux.com/fictional-many.m3u8',5 from generate_series(1,200) i",[a]);await assert.rejects(read());assert.equal((await read(a,secondDirect)).video.id,secondDirect);});
+await check('internal eligibility, refs, trigger and release hold cannot execute under clients or service',async()=>{for(const role of ['anon','authenticated','service_role'])for(const f of ['private_video_eligible(uuid,uuid)','private_video_refs(jsonb)','validate_private_video_draft()','hold_private_video_release()'])assert.equal((await q("select has_function_privilege($1,$2,'execute') ok",[role,'sb_v11_group_guard.'+f]))[0].ok,false);});
+// All earlier captures remain immutable; rebase exact current native fingerprint/summary first.
+await load('../frozen-source250/migration.sql');
+await load('../direct-release273/base/supabase-migrations/20261225215301_sb_v11_frozen_source_review_summary.sql');
+await load('../direct-release273/base/supabase-migrations/20261225233259_sb_v11_saved_release_draft.sql');
+const beforeOld=await get(first),beforeFourth=await get(fourth),beforeFifth=await get(fifth);
+await load('../.sites-checkout/supabase-migrations/20261226024628_sb_v11_freeze_direct_private_video_release.sql');
+const dr='69696969-6969-4969-8969-696969696966',mixedId='69696969-6969-4969-8969-696969696967',more='69696969-6969-4969-8969-696969696968',wrongId='69696969-6969-4969-8969-696969696969';
+const directOnly={...doc,pages:[{...doc.pages[0],blocks:[ref2]}]};
+await check('native upgrade does not modify any existing historical candidates',async()=>{assert.deepEqual(await get(first),beforeOld);assert.deepEqual(await get(fourth),beforeFourth);assert.deepEqual(await get(fifth),beforeFifth);});
+await check('direct-only capture, exact owner/private current scope and hashed metadata; no raw signed URL',async()=>{await put(directOnly,12);assert.equal(await cap(dr,12,b),0);assert.equal(await cap(dr,11),0);assert.equal(await cap(dr,12),1);const frozen=await get(dr);const g=frozen.group_manifest.groups[0];assert.deepEqual([g.kind,g.name,g.groupId,g.groupAudience,g.pageId,g.blockId],['private-video','Second private upload',secondDirect,'private',p,directBlock2]);assert.deepEqual(g.titles.map(t=>[t.titleId,t.title,t.privateUpload,t.audienceIntent]),[[secondDirect,'Second private upload',true,'public']]);assert.match(g.titles[0].sourceVersion,/^[0-9a-f]{64}$/);assert.doesNotMatch(JSON.stringify(frozen.group_manifest),/https:|mux\.com/);assert.equal(await cap(wrongId,12),1);assert.equal(await get(wrongId),undefined);assert.equal((await inspect(dr)).comparison,'matches');});
+const frozenDirect=await get(dr);
+await check('matching frozen labels audience, rights and source summaries; cross-owner denied; download references only',async()=>{const labels=await frozenRead('sb_v11_frozen_release_labels',dr),aud=await frozenRead('sb_v11_frozen_release_audience',dr),source=await frozenRead('sb_v11_release_source_checks',dr);assert.deepEqual(labels.groups,[{kind:'private-video',name:'Second private upload',titles:['Second private upload']}]);assert.deepEqual(aud.groups,[{kind:'private-video',groupIntent:'private',titles:['public']}]);assert.deepEqual(source.sourceChecks.groups,[{kind:'private-video',titles:['metadata-match']}]);assert.deepEqual(source.sourceChecks.review,{knownSources:1,knownPlacements:1,unrecordedPlacements:0});assert.equal(source.releaseDeclarations.groups[0].titles[0],'not-recorded');for(const fn of ['sb_v11_frozen_release_labels','sb_v11_frozen_release_audience','sb_v11_release_source_checks','sb_v11_saved_release_draft'])assert.equal(await frozenRead(fn,dr,b),null);assert.deepEqual((await frozenRead('sb_v11_saved_release_draft',dr)).snapshot,directOnly);assert.doesNotMatch(JSON.stringify(await frozenRead('sb_v11_saved_release_draft',dr)),/https:|mux\.com/);});
+await check('forged insert, omitted direct manifest and modification denied',async()=>{for(const [manifest,key] of [[beforeOld.group_manifest,beforeOld.group_manifest_key],[null,'legacy-empty'],[{version:1,groups:[]},'legacy-empty']])await assert.rejects(q('insert into sb_v11_release_candidates(id,owner_id,site_id,revision,snapshot,group_manifest,group_manifest_key) values($1,$2,$3,12,$4::jsonb,$5::jsonb,$6)',[wrongId,a,site,JSON.stringify(directOnly),manifest===null?null:JSON.stringify(manifest),key]));await assert.rejects(q('update sb_v11_release_candidates set group_manifest_key=$1 where id=$2',['legacy-empty',dr]));await assert.rejects(q('update sb_v11_release_candidates set snapshot=$1 where id=$2',[JSON.stringify(legacyDoc),dr]));assert.deepEqual(await get(dr),frozenDirect);});
+await check('mixed legacy and direct capture, same-revision source change gets new candidate without mutating old',async()=>{assert.equal(await frozenRead('sb_v11_discard_release_candidate',fifth),1);await put({...legacyDoc,pages:[{...legacyDoc.pages[0],blocks:[...legacyDoc.pages[0].blocks,ref2]}]},13);assert.equal(await cap(mixedId,13),1);const mixed=await get(mixedId);assert.deepEqual(mixed.group_manifest.groups.map(g=>g.kind),['playlist','private-video']);await q('update sb_movies set title=$1,video_url=$2,mux_playback_url=$2 where id=$3',['Edited second private','https://stream.mux.com/fictional-replaced.m3u8',secondDirect]);assert.equal((await inspect(mixedId)).comparison,'mismatch');assert.equal((await frozenRead('sb_v11_release_source_checks',mixedId)).sourceChecks.groups[1].titles[0],'changed');assert.equal(await cap(more,13),0); // five slots are now full
+assert.deepEqual(await get(dr),frozenDirect);assert.deepEqual(await get(mixedId),mixed);assert.equal(await frozenRead('sb_v11_discard_release_candidate',fourth),1);assert.equal(await cap(more,13),1);assert.notEqual((await get(more)).group_manifest.groups[1].titles[0].sourceVersion,mixed.group_manifest.groups[1].titles[0].sourceVersion);assert.deepEqual(await get(mixedId),mixed);});
+await check('no longer eligible private source, even identical metadata, marked unavailable; capture refused',async()=>{await q('update sb_movies set status=$1 where id=$2',['published',secondDirect]);assert.equal((await frozenRead('sb_v11_release_source_checks',mixedId)).sourceChecks.groups[1].titles[0],'unavailable');assert.equal((await frozenRead('sb_v11_release_source_checks',mixedId)).releaseDeclarations.groups[1].titles[0],'unavailable');assert.equal(await cap(wrongId,13),0);assert.deepEqual(await get(dr),frozenDirect);assert.equal((await frozenRead('sb_v11_frozen_release_labels',dr)).groups[0].name,'Second private upload');});
+await check('release locking helper is internal; only existing service role capture is callable',async()=>{for(const role of ['anon','authenticated','service_role'])assert.equal((await q("select has_function_privilege($1,'sb_v11_group_guard.lock_direct_release_sources(uuid,jsonb)','execute') ok",[role]))[0].ok,false);for(const role of ['anon','authenticated'])assert.equal((await q("select has_function_privilege($1,'public.sb_v11_capture_release_candidate(uuid,uuid,bigint,uuid)','execute') ok",[role]))[0].ok,false);});
+
+
+// Compare actual deployed function bodies (metadata only) against these replayed native definitions.
+const hosted=JSON.parse(await readFile(new URL('./hosted-defs.json',import.meta.url),'utf8'));
+const {createHash}=await import('node:crypto');
+const body=s=>s.slice(s.indexOf('$function$')+10,s.lastIndexOf('$function$')).trim();
+for(const f of hosted){
+ const result=(await q("select pg_get_functiondef(oid) definition,has_function_privilege('anon',oid,'execute') anon,has_function_privilege('authenticated',oid,'execute') authenticated,has_function_privilege('service_role',oid,'execute') service_role from pg_proc where pronamespace='public'::regnamespace and proname=$1",[f.proname]))[0];
+ assert.equal(body(result.definition),body(f.definition),f.proname+' deployed function body differs');
+ for(const role of ['anon','authenticated','service_role'])assert.equal(result[role],f[role]);
+ console.log('EXACT deployed body/grants '+f.proname+' '+createHash('sha256').update(body(f.definition)).digest('hex'));
+}
+const thirdOwner='c0c0c0c0-c0c0-40c0-80c0-c0c0c0c0c0c0',thirdSite='c1c1c1c1-c1c1-41c1-81c1-c1c1c1c1c1c1',thirdPage='c2c2c2c2-c2c2-42c2-82c2-c2c2c2c2c2c2',thirdBlock='c3c3c3c3-c3c3-43c3-83c3-c3c3c3c3c3c3',thirdMovie='c4c4c4c4-c4c4-44c4-84c4-c4c4c4c4c4c4',cutA='c5c5c5c5-c5c5-45c5-85c5-c5c5c5c5c5c5',cutB='c6c6c6c6-c6c6-46c6-86c6-c6c6c6c6c6c6',cutC='c7c7c7c7-c7c7-47c7-87c7-c7c7c7c7c7c7';
+const srcA='https://stream.mux.com/fictional-cut-alpha.m3u8',srcB='https://stream.mux.com/fictional-cut-beta.m3u8';
+await q('insert into public.sb_profiles values($1,$2,$3,$4,$5)',[thirdOwner,'active',true,'admin','owner']);
+await insertVideo(thirdMovie,thirdOwner,'Same fictional title',{intent:'public',url:srcA});
+const exactDoc={...base,pages:[{id:thirdPage,mode:'video',blocks:[{id:thirdBlock,type:'draft-video',sourceId:thirdMovie}]}]};
+await q('insert into sb_site_pages values($1,$2,$3,$4,$5,$6,1)',[thirdSite,thirdOwner,'v11_account_draft','draft','v11-account-draft-'+thirdOwner,JSON.stringify(exactDoc)]);
+const asService=async(fn,args)=>{await db.exec('set role service_role');try{return (await q('select public.'+fn+'('+args.map((_,i)=>'$'+(i+1)).join(',')+') r',args))[0].r;}finally{await db.exec('reset role');}};
+const ownCap=id=>asService('sb_v11_capture_release_candidate',[thirdOwner,thirdSite,1,id]);
+const ownChecks=(id,owner=thirdOwner)=>asService('sb_v11_release_source_checks',[owner,thirdSite,id]);
+const ownInspect=id=>asService('sb_v11_check_release_candidate',[thirdOwner,thirdSite,id]);
+const getRights=async()=>{const r=await rpc(thirdOwner,'sb_v11_video_rights_draft',['read',null,null,null,null]);assert.equal(r.items.length,1);return r.items[0];};
+const rightsAction=(action,item,owner=thirdOwner)=>rpc(owner,'sb_v11_video_rights_draft',[action,thirdMovie,item.revision,item.sourceVersion,true]);
+const checkStates=async(id,source,rights,pending)=>{const r=await ownChecks(id);assert.deepEqual(r.sourceChecks.groups,[{kind:'private-video',titles:[source]}]);assert.deepEqual(r.releaseDeclarations.groups,[{kind:'private-video',titles:[rights]}]);assert.deepEqual(r.sourceChecks.review,{knownSources:pending,knownPlacements:pending,unrecordedPlacements:0});assert.doesNotMatch(JSON.stringify(r),/https:|sourceVersion|titleId|[0-9a-f]{64}/);return r;};
+let fixtureA,fixtureB,firstRights,bRights;
+await check('source-bound direct release A: declare exact current metadata, then capture with public intent but no public grant',async()=>{
+ firstRights=await getRights();assert.equal(firstRights.revision,0);assert.equal((await rightsAction('declare',firstRights)).state,'declared');
+ assert.equal(await ownCap(cutA),1);fixtureA=await get(cutA);assert.equal((await ownInspect(cutA)).comparison,'matches');
+ await checkStates(cutA,'metadata-match','recorded-current-source',0);
+ assert.equal((await q('select status from sb_movies where id=$1',[thirdMovie]))[0].status,'draft');
+});
+await check('replace only source metadata, preserving title and page revision: A becomes stale; stale declaration rejected',async()=>{
+ await q('update sb_movies set video_url=$1,mux_playback_url=$1 where id=$2',[srcB,thirdMovie]);
+ const now=await getRights();assert.equal(now.state,'needs-review');assert.notEqual(now.sourceVersion,firstRights.sourceVersion);
+ await assert.rejects(rightsAction('declare',{...firstRights,revision:now.revision}));
+ assert.equal((await ownInspect(cutA)).comparison,'mismatch');
+ await checkStates(cutA,'changed','needs-review',1);
+ assert.deepEqual(await get(cutA),fixtureA);
+});
+await check('fresh B declaration cannot authorize frozen A; exact new B candidate required at same revision',async()=>{
+ bRights=await getRights();assert.equal((await rightsAction('declare',bRights)).state,'declared');
+ assert.equal((await getRights()).state,'declared');await checkStates(cutA,'changed','needs-review',1);
+ assert.equal(await ownCap(cutB),1);fixtureB=await get(cutB);assert.notEqual(fixtureA.group_manifest_key,fixtureB.group_manifest_key);
+ assert.deepEqual(fixtureA.snapshot,fixtureB.snapshot);assert.equal((await ownInspect(cutB)).comparison,'matches');await checkStates(cutB,'metadata-match','recorded-current-source',0);
+ assert.equal((await ownInspect(cutA)).comparison,'mismatch');assert.deepEqual(await get(cutA),fixtureA);
+});
+await check('same-source withdrawal independently makes matching B pending, and A stays stale; unrelated owner cannot read or change',async()=>{
+ const now=await getRights();await assert.rejects(rightsAction('withdraw',now,b));assert.equal(await ownChecks(cutA,b),null);assert.equal(await ownChecks(cutB,b),null);
+ assert.equal((await rightsAction('withdraw',now)).state,'withdrawn');await checkStates(cutB,'metadata-match','withdrawn',1);await checkStates(cutA,'changed','needs-review',1);
+ assert.deepEqual(await get(cutA),fixtureA);assert.deepEqual(await get(cutB),fixtureB);
+});
+await check('same underlying asset is not assumed from changed playback URL/duration; source metadata must be checked again',async()=>{
+ const now=await getRights();await rightsAction('declare',now);await checkStates(cutB,'metadata-match','recorded-current-source',0);
+ await q('update sb_movies set duration_seconds=duration_seconds+1 where id=$1',[thirdMovie]);
+ await checkStates(cutB,'changed','needs-review',1);assert.equal(await ownCap(cutC),1);await checkStates(cutC,'metadata-match','needs-review',1);
+ assert.deepEqual(await get(cutA),fixtureA);assert.deepEqual(await get(cutB),fixtureB);
+ assert.equal((await q('select status from sb_movies where id=$1',[thirdMovie]))[0].status,'draft');
+});
+await check('actual Worker contract rejects impossible changed source + recorded-current-source declaration',async()=>{
+ const {validSourceChecks}=await import('../.sites-checkout/dist/server/studio-release-candidate018.mjs');
+ const legal=await ownChecks(cutB),aud=await asService('sb_v11_frozen_release_audience',[thirdOwner,thirdSite,cutB]);assert.equal(validSourceChecks(legal.sourceChecks,legal.releaseDeclarations,aud),true);
+ const contradiction=structuredClone(legal.releaseDeclarations);contradiction.groups[0].titles[0]='recorded-current-source';assert.equal(validSourceChecks(legal.sourceChecks,contradiction,aud),false);
+});
+await db.close();console.log('PASS '+checks+' native cases including six new source-bound exact checks plus preceding mixed/legacy replay. No network or real media.');

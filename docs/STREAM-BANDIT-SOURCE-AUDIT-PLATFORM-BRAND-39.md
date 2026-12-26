@@ -1,0 +1,168 @@
+# Source audit 39: Platform Builder, branding and remaining route evidence
+
+Checked 18 HTML files against pinned main `cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d`. No pages, scanners, uploads or live changes.
+
+## What belongs where
+
+- **Studio is for building.** The old Platform Builder names mixed actual editor handoffs with admin route maps. The V5.80 alias points to an older Web Builder editor, while the V6.58 Admin Shell points to a policy/route tracker. Keep those destinations separate; do not send a creator to diagnostics just because both links once said Platform Builder.
+- **Admin/support is for checking the platform.** Earlier Control Tower versions include route checks and service reads. They are not approval, publishing or a substitute for testing the actual destination. The Settings Borrow route applies stored settings to its own view; it is not a standalone editor.
+- **Branding needs preview and a deliberate publish.** The responsive helper previews logo fit and placement; Icon Builder renders PNG variants in the browser. Preserve those useful tools in a branding workspace without treating them as a deployed icon or a public logo change. Keep personal themes/avatars separate from brand assets.
+
+## Coverage refresh
+
+Of the 609 pinned HTML paths, 478 now appear individually in the baseline notes or follow-on pinned reads; 131 remain without named evidence in this index. This continues pass 34 without counting its candidate queue as evidence. It adds exact paths for the previously grouped launchers and passes 35–39; it is a filename measure, not a count of fully audited or active pages. Of the 131, 42 are in the separate Code Labs directory; keep product ownership separate. Some paths may have evidence outside the audited notes.
+
+## Pinned evidence
+- [`brand-icons-favicon-v7-12-19-test.html`](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/brand-icons-favicon-v7-12-19-test.html) · `b53988d014e87ec1d9b721c03ba1ea640f003635`
+- [`brand-logo-helper-proof-v7-12-12-test.html`](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/brand-logo-helper-proof-v7-12-12-test.html) · `1a67bc3f1b97f0148aa8656ee89510d24f60de19`
+- [`brand-logo-helper-proof-v7-12-13-test.html`](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/brand-logo-helper-proof-v7-12-13-test.html) · `d29a4687245af9cf512e4075b26497a63ca49e63`
+- [`brand-logo-helper-responsive-v7-12-19-test.html`](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/brand-logo-helper-responsive-v7-12-19-test.html) · `d5a830dbac68d3ad2bbae23726dfee4097d4ec54`
+- [`brand-logo-helper-responsive-v7-12-20-test.html`](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/brand-logo-helper-responsive-v7-12-20-test.html) · `7d8a652d68e66cfc0732fbe9c4d83dc2986d2a63`
+- [`favicon-app-icon-builder-v7-12-14-test.html`](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/favicon-app-icon-builder-v7-12-14-test.html) · `fc3b63f2fa2811412659293c514a20658ea118ff`
+- [`favicon-app-icon-builder-v7-12-15-test.html`](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/favicon-app-icon-builder-v7-12-15-test.html) · `d59f7e2fc6d34f42614a0e8560042ce89f6b78ba`
+- [`favicon-app-icon-builder-v7-12-20-test.html`](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/favicon-app-icon-builder-v7-12-20-test.html) · `387fd6b10bba3c3d4f1e29c0f5ee6acd65b22415`
+- [`favicon-tab-icon-proof-v7-12-16-test.html`](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/favicon-tab-icon-proof-v7-12-16-test.html) · `794ea362d4038a3b45eff30849e509f1ae14be6f`
+- [`global-brand-logo-proof-v7-12-10-test.html`](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/global-brand-logo-proof-v7-12-10-test.html) · `e601277a8c49d82b000c43617e0521e39d6d062f`
+- [`global-brand-logo-proof-v7-12-11-test.html`](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/global-brand-logo-proof-v7-12-11-test.html) · `4bcb49b37876926026b7886f8751c7ea929dc7a4`
+- [`platform-builder-admin-shell-v6-58-test.html`](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/platform-builder-admin-shell-v6-58-test.html) · `2474f7ab5edee208834603d86ec3edba647b4a58`
+- [`platform-builder-control-tower-v7-6-0-test.html`](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/platform-builder-control-tower-v7-6-0-test.html) · `d718651799be2297e49a14452ca87ed47fcf7390`
+- [`platform-builder-control-tower-v7-6-1-test.html`](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/platform-builder-control-tower-v7-6-1-test.html) · `dc3e8c3005f30ac53f055e0a051586bbe6e2d687`
+- [`platform-builder-control-tower-v7-6-2-test.html`](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/platform-builder-control-tower-v7-6-2-test.html) · `cfc85fa041d51b5c98a3b5156d17c9f93cd3e574`
+- [`platform-builder-menu-upgrade-v6-22-test.html`](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/platform-builder-menu-upgrade-v6-22-test.html) · `085356b5e7d5cef8467de15b5d8bb6328ecb6211`
+- [`platform-builder-settings-borrow-v6-58-2-test.html`](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/platform-builder-settings-borrow-v6-58-2-test.html) · `3cb44312d4613bf8604992f447fc0dfff5cee5ea`
+- [`platform-builder-standalone-v5-80-test.html`](https://github.com/trevieisking/stream-bandit/blob/cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d/platform-builder-standalone-v5-80-test.html) · `26be92fb8e801a015c58281792a7fd5cf10194a9`
+
+## Remaining named-evidence queue
+- `account-login-style-borrow-v6-72-0-test.html`
+- `app-shell-plan3-test.html`
+- `auth-profile-shell-v6-31-test.html`
+- `clickable-child-button-auditor-v7-12-61-test.html`
+- `code-labs/about.html`
+- `code-labs/ai-handoff.html`
+- `code-labs/app-reader-test.html`
+- `code-labs/buddy-canvas-receipt-v115.html`
+- `code-labs/buddy-canvas-v128-test.html`
+- `code-labs/buddy-canvas.html`
+- `code-labs/cg-repair-lab.html`
+- `code-labs/chatgpt-buddy-tools.html`
+- `code-labs/chatgpt-connection.html`
+- `code-labs/checklist-builder.html`
+- `code-labs/checkpoints.html`
+- `code-labs/code-god.html`
+- `code-labs/connection-guide.html`
+- `code-labs/connector-status.html`
+- `code-labs/context-packet.html`
+- `code-labs/faq.html`
+- `code-labs/file-lab.html`
+- `code-labs/fix-wizard.html`
+- `code-labs/github-tracker.html`
+- `code-labs/help.html`
+- `code-labs/helper-route-map.html`
+- `code-labs/index.html`
+- `code-labs/oauth-discovery.html`
+- `code-labs/oauth-flow-test.html`
+- `code-labs/owner-read-proof.html`
+- `code-labs/packet-builder.html`
+- `code-labs/patch-desk.html`
+- `code-labs/patch-lab.html`
+- `code-labs/preview-test.html`
+- `code-labs/project-picker.html`
+- `code-labs/publish-prep.html`
+- `code-labs/read-only-proof.html`
+- `code-labs/repair-bridge-status.html`
+- `code-labs/repo-desk.html`
+- `code-labs/rescue-room.html`
+- `code-labs/saved-files.html`
+- `code-labs/scan-labs.html`
+- `code-labs/setup.html`
+- `code-labs/start-guide.html`
+- `code-labs/system-contract-scanner.html`
+- `code-labs/url-reader-test.html`
+- `code-labs/v20.html`
+- `final-run-through-registry-v7-6-0-test.html`
+- `focused-keep-scope-scanner-v7-12-49-test.html`
+- `focused-keep-scope-scanner-v7-12-53-test.html`
+- `form-ide-standalone-v7-7-0-test.html`
+- `global-helper-property-owner-scan-v7-12-66-test.html`
+- `global-helper-property-owner-scan-v7-12-67-test.html`
+- `global-studio-theme-owner-v7-9-9-test.html`
+- `index-plan3-rc-test.html`
+- `index-v6-72-3-live-menu-counts-backup.html`
+- `local-storage-menu-upgrade-v6-09-test.html`
+- `manic-dj.html`
+- `menu-groups-global-map-v7-3-8-test.html`
+- `menu-saves-count-v6-72-1-test.html`
+- `news-feed-social-v7-13-003-test.html`
+- `old-final-shell-menu-upgrade-v6-26-test.html`
+- `old-nav-shell-menu-upgrade-v6-26-test.html`
+- `plan4-locked-page-ledger-v5-84-test.html`
+- `plans-pricing-matrix-v6-69-test.html`
+- `player-two-clean-machine-v7-12-56-test.html`
+- `policy-agreements-centre-v7-11-5-test.html`
+- `policy-agreements-centre-v7-11-6-test.html`
+- `policy-faq-centre-v6-71-test.html`
+- `policy-public-reader-proof-v7-12-26-test.html`
+- `profile-assets-proof-v7-12-9-test.html`
+- `profiles-auth-preview-v5-84-2-test.html`
+- `reconciliation-batch1-v6-24-test.html`
+- `release-candidate-standalone-v5-82-test.html`
+- `repository-deep-route-graph-v7-12-38-test.html`
+- `repository-global-dependency-graph-v7-12-39-test.html`
+- `repository-runtime-keep-board-v7-12-40-test.html`
+- `repository-runtime-keep-board-v7-12-41-test.html`
+- `runtime-fix-verification-v7-12-45-test.html`
+- `sb-table-route-scanner-v7-12-300-test.html`
+- `settings-admin-shell-v6-54-test.html`
+- `settings-control-hub-global-helpers-v7-6-4-test.html`
+- `settings-menu-upgrade-v6-19-test.html`
+- `settings-owner-brand-icons-v7-12-18-test.html`
+- `settings-sources-owner-launcher-v7-6-6-test.html`
+- `shell-route-repair-v7-12-124-test.html`
+- `stream-bandit-auth-gate-test-v7-13-001.html`
+- `stream-bandit-code-fix-machine-v1.html`
+- `stream-bandit-contact-launch-status-v7-12-2-test.html`
+- `stream-bandit-global-helper-shell-v7-12-125-test.html`
+- `stream-bandit-password-setup-test-v7-13-001.html`
+- `stream-bandit-rc-v6-30-test.html`
+- `stream-bandit-route-pointer-machine-v7-12-35-test.html`
+- `stream-bandit-route-pointer-machine-v7-12-64-test.html`
+- `stream-bandit-social-media-upgrade-checklist-v7-13-001-test.html`
+- `supabase-manager-menu-upgrade-v6-03-1-test.html`
+- `supabase-manager-menu-upgrade-v6-03-2-test.html`
+- `supabase-manager-menu-upgrade-v6-03-test.html`
+- `supabase-migration-menu-upgrade-v6-06-test.html`
+- `supabase-test-menu-upgrade-v6-04-test.html`
+- `t.html`
+- `tcg-account-delete.html`
+- `tcg-account-leave.html`
+- `tcg-account-notifications.html`
+- `tcg-account-preferences.html`
+- `tcg-account-privacy.html`
+- `tcg-account-profile.html`
+- `tcg-account-security.html`
+- `tcg-account.html`
+- `tcg-battle-pass.html`
+- `tcg-battle-v2.html`
+- `tcg-blocked.html`
+- `tcg-collection.html`
+- `tcg-decks.html`
+- `tcg-friend-requests.html`
+- `tcg-friends.html`
+- `tcg-game-home.html`
+- `tcg-learn.html`
+- `tcg-master-plan.html`
+- `tcg-packs.html`
+- `tcg-play.html`
+- `tcg-player-profile.html`
+- `tcg-players.html`
+- `tcg-progress.html`
+- `tcg-settings.html`
+- `tcg-shop.html`
+- `test.html`
+- `upload-plan-menu-upgrade-v6-08-test.html`
+- `user-dashboard-concept-v6-68-test.html`
+- `user-management-admin-foundation-v7-2-5-test.html`
+- `user-management-delete-simple-v7-12-300-19-test.html`
+- `writer-proof-test.html`
+
+Next: classify the remaining support and account helpers and explicitly map cross-product entry points. Do not remove files based on this list.

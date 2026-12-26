@@ -1,0 +1,92 @@
+diff --git a/dist/server/search-private-directory018.mjs b/dist/server/search-private-directory018.mjs
+new file mode 100644
+--- /dev/null
++++ b/dist/server/search-private-directory018.mjs
+@@ -0,0 +1,54 @@
++// Extend only the approved full Search page with scoped private directory rows.
++// Existing title matching, sorting, tag filtering and header suggestions are unchanged.
++import {searchBrowse,searchBrowseHash} from './global-search-return.mjs';
++export function projectPrivateSearchRows(kind,d){
++ const uuid=x=>typeof x==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(x),name=(x,max)=>typeof x==='string'&&x.length>0&&x.length<=max&&x===x.trim()&&!/[\x00-\x1f\x7f]/.test(x),desc=x=>typeof x==='string'&&x.length<=800&&!/[\x00-\x1f\x7f]/.test(x),nonnegative=x=>Number.isSafeInteger(x)&&x>=0;
++ if(d?.ok!==true||!['genre','playlist','channel','collection'].includes(kind))throw Error('Unverified private directory');
++ const list=kind==='genre'?d.genres:kind==='playlist'?d.drafts:d.groups;
++ const cap=kind==='playlist'?50:100;
++ if(!Array.isArray(list)||list.length>cap||!list.every(x=>x&&uuid(x.id)&&name(x.name,kind==='playlist'?200:80))||new Set(list.map(x=>x.id)).size!==list.length)throw Error('Unverified private directory');
++ const file=(view,params)=>'stream-bandit-'+view+'-v11.0.001-build-018-test.html?'+new URLSearchParams(params);
++ if(kind==='genre'){
++  if(!list.every(x=>nonnegative(x.assignedCount)))throw Error('Unverified private genres');
++  return {rows:list.map(x=>({kind,title:x.name,description:x.assignedCount+' tagged '+(x.assignedCount===1?'title':'titles'),url:file('library',{genre:'@private-genre:'+x.id}),privateDirectory:true})),atLimit:list.length===cap};
++ }
++ if(kind==='playlist'){
++  if(!list.every(x=>(x.legacyId===null||uuid(x.legacyId))&&typeof x.parentAvailable==='boolean'&&Number.isSafeInteger(x.revision)&&x.revision>0))throw Error('Unverified private playlists');
++  return {rows:list.filter(x=>x.parentAvailable).map(x=>({kind,title:x.name,description:'Saved private playlist draft',url:file('playlists',{privateDraft:x.id}),privateDirectory:true})),atLimit:list.length===cap};
++ }
++ if(!list.every(x=>x.kind===kind&&desc(x.description)&&nonnegative(x.titleCount)&&x.titleCount<=100))throw Error('Unverified private groups');
++ return {rows:list.map(x=>({kind,title:x.name,description:x.description||x.titleCount+' saved '+(x.titleCount===1?'title':'titles'),url:file(kind+'s',{privateGroup:x.id}),privateDirectory:true})),atLimit:list.length===cap};
++}
++const once=(s,a,b)=>{if(s.split(a).length!==2)throw Error('Private directory anchor changed: '+a.slice(0,80));return s.replace(a,()=>b);};
++let script=searchBrowse;
++script=once(script,' function globalSearch(data){',projectPrivateSearchRows.toString()+'\n function globalSearch(data){');
++script=once(script,"  const tagFilter=make('div','','actions');","  const privateDirectoryStatus=make('p','Checking your private genres and groups…','muted small');privateDirectoryStatus.setAttribute('role','status');\n  const tagFilter=make('div','','actions');");
++script=once(script,"panel(make('p',labels[x.kind],'eyebrow'),link(x.title,x.url,''),make('p',x.description||'','muted'))","panel(make('p',(x.privateDirectory?'Private · ':'')+labels[x.kind],'eyebrow'),link(x.title,x.url,''),make('p',x.description||'','muted'))");
++script=once(script,"panel(form,tagFilter,sort,chips),heading,count,results);paint();",String.raw`panel(form,tagFilter,sort,chips),privateDirectoryStatus,heading,count,results);paint();
++  const savedSession=readSession(),privateGen=generation,signal=controller?.signal;
++  if(!savedSession||!signal){privateDirectoryStatus.textContent='Private groups could not be checked.';return;}
++  const current=()=>{const now=readSession();return privateGen===generation&&!document.hidden&&now?.token===savedSession.token&&now?.until===savedSession.until&&root.contains(results);};
++  const sources=[['genre','/v11/api/private-creator-genres',{action:'read'}],['playlist','/v11/api/private-mixed-playlist-draft',{action:'choices'}],['channel','/v11/api/private-creator-groups',{action:'read',kind:'channel'}],['collection','/v11/api/private-creator-groups',{action:'read',kind:'collection'}]];
++  void Promise.allSettled(sources.map(async ([type,path,body])=>{
++   const r=await fetch(path,{method:'POST',headers:{authorization:'Bearer '+savedSession.token,'content-type':'application/json'},body:JSON.stringify(body),credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(18000)])});
++   if(r.status===401||r.status===403)throw Error('private-directory-auth');if(!r.ok)throw Error('unverified');const data=await r.json();if(!current())throw Error('inactive');return projectPrivateSearchRows(type,data);
++  })).then(items=>{
++   if(!current())return;
++   if(items.some(x=>x.status==='rejected'&&x.reason?.message==='private-directory-auth')){conceal();showMessage('This account is not currently authorized. Open Library to sign in again.');return;}
++   let unavailable=0,limited=false;for(const item of items){if(item.status!=='fulfilled'){unavailable++;continue;}inventory.push(...item.value.rows);limited||=item.value.atLimit;}
++   privateDirectoryStatus.textContent=unavailable?'Some private genre or group results could not be checked. Existing results remain available.':limited?'Verified private genres and groups added, up to the saved list limits.':'Private genres and groups are included in these results.';
++   paint();
++  });`);
++export const privateSearchBrowse=script;
++export const privateSearchBrowseHash="'sha256-dkruEmgeoI//oLdZ7iorfabLBJIDtv7lmEBTwT0OMgs='";
++
++export function mountPrivateSearchDirectory(worker){
++ return {async fetch(request,env,ctx){
++  const r=await worker.fetch(request,env,ctx),u=new URL(request.url);
++  if(request.method!=='GET'||u.origin!=='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site'||u.pathname!=='/v11/connected/stream-bandit-search-v11.0.001-build-018-test.html'||r.status!==200||!env?.V11_PLAYLIST_DB||Date.now()>=Date.UTC(2027,0,24))return r;
++  const h=new Headers(r.headers),html=await r.text(),csp=h.get('content-security-policy')??'';
++  if(!html.includes('<script>'+searchBrowse+'</script>')||!csp.includes(searchBrowseHash))return new Response(html,r);
++  h.set('content-security-policy',csp.replace(searchBrowseHash,privateSearchBrowseHash));h.delete('content-length');h.delete('etag');
++  return new Response(html.replace('<script>'+searchBrowse+'</script>',()=>'<script>'+privateSearchBrowse+'</script>'),{status:r.status,headers:h});
++ }};
++}
+diff --git a/dist/server/index.js b/dist/server/index.js
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -1 +1,2 @@
++import {mountPrivateSearchDirectory} from './search-private-directory018.mjs';
+ import {mountViewingExport} from './account-viewing-export018.mjs';
+@@ -68,2 +69,3 @@
+ export const beforeViewingExport=mountClosureImpact(beforeClosureImpact);
+-export default mountViewingExport(beforeViewingExport);
++export const beforePrivateSearchDirectory=mountViewingExport(beforeViewingExport);
++export default mountPrivateSearchDirectory(beforePrivateSearchDirectory);
+diff --git a/tests/private-search-directory018.test.mjs b/tests/private-search-directory018.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/tests/private-search-directory018.test.mjs
+@@ -0,0 +1,17 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
++import {projectPrivateSearchRows,privateSearchBrowse,privateSearchBrowseHash} from '../dist/server/search-private-directory018.mjs';import {searchBrowse,searchBrowseHash} from '../dist/server/global-search-return.mjs';import worker from '../dist/server/index.js';
++const id='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222',o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',file=(v,q)=>'stream-bandit-'+v+'-v11.0.001-build-018-test.html?'+new URLSearchParams(q);
++test('owner-only directory projections: exact private group and genre links, no substituted source, unavailable draft omitted',()=>{
++ const genre={ok:true,genres:[{id,name:'Private genre',assignedCount:2}]},playlist={ok:true,drafts:[{id,name:'Standalone',legacyId:null,parentAvailable:true,revision:1},{id:other,name:'Unavailable',legacyId:id,parentAvailable:false,revision:2}]};
++ const row={id,kind:'channel',name:'Private channel',description:'A description',titleCount:1};
++ assert.deepEqual(projectPrivateSearchRows('genre',genre).rows,[{kind:'genre',title:'Private genre',description:'2 tagged titles',url:file('library',{genre:'@private-genre:'+id}),privateDirectory:true}]);
++ assert.equal(projectPrivateSearchRows('playlist',playlist).rows.length,1);assert.equal(projectPrivateSearchRows('playlist',playlist).rows[0].url,file('playlists',{privateDraft:id}));
++ for(const k of ['channel','collection'])assert.deepEqual(projectPrivateSearchRows(k,{ok:true,groups:[{...row,kind:k}]}).rows,[{kind:k,title:row.name,description:row.description,url:file(k+'s',{privateGroup:id}),privateDirectory:true}]);
++ const injected=projectPrivateSearchRows('channel',{ok:true,groups:[{...row,url:'https://untrusted.invalid',privateToken:'secret'}]}).rows[0];assert.equal(injected.url,file('channels',{privateGroup:id}));assert.doesNotMatch(JSON.stringify(injected),/untrusted|secret/);
++ for(const [k,d] of [['genre',{...genre,genres:[...genre.genres,...genre.genres]}],['genre',{...genre,genres:[{...genre.genres[0],id:'pilot'}]}],['playlist',{...playlist,drafts:[{...playlist.drafts[0],parentAvailable:'yes'}]}],['channel',{ok:true,groups:[{...row,kind:'collection'}]}],['channel',{ok:false,groups:[]}],['collection',{ok:true,groups:[{...row,kind:'collection',titleCount:101}]}]])assert.throws(()=>projectPrivateSearchRows(k,d));
++});
++test('full search uses exact incremental script and CSP; signed-out routes remain blocked and header unchanged',async()=>{
++ assert.equal(privateSearchBrowseHash,"'sha256-"+createHash('sha256').update(privateSearchBrowse).digest('base64')+"'");assert.doesNotThrow(()=>new Function(privateSearchBrowse));assert.match(privateSearchBrowse,/private-directory-auth/);assert.match(privateSearchBrowse,/inventory.push\(\.\.\.item.value.rows\)/);assert.match(privateSearchBrowse,/activeTag/);
++ const env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}};for(const route of ['search','library','watch','genres']){const req=new Request(o+'/v11/connected/'+file(route,{q:'test'}),{headers:{'oai-authenticated-user-id':'fixture'}}),r=await worker.fetch(req,env),html=await r.text();assert.equal(r.status,200);if(route==='search'){assert.ok(html.includes(privateSearchBrowse));assert.ok(r.headers.get('content-security-policy').includes(privateSearchBrowseHash));assert.ok(!html.includes(searchBrowse));}else assert.ok(!html.includes(privateSearchBrowse));}
++ const r=await worker.fetch(new Request(o+'/v11/connected/'+file('search',{q:'test'})),env);assert.equal(r.status,401);
++});

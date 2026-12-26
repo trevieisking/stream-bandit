@@ -1,0 +1,17 @@
+# V11 snapshot 296 — connected reusable form placement review (26 Dec 2026 17:45 UK)
+
+**DEPLOYED to same owner-only private preview.** Owner lifecycle rule applies to reusable forms: prior My Forms deletion was connected but did not show which current saved pages would lose the form. Exact server behavior in private-studio-sites018.mjs detaches the definition from every current draft page while keeping unrelated blocks. The existing revision-checked owner API is unchanged.
+
+- My Forms now provides **Where used**, showing the precise current saved draft pages, block positions, and hidden-from-menu pages, including older placement-only records. Unused forms explicitly show no pages. Text is literal, not markup.
+- Existing Delete form now checks the current saved site identity, revision, selected form definition and placements before enabling confirmation; checks again before the existing revision-checked save. If any check changes or is denied/stale, no mutation is attempted. Cancel does nothing. Earlier saved website copies and past inbox receipts are not modified by current draft removal. No new delete endpoint or permission/grant. UI's verified data clears on sign-out/session change.
+- Only Forms account-tool variant changed; original Studio layout, ordinary menus, pages, groups, libraries, players, upload, policy centre and other variants preserved. No actual owner's form changed or read by Buddy.
+
+Verification: candidate 350/350 and actual Site source 350/350 tests. [Route audit](audit-final.json): 44/45 variants identical, only account-tool Forms changed; 48 unsigned APIs retained (46 401 + 2 prior 404), 0 CSP violations. [Exact local Chromium tests](browser-results.txt) at 320, 390, 1366 with fictional responses: displayed exact saved list hidden/legacy/positions; unused; stale review refuses, denied read refuses, cancel no writes, one fictional scoped removal, other form/heading remains; same-tab sign-out clears, no overflow. Existing account-backed API tests remain in 350 regressions. No actual real account browser write/read by Buddy.
+
+- Source `d4b533b0dc06f66770bf171f1f12d6bc68dcdc2d`, rollback snapshot 295 `24212d9446affce008403aae0e58c0f6a1d42b0b`.
+- Private deployment `appgdep_6b2ffd0e970c81919cc3ffad2b317646`, saved version `appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_43c17188d8008191b4442c2366b341da`, verified Native Site version 296, one owner and zero groups/external.
+- Archived hash `sha256:7f1578800ded0c8adf4d7024e49663e764d01c6babc54804bf3dae5fb530d1a3`, local tar SHA-256 `e35124bf9ac06b33aacd2b78600f22976a1ca0b3ae111bfce5a9dc075bd647bc`.
+- [Candidate patch](candidate.patch) SHA-256 `0051c1d9702ca684f679270ed56d4e143e9a44fe0e3bb8821c3ce5cf3e46802a`; module SHA `d80db806840dfd21aecb543171021ba61532a762c7a047c09d4875d047f6b5e5`; test SHA `bc55eb151258d61ecd1e77f690961cd8a4946b78f3c2c0a6a60a0225fdf9bfb7`.
+- Four hosted unsigned requests (Forms, Studio, Library, read POST) all returned 401. No V7/Chatternet changes, no database migration, original domains unchanged, no additional cost or public launch.
+
+Owner entry remains [Creator Studio](https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site/v11/connected/stream-bandit-studio-v11.0.001-build-018-test.html) → Forms.

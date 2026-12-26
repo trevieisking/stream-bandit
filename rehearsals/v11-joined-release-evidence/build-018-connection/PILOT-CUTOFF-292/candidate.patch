@@ -1,0 +1,39 @@
+diff --git a/dist/server/connected018.mjs b/dist/server/connected018.mjs
+--- a/dist/server/connected018.mjs
++++ b/dist/server/connected018.mjs
+@@ -175,5 +175,9 @@
+   }
+-  const pilotEnv=Date.now()<playlistPilotUntil&&env?.V11_PLAYLIST_DB?{V11_PRIVATE_PLAYLIST_PILOT:"owner-preview-only",V11_PLAYLIST_DB:env.V11_PLAYLIST_DB}:env;
+-  const pilot=playlistPilotEnabled(pilotEnv);
+-  const groupDraft=pilot&&Date.now()<playlistPilotUntil;
++  // Evaluate the configured deadline once per request. An explicit legacy
++  // pilot flag cannot override an actual deadline; zero retains the isolated
++  // legacy fixture contract without enabling group-draft connections.
++  const withinPilotWindow=playlistPilotUntil>0&&Date.now()<playlistPilotUntil;
++  const pilotEnv=withinPilotWindow&&env?.V11_PLAYLIST_DB?{V11_PRIVATE_PLAYLIST_PILOT:"owner-preview-only",V11_PLAYLIST_DB:env.V11_PLAYLIST_DB}:env;
++  const pilot=(playlistPilotUntil===0||withinPilotWindow)&&playlistPilotEnabled(pilotEnv);
++  const groupDraft=pilot&&withinPilotWindow;
+   if(u.pathname===creatorActivityPath)return groupDraft?creatorActivity(request):reject(404);
+diff --git a/tests/private-pilot-cutoff018.test.mjs b/tests/private-pilot-cutoff018.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/tests/private-pilot-cutoff018.test.mjs
+@@ -0,0 +1,18 @@
++import test from 'node:test';import assert from 'node:assert/strict';
++import {mountConnected018} from '../dist/server/connected018.mjs';
++import {accountScript,accountHash,sessionScript,sessionHash,browseScript,browseHash,fixtureMainHash,connectedMainHash} from '../dist/server/account-script.mjs';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',deadline=Date.UTC(2027,0,24),id='11111111-1111-4111-8111-111111111111';
++test('configured pilot cutoff cannot be bypassed by a previously present environment flag',async()=>{
++ let provider=0,db=0;const fetcher=async()=>{provider++;return Response.json({}, {status:401});},binding={prepare(){db++;throw Error('unused')}};
++ const worker=mountConnected018({fetch:()=>new Response('fallback')},{accountScript,accountHash,sessionScript,sessionHash,browseScript,browseHash,fixtureMainHash,connectedMainHash,fetcher,playlistPilotUntil:deadline});
++ const api=(signed=true)=>new Request(origin+'/v11/api/group-membership',{method:'POST',headers:{origin,'content-type':'application/json',...(signed?{'oai-authenticated-user-id':'fictional',authorization:'Bearer a.b.c'}:{})},body:JSON.stringify({action:'read',videoId:id})});
++ const at=(now)=>{Date.now=()=>now;provider=0;db=0;};
++ const old=Date.now,env={V11_PLAYLIST_DB:binding},flag={...env,V11_PRIVATE_PLAYLIST_PILOT:'owner-preview-only'};
++ try{
++  for(const e of [env,flag]){
++   at(deadline-1);assert.equal((await worker.fetch(api(),e)).status,401);assert.equal(provider,1);assert.equal(db,0);
++   for(const time of [deadline,deadline+1]){at(time);assert.equal((await worker.fetch(api(),e)).status,404);assert.equal((await worker.fetch(api(false),e)).status,404);assert.equal(provider,0);assert.equal(db,0);}
++  }
++  at(deadline-1);assert.equal((await worker.fetch(api(),{})).status,404);assert.equal(provider,0);
++ }finally{Date.now=old;}
++});

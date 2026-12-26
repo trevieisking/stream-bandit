@@ -1,0 +1,6 @@
+PASS private RLS, no direct table access; exact read/save service-only
+PASS pending draft cannot propose; exact other creator, destination and member denied
+PASS exact active member and prepared channel proposal; scope and expected destination revisions enforced
+PASS withdrawal then reactivation marks old proposal stale; resave requires current revisions
+PASS suspended account and membership stale; clear removes proposal only even when ineligible
+PASS inactive owner denied, foreign proposal unchanged

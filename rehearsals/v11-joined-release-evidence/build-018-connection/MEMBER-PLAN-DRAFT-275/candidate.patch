@@ -1,0 +1,234 @@
+diff --git a/dist/server/creator-members-connected018.mjs b/dist/server/creator-members-connected018.mjs
+--- a/dist/server/creator-members-connected018.mjs
++++ b/dist/server/creator-members-connected018.mjs
+@@ -3,2 +3,3 @@
+ import {parseGroupRequest,GroupError,groupFailure,isUuid,jsonResponse,revisionOk} from './group-membership018.mjs';
++import {memberPlanAction,validMemberPlan,matchesMemberPlanWrite} from './member-plan-contract018.mjs';
+ import {actorFor} from './private-accessibility018.mjs';
+@@ -17,3 +18,3 @@
+    const change=['activate','suspend','restore'].includes(v.action)&&keys(v)==='action,expectedRevision,membershipId,siteId'&&isUuid(v.membershipId)&&isUuid(v.siteId)&&revisionOk(v.expectedRevision)&&v.expectedRevision>0;
+-   if(!read&&!change)throw new GroupError(400);
++   const plan=memberPlanAction(v);if(!read&&!change&&!plan)throw new GroupError(400);
+    const opts={projectUrl,publishableKey,fetcher},actor=await actorFor(auth,opts),verify=async()=>{if(await actorFor(auth,opts)!==actor)throw new GroupError(403);};
+@@ -28,4 +29,14 @@
+    }
+-   const s=await site();if(change&&(!s||v.siteId!==s.id))throw new GroupError(404);
++   const s=await site();if((change||plan)&&(!s||v.siteId!==s.id))throw new GroupError(404);
+    if(!s){await verify();return jsonResponse(200,{ok:true,site:null,offset:0,hasMore:false,members:[]});}
++   if(plan){
++    const planRead=async()=>{const d=await rest('rpc/sb_v11_read_member_plan_draft','POST',null,{p_owner:actor,p_site:s.id,p_membership:v.membershipId});if(d===null)throw new GroupError(404);if(!validMemberPlan(d,v))throw new GroupError(503);return d;};
++    const before=await planRead();await verify();if((await site())?.id!==s.id)throw new GroupError(409);
++    if(v.action==='plan-read')return jsonResponse(200,{ok:true,plan:before});
++    if(before.membershipRevision!==v.membershipRevision||before.catalogueRevision!==v.catalogueRevision||before.planRevision!==v.planRevision)throw new GroupError(409);
++    const n=await rest('rpc/sb_v11_save_member_plan_draft','POST',null,{p_owner:actor,p_site:s.id,p_membership:v.membershipId,p_member_revision:v.membershipRevision,p_catalogue_revision:v.catalogueRevision,p_plan_revision:v.planRevision,p_tier:v.tierId,p_cycle:v.cycle,p_deal:v.dealId});
++    if(n!==1)throw new GroupError(n===0?409:503);
++    const after=await planRead();await verify();if((await site())?.id!==s.id||!matchesMemberPlanWrite(after,v))throw new GroupError(409);
++    return jsonResponse(200,{ok:true,plan:after});
++   }
+    async function rows(query,max){
+@@ -57,2 +68,3 @@
+   if(!r.ok)return jsonResponse([400,401,403,404,405,409,413,415,429,503].includes(r.status)?r.status:503,{ok:false});const d=await r.json();if(d?.ok!==true)throw new GroupError(503);
++  if(memberPlanAction(value)){if(!validMemberPlan(d.plan,value)||value.action!=='plan-read'&&!matchesMemberPlanWrite(d.plan,value))throw new GroupError(503);return jsonResponse(200,{ok:true,plan:d.plan});}
+   if(value.action==='read'){
+diff --git a/dist/server/creator-members-page018.mjs b/dist/server/creator-members-page018.mjs
+--- a/dist/server/creator-members-page018.mjs
++++ b/dist/server/creator-members-page018.mjs
+@@ -12,4 +12,32 @@
+  let active=null,seq=0,ctrl,base=null,selected=null,busy=false,confirmed=false,offset=0;
++ let planSeq=0,planCtrl=null,planBase=null,planBusy=false;
++ const planPanel=by('memberPlanDraft'),tier=by('memberPlanTier'),deal=by('memberPlanDeal'),savePlan=by('memberPlanSave'),clearPlanButton=by('memberPlanClear'),planNote=by('memberPlanNote'),planOut=by('memberPlanOutput');
++ const money=n=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'}).format(n/100);
++ const cycleLabel=c=>c==='month'?'month':'year';
++ const ukDate=()=>{const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()),get=k=>parts.find(p=>p.type===k)?.value;return get('year')+'-'+get('month')+'-'+get('day');};
++ const selection=()=>{const [id,cycle]=tier.value.split('|'),t=planBase?.catalogue.tiers.find(t=>t.id===id);return t&&['month','year'].includes(cycle)&&Number.isInteger(t[cycle])?{t,cycle}:null;};
++ function resetPlan(){planSeq++;planCtrl?.abort();planBase=null;planBusy=false;planPanel.hidden=true;planOut.textContent='';planNote.textContent='';tier.replaceChildren();deal.replaceChildren();tier.disabled=deal.disabled=savePlan.disabled=clearPlanButton.disabled=true;}
++ function planScope(row,a,n){return n===planSeq&&same(a)&&detail.open&&selected?.id===row.id&&selected.revision===row.revision&&base?.site?.id;}
++ function updatePlanChoices(selectedDeal=null){const ch=selection();deal.replaceChildren(new Option('No introductory offer',''));if(ch)for(const d of planBase.catalogue.deals.filter(d=>d.tierId===ch.t.id&&d.cycle===ch.cycle&&d.end>=ukDate()))deal.append(new Option(d.name+' · '+money(d.price)+' / '+cycleLabel(d.cycle)+' for '+d.cycles+' period(s) · '+d.start+' to '+d.end,d.id));if(selectedDeal&&Array.from(deal.options).some(o=>o.value===selectedDeal))deal.value=selectedDeal;deal.disabled=!ch||planBusy;savePlan.disabled=!ch||planBusy;clearPlanButton.disabled=!planBase?.quote||planBusy;}
++ function showPlan(d){planBase=d;const q=d.quote;planOut.textContent=q?'Saved plan draft: '+q.name+' · '+money(q.regularPrice)+' / '+cycleLabel(q.cycle)+(q.offer?' · '+q.offer.name+' '+money(q.offer.price)+' for '+q.offer.cycles+' period(s), '+q.offer.start+' to '+q.offer.end:'')+(d.stale?' · Needs review: membership, prices or offer window changed.':' · Not a paid subscription.'):'No planned tier saved.';
++  tier.replaceChildren(new Option('Choose a saved tier',''));for(const t of d.catalogue.tiers)for(const c of ['month','year'])if(Number.isInteger(t[c]))tier.append(new Option(t.name+' · '+money(t[c])+' / '+cycleLabel(c),t.id+'|'+c));
++  if(q&&!d.stale&&Array.from(tier.options).some(o=>o.value===q.tierId+'|'+q.cycle))tier.value=q.tierId+'|'+q.cycle;tier.disabled=planBusy||!d.catalogue.tiers.length;updatePlanChoices(q&&!d.stale?q.offer?.id:null);
++  if(!d.catalogue.tiers.length)planNote.textContent='Save a membership tier in Creator pricing first. You can remove an old planned tier without changing real membership.';
++ }
++ async function planRequest(action,row,choice=null){
++  const a=active,siteId=base?.site?.id;if(!siteId||!same(a)||!detail.open)return;const n=++planSeq;planCtrl?.abort();planCtrl=new AbortController();planBusy=true;
++  tier.disabled=deal.disabled=savePlan.disabled=clearPlanButton.disabled=true;planNote.textContent=action==='plan-read'?'Reading your saved website prices and plan draft…':'Saving your private plan draft…';
++  const body={action,siteId,membershipId:row.id,...(action==='plan-read'?{}:{membershipRevision:planBase.membershipRevision,catalogueRevision:planBase.catalogueRevision,planRevision:planBase.planRevision,tierId:choice?.t.id??null,cycle:choice?.cycle??null,dealId:choice?.dealId??null})};
++  try{const r=await fetch('/v11/api/creator-members-draft',{method:'POST',headers:{authorization:'Bearer '+a.token,'content-type':'application/json'},body:JSON.stringify(body),credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([planCtrl.signal,AbortSignal.timeout(30000)])});
++   if(!planScope(row,a,n))return;if(!r.ok)throw Error('plan unavailable');const x=await r.json(),d=x?.plan;if(!planScope(row,a,n))return;
++   if(x.ok!==true||d?.siteId!==siteId||d.membershipId!==row.id||d.membershipRevision!==row.revision||d.billingEnabled!==false||d.accessEnabled!==false||!Number.isSafeInteger(d.catalogueRevision)||!Number.isSafeInteger(d.planRevision)||!Array.isArray(d.catalogue?.tiers)||!Array.isArray(d.catalogue?.deals)||typeof d.stale!=='boolean'||action!=='plan-read'&&(d.planRevision!==body.planRevision+1||d.catalogueRevision!==body.catalogueRevision||d.stale))throw Error('plan scope');
++   planBusy=false;planNote.textContent=action==='plan-read'?'Private plan proposal only. No billing, payment, start date or live permissions.':'Plan draft saved and reopened. No payment or live access changed.';showPlan(d);
++  }catch{if(planScope(row,a,n)){planBase=null;planOut.textContent='Plan not confirmed.';planNote.textContent='Prices or membership may have changed. Close Actions and reopen the member to check before retrying.';}}
++  finally{if(n===planSeq)planBusy=false;}
++ }
++ tier.onchange=()=>updatePlanChoices();
++ savePlan.onclick=()=>{if(planBusy||!selected||!planBase)return;const ch=selection();if(!ch)return;const chosen={...ch,dealId:deal.value||null};void planRequest('plan-save',selected,chosen);};
++ clearPlanButton.onclick=()=>{if(planBusy||!selected||!planBase?.quote)return;void planRequest('plan-clear',selected);};
+  function lock(on){busy=on;by('loadMembership').disabled=on;by('membershipPrev').disabled=on;by('membershipNext').disabled=on;by('confirmMembership').disabled=on;for(const b of list.querySelectorAll('button'))b.disabled=on;}
+- function close(){selected=null;confirmed=false;if(detail.open)detail.close();}
++ function close(){resetPlan();selected=null;confirmed=false;if(detail.open)detail.close();}
+  function clear(message){seq++;ctrl?.abort();active=null;base=null;offset=0;close();if(site.open)site.close();if(filter.open)filter.close();list.replaceChildren();by('actualSiteTitle').textContent='Not loaded';by('siteDialogTitle').textContent='No website loaded';by('results-count').textContent='0 shown';for(const el of document.querySelectorAll('[data-count]'))el.textContent='0';by('membershipPrev').hidden=true;by('membershipNext').hidden=true;by('memberSearch').value='';by('memberFilter').value='All statuses';lock(false);status.textContent=message;}
+@@ -22,3 +50,3 @@
+  }
+- function open(row){if(busy||!base?.site||!same(active))return;selected=row;confirmed=false;by('memberDetailName').textContent=row.name;by('memberDetailStatus').textContent=row.status;by('memberDetailDate').textContent=day(row.joinedAt);by('confirmMembership').textContent=states[row.status][0];by('memberActionFeedback').textContent='This changes the membership draft only. It does not grant or restrict live website access.';detail.showModal();}
++ function open(row){if(busy||!base?.site||!same(active))return;selected=row;confirmed=false;by('memberDetailName').textContent=row.name;by('memberDetailStatus').textContent=row.status;by('memberDetailDate').textContent=day(row.joinedAt);by('confirmMembership').textContent=states[row.status][0];by('memberActionFeedback').textContent='This changes the membership draft only. It does not grant or restrict live website access.';detail.showModal();planPanel.hidden=false;void planRequest('plan-read',row);}
+  async function call(body,a,n){const r=await fetch('/v11/api/creator-members-draft',{method:'POST',headers:{authorization:'Bearer '+a.token,'content-type':'application/json'},body:JSON.stringify(body),credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([ctrl.signal,AbortSignal.timeout(30000)])});if(n!==seq||!same(a))throw Error('stale session');if(r.status===401||r.status===403)throw Error('access');if(r.status===409||r.status===404)throw Error('stale');if(!r.ok)throw Error('unavailable');return r.json();}
+@@ -29,3 +57,3 @@
+  }
+- by('confirmMembership').onclick=async()=>{if(!selected||busy||!base?.site||!same(active))return;const row=selected,action=states[row.status][1];if(!confirmed){confirmed=true;by('confirmMembership').textContent='Confirm '+states[row.status][0].toLowerCase();by('memberActionFeedback').textContent='Only the status for this private membership draft changes. Confirm to save.';return;}
++ by('confirmMembership').onclick=async()=>{if(!selected||busy||planBusy||!base?.site||!same(active))return;const row=selected,action=states[row.status][1];if(!confirmed){confirmed=true;by('confirmMembership').textContent='Confirm '+states[row.status][0].toLowerCase();by('memberActionFeedback').textContent='Only the status for this private membership draft changes. Confirm to save.';return;}
+   const a=active,n=++seq;ctrl?.abort();ctrl=new AbortController();lock(true);by('memberActionFeedback').textContent='Saving…';
+@@ -35,7 +63,7 @@
+  by('loadMembership').onclick=()=>void load(offset);by('membershipPrev').onclick=()=>void load(Math.max(0,offset-25));by('membershipNext').onclick=()=>void load(offset+25);
+- by('site-open').onclick=()=>site.showModal();by('filters-open').onclick=()=>filter.showModal();by('applyMemberFilter').onclick=()=>{filter.close();fmt();};by('resetMemberFilter').onclick=()=>{by('memberSearch').value='';by('memberFilter').value='All statuses';fmt();filter.close();};by('closeMembership').onclick=()=>{if(!busy)close();};
+- detail.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
++ by('site-open').onclick=()=>site.showModal();by('filters-open').onclick=()=>filter.showModal();by('applyMemberFilter').onclick=()=>{filter.close();fmt();};by('resetMemberFilter').onclick=()=>{by('memberSearch').value='';by('memberFilter').value='All statuses';fmt();filter.close();};by('closeMembership').onclick=()=>{if(!busy&&!planBusy)close();};
++ detail.addEventListener('cancel',e=>{if(busy||planBusy)e.preventDefault();});detail.addEventListener('close',resetPlan);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clear('Private members hidden. Load again when you return.');});window.addEventListener('pagehide',()=>clear('Private members hidden.'));window.addEventListener('pageshow',e=>{if(e.persisted)load(0);});load(0);
+ })();`;
+-export const memberDirectoryHash="'sha256-cW+fNt7lX5RuL6vxsk2ULpkvc++Qzcml6lfS5PxLByw='";
++export const memberDirectoryHash="'sha256-qzrECqkJv+vqIP3/Sxx4zHBTK+moh1k5fo8QUc1+8lA='";
+ export const memberDirectoryCsp="default-src 'none'; script-src "+memberDirectoryHash+"; style-src 'unsafe-inline'; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'";
+@@ -48,3 +76,3 @@
+  <dialog id="membershipFilters"><h2>Search and filter members</h2><p>Filters apply to the currently loaded page.</p><label for="memberSearch">Search by name</label><input id="memberSearch" type="search" maxlength="80"><label for="memberFilter">Draft status</label><select id="memberFilter"><option>All statuses</option><option>Active</option><option>Pending</option><option>Suspended</option></select><div class="toolbar"><button id="applyMemberFilter">Apply filters</button><button id="resetMemberFilter">Reset filters</button><form method="dialog"><button>Close</button></form></div></dialog>
+- <dialog id="membershipAction"><p class="eyebrow">Private membership record</p><h2 id="memberDetailName"></h2><dl><dt>Draft membership status</dt><dd id="memberDetailStatus"></dd><dt>Recorded on</dt><dd id="memberDetailDate"></dd></dl><section class="plan-box"><h3>Plan &amp; billing</h3><p>Actual subscription, payment and live permission enforcement are not connected. Do not treat draft status as paid membership.</p><a class="button" href="stream-bandit-creator-pricing-v11.0.001-build-018-test.html">Creator pricing and deals</a></section><p role="status" id="memberActionFeedback"></p><div class="toolbar"><button class="primary" id="confirmMembership">Change draft status</button><button id="closeMembership">Close</button></div></dialog>
++ <dialog id="membershipAction"><p class="eyebrow">Private membership record</p><h2 id="memberDetailName"></h2><dl><dt>Draft membership status</dt><dd id="memberDetailStatus"></dd><dt>Recorded on</dt><dd id="memberDetailDate"></dd></dl><section class="plan-box"><h3>Plan &amp; billing</h3><p>Actual subscription, payment and live permission enforcement are not connected. Do not treat draft status as paid membership.</p><a class="button" href="stream-bandit-creator-pricing-v11.0.001-build-018-test.html">Creator pricing and deals</a><div id="memberPlanDraft" hidden><h4>Planned membership tier</h4><p id="memberPlanOutput"></p><label for="memberPlanTier">Saved tier and price</label><select id="memberPlanTier" disabled></select><label for="memberPlanDeal">Optional introductory offer</label><select id="memberPlanDeal" disabled></select><p id="memberPlanNote" role="status"></p><div class="toolbar"><button type="button" class="primary" id="memberPlanSave" disabled>Save plan draft</button><button type="button" id="memberPlanClear" disabled>Remove plan draft</button></div></div></section><p role="status" id="memberActionFeedback"></p><div class="toolbar"><button class="primary" id="confirmMembership">Change draft status</button><button id="closeMembership">Close</button></div></dialog>
+  </main><script>${memberDirectoryScript}</script></body></html>`;
+diff --git a/dist/server/member-plan-contract018.mjs b/dist/server/member-plan-contract018.mjs
+new file mode 100644
+--- /dev/null
++++ b/dist/server/member-plan-contract018.mjs
+@@ -0,0 +1,24 @@
++import {isUuid,revisionOk} from './group-membership018.mjs';
++import {validCatalogue} from './creator-catalogue018.mjs';
++const keys=(x,k)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).sort().join(',')===k;
++const name=x=>typeof x==='string'&&x===x.trim()&&x.length>=1&&x.length<=60&&!/[\x00-\x1f\x7f]/.test(x);
++const price=x=>Number.isSafeInteger(x)&&x>=0&&x<=999999;
++const date=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x+'T00:00:00Z'))&&new Date(x+'T00:00:00Z').toISOString().slice(0,10)===x;
++export function memberPlanAction(v){
++ if(!isUuid(v?.siteId)||!isUuid(v?.membershipId))return false;
++ if(v.action==='plan-read')return keys(v,'action,membershipId,siteId');
++ if(!keys(v,'action,catalogueRevision,cycle,dealId,membershipId,membershipRevision,planRevision,siteId,tierId')||!revisionOk(v.catalogueRevision)||!revisionOk(v.planRevision)||!revisionOk(v.membershipRevision)||v.membershipRevision<1)return false;
++ if(v.action==='plan-clear')return v.planRevision>0&&v.tierId===null&&v.cycle===null&&v.dealId===null;
++ return v.action==='plan-save'&&isUuid(v.tierId)&&v.catalogueRevision>0&&['month','year'].includes(v.cycle)&&(v.dealId===null||isUuid(v.dealId));
++}
++export function validMemberPlan(d,scope){
++ if(!keys(d,'accessEnabled,billingEnabled,catalogue,catalogueRevision,membershipId,membershipRevision,planRevision,quote,siteId,stale')||d.billingEnabled!==false||d.accessEnabled!==false||d.siteId!==scope.siteId||d.membershipId!==scope.membershipId||!revisionOk(d.membershipRevision)||d.membershipRevision<1||!revisionOk(d.catalogueRevision)||!revisionOk(d.planRevision)||typeof d.stale!=='boolean'||!validCatalogue(d.catalogue)||d.catalogueRevision===0&&(d.catalogue.tiers.length||d.catalogue.deals.length))return false;
++ const q=d.quote;
++ if(q===null)return d.stale===false;
++ if(!d.planRevision||!keys(q,'catalogueRevision,cycle,membershipRevision,name,offer,regularPrice,tierId')||!isUuid(q.tierId)||!name(q.name)||!['month','year'].includes(q.cycle)||!price(q.regularPrice)||!revisionOk(q.catalogueRevision)||q.catalogueRevision<1||!revisionOk(q.membershipRevision)||q.membershipRevision<1)return false;
++ const o=q.offer;
++ if(o!==null&&(!keys(o,'cycles,end,id,name,price,start')||!isUuid(o.id)||!name(o.name)||!price(o.price)||o.price>=q.regularPrice||!Number.isSafeInteger(o.cycles)||o.cycles<1||o.cycles>(q.cycle==='month'?12:3)||!date(o.start)||!date(o.end)||o.start>o.end))return false;
++ if(!d.stale){if(q.catalogueRevision!==d.catalogueRevision||q.membershipRevision!==d.membershipRevision)return false;const t=d.catalogue.tiers.find(x=>x.id===q.tierId),f=o&&d.catalogue.deals.find(x=>x.id===o.id);if(!t||t.name!==q.name||t[q.cycle]!==q.regularPrice||o&&(!f||f.tierId!==q.tierId||f.cycle!==q.cycle||['name','price','cycles','start','end'].some(k=>o[k]!==f[k])))return false;}
++ return true;
++}
++export function matchesMemberPlanWrite(d,v){return validMemberPlan(d,v)&&d.membershipRevision===v.membershipRevision&&d.catalogueRevision===v.catalogueRevision&&d.planRevision===v.planRevision+1&&!d.stale&&(v.action==='plan-clear'?d.quote===null:d.quote?.tierId===v.tierId&&d.quote.cycle===v.cycle&&(d.quote.offer?.id??null)===v.dealId);}
+diff --git a/supabase-migrations/20261226030550_sb_v11_creator_member_plan_drafts.sql b/supabase-migrations/20261226030550_sb_v11_creator_member_plan_drafts.sql
+new file mode 100644
+--- /dev/null
++++ b/supabase-migrations/20261226030550_sb_v11_creator_member_plan_drafts.sql
+@@ -0,0 +1,68 @@
++-- Private membership quote only. No subscription, payment, account or access write.
++begin;
++create table public.sb_v11_creator_member_plan_drafts (
++ membership_id uuid primary key references public.sb_v11_creator_memberships(id) on delete cascade,
++ owner_id uuid not null references public.sb_profiles(id) on delete cascade,
++ site_id uuid not null references public.sb_site_pages(id) on delete cascade,
++ revision bigint not null check(revision>=1 and revision<=9007199254740990),
++ quote jsonb check(quote is null or (jsonb_typeof(quote)='object' and octet_length(quote::text)<=4000)),
++ updated_at timestamptz not null default now()
++);
++alter table public.sb_v11_creator_member_plan_drafts enable row level security;
++revoke all on table public.sb_v11_creator_member_plan_drafts from public,anon,authenticated,service_role;
++create index sb_v11_creator_member_plan_drafts_scope on public.sb_v11_creator_member_plan_drafts(owner_id,site_id);
++create function public.sb_v11_read_member_plan_draft(p_owner uuid,p_site uuid,p_membership uuid)
++returns jsonb language sql stable security definer set search_path='' as $$
++ select jsonb_build_object('siteId',s.id,'membershipId',m.id,'membershipRevision',m.revision,'catalogueRevision',coalesce(c.revision,0),'planRevision',coalesce(d.revision,0),'catalogue',coalesce(c.catalogue,'{"tiers":[],"deals":[]}'::jsonb),'quote',d.quote,
++ 'stale',coalesce(d.quote is not null and (d.quote->>'membershipRevision' is distinct from m.revision::text or d.quote->>'catalogueRevision' is distinct from coalesce(c.revision,0)::text or (d.quote->'offer'->>'end' is not null and d.quote->'offer'->>'end'<to_char(timezone('Europe/London',now())::date,'YYYY-MM-DD'))),false),
++ 'billingEnabled',false,'accessEnabled',false)
++ from public.sb_v11_creator_memberships m join public.sb_site_pages s on s.id=m.site_id and s.owner_id=m.owner_id
++ join public.sb_profiles p on p.id=m.owner_id
++ left join public.sb_v11_creator_subscription_drafts c on c.owner_id=m.owner_id and c.site_id=s.id
++ left join public.sb_v11_creator_member_plan_drafts d on d.membership_id=m.id and d.site_id=s.id and d.owner_id=m.owner_id
++ where m.id=p_membership and s.id=p_site and m.owner_id=p_owner and s.page_type='v11_account_draft' and s.status='draft' and s.slug='v11-account-draft-'||p_owner::text
++ and p.account_status='active' and (p.role='admin' or p.admin_level='owner');
++$$;
++revoke all on function public.sb_v11_read_member_plan_draft(uuid,uuid,uuid) from public,anon,authenticated,service_role;
++grant execute on function public.sb_v11_read_member_plan_draft(uuid,uuid,uuid) to service_role;
++create function public.sb_v11_save_member_plan_draft(p_owner uuid,p_site uuid,p_membership uuid,p_member_revision bigint,p_catalogue_revision bigint,p_plan_revision bigint,p_tier uuid,p_cycle text,p_deal uuid)
++returns integer language plpgsql security definer set search_path='' as $$
++declare cr bigint:=0;cat jsonb;dr bigint:=0;d_owner uuid;d_site uuid;prior jsonb;t jsonb;offer_row jsonb;offer jsonb;planned jsonb;regular integer;changed integer;
++begin
++ if p_owner is null or p_site is null or p_membership is null or p_member_revision is null or p_member_revision<1 or p_member_revision>=9007199254740991 or p_catalogue_revision is null or p_catalogue_revision<0 or p_catalogue_revision>=9007199254740991 or p_plan_revision is null or p_plan_revision<0 or p_plan_revision>=9007199254740990 then return 0;end if;
++ if p_tier is null then if p_cycle is not null or p_deal is not null then return 0;end if;
++ elsif p_cycle is null or p_cycle not in ('month','year') then return 0;end if;
++ -- Same scope lock order as existing catalogue saves and membership transitions.
++ perform 1 from public.sb_profiles where id=p_owner and account_status='active' and (role='admin' or admin_level='owner') for update;if not found then return 0;end if;
++ perform 1 from public.sb_site_pages where id=p_site and owner_id=p_owner and page_type='v11_account_draft' and status='draft' and slug='v11-account-draft-'||p_owner::text for update;if not found then return 0;end if;
++ perform 1 from public.sb_v11_creator_memberships where id=p_membership and owner_id=p_owner and site_id=p_site and revision=p_member_revision for update;if not found then return 0;end if;
++ select c.revision,c.catalogue into cr,cat from public.sb_v11_creator_subscription_drafts c where c.owner_id=p_owner and c.site_id=p_site for share;
++ if coalesce(cr,0)<>p_catalogue_revision then return 0;end if;
++ select d.revision,d.owner_id,d.site_id,d.quote into dr,d_owner,d_site,prior from public.sb_v11_creator_member_plan_drafts d where d.membership_id=p_membership for update;
++ if found and (d_owner<>p_owner or d_site<>p_site) then return 0;end if;
++ if coalesce(dr,0)<>p_plan_revision then return 0;end if;
++ if p_tier is null then
++  if prior is null then return 0;end if;
++  planned:=null;
++ else
++  if cr is null or cat is null or jsonb_typeof(cat->'tiers') is distinct from 'array' or jsonb_typeof(cat->'deals') is distinct from 'array' then return 0;end if;
++  if (select count(*) from jsonb_array_elements(cat->'tiers') x where x->>'id'=p_tier::text)<>1 then return 0;end if;
++  select x into t from jsonb_array_elements(cat->'tiers') x where x->>'id'=p_tier::text;
++  if jsonb_typeof(t->'name') is distinct from 'string' or char_length(t->>'name') not between 1 and 60 or t->>'name'~'[[:cntrl:]]' or btrim(t->>'name')<>t->>'name' or jsonb_typeof(t->p_cycle) is distinct from 'number' or t->>p_cycle !~ '^[0-9]{1,6}$' then return 0;end if;
++  regular:=(t->>p_cycle)::integer;
++  if p_deal is not null then
++   if (select count(*) from jsonb_array_elements(cat->'deals') x where x->>'id'=p_deal::text and x->>'tierId'=p_tier::text and x->>'cycle'=p_cycle)<>1 then return 0;end if;
++   select x into offer_row from jsonb_array_elements(cat->'deals') x where x->>'id'=p_deal::text and x->>'tierId'=p_tier::text and x->>'cycle'=p_cycle;
++   if jsonb_typeof(offer_row->'name') is distinct from 'string' or char_length(offer_row->>'name') not between 1 and 60 or offer_row->>'name'~'[[:cntrl:]]' or btrim(offer_row->>'name')<>offer_row->>'name' or jsonb_typeof(offer_row->'price') is distinct from 'number' or offer_row->>'price'!~'^[0-9]{1,6}$' or (offer_row->>'price')::int>=regular or jsonb_typeof(offer_row->'cycles') is distinct from 'number' or offer_row->>'cycles'!~'^[0-9]{1,2}$' or (offer_row->>'cycles')::int not between 1 and (case when p_cycle='month' then 12 else 3 end) or jsonb_typeof(offer_row->'start') is distinct from 'string' or jsonb_typeof(offer_row->'end') is distinct from 'string' or offer_row->>'start'!~'^\d{4}-\d{2}-\d{2}$' or offer_row->>'end'!~'^\d{4}-\d{2}-\d{2}$' or (offer_row->>'start')::date>(offer_row->>'end')::date or (offer_row->>'end')::date<timezone('Europe/London',now())::date then return 0;end if;
++   offer:=jsonb_build_object('id',p_deal,'name',offer_row->>'name','price',(offer_row->>'price')::int,'cycles',(offer_row->>'cycles')::int,'start',offer_row->>'start','end',offer_row->>'end');
++  end if;
++  planned:=jsonb_build_object('tierId',p_tier,'name',t->>'name','cycle',p_cycle,'regularPrice',regular,'offer',offer,'catalogueRevision',cr,'membershipRevision',p_member_revision);
++ end if;
++ if dr is null then insert into public.sb_v11_creator_member_plan_drafts(membership_id,owner_id,site_id,revision,quote) values(p_membership,p_owner,p_site,1,planned) on conflict(membership_id) do nothing;
++ else update public.sb_v11_creator_member_plan_drafts set revision=revision+1,quote=planned,updated_at=now() where membership_id=p_membership and owner_id=p_owner and site_id=p_site and revision=p_plan_revision;end if;
++ get diagnostics changed=row_count;return changed;
++ exception when invalid_datetime_format or datetime_field_overflow or invalid_text_representation or numeric_value_out_of_range then return 0;
++end $$;
++revoke all on function public.sb_v11_save_member_plan_draft(uuid,uuid,uuid,bigint,bigint,bigint,uuid,text,uuid) from public,anon,authenticated,service_role;
++grant execute on function public.sb_v11_save_member_plan_draft(uuid,uuid,uuid,bigint,bigint,bigint,uuid,text,uuid) to service_role;
++commit;
+diff --git a/tests/member-plan-draft275.test.mjs b/tests/member-plan-draft275.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/tests/member-plan-draft275.test.mjs
+@@ -0,0 +1,32 @@
++import test from 'node:test';import assert from 'node:assert/strict';
++import {memberPlanAction,validMemberPlan,matchesMemberPlanWrite} from '../dist/server/member-plan-contract018.mjs';
++import {makeCreatorMembersHandler,creatorMembersPath,creatorMembersEdge,creatorMembersProxy} from '../dist/server/creator-members-connected018.mjs';
++import {renderConnectedCreatorMembers,memberDirectoryScript,memberDirectoryHash} from '../dist/server/creator-members-page018.mjs';
++const id=n=>n.repeat(8)+'-'+n.repeat(4)+'-4111-8111-'+n.repeat(12),a=id('1'),b=id('2'),s=id('3'),other=id('4'),m=id('5'),t=id('6'),o=id('7'),foreign=id('8'),origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',projectUrl='https://xzxqfrvqdgkzwujbkdbk.supabase.co',serviceKey='fictional private service credential',publishableKey='sb_publishable_fixture';
++const catalogue={tiers:[{id:t,name:'Film Club',description:'Private',month:499,year:4999}],deals:[{id:o,tierId:t,name:'Intro',cycle:'month',cycles:2,price:199,start:'2026-01-01',end:'2099-01-01'}]},quote={tierId:t,name:'Film Club',cycle:'month',regularPrice:499,offer:{id:o,name:'Intro',price:199,cycles:2,start:'2026-01-01',end:'2099-01-01'},catalogueRevision:1,membershipRevision:2},scope={siteId:s,membershipId:m},read={action:'plan-read',...scope},save={action:'plan-save',...scope,membershipRevision:2,catalogueRevision:1,planRevision:0,tierId:t,cycle:'month',dealId:o},base={...scope,membershipRevision:2,catalogueRevision:1,planRevision:0,catalogue,quote:null,stale:false,billingEnabled:false,accessEnabled:false};
++test('exact read and CAS requests/quote response; no client prices or actual payment/access flag accepted',()=>{
++ assert.equal(memberPlanAction(read),true);assert.equal(memberPlanAction(save),true);
++ for(const x of [{...save,price:1},{...save,cycle:'yearly'},{...save,accessEnabled:true},{...save,siteId:'bad'},{...save,catalogueRevision:0},{...save,action:'plan-clear'}])assert.equal(memberPlanAction(x),false);
++ assert.equal(validMemberPlan(base,scope),true);const next={...base,planRevision:1,quote};assert.equal(matchesMemberPlanWrite(next,save),true);
++ for(const x of [{...next,billingEnabled:true},{...next,accessEnabled:true},{...next,memberId:b},{...next,quote:{...quote,regularPrice:1}},{...next,quote:{...quote,offer:{...quote.offer,price:1}}},{...next,membershipId:foreign},{...next,planRevision:0},{...next,stale:true}])assert.equal(matchesMemberPlanWrite(x,save),false);
++ assert.equal(validMemberPlan({...next,catalogueRevision:2,stale:true},scope),true);assert.equal(validMemberPlan({...next,catalogueRevision:2,stale:false},scope),false);
++ assert.match(renderConnectedCreatorMembers(),/Save plan draft/);assert.match(memberDirectoryScript,/No payment or live access changed/);assert.match(memberDirectoryScript,/planRequest\('plan-clear'/);
++});
++test('member plan connects exact native read/save with version, stale reload and cross-creator denial; no existing membership mutation',async()=>{
++ let d=structuredClone(base),calls=[];
++ const fetcher=async(raw,o)=>{const u=new URL(raw),p=u.pathname,actor=o.headers.authorization==='Bearer a.b.c'?a:b;calls.push(p);
++ if(p==='/auth/v1/user')return Response.json({id:actor,is_anonymous:false});if(p.endsWith('sb_is_owner'))return Response.json(true);if(p.endsWith('/sb_profiles'))return Response.json([{id:actor,account_status:'active'}]);
++ assert.equal(o.headers.authorization,'Bearer '+serviceKey);
++ if(p.endsWith('/sb_site_pages')){const owner=u.searchParams.get('owner_id').slice(3);return Response.json([{id:owner===a?s:other,owner_id:owner,design_title:'Fictional site'}]);}
++ const args=JSON.parse(o.body);if(p.endsWith('sb_v11_read_member_plan_draft'))return Response.json(args.p_owner===a&&args.p_site===s&&args.p_membership===m?d:null);
++ if(p.endsWith('sb_v11_save_member_plan_draft')){assert.equal(args.p_owner,a);assert.equal(args.p_site,s);assert.equal(args.p_membership,m);if(args.p_member_revision!==d.membershipRevision||args.p_catalogue_revision!==d.catalogueRevision||args.p_plan_revision!==d.planRevision)return Response.json(0);d={...d,planRevision:d.planRevision+1,quote:args.p_tier===null?null:quote,stale:false};return Response.json(1);}
++ throw Error('unexpected '+p);
++ };
++ const handler=makeCreatorMembersHandler({projectUrl,publishableKey,serviceKey,fetcher}),send=(v,auth='Bearer a.b.c')=>handler(new Request(projectUrl+'/functions/v1/'+creatorMembersEdge,{method:'POST',headers:{origin,authorization:auth,'content-type':'application/json'},body:JSON.stringify(v)}));
++ assert.deepEqual((await(await send(read)).json()).plan,base);assert.equal((await send(read,'Bearer d.e.f')).status,404);assert.equal((await send({...read,membershipId:foreign})).status,404);assert.equal((await send({...save,regularPrice:1})).status,400);assert.equal((await send({...save,membershipRevision:1})).status,409);
++ let r=await send(save);assert.equal(r.status,200);assert.deepEqual((await r.json()).plan.quote,quote);assert.equal((await send(save)).status,409);assert.equal((await send(read)).status,200);
++ const clear={...save,action:'plan-clear',planRevision:1,tierId:null,cycle:null,dealId:null};r=await send(clear);assert.equal(r.status,200);assert.equal((await r.json()).plan.quote,null);
++ assert.ok(!calls.some(c=>c.includes('transition_creator_membership')||c.includes('payment')));
++ const proxy=async(reply,action=read)=>creatorMembersProxy(new Request(origin+creatorMembersPath,{method:'POST',headers:{origin,authorization:'Bearer a.b.c','content-type':'application/json'},body:JSON.stringify(action)}),{origin,projectUrl,publishableKey,isVisitor:()=>true,fetcher:async()=>Response.json(reply)});
++ assert.equal((await proxy({ok:true,plan:base})).status,200);assert.equal((await proxy({ok:true,plan:{...base,accessEnabled:true}})).status,503);
++});

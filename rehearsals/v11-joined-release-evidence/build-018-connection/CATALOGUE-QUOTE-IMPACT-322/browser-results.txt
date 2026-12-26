@@ -1,0 +1,3 @@
+PASS 320 exact overlay, fresh quote confirmation and changed count, denial no save, delete and new entry, signout clear
+PASS 390 exact overlay, fresh quote confirmation and changed count, denial no save, delete and new entry, signout clear
+PASS 1366 exact overlay, fresh quote confirmation and changed count, denial no save, delete and new entry, signout clear

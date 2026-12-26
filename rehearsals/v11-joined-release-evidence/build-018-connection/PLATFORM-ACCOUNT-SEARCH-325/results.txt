@@ -1,0 +1,8 @@
+waiting for server to start.... done
+server started
+PASS Exact full current owner list across >50 accounts, stable pages, no account IDs or extra data
+PASS Search visible display or channel; hidden username when display exists not searchable; combined status and matrix plan across all pages
+PASS Exact active platform-owner entitlement required; ordinary admin, moderator, restricted owner, anonymous/missing/signed-out denied
+PASS Invalid filters, controls, out-of-range pages refuse; query performs no mutation
+PASS Read-only stable security definer, exactly authenticated grant and empty search path
+5 native checks passed.

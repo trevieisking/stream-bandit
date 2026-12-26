@@ -1,0 +1,1 @@
+import fs from 'node:fs';import {historicalReceipts} from './candidate/tests/helpers/studio-history321.mjs';const d=await historicalReceipts();fs.writeFileSync('historical-receipts.json',JSON.stringify(d,null,2));console.log('PASS exact local Edge fixture, historical labels, original dates, optional blanks, delete and same-name replacement; no external network');

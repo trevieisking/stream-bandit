@@ -1,0 +1,3 @@
+Browser 158.0.8127.0
+PASS 390 inline old unavailable status separate from matching current backup; denial/stale fail closed and retry works; new copy separate; original checks/download intact; restore/publish locked; zero external requests
+PASS 1366 inline old unavailable status separate from matching current backup; denial/stale fail closed and retry works; new copy separate; original checks/download intact; restore/publish locked; zero external requests

@@ -1,0 +1,123 @@
+diff --git a/dist/server/connected018.mjs b/dist/server/connected018.mjs
+index ce1b3f8..77996b4 100644
+--- a/dist/server/connected018.mjs
++++ b/dist/server/connected018.mjs
+@@ -25,6 +25,7 @@ import {unifiedStudioScript,unifiedStudioHash,unifiedStudioCss,accountToolDocume
+ import {accountStudioDeleteScript,accountStudioDeleteHash} from './private-studio-page-delete018.mjs';
+ import {accountVisitorPlaybackScript,accountVisitorPlaybackHash} from './private-studio-playback-edit018.mjs';
+ import {studioReturnPlayer,studioReturnHash} from './studio-player-return018.mjs';
++import {parseStudioGroupParams,studioGroupPlayer,studioGroupPlayerHash} from './studio-group-player018.mjs';
+ import {withStudioHeaderShortcuts} from './studio-header-shortcuts018.mjs';
+ import {studioSitesPath} from './private-studio-sites018.mjs';
+ import {accountStudioScript,accountStudioHash} from './private-studio-sites-edit018.mjs';
+@@ -248,8 +249,10 @@ export function mountConnected018(existing,{accountScript,accountHash,sessionScr
+    const libraryQueue=source.length===1&&source[0]==='library'&&u.searchParams.getAll('list').length===1;
+    const smoothRenewal=!check&&ids.length===1&&uuid.test(ids[0])&&(source.length===0||grouped||libraryQueue);
+    const studioReturn=groupDraft&&smoothRenewal&&(source.length===0||libraryQueue)&&u.searchParams.getAll('studioPage').length===1&&uuid.test(u.searchParams.get('studioPage'));
+-   const activePlayer=studioReturn?studioReturnPlayer:check?renewalPlayer:smoothRenewal?singleRenewalPlayer:queuePlayer;
+-   const activePlayerHash=studioReturn?studioReturnHash:check?renewalHash:smoothRenewal?singleRenewalHash:queuePlayerHash;
++   const typedGroup=source.includes('studio-group')?parseStudioGroupParams(u.searchParams):null;
++   if(source.includes('studio-group')&&(!typedGroup||check))return reject(404);
++   const activePlayer=typedGroup?studioGroupPlayer:studioReturn?studioReturnPlayer:check?renewalPlayer:smoothRenewal?singleRenewalPlayer:queuePlayer;
++   const activePlayerHash=typedGroup?studioGroupPlayerHash:studioReturn?studioReturnHash:check?renewalHash:smoothRenewal?singleRenewalHash:queuePlayerHash;
+    const playerConfig=config.replace('v11-library-config','v11-player-config');
+    const label=badge.replace('Sample page · connection pending','Private signed player · Owner check');
+    const page=assets[name].replace('<script>'+sampleClipScript+'</script>','')
+diff --git a/dist/server/private-studio-playback-edit018.mjs b/dist/server/private-studio-playback-edit018.mjs
+index 2cce079..f1abb4e 100644
+--- a/dist/server/private-studio-playback-edit018.mjs
++++ b/dist/server/private-studio-playback-edit018.mjs
+@@ -41,9 +41,10 @@ script=replace(script,"    drawPlayback(target,r.queue,r.unchecked,id==='all');"
+      const complete=r.groupType===group.type&&r.expectedCount===group.items.length&&r.blocks.length===1&&r.blocks[0].blockId===id&&Number.isInteger(r.unchecked)&&r.unchecked<=r.expectedCount;
+      if(!complete||r.unchecked&&r.queue.length||!r.unchecked&&(r.queue.length!==group.items.length||r.queue.some((m,i)=>m.id!==group.items[i].id||m.privateUpload!==group.items[i].privateUpload))){target.textContent='Group order or access changed. Reopen the saved page and check again.';return;}
+      if(r.unchecked){target.textContent=r.unchecked+' of '+r.expectedCount+' titles could not be verified. Play All remains locked; no titles were skipped.';return;}
+-     target.innerHTML='<p>'+escape(r.expectedCount+' of '+r.expectedCount+' titles verified in saved order. No video starts during this check.')+'</p><button type="button" class="button" disabled>Play All · connection pending</button>';
++     const route=link('player')+'?'+new URLSearchParams({source:'studio-group',id:r.queue[0].id,studioPage:page.id,studioBlock:id,studioRevision:String(page.revision),list:r.queue.map(m=>m.id).join(','),play:'1'});
++     target.innerHTML='<p>'+escape(r.expectedCount+' of '+r.expectedCount+' titles verified in saved order. The player rechecks access before playback.')+'</p><a class="button primary" href="'+escape(route)+'">'+(r.queue.length===1?'Play':'Play All ('+r.queue.length+')')+'</a>';
+      return;
+     }
+     drawPlayback(target,r.queue,r.unchecked,id==='all');`);
+ export const accountVisitorPlaybackScript=script;
+-export const accountVisitorPlaybackHash="'sha256-hoymOK2ZC+diPXbnSbcj8Z+HbeGVqjmijUXer8HErCg='";
++export const accountVisitorPlaybackHash="'sha256-5HvjUObc1RG2eKh/bIDRv66/o6gXG93nbwsJI2kESLI='";
+diff --git a/dist/server/studio-group-player018.mjs b/dist/server/studio-group-player018.mjs
+new file mode 100644
+index 0000000..439b695
+--- /dev/null
++++ b/dist/server/studio-group-player018.mjs
+@@ -0,0 +1,43 @@
++import {studioReturnPlayer} from './studio-player-return018.mjs';
++// Pure parsers shared by route and player. IDs, order and scope are not credentials.
++export function parseStudioGroupParams(params){
++ const id=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i,keys=['source','id','studioPage','studioBlock','studioRevision','list'];
++ if(params.get('source')!=='studio-group'||keys.some(k=>params.getAll(k).length!==1)||[...params.keys()].some(k=>!keys.includes(k)&&k!=='play')||params.getAll('play').length>1||params.has('play')&&params.get('play')!=='1')return null;
++ const page=params.get('studioPage'),block=params.get('studioBlock'),current=params.get('id'),revision=Number(params.get('studioRevision')),ids=params.get('list').split(',');
++ if(!id.test(page)||!id.test(block)||!id.test(current)||!Number.isSafeInteger(revision)||revision<1||String(revision)!==params.get('studioRevision')||!ids.length||ids.length>100||ids.some(x=>!id.test(x))||new Set(ids).size!==ids.length||!ids.includes(current))return null;
++ return {page,block,revision,ids,current};
++}
++export function exactStudioGroupQueue(d,scope){
++ const kinds=['draft-channel','draft-collection'];
++ if(d?.ok!==true||!kinds.includes(d.groupType)||d.expectedCount!==scope.ids.length||d.unchecked!==0||!Array.isArray(d.queue)||d.queue.length!==scope.ids.length||!Array.isArray(d.blocks)||d.blocks.length!==1||d.blocks[0]?.blockId!==scope.block||!Array.isArray(d.blocks[0].items)||d.blocks[0].items.length!==scope.ids.length)return null;
++ const match=(m,i)=>m?.id===scope.ids[i]&&typeof m.title==='string'&&m.title.trim()&&m.title.length<=240&&!/[\x00-\x1f\x7f]/.test(m.title)&&typeof m.privateUpload==='boolean';
++ if(!d.queue.every(match)||!d.blocks[0].items.every((m,i)=>match(m,i)&&m.title===d.queue[i].title&&m.privateUpload===d.queue[i].privateUpload))return null;
++ return {type:d.groupType,items:d.queue.map(({id,title,privateUpload})=>({id,title,privateUpload}))};
++}
++export function sameStudioGroupPage(d,scope,verified){
++ if(d?.ok!==true||d.page?.id!==scope.page||d.page.revision!==scope.revision||!Array.isArray(d.page.media))return false;
++ const blocks=d.page.media.filter(m=>m?.blockId===scope.block);
++ return blocks.length===1&&blocks[0].type===verified.type&&Array.isArray(blocks[0].items)&&blocks[0].items.length===verified.items.length&&blocks[0].items.every((m,i)=>m?.id===verified.items[i].id&&m.title===verified.items[i].title&&m.privateUpload===verified.items[i].privateUpload);
++}
++const once=(s,a,b)=>{if(s.split(a).length!==2)throw Error('Studio group player anchor moved: '+a.slice(0,100));return s.replace(a,()=>b);};
++let script=studioReturnPlayer;
++script=once(script,"async function connectedPilot(){",parseStudioGroupParams.toString()+'\n'+exactStudioGroupQueue.toString()+'\n'+sameStudioGroupPage.toString()+'\nasync function connectedPilot(){');
++script=once(script,"const call=(action,id,s,signal)=>fetch(project+'/functions/v1/'+(new URLSearchParams(location.search).get('source')==='owner-upload'?", "const call=(action,id,s,signal,privateUpload=false)=>fetch(project+'/functions/v1/'+(privateUpload||new URLSearchParams(location.search).get('source')==='owner-upload'?");
++script=once(script,"uploadMode=params.get('source')==='owner-upload',libraryQueue=","ownerUploadMode=params.get('source')==='owner-upload',libraryQueue=");
++script=once(script,"  if((!isPilot&&!uuid.test(id??'')", "  const typedScope=parseStudioGroupParams(params);let uploadMode=ownerUploadMode;\n  if(!typedScope){message('Choose a verified private group from your saved page.');return;}\n  if((!isPilot&&!uuid.test(id??'')");
++script=once(script,"&&!sampleCheck&&!uploadMode)","&&!sampleCheck&&!uploadMode&&!typedScope)");
++script=once(script,"   let ordered=null,backToQueue=null;",String.raw`   let ordered=null,backToQueue=studioReturn(params),verifiedGroup=null;
++   const studioRead=async body=>{const r=await fetch('/v11/api/private-studio-sites',{method:'POST',headers:{authorization:'Bearer '+s.token,'content-type':'application/json'},body:JSON.stringify(body),credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(45000)])});if(!r.ok)throw Error('group-access');return r.json();};
++   const groupReturn=()=>{const a=document.createElement('a');a.href=backToQueue;a.textContent='Back to saved page';a.className='button';root.append(a);};
++   const groupStill=async()=>{try{if(!active())return false;const page=await studioRead({action:'page-view',pageId:typedScope.page});return active()&&sameStudioGroupPage(page,typedScope,verifiedGroup);}catch{return false;}};
++   try{verifiedGroup=exactStudioGroupQueue(await studioRead({action:'playback-check',pageId:typedScope.page,blockId:typedScope.block,revision:typedScope.revision}),typedScope);}catch{}
++   if(!active())return;
++   if(!verifiedGroup){message('The complete private group is no longer verified. Return to the saved page and check its order again.');groupReturn();return;}
++   ordered=verifiedGroup.items;uploadMode=ordered.find(m=>m.id===id).privateUpload;`);
++script=once(script,"const r=externalFirst?null:await call('info',id,s,signal);","const r=externalFirst?null:await call('info',id,s,signal,uploadMode);");
++script=once(script,"if(!active())return false;\n     try{const rr=await sourceRead()", "if(!active()||!(await groupStill()))return false;\n     try{const rr=await sourceRead()");
++script=once(script,"const rr=await call('play',id,s,signal);","if(!(await groupStill())){if(active()){halt();report('The saved group or its access changed. Return to the saved page.');}return;}\n     const rr=await call('play',id,s,signal,uploadMode);");
++script=once(script,"if(active())message('Private signed playback is not connected yet.');","if(active()){message('Private signed playback is not connected yet.');const back=studioReturn(params);if(back){const a=document.createElement('a');a.href=back;a.textContent='Back to saved page';a.className='button';root.append(a);}}");
++script=once(script,"Press Play to start this title.","Press Play to continue this title.");
++export const studioGroupPlayer=script;
++export const studioGroupPlayerHash="'sha256-gVWQslFJmNeQPE/30CwQzp35OrbZk+sZlAZTGxnqv7A='";
+diff --git a/tests/studio-group-player018.test.mjs b/tests/studio-group-player018.test.mjs
+new file mode 100644
+index 0000000..a775a09
+--- /dev/null
++++ b/tests/studio-group-player018.test.mjs
+@@ -0,0 +1,26 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
++import worker from '../dist/server/index.js';
++import {parseStudioGroupParams,exactStudioGroupQueue,sameStudioGroupPage,studioGroupPlayer,studioGroupPlayerHash} from '../dist/server/studio-group-player018.mjs';
++import {accountVisitorPlaybackScript} from '../dist/server/private-studio-playback-edit018.mjs';
++const id=n=>n.repeat(8)+'-'+n.repeat(4)+'-4111-8111-'+n.repeat(12),a=id('1'),b=id('2'),p=id('3'),block=id('4'),base={source:'studio-group',id:a,studioPage:p,studioBlock:block,studioRevision:'2',list:[a,b].join(','),play:'1'};
++const items=[{id:a,title:'First',privateUpload:true},{id:b,title:'Second',privateUpload:false}],response={ok:true,expectedCount:2,groupType:'draft-channel',queue:items,blocks:[{blockId:block,items}],unchecked:0};
++const params=new URLSearchParams(base),scope=parseStudioGroupParams(params),verified=exactStudioGroupQueue(response,scope);
++test('exact scope accepts ordered IDs and strictly rejects tampering, stale, partial and wrong provider flags',()=>{
++ assert.deepEqual(scope,{page:p,block,revision:2,ids:[a,b],current:a});assert.deepEqual(verified,{type:'draft-channel',items});
++ for(const mod of [{list:[a,a].join(',')},{list:b},{studioRevision:'02'},{studioRevision:'0'},{studioBlock:'wrong'},{play:'0'},{source:'library'},{token:'secret'}])assert.equal(parseStudioGroupParams(new URLSearchParams({...base,...mod})),null);
++ const duplicate=new URLSearchParams(base);duplicate.append('studioPage',p);assert.equal(parseStudioGroupParams(duplicate),null);
++ for(const d of [{...response,unchecked:1},{...response,queue:[items[0]]},{...response,queue:[items[1],items[0]]},{...response,queue:[{...items[0],privateUpload:false},items[1]]},{...response,blocks:[{blockId:id('5'),items}]},{...response,groupType:'channel'}])assert.equal(exactStudioGroupQueue(d,scope),null);
++ const page={ok:true,page:{id:p,revision:2,media:[{blockId:block,type:'draft-channel',items}]}};
++ assert.equal(sameStudioGroupPage(page,scope,verified),true);
++ assert.equal(sameStudioGroupPage({...page,page:{...page.page,revision:3}},scope,verified),false);
++ assert.equal(sameStudioGroupPage({...page,page:{...page.page,media:[{blockId:block,type:'draft-channel',items:[items[1],items[0]]}]}},scope,verified),false);
++ assert.equal(sameStudioGroupPage({...page,page:{...page.page,media:[{blockId:block,type:'draft-channel',items:[{...items[0],privateUpload:false},items[1]]}]}},scope,verified),false);
++});
++test('isolated group route has exact CSP and signed-out gate; no extra menu item; malformed route fails closed',async()=>{
++ const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',url=o+'/v11/connected/stream-bandit-player-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}};
++ const get=(q,auth=true)=>worker.fetch(new Request(url+'?'+q,{headers:auth?{'oai-authenticated-user-id':'fixture'}:{}}),env);
++ const r=await get(params);assert.equal(r.status,200);assert.ok((await r.text()).includes(studioGroupPlayer));assert.ok(r.headers.get('content-security-policy').includes(studioGroupPlayerHash));assert.equal(studioGroupPlayerHash,"'sha256-"+createHash('sha256').update(studioGroupPlayer).digest('base64')+"'");assert.doesNotThrow(()=>new Function(studioGroupPlayer));
++ assert.equal((await get(params,false)).status,401);assert.equal((await get(new URLSearchParams({...base,list:b}))).status,404);
++ const normal=await get(new URLSearchParams({id:a}));assert.ok(!(await normal.text()).includes(studioGroupPlayer));assert.ok(!normal.headers.get('content-security-policy').includes(studioGroupPlayerHash));
++ assert.match(accountVisitorPlaybackScript,/source:'studio-group',id:r.queue\[0\].id/);assert.match(studioGroupPlayer,/if\(!\(await groupStill\(\)\)\)/);assert.match(studioGroupPlayer,/Press Play to continue this title/);
++});

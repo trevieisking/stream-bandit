@@ -1,0 +1,84 @@
+--- ../source-bound293/schema-test.mjs	2026-12-26 06:21:20.742715347 +0000
++++ schema-test.mjs	2026-12-26 11:02:06.233512972 +0000
+@@ -141,6 +141,7 @@
+ await check('release locking helper is internal; only existing service role capture is callable',async()=>{for(const role of ['anon','authenticated','service_role'])assert.equal((await q("select has_function_privilege($1,'sb_v11_group_guard.lock_direct_release_sources(uuid,jsonb)','execute') ok",[role]))[0].ok,false);for(const role of ['anon','authenticated'])assert.equal((await q("select has_function_privilege($1,'public.sb_v11_capture_release_candidate(uuid,uuid,bigint,uuid)','execute') ok",[role]))[0].ok,false);});
+ 
+ 
++await load('../.sites-checkout/supabase-migrations/20261226000255_sb_v11_restore_design_preflight.sql');
+ // Compare actual deployed function bodies (metadata only) against these replayed native definitions.
+ const hosted=JSON.parse(await readFile(new URL('./hosted-defs.json',import.meta.url),'utf8'));
+ const {createHash}=await import('node:crypto');
+@@ -203,4 +204,72 @@
+  const legal=await ownChecks(cutB),aud=await asService('sb_v11_frozen_release_audience',[thirdOwner,thirdSite,cutB]);assert.equal(validSourceChecks(legal.sourceChecks,legal.releaseDeclarations,aud),true);
+  const contradiction=structuredClone(legal.releaseDeclarations);contradiction.groups[0].titles[0]='recorded-current-source';assert.equal(validSourceChecks(legal.sourceChecks,contradiction,aud),false);
+ });
+-await db.close();console.log('PASS '+checks+' native cases including six new source-bound exact checks plus preceding mixed/legacy replay. No network or real media.');
++const owner4='d0d0d0d0-d0d0-40d0-80d0-d0d0d0d0d0d0',site4='d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',page4='d2d2d2d2-d2d2-42d2-82d2-d2d2d2d2d2d2',block4='d3d3d3d3-d3d3-43d3-83d3-d3d3d3d3d3d3',movieA='d4d4d4d4-d4d4-44d4-84d4-d4d4d4d4d4d4',movieB='d5d5d5d5-d5d5-45d5-85d5-d5d5d5d5d5d5',copyA='d6d6d6d6-d6d6-46d6-86d6-d6d6d6d6d6d6',copyB='d7d7d7d7-d7d7-47d7-87d7-d7d7d7d7d7d7';
++const title4='Same-name replacement fixture',design4={title:'Earlier site',description:'Fictional design',nav:'top',theme:{background:'#ffffff',menu:'#123456',menuText:'#ffffff',text:'#111111'},brand:{header:'',footer:'',logo:''}};
++const makeDoc=(movie,design=design4)=>({...base,design,pages:[{id:page4,title:'Home',mode:'video',inMenu:true,seo:null,placed:[],blocks:[{id:block4,type:'draft-video',sourceId:movie}]}]});
++const old4=makeDoc(movieA),new4=makeDoc(movieB,{...design4,title:'New design'});
++const capture4=(id,revision)=>asService('sb_v11_capture_release_candidate',[owner4,site4,revision,id]);
++const source4=(id,owner=owner4)=>asService('sb_v11_release_source_checks',[owner,site4,id]);
++const inspect4=id=>asService('sb_v11_check_release_candidate',[owner4,site4,id]);
++const metadata4=(rev,owner=owner4)=>asService('sb_v11_read_saved_private_video',[owner,site4,rev,page4,block4]);
++const preflight4=(rev,id=copyA)=>asService('sb_v11_restore_design_preflight',[owner4,site4,id,rev]);
++const rights4=async(movie)=>(await rpc(owner4,'sb_v11_video_rights_draft',['read',null,null,null,null])).items.find(i=>i.id===movie||i.movieId===movie);
++const declare4=async(movie)=>{const r=await rights4(movie);assert.ok(r);return rpc(owner4,'sb_v11_video_rights_draft',['declare',movie,r.revision,r.sourceVersion,true]);};
++const put4=(doc,rev)=>q('update sb_site_pages set settings_json=$1,v11_revision=$2 where id=$3',[JSON.stringify(doc),rev,site4]);
++let frozen4,oldRights4,rightsB4;
++await check('distinct replacement A: capture old exact private upload identity and rights',async()=>{
++ await q('insert into sb_profiles values($1,$2,$3,$4,$5)',[owner4,'active',true,'admin','owner']);
++ await insertVideo(movieA,owner4,title4,{intent:'public',url:'https://stream.mux.com/fictional-original-A.m3u8'});
++ await q('insert into sb_site_pages values($1,$2,$3,$4,$5,$6,1)',[site4,owner4,'v11_account_draft','draft','v11-account-draft-'+owner4,JSON.stringify(old4)]);
++ oldRights4=await rights4(movieA);assert.ok(oldRights4);assert.equal((await declare4(movieA)).state,'declared');
++ assert.equal(await capture4(copyA,1),1);frozen4=await get(copyA);
++ assert.equal(frozen4.group_manifest.groups[0].titles[0].titleId,movieA);assert.equal((await metadata4(1)).id,movieA);
++ assert.equal((await source4(copyA)).releaseDeclarations.groups[0].titles[0],'recorded-current-source');
++});
++await check('remove A then add separate B with identical title; old reference cannot resolve B or inherit rights',async()=>{
++ await q("update sb_movies set tags=array_append(tags,'__sb_v11_private_removed_v1') where id=$1",[movieA]);
++ await insertVideo(movieB,owner4,title4,{intent:'public',url:'https://stream.mux.com/fictional-replacement-B.m3u8'});
++ assert.equal(await metadata4(1),null);
++ rightsB4=await rights4(movieB);assert.ok(rightsB4);assert.equal(rightsB4.state,'not-recorded');assert.notEqual(rightsB4.sourceVersion,oldRights4.sourceVersion);
++ assert.equal((await source4(copyA)).sourceChecks.groups[0].titles[0],'unavailable');
++ assert.equal((await source4(copyA)).releaseDeclarations.groups[0].titles[0],'unavailable');
++ assert.equal((await inspect4(copyA)).comparison,'mismatch');
++ assert.deepEqual(await get(copyA),frozen4);
++});
++await check('design-only rollback fails with current A removed; does not recover old media',async()=>{
++ await put4(makeDoc(movieA,new4.design),2);assert.equal((await preflight4(2)).status,'media-unavailable');assert.equal((await preflight4(2)).restoreEnabled,false);assert.equal(await metadata4(2),null);
++});
++await check('replace draft explicitly with B: old A remains unavailable; rollback preflight uses current B separately',async()=>{
++ await put4(new4,3);assert.equal(await metadata4(2),null);assert.equal((await metadata4(3)).id,movieB);assert.equal(await metadata4(3,b),null);
++ assert.equal((await preflight4(3)).status,'new-backup-slot');
++ assert.equal((await preflight4(3)).restoreEnabled,false);
++ assert.equal((await declare4(movieB)).state,'declared');
++ assert.equal(await capture4(copyB,3),1);
++ assert.equal((await preflight4(3)).status,'matching-backup');assert.equal((await preflight4(3)).restoreEnabled,false);
++ assert.equal((await source4(copyB)).sourceChecks.groups[0].titles[0],'metadata-match');
++ assert.equal((await source4(copyB)).releaseDeclarations.groups[0].titles[0],'recorded-current-source');
++ assert.equal((await source4(copyA)).sourceChecks.groups[0].titles[0],'unavailable');
++ assert.equal((await source4(copyA)).releaseDeclarations.groups[0].titles[0],'unavailable');
++ assert.equal((await get(copyB)).group_manifest.groups[0].titles[0].titleId,movieB);assert.deepEqual(await get(copyA),frozen4);
++ assert.equal(await source4(copyA,b),null);
++ const download=await asService('sb_v11_saved_release_draft',[owner4,site4,copyA]);
++ assert.deepEqual(download.snapshot,old4);assert.doesNotMatch(JSON.stringify(download),/https:|mux\.com/);
++ assert.deepEqual((await q('select status from sb_movies where id in ($1,$2) order by id',[movieA,movieB])).map(x=>x.status),['draft','draft']);
++});
++// Generate exact browser response fixtures directly from the native test, with no private information.
++const {writeFile}=await import('node:fs/promises');
++const {studioDraftExport}=await import('../.sites-checkout/dist/server/studio-draft-export018.mjs');
++const {validSourceChecks}=await import('../.sites-checkout/dist/server/studio-release-candidate018.mjs');
++const list4=(await q('select id,revision,created_at from sb_v11_release_candidates where owner_id=$1 and site_id=$2 order by revision desc',[owner4,site4])).map(x=>({id:x.id,revision:x.revision,createdAt:new Date(x.created_at).toISOString()}));
++const response4={ok:true,siteId:site4,revision:3,candidates:list4};
++const byCopy={};
++for(const id of [copyA,copyB]){
++ const saved=await asService('sb_v11_saved_release_draft',[owner4,site4,id]), frozenMedia=await asService('sb_v11_frozen_release_labels',[owner4,site4,id]), frozenAudience=await asService('sb_v11_frozen_release_audience',[owner4,site4,id]), review=await source4(id);
++ assert.equal(validSourceChecks(review.sourceChecks,review.releaseDeclarations,frozenAudience),true);
++ const out=studioDraftExport({ok:true,siteId:site4,revision:saved.revision,state:saved.snapshot});assert.ok(out);
++ const item=list4.find(x=>x.id===id);
++ byCopy[id]={inspect:{...response4,evidence:await inspect4(id),frozenMedia,frozenAudience,...review},download:{...response4,backup:{...JSON.parse(out),candidate:{id,createdAt:item.createdAt,frozenMedia}}},'restore-preflight':{...response4,restorePreflight:await preflight4(3,id)}};
++}
++assert.equal(byCopy[copyA].inspect.evidence.comparison,'earlier');
++await writeFile(new URL('./native-browser-responses.json',import.meta.url),JSON.stringify({record:{ok:true,siteId:site4,revision:3,state:new4},list:response4,byCopy,copyA,copyB,movieA,movieB},null,2));
++await db.close();console.log('PASS '+checks+' native cases including four distinct same-title removal/replacement and restore cases. Fictional only.');

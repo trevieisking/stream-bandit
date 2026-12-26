@@ -1,0 +1,71 @@
+diff --git a/dist/server/private-mixed-playlist-editor018.mjs b/dist/server/private-mixed-playlist-editor018.mjs
+--- a/dist/server/private-mixed-playlist-editor018.mjs
++++ b/dist/server/private-mixed-playlist-editor018.mjs
+@@ -43,10 +43,13 @@
+  const rename=v.action==='standalone-rename'&&keys(v)==='action,draftId,expectedName,name,order,revision'&&isUuid(v.draftId)&&positive(v.revision)&&v.revision<Number.MAX_SAFE_INTEGER-1&&str(v.expectedName,200)&&str(v.name,200)&&v.expectedName===v.expectedName.trim()&&v.name===v.name.trim()&&v.name!==v.expectedName&&ids(v.order);
++ const descriptionText=x=>typeof x==='string'&&x.length<=800&&x===x.trim()&&!/[\x00-\x1f\x7f-\x9f]/.test(x);
++ const descBase=isUuid(v.draftId)&&positive(v.revision)&&v.revision<Number.MAX_SAFE_INTEGER-1&&str(v.name,200)&&v.name===v.name.trim()&&ids(v.order);
++ const descRead=v.action==='standalone-description-read'&&keys(v)==='action,draftId,name,order,revision'&&descBase,descSave=v.action==='standalone-description-save'&&keys(v)==='action,description,draftId,expectedDescription,name,order,revision'&&descBase&&descriptionText(v.description)&&descriptionText(v.expectedDescription)&&v.description!==v.expectedDescription,desc=descRead||descSave;
+  const playback=['playback-check','playback-scope'].includes(v.action)&&keys(v)==='action,draftId,legacyId,order,revision'&&isUuid(v.draftId)&&(v.legacyId===null||isUuid(v.legacyId))&&positive(v.revision)&&ids(v.order)&&v.order.length>0;
+- if(!choice&&!read&&!start&&!save&&!discard&&!fresh&&!playback&&!rename)throw new GroupError(400);
++ if(!choice&&!read&&!start&&!save&&!discard&&!fresh&&!playback&&!rename&&!desc)throw new GroupError(400);
+  const opts={projectUrl,publishableKey,fetcher},actor=await verifyActor(auth,opts);
+  if(playback)return await privatePlaylistPlayback(auth,v,opts,actor,verifyActor);
+- const rpc=rename?'sb_v11_rename_standalone_playlist':fresh?'sb_v11_standalone_playlist_draft':choice?'sb_v11_private_playlist_draft_choices':discard?'sb_v11_private_playlist_draft_discard':'sb_v11_private_playlist_draft';
+- const args=rename?{p_draft:v.draftId,p_revision:v.revision,p_expected_name:v.expectedName,p_name:v.name,p_order:v.order}:fresh?{p_action:v.action.slice(11),p_draft:v.draftId,p_name:freshCreate?v.name:null,p_revision:freshSave?v.revision:null,p_order:freshSave?v.order:null}:choice?{}:discard?{p_id:v.draftId,p_revision:v.revision,p_confirm:true}:{p_action:v.action,p_legacy:v.legacyId,p_draft:read?null:v.draftId,p_expected_revision:read?null:start?0:v.revision,p_expected_base:read?null:v.base,p_order:save?v.order:null};
++ const rpc=desc?'sb_v11_standalone_playlist_description':rename?'sb_v11_rename_standalone_playlist':fresh?'sb_v11_standalone_playlist_draft':choice?'sb_v11_private_playlist_draft_choices':discard?'sb_v11_private_playlist_draft_discard':'sb_v11_private_playlist_draft';
++ const args=desc?{p_action:descRead?'read':'save',p_draft:v.draftId,p_revision:v.revision,p_name:v.name,p_order:v.order,p_expected_description:descSave?v.expectedDescription:null,p_description:descSave?v.description:null}:rename?{p_draft:v.draftId,p_revision:v.revision,p_expected_name:v.expectedName,p_name:v.name,p_order:v.order}:fresh?{p_action:v.action.slice(11),p_draft:v.draftId,p_name:freshCreate?v.name:null,p_revision:freshSave?v.revision:null,p_order:freshSave?v.order:null}:choice?{}:discard?{p_id:v.draftId,p_revision:v.revision,p_confirm:true}:{p_action:v.action,p_legacy:v.legacyId,p_draft:read?null:v.draftId,p_expected_revision:read?null:start?0:v.revision,p_expected_base:read?null:v.base,p_order:save?v.order:null};
+  const r=await fetcher(projectUrl+'/rest/v1/rpc/'+rpc,{method:'POST',headers:{authorization:auth,apikey:publishableKey,accept:'application/json','content-type':'application/json'},body:JSON.stringify(args),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)});if(!r.ok)throw new GroupError([400,401,403,409].includes(r.status)?r.status:503);
+- const d=await r.json();if(rename?d?.ok!==true||keys(d)!=='draftId,name,ok,ordered,revision'||d.draftId!==v.draftId||d.name!==v.name||d.revision!==v.revision+1||!ids(d.ordered)||!same(d.ordered,v.order):fresh?!validStandalone(d,v):choice?!validChoices(d):discard?d?.ok!==true||keys(d)!=='discarded,id,ok'||d.id!==v.draftId||d.discarded!==true:!validState(d,v))throw new GroupError(503);if(await verifyActor(auth,opts)!==actor)throw new GroupError(403);return jsonResponse(200,d);
++ const d=await r.json();if(desc?d?.ok!==true||keys(d)!=='description,draftId,name,ok,ordered,revision'||d.draftId!==v.draftId||d.name!==v.name||d.revision!==v.revision+(descSave?1:0)||!ids(d.ordered)||!same(d.ordered,v.order)||!descriptionText(d.description)||(descSave&&d.description!==v.description):rename?d?.ok!==true||keys(d)!=='draftId,name,ok,ordered,revision'||d.draftId!==v.draftId||d.name!==v.name||d.revision!==v.revision+1||!ids(d.ordered)||!same(d.ordered,v.order):fresh?!validStandalone(d,v):choice?!validChoices(d):discard?d?.ok!==true||keys(d)!=='discarded,id,ok'||d.id!==v.draftId||d.discarded!==true:!validState(d,v))throw new GroupError(503);if(await verifyActor(auth,opts)!==actor)throw new GroupError(403);return jsonResponse(200,d);
+  }catch(e){return groupFailure(e);}};
+@@ -74,3 +77,3 @@
+  function discardButton(d){return button('Discard private draft'+(d.placementCount?' (in use)':''),()=>{if(!confirm('Discard only this private playlist draft? Other playlists and all videos remain.'))return;void run(async n=>{await call({action:'discard',draftId:d.id,revision:d.revision,confirm:true},n);choices=await call({action:'choices'},n);if(choices.drafts.some(x=>x.id===d.id))throw Error('unverified');renderChoices();status.textContent='Private playlist draft discarded. Other playlists and videos unchanged.';});},d.placementCount>0);}
+- function renderRecord(){out.replaceChildren();form.replaceChildren();const row=choices.parents.find(x=>x.id===record.legacyId);out.append(make('h3',row?.name||choices.drafts.find(x=>x.id===record.draftId)?.name||'Private playlist draft'),button('Back to private playlists',()=>renderChoices()));
++ function renderRecord(descriptionRecord=null){out.replaceChildren();form.replaceChildren();const row=choices.parents.find(x=>x.id===record.legacyId);out.append(make('h3',row?.name||choices.drafts.find(x=>x.id===record.draftId)?.name||'Private playlist draft'),button('Back to private playlists',()=>renderChoices()));
+  const d=choices.drafts.find(x=>x.id===record.draftId);
+@@ -106,2 +109,22 @@
+   const wrap=make('div');wrap.className='panel sidefield';wrap.append(label,name,editName,make('p',changed?'Save your title order before renaming.':'Rename this private playlist without changing its titles or saved release copies.'));out.append(wrap);
++  const descriptionPanel=make('div');descriptionPanel.className='panel sidefield';
++  const descValid=(r,v,save=false)=>r.draftId===v.draftId&&r.name===v.name&&r.revision===v.revision+(save?1:0)&&Array.isArray(r.ordered)&&r.ordered.length===v.order.length&&r.ordered.every((id,i)=>id===v.order[i])&&typeof r.description==='string'&&r.description.length<=800&&(!save||r.description===v.description);
++  const showDescription=r=>{
++   const title=make('strong','Saved playlist description'),copy=make('p',r.description||'No description yet.'),label=make('label','Edit description'),field=make('input');field.id='standalonePlaylistDescription';field.maxLength=800;field.value=r.description;label.htmlFor=field.id;
++   const saveDescription=button('Save playlist description',()=>{const next=field.value.trim();if(next===r.description)return;field.disabled=true;void run(async n=>{
++    const v={action:'standalone-description-save',draftId:r.draftId,revision:r.revision,name:r.name,order:[...r.ordered],expectedDescription:r.description,description:next};
++    const saved=await call(v,n);if(!descValid(saved,v,true))throw Error('Unverified description');
++    const opened=await call({action:'standalone-read',draftId:saved.draftId},n);choices=await call({action:'choices'},n);
++    const check={action:'standalone-description-read',draftId:saved.draftId,revision:saved.revision,name:saved.name,order:[...saved.ordered]},verified=await call(check,n);
++    const row=choices.drafts.find(x=>x.id===saved.draftId);if(!descValid(verified,check)||verified.description!==saved.description||!row||row.name!==saved.name||row.revision!==saved.revision||opened.draftId!==saved.draftId||opened.revision!==saved.revision||opened.state!=='private-draft'||opened.ordered.length!==saved.ordered.length||opened.ordered.some((id,i)=>id!==saved.ordered[i]))throw Error('Unverified reopen');
++    record=opened;order=[...record.ordered];renderRecord(verified);status.textContent='Private playlist description saved. Title order and previous release copies unchanged.';
++   });},true);
++   field.oninput=()=>{saveDescription.disabled=field.value.trim()===r.description;};
++   descriptionPanel.replaceChildren(title,copy,label,field,saveDescription,make('p','Describe this private playlist in up to 800 characters. Clear the field to remove its description.'));
++  };
++  descriptionPanel.append(button('View or edit playlist description',()=>void run(async n=>{
++   const v={action:'standalone-description-read',draftId:record.draftId,revision:record.revision,name:d.name,order:[...record.ordered]},r=await call(v,n);if(!descValid(r,v))throw Error('Unverified description');
++   renderRecord(r);
++   status.textContent='Saved playlist description loaded.';
++  }),changed));descriptionPanel.id='standaloneDescriptionPanel';if(descriptionRecord&&descValid(descriptionRecord,{draftId:record.draftId,revision:record.revision,name:d.name,order:record.ordered}))showDescription(descriptionRecord);out.append(descriptionPanel);
+  }
+@@ -113,3 +136,3 @@
+ export const mixedScript='('+client.toString()+')();';
+-export const mixedHash="'sha256-Q8KxI1aDNvIN9gcYfzD82l9ne5xPSBukCav62kpNDxI='";
++export const mixedHash="'sha256-SD+CpBnua7zjfqWyJllNHepCardW6OpVxzfrnjy0m8g='";
+ export const mixedToolbar='<section class="panel" aria-label="Private mixed playlist drafts"><button type="button" class="action" id="mixedPlaylistOpen">Private playlist drafts</button><p>Create a new private playlist from your uploads, or copy an existing private playlist without changing the original. Place saved playlists in Creator Studio, or check their saved order for private playback.</p></section>';
+diff --git a/tests/standalone-playlist245.test.mjs b/tests/standalone-playlist245.test.mjs
+--- a/tests/standalone-playlist245.test.mjs
++++ b/tests/standalone-playlist245.test.mjs
+@@ -35 +35,13 @@
+ });
++test('standalone private description exact read/save/clear with CAS and strict response',async()=>{
++ const read={action:'standalone-description-read',draftId:draft,revision:2,name:'Private series',order:[episode]},save={...read,action:'standalone-description-save',expectedDescription:'',description:'First chapter'},clear={...save,revision:3,expectedDescription:'First chapter',description:''};
++ let reply={ok:true,draftId:draft,revision:2,name:read.name,ordered:read.order,description:''},calls=0,expected=read;
++ const h=makeMixedHandler({verifyActor:async()=>a,fetcher:async(url,{body,headers})=>{calls++;assert.match(url,/rpc\/sb_v11_standalone_playlist_description$/);assert.equal(headers.authorization,'Bearer a.b.c');assert.deepEqual(JSON.parse(body),{p_action:expected.action.endsWith('read')?'read':'save',p_draft:draft,p_revision:expected.revision,p_name:expected.name,p_order:expected.order,p_expected_description:expected.expectedDescription??null,p_description:expected.description??null});return Response.json(reply);}});
++ for(const bad of [{...read,owner:a},{...save,legacyId:second},{...save,description:' trailing '},{...save,description:'x'.repeat(801)},{...save,description:'a\nb'},{...save,description:''},{...save,order:[episode,episode]},{...save,revision:0}])assert.equal((await h(req(bad))).status,400);
++ assert.equal((await h(req(read,{authorization:''}))).status,401);assert.equal(calls,0);
++ assert.deepEqual(await(await h(req(read))).json(),reply);
++ expected=save;reply={...reply,revision:3,description:save.description};assert.deepEqual(await(await h(req(save))).json(),reply);
++ const good=reply;for(const bad of [{...good,draftId:second},{...good,revision:2},{...good,name:'other'},{...good,ordered:[]},{...good,description:'other'},{...good,owner:a}]){reply=bad;assert.equal((await h(req(save))).status,503);}
++ expected=clear;reply={...good,revision:4,description:''};assert.deepEqual(await(await h(req(clear))).json(),reply);
++ assert.match(mixedScript,/View or edit playlist description/);assert.match(mixedScript,/Save playlist description/);
++});

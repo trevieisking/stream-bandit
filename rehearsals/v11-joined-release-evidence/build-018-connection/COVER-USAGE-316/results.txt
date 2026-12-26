@@ -1,0 +1,16 @@
+waiting for server to start.... done
+server started
+PASS exact six target scopes separated even when legacy UUID matches across kinds
+PASS replace, reopen, stale conflict, idempotent exact-revision save; removal leaves no ABA
+PASS foreign owner, wrong kind, public and missing target denied
+PASS inactive, anonymous and nonowner credential refused; no direct table access
+PASS malformed and oversize image denied without changing previous image
+PASS legacy image and private grouping unaffected; parent deletion cascades only exact cover
+PASS RLS on, exact function authenticated-only with empty path, all five FK constraints
+PASS typed FK cannot be mismatched even by privileged accidental insertion
+PASS two same-revision concurrent writes serialize, one succeeds and one stale fails
+PASS Exact cap aggregate matches six typed covers, tombstone excluded, independent owner zero
+PASS Replacement and removal reflect exact byte difference, no tombstone counted; no row data returned
+PASS Nonowner, suspended, anonymous and absent claims denied; anon/service direct execution rejected
+PASS Existing cover cap write function unchanged, exact authenticated-only read and table protections
+13 checks passed

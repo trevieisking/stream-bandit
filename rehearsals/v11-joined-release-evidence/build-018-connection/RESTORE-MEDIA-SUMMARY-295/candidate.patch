@@ -1,0 +1,124 @@
+diff --git a/dist/server/index.js b/dist/server/index.js
+index dd51e94..66027ca 100644
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -1,3 +1,4 @@
++import {mountRestoreMediaSummary} from './restore-media-summary018.mjs';
+ import {mountReadinessMap} from './readiness-map018.mjs';
+ import {mountHeaderPrivateUpload} from './header-private-upload018.mjs';
+ import {mountOwnUploadSearch} from './search-private-upload018.mjs';
+@@ -74,4 +75,5 @@ export const beforePrivateSearchDirectory=mountViewingExport(beforeViewingExport
+ export const beforeOwnUploadSearch=mountPrivateSearchDirectory(beforePrivateSearchDirectory);
+ export const beforeHeaderPrivateUpload=mountOwnUploadSearch(beforeOwnUploadSearch);
+ export const beforeReadinessMap=mountHeaderPrivateUpload(beforeHeaderPrivateUpload);
+-export default mountReadinessMap(beforeReadinessMap);
++export const beforeRestoreMediaSummary=mountReadinessMap(beforeReadinessMap);
++export default mountRestoreMediaSummary(beforeRestoreMediaSummary);
+diff --git a/dist/server/restore-media-summary018.mjs b/dist/server/restore-media-summary018.mjs
+new file mode 100644
+index 0000000..2749d4a
+--- /dev/null
++++ b/dist/server/restore-media-summary018.mjs
+@@ -0,0 +1,22 @@
++// Exact private Studio saved-copy review only. Direct uploads are placements,
++// not groups or copied media. No restore/publish/API change.
++import {createHash} from 'node:crypto';
++import {unifiedStudioScript} from './studio-unified018.mjs';
++import {directVideoVariant} from './studio-direct-video-ui018.mjs';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',path='/v11/connected/stream-bandit-studio-v11.0.001-build-018-test.html';
++const once=(s,a,b)=>{if(s.split(a).length!==2)throw Error('Restore media review anchor changed: '+a.slice(0,80));return s.replace(a,()=>b);};
++const prior=directVideoVariant(unifiedStudioScript);
++export const oldRestoreReport="diff.currentMedia+' current media references · '+diff.savedMedia+' saved references. '+(diff.frozenCaptured?diff.frozenGroups+' frozen media groups recorded.':'No frozen media manifest was captured.')+' Group membership, actual sources, visitor permissions and receipt dependencies still need independent checks before any restore.'";
++export const newRestoreReport="diff.currentMedia+' current media reference'+(diff.currentMedia===1?'':'s')+' ('+diff.currentDirect+' direct private upload'+(diff.currentDirect===1?'':'s')+') · '+diff.savedMedia+' saved reference'+(diff.savedMedia===1?'':'s')+' ('+diff.savedDirect+' direct private upload'+(diff.savedDirect===1?'':'s')+'). '+(diff.frozenCaptured?diff.frozenGroups+' frozen media '+(diff.frozenGroups===1?'entry':'entries')+' recorded, including '+diff.frozenDirect+' direct private upload'+(diff.frozenDirect===1?'':'s')+'.':'No frozen media manifest was captured.')+' These are placement references, not stored video copies. Restoring a design cannot recover a deleted upload. Group membership, actual sources, visitor permissions and receipt dependencies still need independent checks before any restore.'";
++const old="return {currentRevision:current.revision,savedRevision:saved.revision,changes,pages:pageDiff,forms:formDiff,currentMedia:count(current),savedMedia:count(saved),frozenGroups:saved.candidate.frozenMedia.groups.length,frozenCaptured:saved.candidate.frozenMedia.captured===true};";
++const next="const direct=x=>x.pages.reduce((n,p)=>n+(Array.isArray(p.blocks)?p.blocks.filter(b=>b?.type==='draft-video').length:0),0);\n const currentDirect=direct(current),savedDirect=direct(saved),frozenDirect=saved.candidate.frozenMedia.groups.filter(g=>g?.kind==='private-video').length;\n if(saved.candidate.frozenMedia.captured===true&&savedDirect!==frozenDirect)return null;\n return {currentRevision:current.revision,savedRevision:saved.revision,changes,pages:pageDiff,forms:formDiff,currentMedia:count(current),savedMedia:count(saved),currentDirect,savedDirect,frozenDirect,frozenGroups:saved.candidate.frozenMedia.groups.length,frozenCaptured:saved.candidate.frozenMedia.captured===true};";
++const script=once(once(prior.script,old,next),oldRestoreReport,newRestoreReport);
++export const restoreMediaVariant=Object.freeze({prior:prior.script,priorHash:prior.hash,script,hash:"'sha256-"+createHash('sha256').update(script).digest('base64')+"'"});
++export function mountRestoreMediaSummary(worker){return {async fetch(request,env,ctx){
++ const r=await worker.fetch(request,env,ctx),u=new URL(request.url);
++ if(request.method!=='GET'||u.origin!==origin||u.pathname!==path||u.searchParams.has('mode')||r.status!==200||!env?.V11_PLAYLIST_DB||!r.headers.get('content-type')?.includes('text/html'))return r;
++ const html=await r.text(),h=new Headers(r.headers),csp=h.get('content-security-policy')??'',v=restoreMediaVariant;
++ if(!html.includes('<script>'+v.prior+'</script>')||!csp.includes(v.priorHash))return new Response(html,r);
++ h.delete('content-length');h.delete('etag');h.set('content-security-policy',csp.replace(v.priorHash,v.hash));
++ return new Response(html.replace(v.prior,()=>v.script),{status:r.status,headers:h});
++}};}
+diff --git a/tests/private-studio-sites018.test.mjs b/tests/private-studio-sites018.test.mjs
+index e885135..803abdd 100644
+--- a/tests/private-studio-sites018.test.mjs
++++ b/tests/private-studio-sites018.test.mjs
+@@ -1,3 +1,4 @@
++import {restoreMediaVariant} from '../dist/server/restore-media-summary018.mjs';
+ import {directVideoVariant} from '../dist/server/studio-direct-video-ui018.mjs';
+ import {accountContactInboxScript as accountStudioInboxScript,accountContactInboxHash as accountStudioInboxHash} from '../dist/server/creator-contact-edit018.mjs';
+ import {unifiedStudioScript,unifiedStudioHash,unifiedAccountToolScript,unifiedAccountToolHash} from '../dist/server/studio-unified018.mjs';
+@@ -70,7 +71,7 @@ test('no cross-account page reference, stale overwrite, fake placement or signed
+ });
+ test('normal Studio links account draft route without changing sample or existing private pages',async()=>{
+  const {db}=setup(),path='/v11/connected/stream-bandit-studio-v11.0.001-build-018-test.html',req=(s,ok=true)=>new Request(origin+path+s,{headers:ok?{'oai-authenticated-user-id':'fixture'}:{}});
+- const ordinary=await worker.fetch(req(''),{V11_PLAYLIST_DB:db});assert.ok((await ordinary.text()).includes(directVideoVariant(unifiedStudioScript).script));
++ const ordinary=await worker.fetch(req(''),{V11_PLAYLIST_DB:db});assert.ok((await ordinary.text()).includes(restoreMediaVariant.script));
+  const alias=await worker.fetch(req('?mode=account-pages'),{V11_PLAYLIST_DB:db});assert.equal(alias.status,302);assert.equal(alias.headers.get('location'),origin+path+'?tool=pages');
+  const r=await worker.fetch(req('?mode=account-tool&tool=pages'),{V11_PLAYLIST_DB:db}),html=await r.text();
+  assert.equal(r.status,200);assert.ok(html.includes(directVideoVariant(unifiedAccountToolScript).script));assert.ok(r.headers.get('content-security-policy').includes(directVideoVariant(unifiedAccountToolScript).hash));assert.equal(accountStudioHash,"'sha256-"+createHash('sha256').update(accountStudioScript).digest('base64')+"'");
+diff --git a/tests/readiness-map018.test.mjs b/tests/readiness-map018.test.mjs
+index 8831f34..d99507e 100644
+--- a/tests/readiness-map018.test.mjs
++++ b/tests/readiness-map018.test.mjs
+@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';
+ import {wiringStages,wiringQueueSection} from '../dist/server/wiring-work-queue018.mjs';
+ import {featureMapSection} from '../dist/server/feature-connection-map018.mjs';
+ import {readinessStages,revisedWiringQueueSection,revisedFeatureMapSection,oldFormsSummary,newFormsSummary} from '../dist/server/readiness-map018.mjs';
+-import worker,{beforeReadinessMap as base} from '../dist/server/index.js';
++import {beforeRestoreMediaSummary as worker,beforeReadinessMap as base} from '../dist/server/index.js';
+ const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',root='/v11/connected/stream-bandit-',suffix='-v11.0.001-build-018-test.html';
+ const env={V11_PLAYLIST_DB:{prepare(){throw Error('This report must not read records')}}},req=(p,signed=true)=>new Request(origin+p,{headers:signed?{'oai-authenticated-user-id':'fixture'}:{}});
+ test('all eight original stages have private checkpoint and remaining gate; no entitlement or active control',()=>{
+diff --git a/tests/restore-media-summary018.test.mjs b/tests/restore-media-summary018.test.mjs
+new file mode 100644
+index 0000000..695f18a
+--- /dev/null
++++ b/tests/restore-media-summary018.test.mjs
+@@ -0,0 +1,25 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import {runInNewContext} from 'node:vm';
++import {restoreMediaVariant as v,oldRestoreReport,newRestoreReport} from '../dist/server/restore-media-summary018.mjs';import worker,{beforeRestoreMediaSummary as base} from '../dist/server/index.js';
++const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',p=n=>'/v11/connected/stream-bandit-'+n+'-v11.0.001-build-018-test.html',get=(x,signed=true)=>new Request(o+x,{headers:signed?{'oai-authenticated-user-id':'fictional'}:{}}),env={V11_PLAYLIST_DB:{prepare(){throw Error('Review must not read DB')}}};
++const draft={format:'stream-bandit-private-studio-draft',version:1,revision:7,restore:'not-enabled',media:'references-only',design:{title:'Fictional'},address:null,forms:[]},block=(type,id)=>({type,id,sourceId:'PRIVATE-REFERENCE-'+id});
++const now={...draft,pages:[{id:'p',title:'Example',blocks:[block('draft-video','1'),block('draft-video','2'),block('video','3'),block('draft-playlist','4')]}]};
++const old={...draft,revision:4,pages:[{id:'p',title:'Example',blocks:[block('draft-video','1'),block('draft-playlist','4')]}],candidate:{id:'c',frozenMedia:{revision:4,captured:true,groups:[{kind:'private-video',name:'Fictional'},{kind:'private-playlist',name:'Fictional list'}]}}};
++const compare=s=>{const start=s.indexOf('const compare=function compareStudioRestore');const end=s.indexOf(',diff=compare(JSON.parse(data),earlier);',start);assert.ok(start>=0&&end>start);return runInNewContext('('+s.slice(start+'const compare='.length,end)+')');};
++test('current deployed baseline counted direct uploads but mislabeled frozen individual video as group; new exact variant distinguishes placements',()=>{
++ const before=compare(v.prior)(now,old),after=compare(v.script)(now,old);
++ assert.equal(before.currentMedia,4);assert.equal(before.savedMedia,2);assert.equal(before.frozenGroups,2);assert.equal(before.currentDirect,undefined);assert.ok(v.prior.includes(oldRestoreReport));
++ assert.equal(after.currentMedia,4);assert.equal(after.savedMedia,2);assert.equal(after.currentDirect,2);assert.equal(after.savedDirect,1);assert.equal(after.frozenDirect,1);assert.equal(after.frozenGroups,2);
++ assert.doesNotMatch(JSON.stringify(after),/PRIVATE-REFERENCE/);assert.ok(v.script.includes(newRestoreReport));assert.match(v.script,/Restoring a design cannot recover a deleted upload/);
++});
++test('missing direct frozen evidence on captured manifest fails closed; older uncaptured copy remains explicitly uncaptured',()=>{
++ const f=compare(v.script);assert.equal(f(now,{...old,candidate:{...old.candidate,frozenMedia:{revision:4,captured:true,groups:[{kind:'private-playlist'}]}}}),null);
++ const result=f(now,{...old,candidate:{...old.candidate,frozenMedia:{revision:4,captured:false,groups:[]}}});assert.equal(result.frozenCaptured,false);assert.equal(result.savedDirect,1);assert.equal(result.frozenDirect,0);
++ assert.match(v.script,/Restore saved copy','action'\);held.type='button';held.disabled=true/);assert.match(v.script,/publishHeld.disabled=true/);
++});
++test('only exact authenticated default Studio route receives new comparison script and CSP, other modes and unsigned unchanged',async()=>{
++ const r=await worker.fetch(get(p('studio')),env),old=await base.fetch(get(p('studio')),env);assert.equal(r.status,200);
++ const h=r.headers.get('content-security-policy');assert.ok(h.includes(v.hash));assert.equal(v.hash,"'sha256-"+createHash('sha256').update(v.script).digest('base64')+"'");assert.equal(h.replace(v.hash,v.priorHash),old.headers.get('content-security-policy'));
++ const x=await r.text(),y=await old.text();assert.ok(x.includes('<script>'+v.script+'</script>'));assert.equal(x.replace(v.script,()=>v.prior),y);
++ for(const route of [p('studio')+'?mode=sample',p('studio')+'?mode=legacy',p('studio')+'?mode=account-pages',p('studio')+'?mode=account-tool&tool=pages',p('site-preview'),p('library'),p('future-pricing')])assert.equal(await(await worker.fetch(get(route),env)).text(),await(await base.fetch(get(route),env)).text());
++ assert.equal((await worker.fetch(get(p('studio'),false),env)).status,401);
++});
+diff --git a/tests/studio-unified018.test.mjs b/tests/studio-unified018.test.mjs
+index da399c5..922a6ce 100644
+--- a/tests/studio-unified018.test.mjs
++++ b/tests/studio-unified018.test.mjs
+@@ -1,3 +1,4 @@
++import {restoreMediaVariant} from '../dist/server/restore-media-summary018.mjs';
+ import {directVideoVariant} from '../dist/server/studio-direct-video-ui018.mjs';
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+@@ -10,7 +11,7 @@ const req=(q='',auth=true)=>new Request(origin+path+q,{headers:auth?{'oai-authen
+ const env={V11_PLAYLIST_DB:{prepare(){throw Error('No database requests from HTML render')}}};
+ test('the approved account workspace opens the same account editor inside four existing overlays and no duplicate page links',async()=>{
+  const main=await worker.fetch(req(),env),html=await main.text();assert.equal(main.status,200);
+- assert.ok(html.includes(directVideoVariant(unifiedStudioScript).script));assert.ok(main.headers.get('content-security-policy').includes(directVideoVariant(unifiedStudioScript).hash));assert.ok(main.headers.get('content-security-policy').endsWith("; frame-src 'self'"));
++ assert.ok(html.includes(restoreMediaVariant.script));assert.ok(main.headers.get('content-security-policy').includes(restoreMediaVariant.hash));assert.ok(main.headers.get('content-security-policy').endsWith("; frame-src 'self'"));
+  assert.match(unifiedStudioScript,/\['site','Sites'\],\['design','Design'\],\['pages','Pages'\],\['forms','Forms'\],\['library','Library'\],\['groups','Groups'\],\['existing','Existing pages'\],\['checks','Review'\],\['hosting','Domain & Hosting'\],\['release','Release preparation'\]/);
+  assert.match(unifiedStudioScript,/\['pages','forms','library','groups'\]\.includes\(key\)/);
+  assert.match(unifiedStudioScript,/mode=account-tool&tool=/);

@@ -1,0 +1,99 @@
+diff --git a/dist/server/index.js b/dist/server/index.js
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -1 +1,2 @@
++import {mountReadinessMap} from './readiness-map018.mjs';
+ import {mountHeaderPrivateUpload} from './header-private-upload018.mjs';
+@@ -74,2 +75,3 @@
+ export const beforeHeaderPrivateUpload=mountOwnUploadSearch(beforeOwnUploadSearch);
+-export default mountHeaderPrivateUpload(beforeHeaderPrivateUpload);
++export const beforeReadinessMap=mountHeaderPrivateUpload(beforeHeaderPrivateUpload);
++export default mountReadinessMap(beforeReadinessMap);
+diff --git a/dist/server/readiness-map018.mjs b/dist/server/readiness-map018.mjs
+new file mode 100644
+--- /dev/null
++++ b/dist/server/readiness-map018.mjs
+@@ -0,0 +1,47 @@
++// Human-readiness checkpoint only; no provider call, account claim, entitlement or activation.
++import {wiringQueueSection,wiringStages} from './wiring-work-queue018.mjs';
++import {featureMapSection} from './feature-connection-map018.mjs';
++const escape=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
++export const readinessStages=Object.freeze({
++ access:{state:'Private checks connected · live access locked',ready:'Owner account status, private creator membership controls, plan quotes, exact site/channel review readiness and reviewer proposals.',next:'Real separate-account and suspended-member checks; actual role grants, invitation, enrollment, moderation and entitlement enforcement remain locked.'},
++ content:{state:'Private content connected · final access verification open',ready:'Private uploads, saved lists, custom genres, owned playlists/channels/collections, metadata/edit, share, Search and Player 1/2 routing. Fictional browser checks include queue advancement and safe refusal.',next:'Real signed-in and non-owner playback/renewal checks; source-bound release rights; public access and provider allowance still locked. Legacy title detachment is awaiting specific approval.'},
++ studio:{state:'Private builder connected · publishing locked',ready:'Account-backed design, pages, SEO, menu, forms, private receipts, group and video blocks; immutable saved copies, downloads, restore comparison and owner-only review receipts.',next:'Verify actual second-account isolation and end-to-end visitor delivery. Actual restoring, public publishing, reviewer grants and permanent receipt discard remain separate gated actions.'},
++ domains:{state:'Private address preparation · provider actions locked',ready:'Requested website URL and existing design/branding can be saved for private release preparation.',next:'Verified ownership, routing, DNS, HTTPS and provider terms; no domain purchases or new hosting/mail service authorized.'},
++ usage:{state:'Private usage reports connected · billing usage open',ready:'Attributed artwork sizes, catalogue counts/runtime, 30-day creator activity and CSV export; own viewing history export. These are not provider billing or visitor analytics.',next:'Reconcile authoritative provider usage, cost attribution, limits and quota rules; do not enable paid allotments from catalogue counts.'},
++ optional:{state:'Private support foundations · optional providers locked',ready:'Contact and forms inbox, policy centre, tools and private review notifications are present.',next:'Any premium support, live events, mail or migration services need verified scope, data handling/provider terms and separate authorization where needed.'},
++ billing:{state:'Private pricing drafts · real billing locked',ready:'Original matrix, platform offer switches, creator pricing/deals and site-member quotes are private drafts, not charges.',next:'Verify provider/payment ledger, plan enforcement, renewal, refunds and warnings before payment activation; owner approval and legal review required.'},
++ launch:{state:'HOLD · coordinated launch not approved',ready:'V11 owner-only connected snapshot 279 completed 313 automated checks; current approved designs and fallback remain preserved. Chatternet shared-backend rehearsal work is separately recorded.',next:'Obtain exact private Chatternet host, verify real account/product boundaries, hosted media and rollback, align policies, and request explicit joint release approval. Current V11 pilot code has an expiry of 24 January 2027 UTC; production lifetime and authorization must be reviewed, not silently extended.'}
++});
++export const checkpointIntro='Connection checkpoint · 26 December 2026 (verified through private snapshot 279). Connected private functions are distinct from configured production services, live permissions and public release.';
++let queue=wiringQueueSection;
++for(const s of wiringStages){const v=readinessStages[s.id],anchor='<details id="wiring-'+s.id+'"><summary>'+escape(s.title)+'</summary><p><span class="status">Wiring / verification pending</span></p>';
++ const next='<details id="wiring-'+s.id+'"><summary>'+escape(s.title)+'</summary><p><span class="status">'+escape(v.state)+'</span></p><dl class="sb-wiring-dl"><dt>Connected or prepared now</dt><dd>'+escape(v.ready)+'</dd><dt>Next verification or blocked action</dt><dd>'+escape(v.next)+'</dd></dl>';
++ if(queue.split(anchor).length!==2)throw Error('Wiring anchor changed: '+s.id);
++ queue=queue.replace(anchor,()=>next);
++}
++queue=queue.replace('<p>Start with permission','<p><strong>'+escape(checkpointIntro)+'</strong></p><p>Start with permission');
++export const revisedWiringQueueSection=queue;
++const updates=[
++ ['Channel views exist. Additional channel creation, allowance and public access are not yet verified.','Own private channel creation and editing are connected; actual allowance and public access remain locked.'],
++ ['Account-backed design, page/block editing and private preview exist. Actual publishing and paid block entitlements are locked.','Account-backed design, page/block editing, private group/video placement and saved release copies are connected. Public publishing and paid block entitlements are locked.'],
++ ['Private creator review is wired; delegated rights and actual publication are locked.','Private creator review and active-site receipt decisions are connected; proposed reviewer destinations are not actual delegated rights. Publication remains locked.'],
++ ['Creator-specific analytics, exports, consent, retention and usage data need verification.','Creator-specific 30-day activity counts and CSV export are connected privately; visitor analytics, consent, retention and billed usage still need verification.'],
++ ['Private release copies and review exist. Automated backups, restore and actual rollback remain locked.','Immutable private release copies, downloads and restore comparison are connected. Automated backups, actual restore and public rollback remain locked.'],
++ ['Playlists, channels, collections and Player 2 exist. Public group access and plan limits require verification.','Owned private group creation/editing, placement and Player 2 are connected. Public access, actual hosted non-owner playback and plan limits remain unverified.'],
++ ['Search exists in private preview.','Quick and full search include eligible own private uploads; full search also includes private groups and genres.'],
++ ['Accessibility and player controls exist; verify actual saved player preferences.','Saved account accessibility preferences and private player comfort are connected; real hosted cross-account verification remains open.'],
++ ['Metadata checks exist. Actual billed video and complete storage costs, warnings and limits are pending.','Metadata checks and private creator activity exports exist. Actual billed video and complete storage costs, warnings and limits are pending.']
++];
++let features=featureMapSection;
++for(const [old,next] of updates){const from=escape(old);if(!features.includes(from))throw Error('Feature anchor changed: '+old);features=features.replaceAll(from,escape(next));}
++export const revisedFeatureMapSection=features;
++export const readinessUpdates=updates;
++export const oldFormsSummary='03 • <span class="status">Preview only</span></p><h3>Forms and visitor submissions</h3>';
++export const newFormsSummary='03 • <span class="status">Private connection</span></p><h3>Forms and visitor submissions</h3>';
++export function mountReadinessMap(worker){return {async fetch(request,env,ctx){
++ const r=await worker.fetch(request,env,ctx),u=new URL(request.url);
++ if(request.method!=='GET'||u.origin!=='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site'||u.pathname!=='/v11/connected/stream-bandit-future-pricing-v11.0.001-build-018-test.html'||u.searchParams.has('mode')||r.status!==200||!env?.V11_PLAYLIST_DB)return r;
++ const html=await r.text();if(!html.includes(wiringQueueSection)||!html.includes(featureMapSection)||!html.includes(oldFormsSummary))return new Response(html,r);
++ const h=new Headers(r.headers);h.delete('content-length');h.delete('etag');
++ return new Response(html.replace(wiringQueueSection,()=>revisedWiringQueueSection).replace(featureMapSection,()=>revisedFeatureMapSection).replace(oldFormsSummary,()=>newFormsSummary),{status:r.status,headers:h});
++}};}
+diff --git a/tests/readiness-map018.test.mjs b/tests/readiness-map018.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/tests/readiness-map018.test.mjs
+@@ -0,0 +1,24 @@
++import test from 'node:test';import assert from 'node:assert/strict';
++import {wiringStages,wiringQueueSection} from '../dist/server/wiring-work-queue018.mjs';
++import {featureMapSection} from '../dist/server/feature-connection-map018.mjs';
++import {readinessStages,revisedWiringQueueSection,revisedFeatureMapSection,oldFormsSummary,newFormsSummary} from '../dist/server/readiness-map018.mjs';
++import worker,{beforeReadinessMap as base} from '../dist/server/index.js';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',root='/v11/connected/stream-bandit-',suffix='-v11.0.001-build-018-test.html';
++const env={V11_PLAYLIST_DB:{prepare(){throw Error('This report must not read records')}}},req=(p,signed=true)=>new Request(origin+p,{headers:signed?{'oai-authenticated-user-id':'fixture'}:{}});
++test('all eight original stages have private checkpoint and remaining gate; no entitlement or active control',()=>{
++ assert.deepEqual(Object.keys(readinessStages),wiringStages.map(s=>s.id));
++ assert.ok(Object.values(readinessStages).every(x=>x.state&&x.ready&&x.next));
++ assert.match(revisedWiringQueueSection,/HOLD · coordinated launch not approved/);
++ assert.match(revisedWiringQueueSection,/24 January 2027 UTC/);
++ assert.doesNotMatch(revisedWiringQueueSection+revisedFeatureMapSection,/<form|<script|onclick=|type="submit"/);
++ for(const [old,next] of [[wiringQueueSection,revisedWiringQueueSection],[featureMapSection,revisedFeatureMapSection]]) {
++  assert.equal((old.match(/<button[^>]*disabled/g)||[]).length,(next.match(/<button[^>]*disabled/g)||[]).length);
++  assert.deepEqual([...next.matchAll(/href="([^"]+)"/g)].map(x=>x[1]),[...old.matchAll(/href="([^"]+)"/g)].map(x=>x[1]));
++ }
++});
++test('only future pricing static checkpoint changes; original researched matrix, all buttons, CSP and denials retained',async()=>{
++ const path=root+'future-pricing'+suffix,a=await worker.fetch(req(path),env),b=await base.fetch(req(path),env);assert.equal(a.status,200);assert.equal(a.headers.get('content-security-policy'),b.headers.get('content-security-policy'));
++ const html=await a.text();assert.ok(html.includes(revisedWiringQueueSection));assert.ok(html.includes(revisedFeatureMapSection));assert.equal(html.replace(revisedWiringQueueSection,wiringQueueSection).replace(revisedFeatureMapSection,featureMapSection).replace(newFormsSummary,oldFormsSummary),await b.text());
++ for(const p of [path+'?mode=sample',root+'library'+suffix,root+'studio'+suffix])assert.equal(await(await worker.fetch(req(p),env)).text(),await(await base.fetch(req(p),env)).text());
++ assert.equal((await worker.fetch(req(path,false),env)).status,401);
++});
+diff --git a/tests/wiring-work-queue018.test.mjs b/tests/wiring-work-queue018.test.mjs
+--- a/tests/wiring-work-queue018.test.mjs
++++ b/tests/wiring-work-queue018.test.mjs
+@@ -1,2 +1,2 @@
+-import test from 'node:test';import assert from 'node:assert/strict';import {researchedMatrix} from '../dist/server/researched-platform-matrix018.mjs';import {wiringStages,wiringQueueSection,wiringQueueStyle,accessWiringStyle,creatorAccessCard,platformAccessCard} from '../dist/server/wiring-work-queue018.mjs';import worker,{beforeWiringWorkQueue as base} from '../dist/server/index.js';
++import test from 'node:test';import assert from 'node:assert/strict';import {researchedMatrix} from '../dist/server/researched-platform-matrix018.mjs';import {wiringStages,wiringQueueSection,wiringQueueStyle,accessWiringStyle,creatorAccessCard,platformAccessCard} from '../dist/server/wiring-work-queue018.mjs';import {beforeReadinessMap as worker,beforeWiringWorkQueue as base} from '../dist/server/index.js';
+ const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',p=n=>'/v11/connected/stream-bandit-'+n+'-v11.0.001-build-018-test.html',get=x=>new Request(o+x,{headers:{'oai-authenticated-user-id':'fixture'}}),env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}};

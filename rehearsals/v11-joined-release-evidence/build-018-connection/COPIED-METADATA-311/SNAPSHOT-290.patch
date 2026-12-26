@@ -1,0 +1,301 @@
+diff --git a/dist/server/copied-playlist-details018.mjs b/dist/server/copied-playlist-details018.mjs
+new file mode 100644
+index 0000000..39307c9
+--- /dev/null
++++ b/dist/server/copied-playlist-details018.mjs
+@@ -0,0 +1,83 @@
++import {parseGroupRequest,GroupError,groupFailure,jsonResponse,isUuid} from './group-membership018.mjs';
++import {actorFor} from './private-accessibility018.mjs';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',projectUrl='https://xzxqfrvqdgkzwujbkdbk.supabase.co',publishableKey='sb_publishable_1wHhSq2xo0XBwsKXO_64HQ_xyVY9xRN',cutoff=Date.UTC(2027,0,24),route='/v11/connected/stream-bandit-playlists-v11.0.001-build-018-test.html';
++export const copiedDetailsPath='/v11/api/private-copied-playlist-details';
++const keys=x=>Object.keys(x).sort().join(','),rev=x=>Number.isSafeInteger(x)&&x>=1&&x<=9007199254740989,name=x=>typeof x==='string'&&x.length<=200&&x.trim().length>0&&!/[\x00-\x1f\x7f]/.test(x),desc=x=>typeof x==='string'&&x.length<=800&&x===x.trim()&&!/[\x00-\x1f\x7f]/.test(x),order=x=>Array.isArray(x)&&x.length<=50&&x.every(isUuid)&&new Set(x).size===x.length,same=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
++function valid(d,v){
++ return d?.ok===true&&keys(d)==='changed,description,draftId,legacyId,name,ok,ordered,parentName,revision'&&d.draftId===v.draftId&&d.legacyId===v.legacyId&&rev(d.revision)&&name(d.name)&&name(d.parentName)&&desc(d.description)&&order(d.ordered)&&same(d.ordered,v.order)&&typeof d.changed==='boolean';
++}
++export function makeCopiedDetailsHandler({fetcher=fetch,isVisitor=r=>!!r.headers.get('oai-authenticated-user-id'),verifyActor=actorFor,now=Date.now}={}){
++ return async req=>{try{
++  const {auth,value:v}=await parseGroupRequest(req,{origin,path:copiedDetailsPath,isVisitor,maxBytes:16000});
++  if(now()>=cutoff)throw new GroupError(403);
++  const read=v.action==='read'&&keys(v)==='action,draftId,expectedName,legacyId,order,revision',save=v.action==='save'&&keys(v)==='action,description,draftId,expectedDescription,expectedName,legacyId,name,order,revision'&&name(v.name)&&v.name===v.name.trim()&&desc(v.expectedDescription)&&desc(v.description);
++  if(!read&&!save||!isUuid(v.draftId)||!isUuid(v.legacyId)||!rev(v.revision)||!name(v.expectedName)||!order(v.order))throw new GroupError(400);
++  const opts={projectUrl,publishableKey,fetcher},actor=await verifyActor(auth,opts);if(!isUuid(actor))throw new GroupError(403);
++  async function rpc(action,revision,expectedName,expectedDescription=null,nextName=null,nextDescription=null){
++   const r=await fetcher(projectUrl+'/rest/v1/rpc/sb_v11_copied_playlist_details',{method:'POST',headers:{authorization:auth,apikey:publishableKey,accept:'application/json','content-type':'application/json'},body:JSON.stringify({p_action:action,p_draft:v.draftId,p_legacy:v.legacyId,p_revision:revision,p_expected_name:expectedName,p_order:v.order,p_expected_description:expectedDescription,p_name:nextName,p_description:nextDescription}),redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)});
++   if(!r.ok)throw new GroupError([400,401,403,409,429].includes(r.status)?r.status:503);const d=await r.json();
++   if(!valid(d,v)||action==='read'&&(d.changed||d.revision!==revision||d.name!==expectedName))throw new GroupError(503);return d;
++  }
++  const before=await rpc('read',v.revision,v.expectedName);if(await verifyActor(auth,opts)!==actor||now()>=cutoff)throw new GroupError(403);
++  if(read)return jsonResponse(200,before);
++  if(before.description!==v.expectedDescription)throw new GroupError(409);
++  const changed=before.name!==v.name||before.description!==v.description;
++  const saved=await rpc('save',v.revision,v.expectedName,v.expectedDescription,v.name,v.description);
++  if(saved.revision!==v.revision+(changed?1:0)||saved.changed!==changed||saved.name!==v.name||saved.description!==v.description||saved.parentName!==before.parentName)throw new GroupError(503);
++  const verified=await rpc('read',saved.revision,saved.name);
++  if(verified.description!==saved.description||verified.parentName!==saved.parentName)throw new GroupError(409);
++  if(await verifyActor(auth,opts)!==actor||now()>=cutoff)throw new GroupError(403);
++  return jsonResponse(200,{...verified,changed});
++ }catch(e){return groupFailure(e);}};
++}
++import {createHash} from 'node:crypto';
++const hash=x=>"'sha256-"+createHash('sha256').update(x).digest('base64')+"'",oldHash='aacafe6ef15be1cb2861a55dac0c58ac47f935d089c1c7498dc9bbfeab95686d';
++const once=(s,a,b)=>{if(s.split(a).length!==2)throw Error('Copied playlist anchor changed: '+a.slice(0,90));return s.replace(a,()=>b);};
++const client=String.raw`
++ let copyEditor=null,copySeq=0;
++ function closeCopyEditor(){copySeq++;let e=copyEditor;copyEditor=null;if(!e)return;e.abort.abort();if(e.dlg.open)e.dlg.close();e.dlg.remove();}
++ async function copyCall(v,n,signal){const r=await fetch('/v11/api/private-copied-playlist-details',{method:'POST',headers:{authorization:'Bearer '+session.token,'content-type':'application/json'},body:JSON.stringify(v),cache:'no-store',credentials:'same-origin',redirect:'error',signal:AbortSignal.any([controller.signal,signal,AbortSignal.timeout(35000)])});if(!same(n)||signal.aborted)throw Error('Account changed');if(r.status===409)throw Error('The private copy changed. Close and reopen before editing.');if(!r.ok)throw Error('Could not verify this private copy.');const d=await r.json();if(!same(n)||signal.aborted||d?.ok!==true||d.draftId!==v.draftId||d.legacyId!==v.legacyId||!Number.isSafeInteger(d.revision)||typeof d.name!=='string'||!d.name.trim()||d.name.length>200||typeof d.parentName!=='string'||d.parentName.length>200||typeof d.description!=='string'||d.description.length>800||!Array.isArray(d.ordered)||d.ordered.length!==v.order.length||d.ordered.some((id,i)=>id!==v.order[i])||typeof d.changed!=='boolean')throw Error('Could not verify this private copy.');return d;}
++ async function editCopy(d){
++  if(busy||!same(seq)||record?.draftId!==d.id||record.legacyId===null||record.state!=='private-draft'||order.length!==record.ordered.length||order.some((id,i)=>id!==record.ordered[i]))return;
++  closeCopyEditor();const token=++copySeq,n=seq,v={draftId:d.id,legacyId:record.legacyId,revision:record.revision,expectedName:d.name,order:[...record.ordered]};
++  const modal=make('dialog');modal.className='v11-copy-details-overlay';modal.setAttribute('aria-label','Edit private copy details');const main=make('section');main.className='v11-copy-details-body';const footer=make('div');footer.className='actions v11-copy-details-footer';
++  const nameInput=make('input'),descInput=make('textarea'),parent=make('p'),message=make('p','Checking saved private copy…');nameInput.id='copyPlaylistName';nameInput.maxLength=200;descInput.id='copyPlaylistDescription';descInput.maxLength=800;descInput.rows=5;message.setAttribute('role','status');const ln=make('label','Private playlist name'),ld=make('label','Private playlist description');ln.htmlFor=nameInput.id;ld.htmlFor=descInput.id;
++  const cancel=button('Cancel',closeCopyEditor),save=button('Save private copy details',()=>void commit(),true);nameInput.disabled=descInput.disabled=true;
++  main.append(make('h2','Edit private copy details'),parent,make('p','Only this copy changes. The original playlist, title order and earlier saved website copies remain unchanged.'),ln,nameInput,ld,descInput,message);footer.append(cancel,save);modal.append(main,footer);document.body.append(modal);
++  const e={dlg:modal,abort:new AbortController()};copyEditor=e;const live=()=>copyEditor===e&&token===copySeq&&same(n)&&modal.open&&record?.draftId===v.draftId&&record?.revision===v.revision;let before=null,saving=false;
++  function update(){nameInput.disabled=descInput.disabled=!before||saving;cancel.disabled=saving;save.disabled=saving||!before||!nameInput.value.trim()||nameInput.value.trim()===before.name&&descInput.value.trim()===before.description;}
++  nameInput.oninput=descInput.oninput=update;
++  async function commit(){
++   if(!live()||saving||!before||save.disabled)return;saving=true;update();message.textContent='Saving only this private copy…';const name=nameInput.value.trim(),description=descInput.value.trim();
++   try{
++    const result=await copyCall({action:'save',...v,name,description,expectedDescription:before.description},n,e.abort.signal);if(!live())return;if(result.revision!==v.revision+1||result.name!==name||result.description!==description||!result.changed)throw Error('Save was not confirmed.');
++    const opened=await call({action:'read',legacyId:v.legacyId},n),fresh=await call({action:'choices'},n);if(!live())return;
++    const choice=fresh.drafts.find(x=>x.id===v.draftId);
++    if(!choice||choice.name!==result.name||choice.revision!==result.revision||opened.draftId!==v.draftId||opened.revision!==result.revision||opened.state!=='private-draft'||opened.ordered.length!==v.order.length||opened.ordered.some((id,i)=>id!==v.order[i]))throw Error('Could not confirm reopened copy.');
++    closeCopyEditor();record=opened;order=[...opened.ordered];choices=fresh;renderRecord();status.textContent='Private copy details saved. Original playlist and title order unchanged.';
++   }catch(err){if(live()){message.textContent=err.message+' Close and reopen to check the saved copy.';before=null;}}
++   finally{if(live()){saving=false;update();}}
++  }
++  modal.addEventListener('cancel',ev=>{ev.preventDefault();if(!saving)closeCopyEditor();});modal.addEventListener('close',()=>{if(copyEditor===e)closeCopyEditor();});modal.showModal();
++  try{const r=await copyCall({action:'read',...v},n,e.abort.signal);if(!live())return;if(r.revision!==v.revision||r.name!==v.expectedName||r.changed)throw Error('The private copy changed.');before=r;parent.textContent='Original playlist: '+r.parentName;nameInput.value=r.name;descInput.value=r.description;message.textContent='Edit the saved name and description of this private copy.';update();}
++  catch(err){if(live())message.textContent=err.message+' Close and reopen before editing.';}
++ }
++`;
++export function patchCopiedDetails(s){
++ s=once(s,"function clear(){clearImpact();","function clear(){closeCopyEditor();clearImpact();");
++ s=once(s,"function renderChoices(){clearImpact();","function renderChoices(){closeCopyEditor();clearImpact();");
++ s=once(s,"const row=choices.parents.find(x=>x.id===record.legacyId);out.append(make('h3',row?.name||choices.drafts.find(x=>x.id===record.draftId)?.name||'Private playlist draft')","const row=choices.parents.find(x=>x.id===record.legacyId),draftChoice=choices.drafts.find(x=>x.id===record.draftId);out.append(make('h3',draftChoice?.name||row?.name||'Private playlist draft')");
++ s=once(s,"for(const p of choices.parents){const row=make('div');row.className='panel sidefield';row.append(make('strong',p.name),","for(const p of choices.parents){const row=make('div');row.className='panel sidefield';const copy=choices.drafts.find(x=>x.legacyId===p.id);row.append(make('strong',copy?.name||p.name),...(copy?[make('p','Original playlist: '+p.name)]:[]),");
++ s=once(s,"row.append(make('strong','Unavailable original playlist'),make('p','Its separate private draft is retained.')","row.append(make('strong',d.name),make('p','Original playlist unavailable. Its separate private draft is retained.')");
++ s=once(s,"form.append(button('Save private order',","if(d&&record.legacyId!==null)out.append(button('Edit private copy details',()=>void editCopy(d),changed));\n form.append(button('Save private order',");
++ return once(s,"async function run(fn){",client+"\n async function run(fn){");
++}
++const style='<style data-v11-copied-details>.v11-copy-details-overlay{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;overflow:auto;border:0;border-radius:0;margin:0;padding:0;background:var(--panel,#f5f7ff);color:var(--text,#1b2544)}.v11-copy-details-overlay::backdrop{background:#f5f7ff}.v11-copy-details-body,.v11-copy-details-footer{max-width:760px;margin:auto;padding:clamp(1rem,3vw,2rem)}.v11-copy-details-body input,.v11-copy-details-body textarea{width:100%;max-width:100%;font:inherit;display:block;box-sizing:border-box;margin-bottom:1rem;padding:.7rem;border:1px solid #b9c4ea;border-radius:.5rem}.v11-copy-details-body label{display:block;font-weight:600}.v11-copy-details-footer{display:flex;gap:.7rem;justify-content:flex-end;border-top:1px solid #cdd7f2}.v11-copy-details-footer button{min-height:44px}</style>';
++export function mountCopiedDetails(worker,opts={}){const handler=makeCopiedDetailsHandler(opts);return{async fetch(req,env,ctx){
++ const u=new URL(req.url);if(u.pathname===copiedDetailsPath)return env?.V11_PLAYLIST_DB?handler(req):jsonResponse(404,{ok:false});
++ const r=await worker.fetch(req,env,ctx);
++ if(req.method!=='GET'||u.origin!==origin||u.pathname!==route||u.searchParams.has('mode')||r.status!==200||!env?.V11_PLAYLIST_DB||Date.now()>=cutoff||!r.headers.get('content-type')?.includes('text/html'))return r;
++ const html=await r.text(),h=new Headers(r.headers);let csp=h.get('content-security-policy')??'',found=false;
++ const out=html.replace(/<script>([\s\S]*?)<\/script>/g,(all,s)=>{if(createHash('sha256').update(s).digest('hex')!==oldHash||!csp.includes(hash(s)))return all;const next=patchCopiedDetails(s);csp=csp.replace(hash(s),hash(next));found=true;return '<script>'+next+'</script>';});
++ if(!found)return new Response(html,r);h.delete('content-length');h.delete('etag');h.set('content-security-policy',csp);return new Response(out.replace('</head>',style+'</head>'),{status:r.status,headers:h});
++}};}
+diff --git a/dist/server/index.js b/dist/server/index.js
+index 2bdbf95..5c0e123 100644
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -88,4 +88,6 @@ import {mountGroupCovers} from './group-cover-ui018.mjs';
+ export const beforeGroupCovers=mountPlaylistDraftImpact(beforePlaylistDraftImpact);
+ import {mountGroupCoverShare} from './group-cover-share018.mjs';
+ export const beforeGroupCoverShare=mountGroupCovers(beforeGroupCovers);
+-export default mountGroupCoverShare(beforeGroupCoverShare);
++import {mountCopiedDetails} from './copied-playlist-details018.mjs';
++export const beforeCopiedDetails=mountGroupCoverShare(beforeGroupCoverShare);
++export default mountCopiedDetails(beforeCopiedDetails);
+diff --git a/supabase-migrations/20261226132326_sb_v11_copied_playlist_details.sql b/supabase-migrations/20261226132326_sb_v11_copied_playlist_details.sql
+new file mode 100644
+index 0000000..49484f4
+--- /dev/null
++++ b/supabase-migrations/20261226132326_sb_v11_copied_playlist_details.sql
+@@ -0,0 +1,156 @@
++-- Private copied playlist metadata; leave original playlist, titles, access and prior saved copies unchanged.
++begin;
++ do $guard$ begin
++if (select pg_catalog.md5(pg_catalog.btrim(p.prosrc,E'\n\r\t ')) from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid=p.pronamespace where n.nspname='sb_v11_group_guard' and p.proname='mixed_playlist_snapshot') is distinct from '5347439fcaa1b71d743d0742dc92d94a' then raise exception 'Existing playlist contract changed: mixed_playlist_snapshot';end if;
++if (select pg_catalog.md5(pg_catalog.btrim(p.prosrc,E'\n\r\t ')) from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='sb_v11_private_playlist_draft_choices') is distinct from '6e86999e9023409bef525e87cb9ed4c4' then raise exception 'Existing playlist contract changed: sb_v11_private_playlist_draft_choices';end if;
++if (select pg_catalog.md5(pg_catalog.btrim(p.prosrc,E'\n\r\t ')) from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='sb_v11_private_upload_playlist_append') is distinct from '6a8ca2df8fffe207b0706038084b800a' then raise exception 'Existing playlist contract changed: sb_v11_private_upload_playlist_append';end if;
++ end $guard$;
++alter table public.sb_v11_private_playlist_drafts add column copy_name text, add column copy_description text not null default '';
++alter table public.sb_v11_private_playlist_drafts add constraint sb_v11_copy_metadata_bounds check(
++ (copy_name is null or (legacy_playlist_id is not null and char_length(copy_name) between 1 and 200 and copy_name=btrim(copy_name) and copy_name!~'[[:cntrl:]]'))
++ and char_length(copy_description)<=800 and copy_description=btrim(copy_description) and copy_description!~'[[:cntrl:]]'
++ and (legacy_playlist_id is not null or copy_description=''));
++CREATE OR REPLACE FUNCTION sb_v11_group_guard.mixed_playlist_snapshot(p_owner uuid, p_draft uuid)
++ RETURNS jsonb
++ LANGUAGE plpgsql
++ STABLE
++ SET search_path TO ''
++AS $function$
++declare d record; parent record; label text; base uuid[]; entries jsonb; total integer; eligible integer;
++ retired constant uuid[]:=array['b9ba8709-0e35-41a4-85b8-9ac9bf7517fe','78bb561d-f07a-4aef-acf7-7a786c483e52','7e69d80f-3638-428c-a3af-300d93c3d830','aa8095a4-f7e0-44db-acf2-8a574bda121f','5012fffd-215c-4b2e-8f0b-415322a130cb','18e3e997-2b5a-44b9-8dba-73d8af60c22d','9b6b9247-30db-448c-94a6-8ffea47ba21b','547e7b4c-cc1e-418a-a54a-ffe496e8c342','96f0a890-6072-4b1e-89fc-bf04f062a425','73ae8ec7-063d-4d2e-9b75-cc572085310b','2cf89c8e-764e-4f59-90a3-47e0253da3ac','752b521d-1f3b-4952-a8d0-c4040704e525','6643a40f-139c-44cd-9bee-0b3796856ce3','f60673c0-731c-458f-8d05-e2398242b3c1','2ff7578c-68e9-4cf3-8b9d-29f8560053c2','2a51a07b-c48a-4994-82ad-f35b23722722']::uuid[];
++begin
++ if p_owner is null or p_draft is null or not exists(select 1 from public.sb_profiles p where p.id=p_owner and p.account_status='active' and (p.role='admin' or p.admin_level='owner')) then return null; end if;
++ select x.* into d from public.sb_v11_private_playlist_drafts x where x.id=p_draft and x.owner_id=p_owner;
++ if not found then return null; end if;
++ if d.legacy_playlist_id is null then
++  if d.standalone_name is null or cardinality(d.base_ids)<>0 then return null;end if;
++  label:=d.standalone_name;
++ else
++ select p.id,p.owner_id,p.name into parent from public.sb_playlists p where p.id=d.legacy_playlist_id and p.owner_id=p_owner and p.is_public=false;
++ if not found or parent.name is null or char_length(parent.name) not between 1 and 200 or parent.name~'[[:cntrl:]]' or char_length(btrim(parent.name))=0 then return null; end if;
++ select coalesce(array_agg(l.movie_id order by l.sort_order,l.movie_id),array[]::uuid[]) into base from (select l.movie_id,l.sort_order from public.sb_playlist_movies l where l.playlist_id=parent.id order by l.sort_order,l.movie_id limit 51) l;
++ if base<>d.base_ids or cardinality(base)>50 then return null; end if;
++ select count(*) into eligible from public.sb_movies m where m.id=any(base) and m.owner_id=p_owner and m.status='published' and not(m.id=any(retired));
++ if eligible<>cardinality(base) then return null; end if;
++ label:=coalesce(d.copy_name,parent.name);
++ end if;
++ if coalesce(array_ndims(d.ordered_ids),1)<>1 or cardinality(d.ordered_ids)>50 or array_position(d.ordered_ids,null) is not null or cardinality(d.ordered_ids)<>(select count(distinct x) from unnest(d.ordered_ids) x) then return null; end if;
++ select count(*),count(m.id),coalesce(jsonb_agg(jsonb_build_object('titleId',m.id,'title',m.title,'privateUpload',m.status='draft','audienceIntent',case when m.status='draft' then coalesce(m.v11_visibility_intent,'private') else m.v11_visibility_intent end) order by x.ord) filter(where m.id is not null),'[]'::jsonb) into total,eligible,entries
++ from unnest(d.ordered_ids) with ordinality x(movie_id,ord) left join public.sb_movies m on m.id=x.movie_id and m.owner_id=p_owner and not(m.id=any(retired))
++ and char_length(m.title) between 1 and 240 and char_length(btrim(m.title))>0 and m.title!~'[[:cntrl:]]'
++ and (m.status='published' or (m.status='draft' and m.source_type='mux' and '__sb_v11_owner_upload_v1'=any(m.tags) and not ('__sb_v11_private_removed_v1'=any(m.tags)) and m.video_url=m.mux_playback_url and m.video_url~'^https://stream[.]mux[.]com/[A-Za-z0-9_-]{5,128}[.]m3u8$'));
++ if total<>eligible or total<>cardinality(d.ordered_ids) then return null; end if;
++ return jsonb_build_object('name',label,'titles',entries);
++end $function$;
++CREATE OR REPLACE FUNCTION public.sb_v11_private_playlist_draft_choices()
++ RETURNS jsonb
++ LANGUAGE plpgsql
++ STABLE SECURITY DEFINER
++ SET search_path TO ''
++AS $function$
++declare a uuid:=auth.uid(); parents jsonb; existing jsonb; titles jsonb; more_parents boolean; more_titles boolean;
++ retired constant uuid[]:=array['b9ba8709-0e35-41a4-85b8-9ac9bf7517fe','78bb561d-f07a-4aef-acf7-7a786c483e52','7e69d80f-3638-428c-a3af-300d93c3d830','aa8095a4-f7e0-44db-acf2-8a574bda121f','5012fffd-215c-4b2e-8f0b-415322a130cb','18e3e997-2b5a-44b9-8dba-73d8af60c22d','9b6b9247-30db-448c-94a6-8ffea47ba21b','547e7b4c-cc1e-418a-a54a-ffe496e8c342','96f0a890-6072-4b1e-89fc-bf04f062a425','73ae8ec7-063d-4d2e-9b75-cc572085310b','2cf89c8e-764e-4f59-90a3-47e0253da3ac','752b521d-1f3b-4952-a8d0-c4040704e525','6643a40f-139c-44cd-9bee-0b3796856ce3','f60673c0-731c-458f-8d05-e2398242b3c1','2ff7578c-68e9-4cf3-8b9d-29f8560053c2','2a51a07b-c48a-4994-82ad-f35b23722722']::uuid[];
++begin
++ if a is null or (auth.jwt()->>'is_anonymous') is distinct from 'false' or public.sb_is_owner() is not true or not exists(select 1 from public.sb_profiles p where p.id=a and p.account_status='active') then raise exception 'Denied' using errcode='42501'; end if;
++ with x as (select p.id,p.name,row_number() over(order by p.name,p.id) n from public.sb_playlists p where p.owner_id=a and p.is_public=false and char_length(p.name) between 1 and 200 and p.name !~ '[[:cntrl:]]' order by p.name,p.id limit 51)
++ select coalesce(jsonb_agg(jsonb_build_object('id',id,'name',name) order by n) filter(where n<=50),'[]'::jsonb),count(*)>50 into parents,more_parents from x;
++ select coalesce(jsonb_agg(jsonb_build_object('id',d.id,'legacyId',d.legacy_playlist_id,'revision',d.revision,'parentAvailable',d.legacy_playlist_id is null or p.id is not null,'name',coalesce(d.standalone_name,d.copy_name,p.name,'Unavailable original playlist'),'placementCount',(select count(*) from public.sb_v11_private_playlist_placements r where r.draft_id=d.id and r.owner_id=a)) order by d.created_at,d.id),'[]'::jsonb)
++ into existing from public.sb_v11_private_playlist_drafts d left join public.sb_playlists p on p.id=d.legacy_playlist_id and p.owner_id=a and p.is_public=false and char_length(p.name) between 1 and 200 and p.name !~ '[[:cntrl:]]'
++ where d.owner_id=a;
++ if jsonb_array_length(existing)>50 then raise exception 'Draft limit' using errcode='22023';end if;
++ with x as (select m.id,m.title,m.status,row_number() over(order by m.title,m.id) n from public.sb_movies m where m.owner_id=a and not(m.id=any(retired)) and char_length(m.title) between 1 and 240 and m.title!~'[[:cntrl:]]'
++ and (m.status='published' or (m.status='draft' and m.source_type='mux' and '__sb_v11_owner_upload_v1'=any(m.tags) and not ('__sb_v11_private_removed_v1'=any(m.tags)) and m.video_url=m.mux_playback_url and m.video_url~'^https://stream[.]mux[.]com/[A-Za-z0-9_-]{5,128}[.]m3u8$')) order by m.title,m.id limit 201)
++ select coalesce(jsonb_agg(jsonb_build_object('id',id,'title',title,'privateUpload',status='draft') order by n) filter(where n<=200),'[]'::jsonb),count(*)>200 into titles,more_titles from x;
++ return jsonb_build_object('ok',true,'parents',parents,'drafts',existing,'titles',titles,'moreParents',more_parents,'moreTitles',more_titles);
++end $function$;
++CREATE OR REPLACE FUNCTION public.sb_v11_private_upload_playlist_append(p_action text, p_movie uuid, p_draft uuid, p_expected_revision bigint, p_expected_name text)
++ RETURNS jsonb
++ LANGUAGE plpgsql
++ SECURITY DEFINER
++ SET search_path TO ''
++AS $function$
++declare a uuid:=auth.uid(); d record; s jsonb; rows jsonb:='[]'::jsonb; label text; n integer;
++ retired constant uuid[]:=array['b9ba8709-0e35-41a4-85b8-9ac9bf7517fe','78bb561d-f07a-4aef-acf7-7a786c483e52','7e69d80f-3638-428c-a3af-300d93c3d830','aa8095a4-f7e0-44db-acf2-8a574bda121f','5012fffd-215c-4b2e-8f0b-415322a130cb','18e3e997-2b5a-44b9-8dba-73d8af60c22d','9b6b9247-30db-448c-94a6-8ffea47ba21b','547e7b4c-cc1e-418a-a54a-ffe496e8c342','96f0a890-6072-4b1e-89fc-bf04f062a425','73ae8ec7-063d-4d2e-9b75-cc572085310b','2cf89c8e-764e-4f59-90a3-47e0253da3ac','752b521d-1f3b-4952-a8d0-c4040704e525','6643a40f-139c-44cd-9bee-0b3796856ce3','f60673c0-731c-458f-8d05-e2398242b3c1','2ff7578c-68e9-4cf3-8b9d-29f8560053c2','2a51a07b-c48a-4994-82ad-f35b23722722']::uuid[];
++begin
++ if a is null or (auth.jwt()->>'is_anonymous') is distinct from 'false' or public.sb_is_owner() is not true or not exists(select 1 from public.sb_profiles p where p.id=a and p.account_status='active') then raise exception 'Denied' using errcode='42501'; end if;
++ if p_movie is null or p_action is null or p_action not in ('read','append') then raise exception 'Invalid request' using errcode='22023';end if;
++ perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(a::text,23));
++ perform 1 from public.sb_movies m where m.id=p_movie and not(m.id=any(retired)) and m.owner_id=a and m.status='draft' and m.source_type='mux' and '__sb_v11_owner_upload_v1'=any(m.tags) and not ('__sb_v11_private_removed_v1'=any(m.tags)) and m.video_url=m.mux_playback_url and m.video_url~'^https://stream[.]mux[.]com/[A-Za-z0-9_-]{5,128}[.]m3u8$' for share;
++ if not found then raise exception 'Denied' using errcode='42501';end if;
++ if p_action='read' then
++  if p_draft is not null or p_expected_revision is not null or p_expected_name is not null then raise exception 'Invalid request' using errcode='22023';end if;
++ else
++  if p_draft is null or p_expected_revision is null or p_expected_revision<1 or p_expected_revision>=9007199254740990 or p_expected_name is null or char_length(p_expected_name) not between 1 and 200 then raise exception 'Invalid request' using errcode='22023';end if;
++  select x.* into d from public.sb_v11_private_playlist_drafts x where x.owner_id=a and x.id=p_draft;
++  if not found then raise exception 'Denied' using errcode='42501';end if;
++  if d.legacy_playlist_id is null then
++   label:=d.standalone_name;
++  else
++   -- Preserve parent row lock order shared by legacy/mixed editors.
++   select p.name into label from public.sb_playlists p where p.id=d.legacy_playlist_id and p.owner_id=a and p.is_public=false for update;
++   if not found then raise exception 'Denied' using errcode='42501';end if;
++   label:=coalesce(d.copy_name,label);
++  end if;
++  if label is distinct from p_expected_name then raise exception 'Name changed' using errcode='23505';end if;
++  select x.* into d from public.sb_v11_private_playlist_drafts x where x.owner_id=a and x.id=p_draft for update;
++  if not found then raise exception 'Denied' using errcode='42501';end if;
++  s:=sb_v11_group_guard.mixed_playlist_snapshot(a,d.id);
++  if s is null then raise exception 'Unavailable' using errcode='42501';end if;
++  if d.revision<>p_expected_revision and not (d.revision=p_expected_revision+1 and d.ordered_ids[cardinality(d.ordered_ids)]=p_movie) then raise exception 'Draft changed' using errcode='23505';end if;
++  if not (p_movie=any(d.ordered_ids)) then
++   if cardinality(d.ordered_ids)>=50 then raise exception 'Playlist full' using errcode='22023';end if;
++   -- The original owner-scoped save rechecks exact base, revision and all eligible titles, and excludes retired IDs.
++   if d.legacy_playlist_id is null then
++    perform public.sb_v11_standalone_playlist_draft('save',d.id,null,p_expected_revision,array_append(d.ordered_ids,p_movie));
++   else
++    perform public.sb_v11_private_playlist_draft('save',d.legacy_playlist_id,d.id,p_expected_revision,d.base_ids,array_append(d.ordered_ids,p_movie));
++   end if;
++  end if;
++ end if;
++ for d in select id,revision,ordered_ids from public.sb_v11_private_playlist_drafts where owner_id=a order by created_at,id limit 51 loop
++  s:=sb_v11_group_guard.mixed_playlist_snapshot(a,d.id);
++  if s is not null then
++   n:=jsonb_array_length(s->'titles');
++   rows:=rows||jsonb_build_array(jsonb_build_object('id',d.id,'name',s->>'name','revision',d.revision,'count',n,'linked',p_movie=any(d.ordered_ids),'canAdd',n<50));
++  end if;
++ end loop;
++ if jsonb_array_length(rows)>50 then raise exception 'Draft limit' using errcode='22023';end if;
++ if p_action='append' and not exists(select 1 from jsonb_array_elements(rows) r where r->>'id'=p_draft::text and (r->>'linked')::boolean) then raise exception 'Could not verify appended title' using errcode='42501';end if;
++ return jsonb_build_object('ok',true,'movieId',p_movie,'groups',rows);
++end $function$;
++create function public.sb_v11_copied_playlist_details(p_action text,p_draft uuid,p_legacy uuid,p_revision bigint,p_expected_name text,p_order uuid[],p_expected_description text,p_name text,p_description text)
++returns jsonb language plpgsql security definer set search_path='' as $$
++declare a uuid:=auth.uid();d record;parent record;s jsonb;label text;changed boolean:=false;
++begin
++ if a is null or (auth.jwt()->>'is_anonymous') is distinct from 'false' or public.sb_is_owner() is not true or not exists(select 1 from public.sb_profiles p where p.id=a and p.account_status='active') then raise exception 'Denied' using errcode='42501';end if;
++ if p_action is null or p_action not in ('read','save') or p_draft is null or p_legacy is null or p_revision is null or p_revision not between 1 and 9007199254740989
++ or p_expected_name is null or char_length(p_expected_name) not between 1 and 200 or p_expected_name~'[[:cntrl:]]' or char_length(btrim(p_expected_name))=0
++ or p_order is null or coalesce(array_ndims(p_order),1)<>1 or cardinality(p_order)>50 or array_position(p_order,null) is not null or cardinality(p_order)<>(select count(distinct x) from unnest(p_order) x)
++ or (p_action='read' and (p_expected_description is not null or p_name is not null or p_description is not null))
++ or (p_action='save' and (p_expected_description is null or p_description is null or char_length(p_expected_description)>800 or char_length(p_description)>800 or p_expected_description<>btrim(p_expected_description) or p_description<>btrim(p_description) or p_expected_description~'[[:cntrl:]]' or p_description~'[[:cntrl:]]' or p_name is null or char_length(p_name) not between 1 and 200 or p_name<>btrim(p_name) or p_name~'[[:cntrl:]]'))
++ then raise exception 'Invalid copied playlist details' using errcode='22023';end if;
++ perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(a::text,23));
++ -- Match existing parent-first lock order. Exact copy association cannot be changed.
++ select p.id,p.name into parent from public.sb_playlists p where p.id=p_legacy and p.owner_id=a and p.is_public=false for update;
++ if not found then raise exception 'Denied' using errcode='42501';end if;
++ select x.* into d from public.sb_v11_private_playlist_drafts x where x.id=p_draft and x.owner_id=a and x.legacy_playlist_id=p_legacy for update;
++ if not found then raise exception 'Denied' using errcode='42501';end if;
++ s:=sb_v11_group_guard.mixed_playlist_snapshot(a,p_draft);
++ if s is null then raise exception 'Ineligible copied playlist' using errcode='42501';end if;
++ label:=s->>'name';
++ if d.revision<>p_revision or label is distinct from p_expected_name or d.ordered_ids<>p_order then raise exception 'Draft changed' using errcode='23505';end if;
++ if p_action='save' then
++  if d.copy_description is distinct from p_expected_description then raise exception 'Draft changed' using errcode='23505';end if;
++  if p_name is distinct from label or p_description is distinct from d.copy_description then
++   update public.sb_v11_private_playlist_drafts set copy_name=case when p_name is distinct from label then p_name else copy_name end,copy_description=p_description,revision=revision+1 where id=p_draft and owner_id=a and legacy_playlist_id=p_legacy and revision=p_revision returning * into d;
++   if not found then raise exception 'Draft changed' using errcode='23505';end if;
++   s:=sb_v11_group_guard.mixed_playlist_snapshot(a,p_draft);
++   if s is null or s->>'name' is distinct from p_name then raise exception 'Draft changed' using errcode='23505';end if;
++   label:=s->>'name';changed:=true;
++  end if;
++ end if;
++ return jsonb_build_object('ok',true,'draftId',d.id,'legacyId',d.legacy_playlist_id,'parentName',parent.name,'revision',d.revision,'name',label,'description',d.copy_description,'ordered',to_jsonb(d.ordered_ids),'changed',changed);
++end $$;
++revoke all on function public.sb_v11_copied_playlist_details(text,uuid,uuid,bigint,text,uuid[],text,text,text) from public,anon,authenticated,service_role;
++grant execute on function public.sb_v11_copied_playlist_details(text,uuid,uuid,bigint,text,uuid[],text,text,text) to authenticated;
++commit;
+diff --git a/tests/copied-playlist-details018.test.mjs b/tests/copied-playlist-details018.test.mjs
+new file mode 100644
+index 0000000..7f097c0
+--- /dev/null
++++ b/tests/copied-playlist-details018.test.mjs
+@@ -0,0 +1,21 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
++import worker,{beforeCopiedDetails as base} from '../dist/server/index.js';
++import {makeCopiedDetailsHandler,copiedDetailsPath,patchCopiedDetails} from '../dist/server/copied-playlist-details018.mjs';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',id='11111111-1111-4111-8111-111111111111',legacy='22222222-2222-4222-8222-222222222222',actor='33333333-3333-4333-8333-333333333333',other='44444444-4444-4444-8444-444444444444',title='55555555-5555-4555-8555-555555555555';
++const req=(d,h={})=>new Request(origin+copiedDetailsPath,{method:'POST',headers:{origin,authorization:'Bearer a.b.c','content-type':'application/json','oai-authenticated-user-id':'fixture',...h},body:JSON.stringify(d)});
++const request={action:'read',draftId:id,legacyId:legacy,revision:1,expectedName:'Original',order:[title]};
++test('exact typed owner read/save, checked revision name description order and fresh readback; stale/foreign denied',async()=>{
++ let row={ok:true,draftId:id,legacyId:legacy,parentName:'Original',revision:1,name:'Original',description:'',ordered:[title],changed:false},calls=0,who=actor,mode='good';
++ const h=makeCopiedDetailsHandler({verifyActor:async()=>who,fetcher:async(url,o)=>{calls++;assert.match(url,/rpc\/sb_v11_copied_playlist_details$/);assert.equal(o.headers.authorization,'Bearer a.b.c');assert.equal(o.cache,'no-store');const v=JSON.parse(o.body);if(who!==actor)return new Response(null,{status:403});if(v.p_revision!==row.revision||v.p_expected_name!==row.name)return new Response(null,{status:409});if(v.p_action==='read')return Response.json({...row,changed:false});if(v.p_expected_description!==row.description)return new Response(null,{status:409});const changed=v.p_name!==row.name||v.p_description!==row.description;row={...row,name:v.p_name,description:v.p_description,revision:row.revision+(changed?1:0),changed};const answer={...row};if(mode==='race')row={...row,description:'Concurrent',revision:row.revision+1};return Response.json(answer);}});
++ for(const v of [{...request,ownerId:actor},{...request,legacyId:'pilot'},{...request,order:[title,title]},{...request,action:'delete'}])assert.equal((await h(req(v))).status,400);assert.equal(calls,0);assert.equal((await h(req(request,{authorization:''}))).status,401);
++ assert.equal((await h(req(request))).status,200);const save={...request,action:'save',name:'Private copy',description:'Notes',expectedDescription:''};
++ const r=await h(req(save));assert.equal(r.status,200);assert.equal((await r.json()).revision,2);assert.equal((await h(req(save))).status,409);
++ const next={...save,revision:2,expectedName:'Private copy',expectedDescription:'Notes',description:'Next'};mode='race';assert.equal((await h(req(next))).status,409);who=other;assert.equal((await h(req(request))).status,403);
++});
++test('only exact private Playlists script changed; reverses to previous snapshot and correct CSP/unsigned protection',async()=>{
++ const p='/v11/connected/stream-bandit-playlists-v11.0.001-build-018-test.html',get=x=>new Request(origin+x,{headers:{'oai-authenticated-user-id':'fictional'}}),env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},r=await worker.fetch(get(p),env),b=await base.fetch(get(p),env),a=await r.text(),old=await b.text(),ss=x=>[...x.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]),hash=x=>"'sha256-"+createHash('sha256').update(x).digest('base64')+"'";
++ const scripts=ss(a),prior=ss(old);assert.equal(scripts.length,prior.length);let restored=a.replace(/<style data-v11-copied-details>[\s\S]*?<\/style>/,''),csp=r.headers.get('content-security-policy'),n=0;
++ for(let i=0;i<prior.length;i++){assert.ok(csp.includes(hash(scripts[i])));if(scripts[i]===prior[i])continue;assert.equal(scripts[i],patchCopiedDetails(prior[i]));assert.doesNotThrow(()=>new Function(scripts[i]));restored=restored.replace(scripts[i],()=>prior[i]);csp=csp.replace(hash(scripts[i]),hash(prior[i]));n++;}
++ assert.equal(n,1);assert.equal(restored,old);assert.equal(csp,b.headers.get('content-security-policy'));assert.equal((await worker.fetch(req(request,{authorization:''}),env)).status,401);
++ for(const k of ['channels','collections','studio','library']){const path='/v11/connected/stream-bandit-'+k+'-v11.0.001-build-018-test.html';assert.equal(await(await worker.fetch(get(path),env)).text(),await(await base.fetch(get(path),env)).text());}
++});
+diff --git a/tests/group-cover-share018.test.mjs b/tests/group-cover-share018.test.mjs
+index 7d4c980..6729d1c 100644
+--- a/tests/group-cover-share018.test.mjs
++++ b/tests/group-cover-share018.test.mjs
+@@ -1,5 +1,5 @@
+ import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
+-import worker,{beforeGroupCoverShare as base} from '../dist/server/index.js';
++import {beforeCopiedDetails as worker,beforeGroupCoverShare as base} from '../dist/server/index.js';
+ import {patchShare} from '../dist/server/group-cover-share018.mjs';
+ const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},path=k=>'/v11/connected/stream-bandit-'+k+'-v11.0.001-build-018-test.html',get=(p,signed=true)=>new Request(origin+p,{headers:signed?{'oai-authenticated-user-id':'fictional'}:{}});
+ const scriptRE=/<script>([\s\S]*?)<\/script>/g,hash=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";

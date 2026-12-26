@@ -1,0 +1,167 @@
+diff --git a/dist/server/studio-release-candidate018.mjs b/dist/server/studio-release-candidate018.mjs
+--- a/dist/server/studio-release-candidate018.mjs
++++ b/dist/server/studio-release-candidate018.mjs
+@@ -23,7 +23,7 @@
+  const r=s.review,pending=d.groups.flatMap(g=>g.titles).filter(v=>!['private-plan','audience-unrecorded','recorded-current-source'].includes(v)).length;
+  return !!(r&&keys(r)==='knownPlacements,knownSources,unrecordedPlacements'&&[r.knownPlacements,r.knownSources,r.unrecordedPlacements].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=pending)&&r.knownPlacements+r.unrecordedPlacements===pending&&r.knownSources<=r.knownPlacements&&(r.knownPlacements===0)===(r.knownSources===0));
+ }
+-export function makeReleaseCandidateHandler({projectUrl,publishableKey,serviceKey,fetcher=fetch}){
++export function makeReleaseCandidateHandler({projectUrl,publishableKey,serviceKey,fetcher=fetch,enableDesignRestore=false}){
+  return async request=>{
+   try{
+    if(projectUrl!==project||!/^sb_publishable_[\w-]+$/.test(publishableKey??'')||typeof serviceKey!=='string'||serviceKey.length<20||serviceKey.startsWith('sb_publishable_'))throw new GroupError(503);
+@@ -33,7 +33,8 @@
+    const inspect=v.action==='inspect'&&keys(v)==='action,id,siteId'&&isUuid(v.id)&&isUuid(v.siteId);
+    const download=v.action==='download'&&keys(v)==='action,id,siteId'&&isUuid(v.id)&&isUuid(v.siteId);
+    const restorePreflight=v.action==='restore-preflight'&&keys(v)==='action,id,revision,siteId'&&isUuid(v.id)&&isUuid(v.siteId)&&revisionOk(v.revision)&&v.revision>0;
+-   if(!read&&!capture&&!discard&&!inspect&&!download&&!restorePreflight)throw new GroupError(400);
++   const restoreDesign=v.action==='restore-design'&&keys(v)==='action,confirmation,id,revision,siteId'&&v.confirmation==='RESTORE DESIGN ONLY'&&isUuid(v.id)&&isUuid(v.siteId)&&revisionOk(v.revision)&&v.revision>0;
++   if(!read&&!capture&&!discard&&!inspect&&!download&&!restorePreflight&&!restoreDesign)throw new GroupError(400);
+    const opts={projectUrl,publishableKey,fetcher},actor=await actorFor(auth,opts),verify=async()=>{if(await actorFor(auth,opts)!==actor)throw new GroupError(403);};
+    async function rest(path,method,params,body){
+     const r=await fetcher(project+'/rest/v1/'+path+(params?'?'+new URLSearchParams(params):''),{method,headers:{apikey:serviceKey,authorization:'Bearer '+serviceKey,accept:'application/json',...(body?{'content-type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(9000)});if(!r.ok)throw new GroupError(503);return r.json();
+@@ -43,6 +44,32 @@
+    const scope=async()=>{await verify();const s=await findSite();if(s?.id!==site.id)throw new GroupError(409);return s;};
+    if(!read&&v.siteId!==site.id)throw new GroupError(404);
+    const list=async()=>{const r=await rest('sb_v11_release_candidates','GET',{owner_id:'eq.'+actor,site_id:'eq.'+site.id,select:'id,owner_id,site_id,revision,created_at',order:'revision.desc',limit:'6'});if(!Array.isArray(r)||r.length>5||new Set(r.map(x=>x.id)).size!==r.length||r.some(x=>x.owner_id!==actor||x.site_id!==site.id||!isUuid(x.id)||!revisionOk(x.revision)||x.revision<1||!Number.isFinite(Date.parse(x.created_at))))throw new GroupError(503);return r.map(x=>({id:x.id,revision:x.revision,createdAt:x.created_at}));};
++   if(restoreDesign){
++    if(enableDesignRestore!==true)throw new GroupError(403);
++    if((await scope()).v11_revision!==v.revision)throw new GroupError(409);
++    const scopedArgs={p_owner:actor,p_site:site.id,p_candidate:v.id,p_expected:v.revision};
++    const preflight=await rest('rpc/sb_v11_restore_design_preflight','POST',null,scopedArgs);
++    if(!preflight||keys(preflight)!=='restoreEnabled,revision,savedRevision,slots,status'||preflight.restoreEnabled!==false||preflight.revision!==v.revision||!revisionOk(preflight.savedRevision)||!['matching-backup','new-backup-slot'].includes(preflight.status)||!Number.isSafeInteger(preflight.slots)||preflight.slots<1||preflight.slots>5||preflight.status==='new-backup-slot'&&preflight.slots>=5)throw new GroupError(409);
++    const target=await rest('rpc/sb_v11_saved_release_draft','POST',null,{p_owner:actor,p_site:site.id,p_id:v.id});
++    const present=await rest('sb_site_pages','GET',{id:'eq.'+site.id,owner_id:'eq.'+actor,page_type:'eq.v11_account_draft',status:'eq.draft',slug:'eq.v11-account-draft-'+actor,v11_revision:'eq.'+v.revision,select:'settings_json',limit:'2'});
++    const safeDesign=d=>{
++     const validText=(x,max,required=false)=>typeof x==='string'&&x===x.trim()&&x.length<=max&&(!required||x.length>0)&&!/[\x00-\x1f\x7f]/.test(x);
++     return d&&keys(d)==='brand,description,nav,theme,title'&&validText(d.title,80,true)&&validText(d.description,300,true)&&['top','top-center','top-right','left','right'].includes(d.nav)&&d.theme&&keys(d.theme)==='background,menu,menuText,text'&&Object.values(d.theme).every(x=>typeof x==='string'&&/^#[0-9a-f]{6}$/i.test(x))&&d.brand&&keys(d.brand)==='footer,header,logo'&&validText(d.brand.header,72)&&validText(d.brand.footer,150)&&typeof d.brand.logo==='string'&&d.brand.logo.length<=120000&&(!d.brand.logo||/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/=]+$/.test(d.brand.logo));
++    };
++    if(target?.revision!==preflight.savedRevision||!safeDesign(target.snapshot?.design)||!Array.isArray(present)||present.length!==1||!safeDesign(present[0]?.settings_json?.design))throw new GroupError(409);
++    const previous=present[0].settings_json;
++    if(!studioDraftExport({ok:true,siteId:site.id,revision:v.revision,state:previous}))throw new GroupError(409);
++    if((await scope()).v11_revision!==v.revision)throw new GroupError(409);
++    const result=await rest('rpc/sb_v11_restore_saved_design','POST',null,{...scopedArgs,p_rollback:crypto.randomUUID(),p_ack:v.confirmation});
++    if(!result||keys(result)!=='revision,rollbackCandidateId,status'||result.status!=='restored'||result.revision!==v.revision+1||!isUuid(result.rollbackCandidateId))throw new GroupError(409);
++    const after=await scope(),candidates=await list();
++    if(after.v11_revision!==result.revision||!candidates.some(x=>x.id===v.id&&x.revision===target.revision)||!candidates.some(x=>x.id===result.rollbackCandidateId&&x.revision===v.revision))throw new GroupError(409);
++    // Check exact restored design and unchanged other saved fields, no content returned.
++    const readback=await rest('sb_site_pages','GET',{id:'eq.'+site.id,owner_id:'eq.'+actor,page_type:'eq.v11_account_draft',status:'eq.draft',slug:'eq.v11-account-draft-'+actor,v11_revision:'eq.'+result.revision,select:'settings_json',limit:'2'});
++    const canon=x=>Array.isArray(x)?x.map(canon):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canon(x[k])])):x;
++    if(!Array.isArray(readback)||readback.length!==1||JSON.stringify(canon(readback[0].settings_json))!==JSON.stringify(canon({...previous,design:target.snapshot.design}))||(await scope()).v11_revision!==result.revision)throw new GroupError(409);
++    return jsonResponse(200,{ok:true,siteId:site.id,revision:result.revision,candidates,restoredDesign:{revision:result.revision,rollbackCandidateId:result.rollbackCandidateId}});
++   }
+    if(restorePreflight){
+     if((await scope()).v11_revision!==v.revision)throw new GroupError(409);
+     const result=await rest('rpc/sb_v11_restore_design_preflight','POST',null,{p_owner:actor,p_site:site.id,p_candidate:v.id,p_expected:v.revision});
+@@ -50,7 +77,7 @@
+     const candidates=await list(),after=await scope();
+     if(keys(result)!=='restoreEnabled,revision,savedRevision,slots,status'||result.restoreEnabled!==false||result.revision!==v.revision||after.v11_revision!==v.revision||!revisionOk(result.savedRevision)||!candidates.some(x=>x.id===v.id&&x.revision===result.savedRevision)||!Number.isSafeInteger(result.slots)||result.slots!==candidates.length||result.slots<1||result.slots>5||!['unchanged','draft-too-large','no-backup','media-unavailable','matching-backup','backup-conflict','slots-full','new-backup-slot'].includes(result.status))throw new GroupError(409);
+     if(result.status==='slots-full'&&result.slots!==5||result.status==='new-backup-slot'&&result.slots>=5)throw new GroupError(503);
+-    return jsonResponse(200,{ok:true,siteId:site.id,revision:after.v11_revision,candidates,restorePreflight:result});
++    return jsonResponse(200,{ok:true,siteId:site.id,revision:after.v11_revision,candidates,restorePreflight:result,designRestoreEnabled:enableDesignRestore===true&&['matching-backup','new-backup-slot'].includes(result.status)});
+    }
+    if(download){
+     await scope();const scopedArgs={p_owner:actor,p_site:site.id,p_id:v.id};
+diff --git a/dist/server/studio-unified018.mjs b/dist/server/studio-unified018.mjs
+--- a/dist/server/studio-unified018.mjs
++++ b/dist/server/studio-unified018.mjs
+@@ -219,7 +219,7 @@
+      if(before.siteId!==r.siteId||got?.siteId!==r.siteId||got.revision!==before.revision||earlier?.candidate?.id!==item.id||earlier.candidate.createdAt!==item.createdAt||earlier.revision!==item.revision||after?.siteId!==before.siteId||after.revision!==before.revision||data!==exportRecord(after)){restoreSummary.textContent='Saved revisions could not be confirmed. Refresh and compare again.';return;}
+      const compare=`+compareStudioRestore.toString()+String.raw`,diff=compare(JSON.parse(data),earlier);
+      if(!diff){restoreSummary.textContent='The saved copy cannot be compared safely.';return;}
+-     restoreSummary.replaceChildren();restoreSummary.append(restoreNode('h3','Restore review · no changes made'),restoreNode('p','Current revision '+diff.currentRevision+' compared with saved revision '+diff.savedRevision+'. Restoring is not enabled. This review does not change your draft.'));
++     restoreSummary.replaceChildren();restoreSummary.append(restoreNode('h3','Restore review · no changes made'),restoreNode('p','Current revision '+diff.currentRevision+' compared with saved revision '+diff.savedRevision+'. Full restore is not enabled. This review does not change your draft.'));
+      restoreSummary.append(restoreNode('p',diff.changes.length?'Different: '+diff.changes.join(' · '):'Design, branding and requested address match.'));
+      const rows=(label,set)=>{restoreSummary.append(restoreNode('h4',label+' · '+set.unchanged+' unchanged'));if(!set.rows.length){restoreSummary.append(restoreNode('p','No differences.'));return;}const ol=document.createElement('ol');for(const row of set.rows){const item=document.createElement('li');item.textContent=row.status+': '+row.title+' (position '+row.position+')'+(row.earlierTitle&&row.earlierTitle!==row.title?' · earlier name: '+row.earlierTitle:'')+(row.earlierPosition&&row.position!==row.earlierPosition?' · earlier position '+row.earlierPosition:'')+(row.changes.length?' · '+row.changes.join(', '):'');ol.append(item);}restoreSummary.append(ol);};
+      rows('Pages',diff.pages);rows('Form definitions',diff.forms);
+@@ -228,6 +228,42 @@
+      const validCheck=eligibility?.siteId===r.siteId&&eligibility.revision===before.revision&&check?.revision===before.revision&&check.savedRevision===item.revision&&check.restoreEnabled===false&&Number.isSafeInteger(check.slots)&&check.slots>=1&&check.slots<=5&&check.slots===r.candidates.length&&check.slots===eligibility.candidates.length&&Object.hasOwn(labels,check.status);
+      restoreSummary.append(restoreNode('h4','Design-only restore safety'),restoreNode('p',validCheck?labels[check.status]+' '+check.slots+' of 5 saved copies. This is a read-only check, not permission to restore.':'Current rollback eligibility or saved copy list could not be confirmed. Refresh the candidates; restore remains locked.'));
+      const held=restoreNode('button','Restore saved copy','action');held.type='button';held.disabled=true;restoreSummary.append(held);
++     // Design-only restore remains unavailable unless the separately enabled server confirms it.
++     if(validCheck&&eligibility.designRestoreEnabled===true&&['matching-backup','new-backup-slot'].includes(check.status)){
++      const prepare=restoreNode('button','Prepare design-only restore','action primary');prepare.type='button';restoreSummary.append(prepare);
++      prepare.onclick=()=>{
++       if(!live()||prepare.disabled)return;
++       const dlg=document.createElement('dialog');dlg.setAttribute('aria-label','Confirm design-only restore');dlg.style.cssText='box-sizing:border-box;width:calc(100% - .5rem);height:calc(100dvh - .5rem);max-width:none;max-height:none;overflow:auto;margin:auto;background:var(--surface,#fff);color:var(--ink,#18243d);padding:1.2rem;display:flex;flex-direction:column;gap:.8rem';
++       const warning=restoreNode('p','Restore only design and branding from saved revision '+item.revision+' into current revision '+before.revision+'. Your current complete draft will be backed up first. Pages, menus, forms, videos, address and receipts stay unchanged. The result stays private.');
++       const label=restoreNode('label',''),ack=document.createElement('input');ack.type='checkbox';label.style.cssText='display:flex;align-items:center;gap:.55rem;flex-wrap:wrap';ack.style.cssText='appearance:auto;width:1.125rem;height:1.125rem;flex:0 0 1.125rem;min-width:1.125rem;min-height:1.125rem';label.append(ack,document.createTextNode(' I understand and want to restore only the design.'));
++       const report=restoreNode('p','');report.setAttribute('role','status');
++       const actions=restoreNode('div','','actions'),apply=restoreNode('button','Restore design only','action primary'),cancel=restoreNode('button','Cancel','action');apply.type=cancel.type='button';apply.disabled=true;
++       actions.style.cssText='display:flex;gap:.6rem;flex-wrap:wrap;margin-top:auto';actions.append(apply,cancel);dlg.append(restoreNode('h2','Confirm design-only restore'),warning,label,report,actions);document.body.append(dlg);
++       let busy=false;const liveConfirm=()=>live()&&dlg.open&&dlg.isConnected;
++       const dismiss=()=>{if(dlg.open)dlg.close();dlg.remove();};
++       ack.onchange=()=>apply.disabled=!ack.checked||busy;cancel.onclick=()=>{if(!busy)dismiss();};
++       dlg.addEventListener('cancel',e=>{if(busy)e.preventDefault();else dismiss();});
++       const clear=()=>dismiss();releasePane()?.addEventListener('close',clear,{once:true});
++       root.addEventListener('studio-account-release-clear',clear,{once:true});
++       window.addEventListener('pagehide',clear,{once:true});
++       const hide=()=>{if(document.hidden)dismiss();};document.addEventListener('visibilitychange',hide);
++       dlg.addEventListener('close',()=>{document.removeEventListener('visibilitychange',hide);root.removeEventListener('studio-account-release-clear',clear);window.removeEventListener('pagehide',clear);releasePane()?.removeEventListener('close',clear);dlg.remove();},{once:true});
++       apply.onclick=async()=>{
++        if(busy||!ack.checked||!liveConfirm())return;busy=true;apply.disabled=cancel.disabled=ack.disabled=true;report.textContent='Rechecking the exact saved draft…';
++        try{
++         const fresh=await designCall({action:'read'});if(!liveConfirm())return;
++         if(fresh?.siteId!==before.siteId||fresh.revision!==before.revision||exportRecord(fresh)!==data){report.textContent='Saved draft changed. Cancel and review again.';return;}
++         const result=await candidateCall({action:'restore-design',id:item.id,siteId:r.siteId,revision:before.revision,confirmation:'RESTORE DESIGN ONLY'});if(!liveConfirm())return;
++         if(result?.siteId!==r.siteId||result.revision!==before.revision+1||result.restoredDesign?.revision!==result.revision||!result.candidates.some(x=>x.id===result.restoredDesign.rollbackCandidateId&&x.revision===before.revision)){report.textContent='Restore not confirmed. Close this overlay and reopen Studio before trying anything again.';return;}
++         const final=await designCall({action:'read'});if(!liveConfirm())return;
++         if(final?.siteId!==r.siteId||final.revision!==result.revision){report.textContent='Restore response received, but readback changed. Reopen Studio to confirm your draft.';return;}
++         dismiss();repaintSaved(final);previewHint('Design restored to revision '+result.revision+'. Your previous design is saved in a private rollback copy. Nothing published.');void showCandidates({action:'list'});
++        }finally{busy=false;if(liveConfirm()){cancel.disabled=false;ack.disabled=true;apply.disabled=true;}}
++       };
++       dlg.showModal();
++      };
++     }
++
+     }catch{if(live())restoreSummary.textContent='Saved revisions could not be compared. Nothing changed.';}finally{if(candidateCurrent(n))reviewRestore.disabled=false;}
+    };
+    const download=document.createElement('button');download.className='action';download.type='button';download.textContent='Download this saved copy';download.onclick=async()=>{
+@@ -406,7 +442,7 @@
+   const hostingDialog=dialog('hosting',[hosting,registration,host]);local.set('hosting',hostingDialog);m.append(hostingDialog);
+   for(const e of [...m.querySelectorAll(':scope > .detail')])`);
+ export const unifiedStudioScript=s;
+-export const unifiedStudioHash="'sha256-gOFdEEzcT5vJlqMmUYmcvS5nF/GZ2WPF27yTaqsBRdQ='";
++export const unifiedStudioHash="'sha256-OZHx3orFWeKQ73Hbos2QReFLZus/5BcoQyM/K+qtGUM='";
+ export const unifiedStudioCss=String.raw`<style data-unified-studio>.studio-account-tool-frame{display:block;width:100%;height:min(65dvh,48rem);min-height:18rem;border:0;border-radius:12px;background:var(--paper)}.studio-tool-body>[hidden]{display:none!important}@media(max-width:440px){.studio-account-tool-frame{height:69dvh;min-height:0}}
+ #studio-tool-pages[open]{display:flex;flex-direction:column;width:calc(100vw - 1rem);max-width:none;height:calc(100dvh - 1rem);max-height:none;box-sizing:border-box;overflow:hidden}
+ #studio-tool-pages .studio-tool-head{flex:0 0 auto}
+diff --git a/tests/studio-design-restore262.test.mjs b/tests/studio-design-restore262.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/tests/studio-design-restore262.test.mjs
+@@ -0,0 +1,34 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {makeReleaseCandidateHandler,releaseCandidateEdge} from '../dist/server/studio-release-candidate018.mjs';import {unifiedStudioScript,unifiedStudioHash} from '../dist/server/studio-unified018.mjs';import {createHash} from 'node:crypto';
++const id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0'),[A,B,S,T,R]=[1,2,3,4,5].map(id);
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',projectUrl='https://xzxqfrvqdgkzwujbkdbk.supabase.co',publishableKey='sb_publishable_fixture',serviceKey='fictional service secret for local only';
++const design=t=>({title:t,description:'Private site',nav:'top',theme:{background:'#ffffff',menu:'#ededed',menuText:'#111111',text:'#111111'},brand:{header:'',footer:'',logo:''}});
++function fixture(enabled){
++ let writes=0,rev=7,current={design:design('Current'),forms:[],pages:[{id:id(7),title:'Current page',placed:[],mode:'website',blocks:[]}],address:{kind:'subdomain',value:'current'}},old={design:design('Earlier'),forms:[],pages:[{id:id(8),title:'Different page',placed:[]}],address:{kind:'subdomain',value:'old'}};
++ let records=[{id:R,owner_id:A,site_id:S,revision:3,created_at:'2026-12-25T00:00:00Z'}],bad=false,full=false;
++ const fetcher=async(raw,o)=>{const u=new URL(raw),p=u.pathname,actor=o.headers.authorization==='Bearer a.b.c'?A:B;
++  if(p==='/auth/v1/user')return Response.json({id:actor,is_anonymous:false});
++  if(p.endsWith('sb_is_owner'))return Response.json(true);
++  if(p.endsWith('/sb_profiles'))return Response.json([{id:actor,account_status:'active'}]);
++  assert.equal(o.headers.authorization,'Bearer '+serviceKey);
++  if(p.endsWith('/sb_site_pages')){const owner=u.searchParams.get('owner_id').slice(3);if(u.searchParams.get('select')==='settings_json')return Response.json([{settings_json:current}]);return Response.json([{id:owner===A?S:T,owner_id:owner,v11_revision:rev}]);}
++  if(p.endsWith('/sb_v11_restore_design_preflight')){const a=JSON.parse(o.body);return Response.json(a.p_owner===A&&a.p_site===S&&a.p_candidate===R&&a.p_expected===rev?{revision:rev,savedRevision:3,slots:full?5:records.length,status:full?'slots-full':'new-backup-slot',restoreEnabled:false}:null);}
++  if(p.endsWith('/sb_v11_saved_release_draft'))return Response.json({revision:3,snapshot:old});
++  if(p.endsWith('/sb_v11_release_candidates'))return Response.json(records);
++  if(p.endsWith('/sb_v11_restore_saved_design')){const a=JSON.parse(o.body);assert.equal(a.p_owner,A);assert.equal(a.p_site,S);assert.equal(a.p_candidate,R);assert.equal(a.p_expected,7);assert.equal(a.p_ack,'RESTORE DESIGN ONLY');writes++;records.push({id:a.p_rollback,owner_id:A,site_id:S,revision:rev,created_at:'2026-12-26T00:00:00Z'});rev++;current={...current,design:old.design,...(bad?{pages:old.pages}:{})};return Response.json({status:'restored',revision:rev,rollbackCandidateId:a.p_rollback});}
++  throw Error('unexpected');
++ };
++ const handler=makeReleaseCandidateHandler({projectUrl,publishableKey,serviceKey,fetcher,enableDesignRestore:enabled}),send=(v,auth='Bearer a.b.c')=>handler(new Request(projectUrl+'/functions/v1/'+releaseCandidateEdge,{method:'POST',headers:{origin,authorization:auth,'content-type':'application/json'},body:JSON.stringify(v)}));
++ return {send,writes:()=>writes,current:()=>current,forceBad:()=>{bad=true},setFull:()=>{full=true}};
++}
++const request={action:'restore-design',siteId:S,id:R,revision:7,confirmation:'RESTORE DESIGN ONLY'};
++test('write remains off by default; exact action, explicit acknowledgement, authenticated owner and CAS, full slots block',async()=>{
++ const off=fixture(undefined);assert.equal((await off.send(request)).status,403);assert.equal(off.writes(),0);
++ const on=fixture(true);assert.equal((await on.send({...request,confirmation:'wrong'})).status,400);assert.equal((await on.send(request,'Bearer d.e.f')).status,404);assert.equal((await on.send({...request,revision:6})).status,409);on.setFull();assert.equal((await on.send(request)).status,409);assert.equal(on.writes(),0);
++});
++test('single confirmed design-only restore, exact prior rollback and preserved current fields; stale retries denied',async()=>{
++ const on=fixture(true),before=on.current();const saved=await on.send(request);assert.equal(saved.status,200);const d=await saved.json();assert.equal(d.restoredDesign.revision,8);assert.ok(d.candidates.some(x=>x.id===d.restoredDesign.rollbackCandidateId&&x.revision===7));assert.equal(on.current().design.title,'Earlier');assert.deepEqual(on.current().pages,before.pages);assert.deepEqual(on.current().address,before.address);assert.equal((await on.send(request)).status,409);assert.equal(on.writes(),1);
++});
++test('unexpected readback cannot report success and no retry',async()=>{const on=fixture(true);on.forceBad();assert.equal((await on.send(request)).status,409);assert.equal(on.writes(),1);});
++test('confirmation overlay requires explicit checkbox and fresh read, disabled default and separate from full restore/publish',()=>{
++ assert.match(unifiedStudioScript,/eligibility.designRestoreEnabled===true/);assert.match(unifiedStudioScript,/apply.disabled=!ack.checked\|\|busy/);assert.match(unifiedStudioScript,/if\(busy\|\|!ack.checked\|\|!liveConfirm\(\)\)return/);assert.match(unifiedStudioScript,/confirmation:'RESTORE DESIGN ONLY'/);assert.match(unifiedStudioScript,/exportRecord\(fresh\)!==data/);assert.match(unifiedStudioScript,/Restore saved copy','action'\);held.type='button';held.disabled=true/);assert.match(unifiedStudioScript,/publishHeld.disabled=true/);assert.equal(unifiedStudioHash,"'sha256-"+createHash('sha256').update(unifiedStudioScript).digest('base64')+"'");
++});

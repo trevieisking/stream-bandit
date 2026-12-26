@@ -1,0 +1,26 @@
+import {PGlite} from '@electric-sql/pglite';
+import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';
+const db=new PGlite(),u=n=>n.repeat(8)+'-'+n.repeat(4)+'-4111-8111-'+n.repeat(12),owner=u('1'),other=u('2'),page=u('3'),block=u('4'),group=u('5'),a=u('6'),b=u('7'),c=u('8'),retired='b9ba8709-0e35-41a4-85b8-9ac9bf7517fe';
+await db.exec(`create role anon;create role authenticated;create role service_role;create schema sb_v11_group_guard;
+create table sb_profiles(id uuid primary key,account_status text,role text,admin_level text);
+create table sb_v11_creator_groups(id uuid primary key,owner_id uuid,kind text,name text);
+create table sb_v11_creator_group_titles(group_id uuid,owner_id uuid,movie_id uuid,sort_order int);
+create table sb_movies(id uuid primary key,owner_id uuid,title text,status text,source_type text,tags text[],v11_visibility_intent text,video_url text);
+insert into sb_profiles values('${owner}','active','admin','owner'),('${other}','active','admin','owner');
+insert into sb_v11_creator_groups values('${group}','${owner}','channel','Fictional Channel');
+insert into sb_movies values('${a}','${owner}','First','published','mux','{}',null,'secret source A'),('${b}','${owner}','Second','draft','mux',array['__sb_v11_owner_upload_v1'],null,'secret source B'),('${c}','${other}','Other','published','mux','{}',null,'secret source C'),('${retired}','${owner}','Retired','published','mux','{}',null,'secret source D');
+insert into sb_v11_creator_group_titles values('${group}','${owner}','${b}',0),('${group}','${owner}','${a}',1);`);
+await db.exec(await readFile(new URL('./manifest.sql',import.meta.url),'utf8'));
+const draft={design:{},pages:[{id:page,mode:'video',blocks:[{id:block,type:'draft-channel',sourceId:group}]}]};
+const build=async (state=draft,actor=owner)=>(await db.query('select sb_v11_group_guard.build_release_manifest($1,$2) as manifest',[actor,JSON.stringify(state)])).rows[0].manifest;
+const first=await build();assert.deepEqual(first,{version:1,groups:[{pageId:page,blockId:block,groupId:group,kind:'channel',name:'Fictional Channel',titles:[{titleId:b,title:'Second',privateUpload:true,audienceIntent:'private'},{titleId:a,title:'First',privateUpload:false,audienceIntent:null}]}]});assert.doesNotMatch(JSON.stringify(first),/secret source/);
+assert.equal(await build(draft,other),null);assert.equal(await build({pages:[{...draft.pages[0],mode:'website'}]}),null);assert.equal(await build({pages:[{...draft.pages[0],blocks:[draft.pages[0].blocks[0],draft.pages[0].blocks[0]]}]}),null);
+await db.query('update sb_v11_creator_group_titles set sort_order=1-sort_order');const reordered=await build();assert.deepEqual(reordered.groups[0].titles.map(t=>t.titleId),[a,b]);assert.notDeepEqual(reordered,first);
+await db.query("update sb_movies set v11_visibility_intent='public' where id=$1",[b]);const intended=await build();assert.equal(intended.groups[0].titles[1].audienceIntent,'public');assert.equal(intended.groups[0].titles[1].privateUpload,true);
+await db.query("update sb_movies set tags=array['__sb_v11_owner_upload_v1','__sb_v11_private_removed_v1'] where id=$1",[b]);assert.equal(await build(),null);await db.query("update sb_movies set tags=array['__sb_v11_owner_upload_v1'] where id=$1",[b]);
+for(const movie of [c,retired]){await db.query('insert into sb_v11_creator_group_titles values($1,$2,$3,2)',[group,owner,movie]);assert.equal(await build(),null);await db.query('delete from sb_v11_creator_group_titles where movie_id=$1',[movie]);}
+await db.query('delete from sb_v11_creator_group_titles');assert.deepEqual((await build()).groups[0].titles,[]);
+assert.deepEqual(await build({pages:[{id:page,mode:'website',blocks:[]}]}),{version:1,groups:[]});
+await db.query("update sb_profiles set account_status='suspended' where id=$1",[owner]);assert.equal(await build(),null);
+const rights=(await db.query("select has_function_privilege('anon','sb_v11_group_guard.build_release_manifest(uuid,jsonb)','execute') a,has_function_privilege('authenticated','sb_v11_group_guard.build_release_manifest(uuid,jsonb)','execute') b,has_function_privilege('service_role','sb_v11_group_guard.build_release_manifest(uuid,jsonb)','execute') c")).rows[0];assert.deepEqual(rights,{a:false,b:false,c:false});
+console.log('16 fictional database assertions passed. Exact mixed ordered manifest, current privacy intent, missing/retired/cross-owner/suspended denial, no sources, no public execute.');await db.close();

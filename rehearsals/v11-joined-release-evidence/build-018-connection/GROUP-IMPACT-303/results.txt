@@ -1,0 +1,9 @@
+waiting for server to start.... done
+server started
+PASS Fresh hosted group-editor body matches existing native replay; new function invoker/stable, no grants changed on exact protected tables
+PASS Exact owner group read splits existing total into recorded draft websites and immutable saved copies; duplicate blocks count once
+PASS Exact kind/ID and other owner isolation; no title/site/release IDs and unknown indistinguishable from foreign
+PASS RLS, anonymous, nonowner, wrong owner email and suspended account deny; client cannot amend registry
+PASS No remove authorization: existing restrictive FKs deny title-linked or registry-referenced group; report has no side effect
+PASS Current draft detach and title unlink do not touch immutable saved-copy count; later separately discarded candidate still blocks until last reference
+PASS 6 native isolated cases, exact existing group/title/registry migrations and restrictive FKs. No real records.

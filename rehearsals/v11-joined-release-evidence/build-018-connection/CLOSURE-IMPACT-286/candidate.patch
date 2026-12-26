@@ -1,0 +1,119 @@
+diff --git a/dist/server/account-closure-impact018.mjs b/dist/server/account-closure-impact018.mjs
+new file mode 100644
+--- /dev/null
++++ b/dist/server/account-closure-impact018.mjs
+@@ -0,0 +1,55 @@
++import {parseGroupRequest,GroupError,groupFailure,jsonResponse} from './group-membership018.mjs';
++import {actorFor} from './private-accessibility018.mjs';
++export const closureImpactPath='/v11/api/account-closure-impact';
++const valid=d=>{
++ const fields=['customGenres','existingClosureRequests','favourites','legacyChannels','legacyCollections','legacyPlaylists','likes','ownMembershipRecords','ownedMemberRecords','privateContactReceipts','privateFormReceipts','privateGroups','privatePlaylists','privateReviewReceipts','recordedArtworkObjects','savedReleaseCopies','siteRecords','videoListings','watchProgress','watchlist'];
++ return !!d&&Object.keys(d).sort().join(',')===fields.join(',')&&fields.every(k=>Number.isSafeInteger(d[k])&&d[k]>=0);
++};
++export function makeClosureImpactHandler(opts){
++ return async request=>{
++  try{
++   const {auth,value}=await parseGroupRequest(request,{...opts,path:closureImpactPath,maxBytes:256});
++   if(value.action!=='read'||Object.keys(value).length!==1)throw new GroupError(400);
++   const actor=await actorFor(auth,opts);
++   const r=await (opts.fetcher??fetch)(opts.projectUrl+'/rest/v1/rpc/sb_v11_own_closure_impact',{method:'POST',headers:{authorization:auth,apikey:opts.publishableKey,accept:'application/json','content-type':'application/json'},body:'{}',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000)});
++   if(!r.ok)throw new GroupError([401,403,429].includes(r.status)?r.status:503);
++   const d=await r.json();if(!valid(d))throw new GroupError(d===null?403:503);
++   if(await actorFor(auth,opts)!==actor)throw new GroupError(403);
++   return jsonResponse(200,{ok:true,...d});
++  }catch(e){return groupFailure(e);}
++ };
++}
++function usageClient(validate){
++ const area=document.getElementById('v11PrivacyFeedback');if(!area||document.getElementById('v11ClosureImpact'))return;
++ const make=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;};
++ const section=make('section','','panel sidefield');section.id='v11ClosureImpact';const heading=make('h3','Account closure'),explanation=make('p','Review what is recorded against your account before deciding whether to close it. Nothing is deleted or requested by this check.');
++ const button=make('button','Review account closure impact','action');button.type='button';
++ const locked=make('button','Close account','action');locked.type='button';locked.disabled=true;
++ const details=make('div'),status=make('p');status.setAttribute('role','status');
++ section.append(heading,explanation,button,details,status,locked,make('p','Account closure remains unavailable until identity, shared Chatternet access, subscriptions, domain and website dependencies, required record retention and external media/storage can be checked. These counts are not a full data export or a deletion list.'));area.closest('section').after(section);
++ let seq=0,controller,timer;
++ const session=()=>{try{const s=JSON.parse(sessionStorage.getItem('sb-v11-build018-tab-session-v1')||'null');return typeof s?.token==='string'&&s.token.length<=8185&&/^[\w-]+\.[\w-]+\.[\w-]+$/.test(s.token)&&Number.isFinite(s.until)&&s.until>Date.now()?s:null;}catch{return null;}};
++ const clear=()=>{seq++;controller?.abort();clearTimeout(timer);details.replaceChildren();status.textContent='';button.disabled=false;};
++ const same=(s,n)=>{const a=session();return n===seq&&!document.hidden&&section.isConnected&&a?.token===s.token&&a.until===s.until;};
++ button.onclick=async()=>{clear();const s=session();if(!s||document.hidden){status.textContent='Sign in through Library first.';return;}const n=seq;controller=new AbortController();button.disabled=true;status.textContent='Checking recorded account dependencies…';timer=setTimeout(clear,Math.min(60000,s.until-Date.now()));
++ try{
++   const r=await fetch('/v11/api/account-closure-impact',{method:'POST',headers:{authorization:'Bearer '+s.token,'content-type':'application/json'},body:'{"action":"read"}',credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([controller.signal,AbortSignal.timeout(15000)])});if(!r.ok||!same(s,n))throw Error('unverified');const d=await r.json();if(!same(s,n)||d?.ok!==true)throw Error('invalid');const {ok,...v}=d;if(!validate(v))throw Error('invalid values');
++   const groups=[['Your content',[['Video listings',v.videoListings],['Original playlists',v.legacyPlaylists],['Original channels',v.legacyChannels],['Original collections',v.legacyCollections],['Private playlist drafts',v.privatePlaylists],['Private channel and collection drafts',v.privateGroups],['Custom genres',v.customGenres],['Recorded artwork objects',v.recordedArtworkObjects]]],['Your websites and records',[['Owned website records',v.siteRecords],['Saved release copies',v.savedReleaseCopies],['Creator-owned membership records',v.ownedMemberRecords],['Your own membership records',v.ownMembershipRecords],['Private contact receipts',v.privateContactReceipts],['Private form receipts',v.privateFormReceipts],['Private review receipts',v.privateReviewReceipts]]],['Your viewing and account records',[['Likes',v.likes],['Favourites',v.favourites],['Watchlist entries',v.watchlist],['Watch progress records',v.watchProgress],['Existing closure request records',v.existingClosureRequests]]]];
++   for(const [label,rows] of groups){const part=make('section','','panel');part.append(make('h4',label));const list=make('ul');for(const [name,count] of rows)list.append(make('li',name+': '+count));part.append(list);details.append(part);}
++   status.textContent='Current recorded Stream Bandit counts checked. No account change or closure request made.';
++ }catch{if(same(s,n))status.textContent='Account impact could not be verified. No counts assumed; closure remains unavailable.';}finally{if(n===seq)button.disabled=false;}
++ };
++ document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();});window.addEventListener('pagehide',clear);window.addEventListener('pageshow',e=>{if(e.persisted)clear();});
++}
++export const closureImpactScript='('+usageClient.toString()+')('+valid.toString()+');';
++export const closureImpactHash="'sha256-frFpO+td7BtldQiWK8hy1DjfP99Z55Ikh8O7Nu7guhs='";
++export function mountClosureImpact(worker){
++ return {async fetch(request,env,ctx){
++  const r=await worker.fetch(request,env,ctx),u=new URL(request.url);
++  if(request.method!=='GET'||u.origin!=='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site'||u.pathname!=='/v11/connected/stream-bandit-settings-v11.0.001-build-018-test.html'||u.searchParams.get('tab')!=='privacy'||u.searchParams.get('mode')==='sample'||r.status!==200||!env?.V11_PLAYLIST_DB||Date.now()>=Date.UTC(2027,0,24))return r;
++  const h=new Headers(r.headers),html=await r.text(),csp=h.get('content-security-policy')??'';
++  if(!html.includes('v11PrivacyFeedback')||!csp.includes("connect-src 'self'")||!csp.includes('; style-src'))return new Response(html,r);
++  h.set('content-security-policy',csp.replace('; style-src',' '+closureImpactHash+'; style-src'));h.delete('content-length');h.delete('etag');
++  return new Response(html.replace('</body>',()=>'<script>'+closureImpactScript+'</script></body>'),{status:r.status,headers:h});
++ }};
++}
+diff --git a/dist/server/connected018.mjs b/dist/server/connected018.mjs
+--- a/dist/server/connected018.mjs
++++ b/dist/server/connected018.mjs
+@@ -1 +1,2 @@
++import {closureImpactPath,makeClosureImpactHandler} from './account-closure-impact018.mjs';
+ import {creatorActivityPath,makeCreatorActivityHandler} from './creator-site-activity018.mjs';
+@@ -134,2 +135,3 @@
+  const creatorActivity=makeCreatorActivityHandler({origin,projectUrl,publishableKey,fetcher,isVisitor:visitor});
++ const closureImpact=makeClosureImpactHandler({origin,projectUrl,publishableKey,fetcher,isVisitor:visitor});
+  const catalogueUsage=makeCatalogueUsageHandler({origin,projectUrl,publishableKey,fetcher,isVisitor:visitor});
+@@ -175,2 +177,3 @@
+   if(u.pathname===creatorActivityPath)return groupDraft?creatorActivity(request):reject(404);
++  if(u.pathname===closureImpactPath)return groupDraft?closureImpact(request):reject(404);
+   if(u.pathname===catalogueUsagePath)return groupDraft?catalogueUsage(request):reject(404);
+diff --git a/dist/server/index.js b/dist/server/index.js
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -1 +1,2 @@
++import {mountClosureImpact} from './account-closure-impact018.mjs';
+ import {mountCreatorActivity} from './creator-site-activity018.mjs';
+@@ -64,2 +65,3 @@
+ export const beforeCreatorActivity=mountStudioDirectVideo(beforeDirectVideo);
+-export default mountCreatorActivity(beforeCreatorActivity);
++export const beforeClosureImpact=mountCreatorActivity(beforeCreatorActivity);
++export default mountClosureImpact(beforeClosureImpact);
+diff --git a/tests/account-closure-impact018.test.mjs b/tests/account-closure-impact018.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/tests/account-closure-impact018.test.mjs
+@@ -0,0 +1,21 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
++import {makeClosureImpactHandler,closureImpactPath,closureImpactScript,closureImpactHash} from '../dist/server/account-closure-impact018.mjs';import worker,{beforeClosureImpact as base} from '../dist/server/index.js';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',projectUrl='https://xzxqfrvqdgkzwujbkdbk.supabase.co',a='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',b='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
++const keys=['customGenres','existingClosureRequests','favourites','legacyChannels','legacyCollections','legacyPlaylists','likes','ownMembershipRecords','ownedMemberRecords','privateContactReceipts','privateFormReceipts','privateGroups','privatePlaylists','privateReviewReceipts','recordedArtworkObjects','savedReleaseCopies','siteRecords','videoListings','watchProgress','watchlist'];
++const data=Object.fromEntries(keys.map((k,i)=>[k,i]));
++test('closure impact is exact read-only authenticated counts, no target, request or mutation',async()=>{
++ let active=true,calls=0,reply=data;
++ const h=makeClosureImpactHandler({origin,projectUrl,publishableKey:'sb_publishable_fixture',isVisitor:r=>!!r.headers.get('oai-authenticated-user-id'),fetcher:async(raw,o)=>{const u=new URL(raw),actor=o.headers.authorization==='Bearer a.b.c'?a:b;if(u.pathname==='/auth/v1/user')return Response.json({id:actor,is_anonymous:false});if(u.pathname.endsWith('/sb_is_owner'))return Response.json(active);if(u.pathname.endsWith('/sb_profiles'))return Response.json([{id:actor,account_status:'active'}]);calls++;assert.equal(u.pathname,'/rest/v1/rpc/sb_v11_own_closure_impact');assert.equal(o.body,'{}');return Response.json(actor===a?reply:Object.fromEntries(keys.map(k=>[k,0])));}});
++ const req=(v,t='a.b.c')=>new Request(origin+closureImpactPath,{method:'POST',headers:{origin,authorization:'Bearer '+t,'content-type':'application/json','oai-authenticated-user-id':'fixture'},body:JSON.stringify(v)});
++ for(const bad of [{action:'delete'},{action:'request'},{action:'read',owner:b},{action:'read',confirm:true}])assert.equal((await h(req(bad))).status,400);
++ assert.equal(calls,0);assert.deepEqual(await(await h(req({action:'read'}))).json(),{ok:true,...data});assert.equal((await(await h(req({action:'read'},'d.e.f'))).json()).videoListings,0);
++ for(const bad of [{...data,videoListings:-1},{...data,privateGroups:1.5},{...data,owner:a},{...data,videoListings:'0'}]){reply=bad;assert.equal((await h(req({action:'read'}))).status,503);}
++ active=false;assert.equal((await h(req({action:'read'}))).status,403);
++});
++test('closure impact augments only privacy tab; no actual close action or other route changes',async()=>{
++ const env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},path=n=>'/v11/connected/stream-bandit-'+n+'-v11.0.001-build-018-test.html',get=p=>new Request(origin+p,{headers:{'oai-authenticated-user-id':'fixture'}});
++ assert.equal(closureImpactHash,"'sha256-"+createHash('sha256').update(closureImpactScript).digest('base64')+"'");assert.doesNotThrow(()=>new Function(closureImpactScript));assert.match(closureImpactScript,/locked.disabled=true/);assert.match(closureImpactScript,/shared Chatternet access/);
++ let p=path('settings')+'?tab=privacy',a=await worker.fetch(get(p),env),b=await base.fetch(get(p),env);assert.equal((await a.text()).replace('<script>'+closureImpactScript+'</script>',''),await b.text());assert.equal(a.headers.get('content-security-policy').replace(' '+closureImpactHash,''),b.headers.get('content-security-policy'));
++ for(const p of [path('library'),path('studio'),path('settings'),path('settings')+'?tab=privacy&mode=sample']){const a=await worker.fetch(get(p),env),b=await base.fetch(get(p),env);assert.equal(await a.text(),await b.text());}
++ assert.equal((await worker.fetch(new Request(origin+closureImpactPath,{method:'POST',body:'{}'}),env)).status,401);
++});
+diff --git a/tests/creator-site-activity279.test.mjs b/tests/creator-site-activity279.test.mjs
+--- a/tests/creator-site-activity279.test.mjs
++++ b/tests/creator-site-activity279.test.mjs
+@@ -2,3 +2,3 @@
+ import {creatorActivityPath,makeCreatorActivityHandler,creatorActivityScript,creatorActivityHash,validCreatorActivity,creatorActivityCsv} from '../dist/server/creator-site-activity018.mjs';
+-import worker,{beforeCreatorActivity as base} from '../dist/server/index.js';
++import {beforeClosureImpact as worker,beforeCreatorActivity as base} from '../dist/server/index.js';
+ const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',projectUrl='https://xzxqfrvqdgkzwujbkdbk.supabase.co',a='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',b='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';

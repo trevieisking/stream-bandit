@@ -1,0 +1,10 @@
+waiting for server to start.... done
+server started
+PASS Exact own private upload impact counts only owned dependencies, direct/group placements and distinct frozen candidates
+PASS Foreign, unknown, public, removed, unmarked and null uploads all return no dependency report
+PASS Anonymous, member, unverified owner and service roles denied; clients cannot directly read fixture tables
+PASS Owner suspension fails closed and malformed current draft refuses instead of reporting zero
+PASS Malformed captured manifest refuses; exact title identity only, not title substring or another owner
+PASS Removal of current recorded links changes only current counts; immutable saved references and foreign rows remain
+PASS Same-title replacement is a distinct upload: removed A cannot be recovered, new B inherits no old recorded references
+PASS 7 native PG16.16 fictional read-only impact checks.

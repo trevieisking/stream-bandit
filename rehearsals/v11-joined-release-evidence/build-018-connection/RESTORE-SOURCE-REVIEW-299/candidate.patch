@@ -1,0 +1,146 @@
+diff --git a/dist/server/index.js b/dist/server/index.js
+index 5ab5065..7c707e0 100644
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -78,4 +78,6 @@ export const beforeHeaderPrivateUpload=mountOwnUploadSearch(beforeOwnUploadSearc
+ export const beforeReadinessMap=mountHeaderPrivateUpload(beforeHeaderPrivateUpload);
+ export const beforeRestoreMediaSummary=mountReadinessMap(beforeReadinessMap);
+ export const beforeUploadImpact=mountRestoreMediaSummary(beforeRestoreMediaSummary);
+-export default mountUploadImpact(beforeUploadImpact);
++import {mountRestoreSourceReview} from './restore-source-review018.mjs';
++export const beforeRestoreSourceReview=mountUploadImpact(beforeUploadImpact);
++export default mountRestoreSourceReview(beforeRestoreSourceReview);
+diff --git a/dist/server/restore-source-review018.mjs b/dist/server/restore-source-review018.mjs
+new file mode 100644
+index 0000000..4a05d73
+--- /dev/null
++++ b/dist/server/restore-source-review018.mjs
+@@ -0,0 +1,58 @@
++// Read-only source and declaration status of the earlier immutable Studio copy.
++// It is distinct from whether the current draft can be backed up. No restore or publish.
++import {createHash} from 'node:crypto';
++import {restoreMediaVariant} from './restore-media-summary018.mjs';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',path='/v11/connected/stream-bandit-studio-v11.0.001-build-018-test.html';
++const once=(s,a,b)=>{if(s.split(a).length!==2)throw Error('Restore source review anchor changed: '+a.slice(0,80));return s.replace(a,()=>b);};
++// This function is embedded in the exact existing private Studio script.
++export function summarizeEarlierSources(checked,earlier,item,siteId,currentRevision){
++ const unknown={status:'unconfirmed'};
++ const f=earlier?.candidate?.frozenMedia,cf=checked?.frozenMedia,a=checked?.frozenAudience,d=checked?.releaseDeclarations,s=checked?.sourceChecks,e=checked?.evidence;
++ if(!item||!earlier||earlier.candidate?.id!==item.id||earlier.candidate?.createdAt!==item.createdAt||earlier.revision!==item.revision||
++ checked?.siteId!==siteId||checked.revision!==currentRevision||!Array.isArray(checked.candidates)||checked.candidates.filter(c=>c?.id===item.id&&c.revision===item.revision&&c.createdAt===item.createdAt).length!==1||
++ e?.revision!==item.revision||e.currentRevision!==currentRevision||!['matches','earlier','mismatch'].includes(e.comparison)||(e.comparison==='matches'&&item.revision!==currentRevision)||(e.comparison==='earlier'&&item.revision>=currentRevision)||
++ !f||!cf||f.revision!==item.revision||cf.revision!==item.revision||typeof f.captured!=='boolean'||f.captured!==cf.captured||!Array.isArray(f.groups)||!Array.isArray(cf.groups)||cf.groups.length!==f.groups.length)return unknown;
++ const kinds=['playlist','private-playlist','channel','collection','existing-channel','existing-collection','video','private-video'];
++ if(!f.groups.every((g,i)=>kinds.includes(g?.kind)&&g.kind===cf.groups[i]?.kind&&typeof g.name==='string'&&g.name===cf.groups[i]?.name&&Array.isArray(g.titles)&&Array.isArray(cf.groups[i]?.titles)&&g.titles.length===cf.groups[i].titles.length&&g.titles.every((t,j)=>typeof t==='string'&&t===cf.groups[i].titles[j])))return unknown;
++ if(!f.captured)return f.groups.length===0?{status:'not-captured'}:unknown;
++ const shapes=[a,d,s].every(x=>x?.revision===item.revision&&x.captured===true&&Array.isArray(x.groups)&&x.groups.length===f.groups.length&&x.groups.every((g,i)=>g?.kind===f.groups[i].kind&&Array.isArray(g.titles)&&g.titles.length===f.groups[i].titles.length));
++ if(!shapes)return unknown;
++ const out={status:'checked',total:0,matched:0,changed:0,unrecorded:0,unavailable:0,publicPlanned:0,declared:0};
++ const sourceStates={'metadata-match':'matched',changed:'changed',unrecorded:'unrecorded',unavailable:'unavailable'};
++ const publicStates=['unavailable','intent-changed','separate-evidence','not-recorded','withdrawn','recorded-current-source','needs-review'];
++ for(const [i,g] of f.groups.entries()){
++  if(!['private','public','unspecified'].includes(a.groups[i].groupIntent)||(['private-playlist','private-video'].includes(g.kind)&&a.groups[i].groupIntent!=='private')||(g.kind==='private-video'&&(g.titles.length!==1||g.titles[0]!==g.name)))return unknown;
++  for(let j=0;j<g.titles.length;j++){
++   const intent=a.groups[i].titles[j],decl=d.groups[i].titles[j],source=s.groups[i].titles[j];
++   if((g.kind==='private-video'&&intent==='unspecified')||!Object.hasOwn(sourceStates,source)||!(intent==='private'?decl==='private-plan':intent==='unspecified'?decl==='audience-unrecorded':intent==='public'&&publicStates.includes(decl))||
++    (decl==='recorded-current-source'&&source!=='metadata-match'))return unknown;
++   out.total++;out[sourceStates[source]]++;
++   if(intent==='public'){out.publicPlanned++;if(decl==='recorded-current-source')out.declared++;}
++  }
++ }
++ return out;
++}
++const prior=restoreMediaVariant;
++const inspectAnchor="const eligibility=await candidateCall({action:'restore-preflight',id:item.id,siteId:r.siteId,revision:before.revision});if(!live())return;";
++const nextInspect=inspectAnchor+"\n     const earlierSources=await candidateCall({action:'inspect',id:item.id,siteId:r.siteId});if(!live())return;";
++const heldAnchor="const held=restoreNode('button','Restore saved copy','action');held.type='button';held.disabled=true;restoreSummary.append(held);";
++const report="const summarizeEarlierSources="+summarizeEarlierSources.toString()+String.raw`;
++     const savedSource=summarizeEarlierSources(earlierSources,earlier,item,r.siteId,before.revision);
++     restoreSummary.append(restoreNode('h4','Earlier saved media availability'));
++     if(savedSource.status==='checked'){
++      restoreSummary.append(restoreNode('p',savedSource.total===0?'No recorded media title placements in this saved copy.':savedSource.matched+' stored source matches · '+savedSource.changed+' changed · '+savedSource.unrecorded+' not captured · '+savedSource.unavailable+' unavailable (title placements).'));
++      if(savedSource.total>0)restoreSummary.append(restoreNode('p',savedSource.declared+' of '+savedSource.publicPlanned+' public-planned title placements have a declaration matching their saved source. Stored metadata is not proof of playable media or public access.'));
++      if(savedSource.unavailable>0||savedSource.changed>0||savedSource.unrecorded>0)restoreSummary.append(restoreNode('p','Earlier media may no longer be available. A current rollback copy does not recover removed videos, and a replacement with the same name does not replace an earlier reference.'));
++     }else restoreSummary.append(restoreNode('p',savedSource.status==='not-captured'?'This earlier copy did not capture source metadata. Availability is not confirmed.':'Earlier saved source and declaration status could not be confirmed. Check the saved copy again; no availability is implied.'));
++     restoreSummary.append(restoreNode('p','This is a separate read-only check of the earlier saved copy. Restoration and public release remain locked.'));
++     `+heldAnchor;
++const script=once(once(prior.script,inspectAnchor,nextInspect),heldAnchor,report);
++export const restoreSourceVariant=Object.freeze({prior:prior.script,priorHash:prior.hash,script,hash:"'sha256-"+createHash('sha256').update(script).digest('base64')+"'"});
++export function mountRestoreSourceReview(worker){return {async fetch(request,env,ctx){
++ const r=await worker.fetch(request,env,ctx),u=new URL(request.url);
++ if(request.method!=='GET'||u.origin!==origin||u.pathname!==path||u.searchParams.has('mode')||r.status!==200||!env?.V11_PLAYLIST_DB||!r.headers.get('content-type')?.includes('text/html'))return r;
++ const html=await r.text(),h=new Headers(r.headers),csp=h.get('content-security-policy')??'',v=restoreSourceVariant;
++ if(!html.includes('<script>'+v.prior+'</script>')||!csp.includes(v.priorHash))return new Response(html,r);
++ h.delete('content-length');h.delete('etag');h.set('content-security-policy',csp.replace(v.priorHash,v.hash));
++ return new Response(html.replace(v.prior,()=>v.script),{status:r.status,headers:h});
++}};}
+diff --git a/tests/private-studio-sites018.test.mjs b/tests/private-studio-sites018.test.mjs
+index 803abdd..b7fffac 100644
+--- a/tests/private-studio-sites018.test.mjs
++++ b/tests/private-studio-sites018.test.mjs
+@@ -1,4 +1,4 @@
+-import {restoreMediaVariant} from '../dist/server/restore-media-summary018.mjs';
++import {restoreSourceVariant as restoreMediaVariant} from '../dist/server/restore-source-review018.mjs';
+ import {directVideoVariant} from '../dist/server/studio-direct-video-ui018.mjs';
+ import {accountContactInboxScript as accountStudioInboxScript,accountContactInboxHash as accountStudioInboxHash} from '../dist/server/creator-contact-edit018.mjs';
+ import {unifiedStudioScript,unifiedStudioHash,unifiedAccountToolScript,unifiedAccountToolHash} from '../dist/server/studio-unified018.mjs';
+diff --git a/tests/restore-media-summary018.test.mjs b/tests/restore-media-summary018.test.mjs
+index 695f18a..12ab966 100644
+--- a/tests/restore-media-summary018.test.mjs
++++ b/tests/restore-media-summary018.test.mjs
+@@ -1,5 +1,5 @@
+ import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import {runInNewContext} from 'node:vm';
+-import {restoreMediaVariant as v,oldRestoreReport,newRestoreReport} from '../dist/server/restore-media-summary018.mjs';import worker,{beforeRestoreMediaSummary as base} from '../dist/server/index.js';
++import {restoreMediaVariant as v,oldRestoreReport,newRestoreReport} from '../dist/server/restore-media-summary018.mjs';import {beforeRestoreSourceReview as worker,beforeRestoreMediaSummary as base} from '../dist/server/index.js';
+ const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',p=n=>'/v11/connected/stream-bandit-'+n+'-v11.0.001-build-018-test.html',get=(x,signed=true)=>new Request(o+x,{headers:signed?{'oai-authenticated-user-id':'fictional'}:{}}),env={V11_PLAYLIST_DB:{prepare(){throw Error('Review must not read DB')}}};
+ const draft={format:'stream-bandit-private-studio-draft',version:1,revision:7,restore:'not-enabled',media:'references-only',design:{title:'Fictional'},address:null,forms:[]},block=(type,id)=>({type,id,sourceId:'PRIVATE-REFERENCE-'+id});
+ const now={...draft,pages:[{id:'p',title:'Example',blocks:[block('draft-video','1'),block('draft-video','2'),block('video','3'),block('draft-playlist','4')]}]};
+diff --git a/tests/restore-source-review018.test.mjs b/tests/restore-source-review018.test.mjs
+new file mode 100644
+index 0000000..47071cf
+--- /dev/null
++++ b/tests/restore-source-review018.test.mjs
+@@ -0,0 +1,23 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
++import worker,{beforeRestoreSourceReview as base} from '../dist/server/index.js';import {summarizeEarlierSources as f,restoreSourceVariant as v} from '../dist/server/restore-source-review018.mjs';
++const site='site',item={id:'a',revision:1,createdAt:'2026-12-26'},groups=[{kind:'private-video',name:'Same name',titles:['Same name']}],frozenMedia={revision:1,captured:true,groups};
++const earlier={revision:1,candidate:{...item,frozenMedia}};
++const response={siteId:site,revision:3,candidates:[item],evidence:{revision:1,currentRevision:3,comparison:'earlier'},frozenMedia,frozenAudience:{revision:1,captured:true,groups:[{kind:'private-video',groupIntent:'private',titles:['public']}]},releaseDeclarations:{revision:1,captured:true,groups:[{kind:'private-video',titles:['unavailable']}]},sourceChecks:{revision:1,captured:true,groups:[{kind:'private-video',titles:['unavailable']}]}};
++const go=r=>f(r,earlier,item,site,3);
++test('same-title old copy independently reports unavailable; matching rollback does not imply older media is playable',()=>{
++ assert.deepEqual(go(response),{status:'checked',total:1,matched:0,changed:0,unrecorded:0,unavailable:1,publicPlanned:1,declared:0});
++ const b=structuredClone(response);b.releaseDeclarations.groups[0].titles=['recorded-current-source'];assert.deepEqual(go(b),{status:'unconfirmed'});b.sourceChecks.groups[0].titles=['metadata-match'];assert.deepEqual(go(b),{status:'checked',total:1,matched:1,changed:0,unrecorded:0,unavailable:0,publicPlanned:1,declared:1});
++ assert.match(v.script,/Earlier saved media availability/);assert.match(v.script,/current rollback copy does not recover removed videos/);assert.match(v.script,/Restore saved copy','action'\);held.type='button';held.disabled=true/);
++});
++test('missing, wrong candidate/revision/site and changed frozen identity or malformed source/declaration fail closed',()=>{
++ for(const r of [null,{}, {...response,revision:4},{...response,siteId:'wrong'},{...response,candidates:[{...item,id:'other'}]}, {...response,evidence:{...response.evidence,currentRevision:2}}, {...response,frozenMedia:{...frozenMedia,groups:[{...groups[0],titles:['different']}] }}, {...response,releaseDeclarations:{...response.releaseDeclarations,groups:[]}}])assert.deepEqual(go(r),{status:'unconfirmed'});
++ const no={revision:1,captured:false,groups:[]};assert.deepEqual(f({...response,frozenMedia:no},{...earlier,candidate:{...item,frozenMedia:no}},item,site,3),{status:'not-captured'});
++ const empty={revision:1,captured:true,groups:[]};assert.deepEqual(f({...response,frozenMedia:empty,frozenAudience:empty,releaseDeclarations:empty,sourceChecks:empty},{...earlier,candidate:{...item,frozenMedia:empty}},item,site,3),{status:'checked',total:0,matched:0,changed:0,unrecorded:0,unavailable:0,publicPlanned:0,declared:0});
++});
++test('exact default Studio route only; prior script and CSP preserved behind read-only wrapper',async()=>{
++ const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',p=n=>'/v11/connected/stream-bandit-'+n+'-v11.0.001-build-018-test.html',get=(x,signed=true)=>new Request(o+x,{headers:signed?{'oai-authenticated-user-id':'fictional'}:{}}),env={V11_PLAYLIST_DB:{prepare(){throw Error('no DB')}}};
++ const r=await worker.fetch(get(p('studio')),env),old=await base.fetch(get(p('studio')),env);assert.equal(r.status,200);assert.equal(v.hash,"'sha256-"+createHash('sha256').update(v.script).digest('base64')+"'");assert.equal(r.headers.get('content-security-policy').replace(v.hash,v.priorHash),old.headers.get('content-security-policy'));
++ assert.equal((await r.text()).replace(v.script,()=>v.prior),await old.text());
++ for(const route of [p('studio')+'?mode=sample',p('studio')+'?mode=legacy',p('studio')+'?mode=account-pages',p('studio')+'?mode=account-tool&tool=pages',p('site-preview'),p('library'),p('media-library')])assert.equal(await(await worker.fetch(get(route),env)).text(),await(await base.fetch(get(route),env)).text());
++ assert.equal((await worker.fetch(get(p('studio'),false),env)).status,401);
++});
+diff --git a/tests/studio-unified018.test.mjs b/tests/studio-unified018.test.mjs
+index 922a6ce..1dfa8e5 100644
+--- a/tests/studio-unified018.test.mjs
++++ b/tests/studio-unified018.test.mjs
+@@ -1,4 +1,4 @@
+-import {restoreMediaVariant} from '../dist/server/restore-media-summary018.mjs';
++import {restoreSourceVariant as restoreMediaVariant} from '../dist/server/restore-source-review018.mjs';
+ import {directVideoVariant} from '../dist/server/studio-direct-video-ui018.mjs';
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+diff --git a/tests/upload-removal-impact018.test.mjs b/tests/upload-removal-impact018.test.mjs
+index b69da85..ba2683b 100644
+--- a/tests/upload-removal-impact018.test.mjs
++++ b/tests/upload-removal-impact018.test.mjs
+@@ -1,4 +1,4 @@
+-import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import {makeUploadImpactHandler,uploadImpactPath,validUploadImpact,uploadImpactVariants} from '../dist/server/upload-removal-impact018.mjs';import worker,{beforeUploadImpact as base} from '../dist/server/index.js';
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import {makeUploadImpactHandler,uploadImpactPath,validUploadImpact,uploadImpactVariants} from '../dist/server/upload-removal-impact018.mjs';import {beforeRestoreSourceReview as worker,beforeUploadImpact as base} from '../dist/server/index.js';
+ const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',id='11111111-1111-4111-8111-111111111111',actor='22222222-2222-4222-8222-222222222222',other='33333333-3333-4333-8333-333333333333';
+ const req=(v,head={},path=uploadImpactPath)=>new Request(o+path,{method:'POST',headers:{origin:o,'oai-authenticated-user-id':'fictional',authorization:'Bearer a.b.c','content-type':'application/json',...head},body:JSON.stringify(v)});
+ const counts={customGenres:1,directWebsitePlacements:2,groupWebsitePlacements:3,legacyChannels:0,legacyCollections:0,legacyPlaylists:1,ownFavourites:1,ownLikes:1,ownWatchProgress:1,ownWatchlist:1,privateChannels:1,privateCollections:2,privatePlaylists:1,savedReleaseCopies:2};

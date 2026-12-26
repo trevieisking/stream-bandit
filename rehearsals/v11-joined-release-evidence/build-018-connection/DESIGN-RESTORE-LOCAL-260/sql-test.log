@@ -1,0 +1,2 @@
+PASS invalid historical design rejected; injected final UPDATE failure rolls back the backup insert atomically.
+PASS design-only restore, exact scopes/ack/CAS, preserved pages/forms/address/media, atomic current backup and rollback, slot cap held, typed group eligibility refusal and successful guard replay. No hosted changes.

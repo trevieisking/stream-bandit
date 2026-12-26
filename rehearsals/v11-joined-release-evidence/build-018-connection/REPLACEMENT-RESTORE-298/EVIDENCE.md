@@ -1,0 +1,21 @@
+# Same-title replacement and saved Studio copies — 26 December 11:00 UK
+**Snapshot 283 unchanged**: exact connected private Build 018 source ea6549bd67aabfc6f8db5275b7b890cb24c3f15d; rollback 282 a9336208be86321d6a99d3e3267da495f197fc4b. Owner-only, one owner, no groups/external. No deployment, real record edits, media requests, provider deletion, public permission, public release, V7 or billing changes.
+
+## Acceptance result
+- Local PostgreSQL-compatible PGlite replay: 31 named cases, including four new distinct-ID same-title replacement cases; earlier mixed/legacy assertions also pass. Fresh actual hosted metadata bodies and effective anon/authenticated/service execute grants for nine existing RPCs matched the exact replay. No hosted account data queried; no claims of hosted native runtime execution.
+- A is an individually placed private fictional upload with a source-specific declaration and immutable captured copy. Simulated removal tags A only, then fictional B has the same displayed title, distinct ID and source. Exact saved placement read returns null for A; frozen A count remains one and exact source/rights report unavailable. B starts without a declaration, cannot inherit A's, and explicitly declaring B does not retroactively authorize A.
+- With current draft still referencing removed A, design-only rollback preflight reports media-unavailable. After explicitly changing the current draft to B, it reports new-backup-slot then matching-backup on the exact B copy. A remains unavailable, its frozen manifest and download's original exact A reference unchanged. Wrong owner and stale current revision are denied; source URLs are not returned. Both video rows remain private draft in the fixture. Actual restore and publish remain locked.
+- Actual private 283 Studio worker response rendered in local Chromium 158, 390 and 1366 widths, API responses derived from the native fixture, no external requests. Old copy visibly reports unavailable source/title and zero matching declarations; its download references exact A rather than B. New copy visibly reports matching source and declaration; current-design backup readiness is separate, restore/publication disabled. This is not actual provider playback or authenticated hosted browser verification.
+- Full exact checkout code regression 322/322 passed, zero failures, clean git status. Preview 283 remains unchanged; all approved features preserved.
+
+## Reproduction
+The cumulative PGlite script extends SOURCE-BOUND-DIRECT-RIGHTS-293's exact schema-test.mjs; accompanying patch records new cases and preflight load, source-bound baseline and deployment SQL files are unchanged. Run from v11-header-work/replacement-restore298 with the existing replay dependencies. Fresh metadata query selects pg_get_functiondef and effective grants for the nine listed functions only. Native script writes fictional browser-response fixture. build-fixture.mjs renders the exact 283 worker route and injects only intercepted test responses. restore-browser.py uses local Chromium without network.
+- schema-test.mjs SHA-256 06596a623f34400be78348e715a5bc53ac028cb60222dd8219b9edcfe86ddd5b
+- build-fixture.mjs SHA-256 79d724fc03682a9f66e38a0947ceccbc933b3f503abe1d1a516cb218f9203ee9
+- restore-browser.py SHA-256 2574245b201650856e8126379caf876870b982d2f79859c4518c626cd5d2a450
+- native-browser-responses.json SHA-256 22dc6717610218a13ff0309ae1cdf7717d4d4ca82d38f3e5a45b07b9ec2bbf1e
+- native-test.log SHA-256 9519299228721b436de44b09f8cb381f7f67fb9d17f8f19557d0f3af2572e14c
+- browser-results.txt SHA-256 724c083011c8cf3c3ac755e42c3124b42891983aa86a39a5d0f038c7977205f0
+- full-tests.txt SHA-256 4a344548b13bb537778bfa04755471eff7b857b071480b119bd094adeba91c9d
+
+Next worthwhile connection: in existing Studio restore review, optionally read the same old candidate source/rights report inline so the design-only rollback panel is never mistaken for availability of the older media. Use exact revision/owner and immutable candidate validation, fail closed on inconsistent, missing or stale results, preserve current design backup readiness distinctly, no restore/publication unlock. Already-passed original Check saved copy remains. See snapshot 283 existing UI.

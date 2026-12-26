@@ -1,0 +1,105 @@
+diff --git a/dist/server/studio-restore-review018.mjs b/dist/server/studio-restore-review018.mjs
+new file mode 100644
+--- /dev/null
++++ b/dist/server/studio-restore-review018.mjs
+@@ -0,0 +1,24 @@
++// Compare two owner-scoped document exports, without importing or restoring either.
++export function compareStudioRestore(current,saved){
++ const valid=v=>v?.format==='stream-bandit-private-studio-draft'&&v.version===1&&v.restore==='not-enabled'&&v.media==='references-only'&&Number.isSafeInteger(v.revision)&&v.revision>0&&v.design&&Array.isArray(v.pages)&&v.pages.length<=12&&Array.isArray(v.forms)&&v.forms.length<=10&&[v.pages,v.forms].every(rows=>rows.every(x=>typeof x?.id==='string'&&typeof x.title==='string')&&new Set(rows.map(x=>x.id)).size===rows.length);
++ if(!valid(current)||!valid(saved)||!saved.candidate||saved.candidate.frozenMedia?.revision!==saved.revision||!Array.isArray(saved.candidate.frozenMedia?.groups))return null;
++ const canon=x=>Array.isArray(x)?x.map(canon):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canon(x[k])])):x;
++ const same=(a,b)=>JSON.stringify(canon(a))===JSON.stringify(canon(b));
++ const diff=(now,old,keys)=>{
++  const rows=[],before=new Map(now.map((x,i)=>[x.id,{x,i}])),older=new Map(old.map((x,i)=>[x.id,{x,i}]));
++  for(const [id,{x,i}] of before){const b=older.get(id);if(!b)rows.push({title:x.title,position:i+1,status:'Current only',changes:[]});else{
++   const changed=keys.filter(([key])=>!same(x[key],b.x[key])).map(([,label])=>label);if(i!==b.i)changed.push('order');
++   if(changed.length)rows.push({title:x.title,earlierTitle:b.x.title,position:i+1,earlierPosition:b.i+1,status:'Changed',changes:changed});
++  }}
++  for(const [id,{x,i}] of older)if(!before.has(id))rows.push({title:x.title,position:i+1,status:'Saved copy only',changes:[]});
++  return {rows,unchanged:now.length-rows.filter(r=>r.status!=='Saved copy only').length};
++ };
++ const changes=[];
++ if(!same(current.design,saved.design))changes.push('Design / branding');
++ if(!same(current.address,saved.address))changes.push('Requested website address');
++ const pageDiff=diff(current.pages,saved.pages,[['title','title'],['mode','page type'],['inMenu','menu visibility'],['seo','URL / SEO'],['blocks','page blocks / media references'],['placed','form placements']]);
++ const formDiff=diff(current.forms,saved.forms,[['title','title'],['fields','field definitions']]);
++ const mediaKinds=['video','playlist','channel','collection','draft-channel','draft-collection','draft-playlist'];
++ const count=x=>x.pages.reduce((n,p)=>n+(Array.isArray(p.blocks)?p.blocks.filter(b=>mediaKinds.includes(b?.type)).length:0),0);
++ return {currentRevision:current.revision,savedRevision:saved.revision,changes,pages:pageDiff,forms:formDiff,currentMedia:count(current),savedMedia:count(saved),frozenGroups:saved.candidate.frozenMedia.groups.length,frozenCaptured:saved.candidate.frozenMedia.captured===true};
++}
+diff --git a/dist/server/studio-unified018.mjs b/dist/server/studio-unified018.mjs
+--- a/dist/server/studio-unified018.mjs
++++ b/dist/server/studio-unified018.mjs
+@@ -1,3 +1,4 @@
++import {compareStudioRestore} from './studio-restore-review018.mjs';
+ import {studioDraftExport} from './studio-draft-export018.mjs';
+ import {addMixedPlaylistUI} from './studio-mixed-playlist-client018.mjs';
+ import {savedPreviewPage} from './studio-preview-entry018.mjs';
+@@ -200,6 +201,31 @@
+    const card=document.createElement('section');card.className='panel sidefield';const title=document.createElement('strong');title.textContent='Revision '+item.revision+(item.revision===r.revision?' · same page revision':' · earlier draft');
+    const note=document.createElement('p');note.textContent='Saved '+new Date(item.createdAt).toLocaleString()+' · Candidate '+item.id.slice(0,8)+' · Private copy';
+    const remove=document.createElement('button');remove.className='action';remove.type='button';remove.textContent='Discard candidate';remove.onclick=()=>{if(candidateCurrent(n)&&confirm('Discard only candidate '+item.id.slice(0,8)+' saved '+new Date(item.createdAt).toLocaleString()+'? Your saved website will not change.'))void showCandidates({action:'discard',id:item.id,siteId:r.siteId});};const inspect=document.createElement('button');inspect.className='action';inspect.type='button';inspect.textContent='Check saved copy';const result=document.createElement('p');result.setAttribute('role','status');const mediaSummary=document.createElement('div');
++   const reviewRestore=document.createElement('button');reviewRestore.className='action';reviewRestore.type='button';reviewRestore.textContent='Review possible restore';
++   const restoreNode=(tag,text,cls)=>{const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;return node;};
++   const restoreSummary=document.createElement('section');restoreSummary.setAttribute('aria-live','polite');
++   reviewRestore.onclick=async()=>{
++    if(!candidateCurrent(n)||reviewRestore.disabled)return;
++    if(dirty()||designBusy){restoreSummary.textContent='Save your design changes before comparing saved revisions.';return;}
++    const live=()=>candidateCurrent(n)&&!dirty()&&!designBusy&&restoreSummary.isConnected;
++    reviewRestore.disabled=true;restoreSummary.textContent='Comparing saved revisions…';
++    try{
++     const before=await designCall({action:'read'});if(!live())return;
++     const data=exportRecord(before);if(!data){restoreSummary.textContent='Current saved draft unavailable.';return;}
++     const got=await candidateCall({action:'download',id:item.id,siteId:r.siteId});if(!live())return;
++     const after=await designCall({action:'read'});if(!live())return;
++     const earlier=got?.backup;
++     if(before.siteId!==r.siteId||got?.siteId!==r.siteId||got.revision!==before.revision||earlier?.candidate?.id!==item.id||earlier.candidate.createdAt!==item.createdAt||earlier.revision!==item.revision||after?.siteId!==before.siteId||after.revision!==before.revision||data!==exportRecord(after)){restoreSummary.textContent='Saved revisions could not be confirmed. Refresh and compare again.';return;}
++     const compare=`+compareStudioRestore.toString()+String.raw`,diff=compare(JSON.parse(data),earlier);
++     if(!diff){restoreSummary.textContent='The saved copy cannot be compared safely.';return;}
++     restoreSummary.replaceChildren();restoreSummary.append(restoreNode('h3','Restore review · no changes made'),restoreNode('p','Current revision '+diff.currentRevision+' compared with saved revision '+diff.savedRevision+'. Restoring is not enabled. This review does not change your draft.'));
++     restoreSummary.append(restoreNode('p',diff.changes.length?'Different: '+diff.changes.join(' · '):'Design, branding and requested address match.'));
++     const rows=(label,set)=>{restoreSummary.append(restoreNode('h4',label+' · '+set.unchanged+' unchanged'));if(!set.rows.length){restoreSummary.append(restoreNode('p','No differences.'));return;}const ol=document.createElement('ol');for(const row of set.rows){const item=document.createElement('li');item.textContent=row.status+': '+row.title+' (position '+row.position+')'+(row.earlierTitle&&row.earlierTitle!==row.title?' · earlier name: '+row.earlierTitle:'')+(row.earlierPosition&&row.position!==row.earlierPosition?' · earlier position '+row.earlierPosition:'')+(row.changes.length?' · '+row.changes.join(', '):'');ol.append(item);}restoreSummary.append(ol);};
++     rows('Pages',diff.pages);rows('Form definitions',diff.forms);
++     restoreSummary.append(restoreNode('p',diff.currentMedia+' current media references · '+diff.savedMedia+' saved references. '+(diff.frozenCaptured?diff.frozenGroups+' frozen media groups recorded.':'No frozen media manifest was captured.')+' Group membership, actual sources, visitor permissions and receipt dependencies still need independent checks before any restore.'));
++     const held=restoreNode('button','Restore saved copy','action');held.type='button';held.disabled=true;restoreSummary.append(held);
++    }catch{if(live())restoreSummary.textContent='Saved revisions could not be compared. Nothing changed.';}finally{if(candidateCurrent(n))reviewRestore.disabled=false;}
++   };
+    const download=document.createElement('button');download.className='action';download.type='button';download.textContent='Download this saved copy';download.onclick=async()=>{
+     if(!candidateCurrent(n)||download.disabled)return;download.disabled=true;result.textContent='Checking the exact saved copy…';
+     try{
+@@ -231,7 +257,7 @@
+    for(const [i,group] of f.groups.entries()){const h=document.createElement('h4');h.textContent=(labels[group.kind]||'Media')+': '+group.name;details.append(h);if(audienceReady&&['playlist','private-playlist'].includes(group.kind)){const plan=document.createElement('p');plan.textContent='Playlist: '+intentLabel[audience.groups[i].groupIntent];details.append(plan);}if(!group.titles.length){const empty=document.createElement('p');empty.textContent='No recorded titles.';details.append(empty);}else{const list=document.createElement('ol');for(const [j,label] of group.titles.entries()){const li=document.createElement('li');li.textContent=label+(audienceReady?' · '+intentLabel[audience.groups[i].titles[j]]:'')+(sourceReady?' · '+sourceLabels[sourceChecks.groups[i].titles[j]]:'')+(declarationsReady&&audience.groups[i].titles[j]==='public'?' · '+declarationLabels[declarations.groups[i].titles[j]]:'');list.append(li);}details.append(list);}}
+    mediaSummary.append(details);
+   };
+-   card.append(title,note,inspect,download,remove,result,mediaSummary);out.append(card);
++   card.append(title,note,inspect,download,reviewRestore,remove,result,mediaSummary,restoreSummary);out.append(card);
+   }
+  }
+  root.addEventListener('studio-account-address-open',async()=>{
+@@ -376,7 +402,7 @@
+   const hostingDialog=dialog('hosting',[hosting,registration,host]);local.set('hosting',hostingDialog);m.append(hostingDialog);
+   for(const e of [...m.querySelectorAll(':scope > .detail')])`);
+ export const unifiedStudioScript=s;
+-export const unifiedStudioHash="'sha256-1WNxtxnK5m+8ZQdpIq3X/4p1IIcu203rwJgy96icm0A='";
++export const unifiedStudioHash="'sha256-w9zNSHo74y1sdlESAro/QY3vbUq+3PGJNrDC2R7zQ8s='";
+ export const unifiedStudioCss=String.raw`<style data-unified-studio>.studio-account-tool-frame{display:block;width:100%;height:min(65dvh,48rem);min-height:18rem;border:0;border-radius:12px;background:var(--paper)}.studio-tool-body>[hidden]{display:none!important}@media(max-width:440px){.studio-account-tool-frame{height:69dvh;min-height:0}}
+ #studio-tool-pages[open]{display:flex;flex-direction:column;width:calc(100vw - 1rem);max-width:none;height:calc(100dvh - 1rem);max-height:none;box-sizing:border-box;overflow:hidden}
+ #studio-tool-pages .studio-tool-head{flex:0 0 auto}
+diff --git a/tests/studio-restore-review259.test.mjs b/tests/studio-restore-review259.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/tests/studio-restore-review259.test.mjs
+@@ -0,0 +1,13 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {compareStudioRestore} from '../dist/server/studio-restore-review018.mjs';import {unifiedStudioScript,unifiedStudioHash} from '../dist/server/studio-unified018.mjs';import {createHash} from 'node:crypto';
++const base={format:'stream-bandit-private-studio-draft',version:1,revision:7,restore:'not-enabled',media:'references-only',design:{title:'Garden'},address:null};
++const now={...base,pages:[{id:'1',title:'Home',inMenu:true,placed:[],blocks:[{id:'ref',type:'draft-playlist',sourceId:'PRIVATE-ID'}]},{id:'2',title:'Same name',inMenu:false,blocks:[]},{id:'3',title:'New page',blocks:[]}],forms:[{id:'f1',title:'Contact',fields:[{type:'text'}]},{id:'f2',title:'Poll',fields:[]}]};
++const old={...base,revision:4,design:{title:'Older'},address:{kind:'subdomain',value:'garden'},pages:[{id:'2',title:'Same name',inMenu:true,blocks:[]},{id:'1',title:'Old home',inMenu:true,placed:[],blocks:[]},{id:'4',title:'Same name',blocks:[]}],forms:[{id:'f1',title:'Contact',fields:[{type:'email'}]},{id:'f3',title:'Old poll',fields:[]}],candidate:{id:'x',frozenMedia:{revision:4,captured:true,groups:[{}]}}};
++test('exact IDs distinguish renamed and same-named pages; show changed order, hidden menu, form changes, current-only and saved-only items',()=>{
++ const d=compareStudioRestore(now,old);assert.deepEqual(d.changes,['Design / branding','Requested website address']);assert.equal(d.currentRevision,7);assert.equal(d.savedRevision,4);assert.deepEqual(d.pages.rows.map(x=>x.status),['Changed','Changed','Current only','Saved copy only']);assert.deepEqual(d.pages.rows[0].changes,['title','page blocks / media references','order']);assert.deepEqual(d.pages.rows[1].changes,['menu visibility','order']);assert.deepEqual(d.forms.rows.map(x=>x.status),['Changed','Current only','Saved copy only']);assert.equal(d.currentMedia,1);assert.equal(d.savedMedia,0);assert.equal(d.frozenGroups,1);assert.ok(!JSON.stringify(d).includes('PRIVATE-ID'));assert.equal(d.pages.unchanged,0);
++});
++test('identical state ignores JSON key ordering; missing or duplicated identities fail closed',()=>{
++ const copy={...now,candidate:{id:'x',frozenMedia:{revision:7,captured:false,groups:[]}}};const d=compareStudioRestore(now,copy);assert.equal(d.pages.unchanged,3);assert.equal(d.forms.unchanged,2);assert.deepEqual(d.changes,[]);assert.equal(d.frozenCaptured,false);assert.equal(compareStudioRestore(null,copy),null);assert.equal(compareStudioRestore(now,{...copy,pages:[now.pages[0],now.pages[0]]}),null);assert.equal(compareStudioRestore(now,{...copy,candidate:{frozenMedia:{revision:6,groups:[]}}}),null);
++});
++test('restore review reuses current authenticated read and exact candidate; refuses mismatch and keeps restore/publication disabled',()=>{
++ assert.match(unifiedStudioScript,/Review possible restore/);assert.match(unifiedStudioScript,/got.revision!==before.revision/);assert.match(unifiedStudioScript,/data!==exportRecord\(after\)/);assert.match(unifiedStudioScript,/Restore saved copy','action'\);held.type='button';held.disabled=true/);assert.match(unifiedStudioScript,/publishHeld.disabled=true/);assert.equal(unifiedStudioHash,"'sha256-"+createHash('sha256').update(unifiedStudioScript).digest('base64')+"'");
++});

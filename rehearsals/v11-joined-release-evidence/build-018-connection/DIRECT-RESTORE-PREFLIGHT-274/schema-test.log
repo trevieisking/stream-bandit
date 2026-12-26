@@ -1,0 +1,26 @@
+PASS existing legacy/frozen manifest functions and candidate untouched
+PASS exact owner picker returns only eligible private IDs and titles; no URLs or foreign metadata
+PASS exact reads deny published, pending, broken, unmarked, retired, removed, wrong-account and invalid-duration without disclosing existence
+PASS unsigned, inactive owners and non-owner accounts fail closed
+PASS website-only, forged input, duplicate block/page and duplicate source on one page denied without mutation
+PASS new direct block cannot point to foreign, legacy public, unavailable or retired source
+PASS valid distinct direct uploads save on exact private draft without modifying legacy content or source
+PASS saved metadata service exact owner/site/revision/page/block; no arbitrary video ID; other roles denied
+PASS cannot transfer private block to another owner, site identity, slug, public status or type even while removing it
+PASS older release capture and forged frozen insert refused; no silent omission, no historical copy changed
+PASS source changes or removal fail saved reads; same stale link can remain; moved or additional stale reference denied
+PASS detach direct block leaves underlying titles and legacy playlist; ordinary release capture works again
+PASS list limit refuses instead of silently truncating eligible records
+PASS internal eligibility, refs, trigger and release hold cannot execute under clients or service
+PASS native upgrade does not modify any existing historical candidates
+PASS direct-only capture, exact owner/private current scope and hashed metadata; no raw signed URL
+PASS matching frozen labels audience, rights and source summaries; cross-owner denied; download references only
+PASS forged insert, omitted direct manifest and modification denied
+PASS mixed legacy and direct capture, same-revision source change gets new candidate without mutating old
+PASS no longer eligible private source, even identical metadata, marked unavailable; capture refused
+PASS release locking helper is internal; only existing service role capture is callable
+PASS direct design rollback preflight is exact read-only scope and new slot available
+PASS exact current direct source frozen in rollback copy, no duplicate or design mutation
+PASS a changed direct source requires a fresh rollback copy, full slots refuse without overwriting
+PASS a removed or no longer eligible direct video refuses a rollback copy, no restoration or source edits
+PASS 25 native cases plus preceding mixed/legacy replay. Local fictional data only.

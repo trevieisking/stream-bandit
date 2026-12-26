@@ -1,0 +1,16 @@
+# Source audit 29: Legacy JSON recovery
+
+Trev recalls a test where loading a JSON file brought Stream Bandit back after a truncation problem. This pass finds a historical browser-data restore that matches that description, not proof of the exact file used or what caused the incident. No file from Trev was requested, read or restored. No page ran, no live service was touched and no historical file was reinstated.
+
+## Recovered paths
+
+- [V5.21.3 Backup Tidy test entry](https://github.com/trevieisking/stream-bandit/blob/d7aa573a817d52ff75b8760fb690cafe71c00266/index-v5-21-3-backup-test.html) loads the shared app and the tidy overlay. [Restore preview and download](https://github.com/trevieisking/stream-bandit/blob/d7aa573a817d52ff75b8760fb690cafe71c00266/assets/stream-bandit-app.js#L169-L172) and the [file picker, export and restore handlers](https://github.com/trevieisking/stream-bandit/blob/d7aa573a817d52ff75b8760fb690cafe71c00266/assets/stream-bandit-app.js#L195-L198) confirm this was more than a report. File selection previews JSON; explicit Restore replaces legacy browser data including library metadata, playlists, collections and settings. The source explicitly distinguishes that fallback from connected database records and separately stored video files. It does not restore deployed site code.
+- [Standalone V5.37.8 Lite Backup](https://github.com/trevieisking/stream-bandit/blob/60a7490f0fd33511cc02de6bec117e2c5bec58a4/backup-v5-37-8-lite.html) was an export tool to avoid a slow Backup tab. It wraps its data under `data`; the older Restore path parses the object directly. Do not assume the two formats round-trip. The export's shortened on-screen preview is not the download. The standalone source is absent from pinned main, but its history remains readable. The later Backup page repair script still names that historical destination.
+- [V5.68 Local Storage](https://github.com/trevieisking/stream-bandit/blob/069db61ea5a6f6773af71e3a943040a9f90114dd/local-storage-standalone-v5-68-test.html) is another historical dependency: the V6.09 Local Storage route references it. It belongs with protected legacy browser-file tooling, not the viewer library and not JSON Restore. Static references do not prove either route is in active use.
+- Current Backup / Safety exports a diagnostic report. Keep it separate from the legacy JSON path, from source-code rollback and from a database/media recovery procedure.
+
+## Keep and verify later
+
+Preserve the useful select → preview → explicitly restore sequence as an admin-only recovery capability, not an automatic change. Later, use fictional fixtures only: valid legacy JSON, wrapped Lite export, malformed or truncated JSON, wrong format, cancelled restore, and storage write failure. The historical success message follows a save call without checking its returned success flag; any replacement must verify durable readback before claiming success. Back up the destination before replacing it. Keep real exports private and do not attach them to the public plan.
+
+Continue the unlinked routes and shared Builder/Media dependencies audit. This is a documentation-only checkpoint, not implementation or authorization for a restore.
