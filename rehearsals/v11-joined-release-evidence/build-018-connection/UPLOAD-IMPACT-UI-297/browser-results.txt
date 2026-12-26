@@ -1,0 +1,3 @@
+Browser 158.0.8127.0
+PASS 390 exact private removal overlay shows counts, failure/denial/late-refusal, existing explicit fictional remove and restore; no external requests
+PASS 1366 exact private removal overlay shows counts, failure/denial/late-refusal, existing explicit fictional remove and restore; no external requests
