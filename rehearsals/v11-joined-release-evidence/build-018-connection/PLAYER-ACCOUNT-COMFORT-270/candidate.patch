@@ -1,0 +1,140 @@
+diff --git a/dist/server/account-player-comfort018.mjs b/dist/server/account-player-comfort018.mjs
+new file mode 100644
+--- /dev/null
++++ b/dist/server/account-player-comfort018.mjs
+@@ -0,0 +1,37 @@
++import {createHash} from 'node:crypto';
++import {privateCreatorGroupPlayer,privateCreatorGroupPlayerHash} from './private-creator-group-player018.mjs';
++import {privatePlaylistPlayer,privatePlaylistPlayerHash} from './private-playlist-player018.mjs';
++import {studioGroupPlayer,studioGroupPlayerHash} from './studio-group-player018.mjs';
++import {studioReturnPlayer,studioReturnHash} from './studio-player-return018.mjs';
++import {renewalPlayer,renewalHash} from './renewal-test-player.mjs';
++import {singleRenewalPlayer,singleRenewalHash} from './private-single-renewal.mjs';
++import {queuePlayer,queuePlayerHash} from './player2-queue-controls.mjs';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',path='/v11/connected/stream-bandit-player-v11.0.001-build-018-test.html';
++// Account-side read does not change current audio, volume, source, playback,
++// tokens, queue or progress. Only the existing explicit button can apply gain.
++export function playerComfortController(onChange){
++ const session=()=>{try{const s=JSON.parse(sessionStorage.getItem('sb-v11-build018-tab-session-v1')||'null');return typeof s?.token==='string'&&s.token.length<=8185&&/^[\w-]+\.[\w-]+\.[\w-]+$/.test(s.token)&&Number.isFinite(s.until)&&s.until>Date.now()&&s.until<=Date.now()+2147483647?s:null;}catch{return null;}};
++ const same=(a,b)=>!!a&&!!b&&a.token===b.token&&a.until===b.until;
++ const valid=d=>{const p=d?.preferences;return d?.ok===true&&Number.isSafeInteger(d.revision)&&d.revision>=0&&p&&Object.keys(p).sort().join(',')==='contrast,font,motion,sound'&&Number.isInteger(p.font)&&p.font>=100&&p.font<=128&&p.font%2===0&&[0,1,2].includes(p.contrast)&&typeof p.motion==='boolean'&&[100,150,200,250,300,350,400].includes(p.sound);};
++ let last=null,verified=null,seq=0,request,timer;
++ const current=()=>!document.hidden&&same(last,session())?verified:null;
++ function clear(){seq++;request?.abort();clearTimeout(timer);last=null;verified=null;onChange();}
++ async function refresh(force=false){const s=session();if(document.hidden||!s){if(last||verified)clear();return;}if(!force&&same(s,last))return;clear();last=s;const n=seq;request=new AbortController();timer=setTimeout(clear,Math.max(0,s.until-Date.now()));
++  try{const r=await fetch('/v11/api/accessibility-preferences',{method:'POST',headers:{authorization:'Bearer '+s.token,'content-type':'application/json'},body:'{"action":"read"}',credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([request.signal,AbortSignal.timeout(15000)])});if(n!==seq)return;if(document.hidden||!same(s,session()))return clear();if(!r.ok)return;const d=await r.json();if(n!==seq)return;if(document.hidden||!same(s,session()))return clear();if(valid(d)){verified={...d.preferences};onChange();}}catch{/* Normal volume and manual controls remain unaffected. */}
++ }
++ function start(){const content=document.getElementById('content');if(!content)return;const observer=new MutationObserver(()=>void refresh());observer.observe(content,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();else void refresh(true);});window.addEventListener('pagehide',clear);window.addEventListener('pageshow',e=>{if(e.persisted)void refresh(true);});void refresh();}
++ return {current,start};
++}
++const once=(s,a,b)=>{if(s.split(a).length!==2)throw Error('Player comfort anchor moved: '+a.slice(0,80));return s.replace(a,()=>b);};
++export const playerAccountVariants=Object.freeze([[privateCreatorGroupPlayer,privateCreatorGroupPlayerHash],[privatePlaylistPlayer,privatePlaylistPlayerHash],[studioGroupPlayer,studioGroupPlayerHash],[studioReturnPlayer,studioReturnHash],[renewalPlayer,renewalHash],[singleRenewalPlayer,singleRenewalHash],[queuePlayer,queuePlayerHash]].map(([prior,priorHash])=>{
++ let script=once(prior,"function comfort(){return normalComfort(get(comfortKey,defaultComfort))}","const accountComfort=("+playerComfortController.toString()+")(projectSavedComfort);\nfunction comfort(){return accountComfort.current()??{...defaultComfort,sound:100};}");
++ script=once(script,"function comfortText(){return 'Saved boost preference: '+comfort().sound+'%. Use Apply preferred boost to change the current player.'}","function comfortText(){const p=accountComfort.current();return p?'Saved account boost preference: '+p.sound+'%. Apply only if you choose; start at normal volume.':'Saved account boost preference unavailable. Use manual controls if supported.';}");
++ script=once(script,"projectSavedComfort();\nwindow.addEventListener('storage',e=>{if(e.key===key+':'+comfortKey&&!previewComfort)projectSavedComfort()});\nwindow.addEventListener('pageshow',()=>{if(!previewComfort)projectSavedComfort()});","projectSavedComfort();\naccountComfort.start();");
++ script=once(script,"node('Preferred').onclick=()=>void apply(comfort().sound/100);","node('Preferred').onclick=()=>{const p=accountComfort.current();if(!p){if(visible())node('Gain').textContent='Account boost preference unavailable. Choose a manual setting if needed.';return;}void apply(p.sound/100);};");
++ return {prior,priorHash,script,hash:"'sha256-"+createHash('sha256').update(script).digest('base64')+"'"};
++}));
++export function playerAccountVariant(prior){const v=playerAccountVariants.find(v=>v.prior===prior);if(!v)throw Error('Unknown connected player');return v;}
++export function mountAccountPlayerComfort(worker){return {async fetch(request,env,ctx){const r=await worker.fetch(request,env,ctx),u=new URL(request.url);if(request.method!=='GET'||u.origin!==origin||u.pathname!==path||r.status!==200||!r.headers.get('content-type')?.includes('text/html'))return r;const html=await r.text(),h=new Headers(r.headers),csp=h.get('content-security-policy')??'';
++ if(!html.includes('id="v11-player-config"'))return new Response(html,r);const v=playerAccountVariants.find(v=>html.includes('<script>'+v.prior+'</script>')&&csp.includes(v.priorHash));if(!v)return new Response(html,r);
++ h.delete('content-length');h.delete('etag');h.set('content-security-policy',csp.replace(v.priorHash,v.hash));return new Response(html.replace(v.prior,()=>v.script),{status:r.status,headers:h});
++}};}
+diff --git a/dist/server/index.js b/dist/server/index.js
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -1 +1,2 @@
++import {mountAccountPlayerComfort} from './account-player-comfort018.mjs';
+ import {mountStudioGenre} from './studio-genre-filter018.mjs';
+@@ -57,2 +58,3 @@
+ export const beforeStudioGenre=mountLibraryCustomGenre(beforeLibraryCustomGenre);
+-export default mountStudioGenre(beforeStudioGenre);
++export const beforeAccountPlayerComfort=mountStudioGenre(beforeStudioGenre);
++export default mountAccountPlayerComfort(beforeAccountPlayerComfort);
+diff --git a/tests/account-player-comfort018.test.mjs b/tests/account-player-comfort018.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/tests/account-player-comfort018.test.mjs
+@@ -0,0 +1,25 @@
++import test from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import {createHash} from 'node:crypto';
++import {playerComfortController,playerAccountVariants,playerAccountVariant} from '../dist/server/account-player-comfort018.mjs';import worker,{beforeAccountPlayerComfort} from '../dist/server/index.js';
++import {singleRenewalPlayer} from '../dist/server/private-single-renewal.mjs';import {studioReturnPlayer} from '../dist/server/studio-player-return018.mjs';import {studioGroupPlayer} from '../dist/server/studio-group-player018.mjs';import {privatePlaylistPlayer} from '../dist/server/private-playlist-player018.mjs';import {privateCreatorGroupPlayer} from '../dist/server/private-creator-group-player018.mjs';import {queuePlayer} from '../dist/server/player2-queue-controls.mjs';import {renewalPlayer} from '../dist/server/renewal-test-player.mjs';
++const prefs={font:124,contrast:2,motion:true,sound:350},later=()=>new Promise(r=>setTimeout(r,10));
++test('actual preference controller reads only authenticated account settings, failure/hidden/logout/late/invalid responses clear; no storage writes or playback calls',async()=>{
++ let current=null,observer,resolveLate,mode='good',changes=0,calls=[];const docEvents={},winEvents={};const document={hidden:false,getElementById:()=>({}),addEventListener:(k,v)=>docEvents[k]=v};const ctx={document,window:{addEventListener:(k,v)=>winEvents[k]=v},sessionStorage:{getItem:()=>JSON.stringify(current)},MutationObserver:class{constructor(fn){observer=fn;}observe(){}},fetch:async(path,o)=>{assert.equal(path,'/v11/api/accessibility-preferences');assert.deepEqual(JSON.parse(o.body),{action:'read'});calls.push(o.headers.authorization);if(mode==='late')return new Promise(r=>resolveLate=r);if(mode==='denied')return new Response('',{status:403});return Response.json({ok:true,revision:1,preferences:mode==='bad'?{...prefs,sound:999}:prefs});},AbortController,AbortSignal,setTimeout:()=>0,clearTimeout(){},onChange:()=>changes++};
++ const controller=vm.runInNewContext('('+playerComfortController.toString()+')(onChange)',ctx);controller.start();assert.equal(controller.current(),null);assert.equal(calls.length,0);current={token:'a.b.c',until:Date.now()+60000};observer();await later();assert.deepEqual(JSON.parse(JSON.stringify(controller.current())),prefs);observer();observer();assert.equal(calls.length,1);
++ document.hidden=true;docEvents.visibilitychange();assert.equal(controller.current(),null);document.hidden=false;mode='late';docEvents.visibilitychange();await later();current=null;observer();resolveLate(Response.json({ok:true,revision:2,preferences:prefs}));await later();assert.equal(controller.current(),null);
++ current={token:'d.e.f',until:Date.now()+60000};mode='bad';observer();await later();assert.equal(controller.current(),null);mode='denied';winEvents.pageshow({persisted:true});await later();assert.equal(controller.current(),null);mode='good';winEvents.pageshow({persisted:true});await later();assert.equal(controller.current().sound,350);winEvents.pagehide();assert.equal(controller.current(),null);assert.ok(changes>=5);
++});
++test('exact existing player gain binding uses preferred percent only on deliberate click, manual and playback controls unchanged, refusal never applies gain',async()=>{
++ for(const variant of playerAccountVariants){const s=variant.script,start=s.indexOf('function bindBlueMedia('),end=s.indexOf('\nfunction renderPilotControls(',start);assert.ok(start>0&&end>start);
++  const nodes={};for(const k of ['Boost','Gain','Volume','Back10','Forward10','PiP','Fullscreen','Preferred'])nodes['#single'+k]={value:k==='Boost'?'1':'',disabled:false,textContent:''};let count=0,values=[],account=null,usable=true,pagehide;
++  class Audio{constructor(){count++;this.currentTime=0;this.destination={};}createMediaElementSource(){return {connect(){}};}createGain(){return {gain:{setValueAtTime:v=>values.push(v)},connect(){}};}async resume(){}}
++  const video={isConnected:true,volume:1,addEventListener(){}};const ctx={gains:[100,150,200,250,300,350,400],q:s=>nodes[s],window:{AudioContext:Audio,addEventListener:(k,v)=>{if(k==='pagehide')pagehide=v;}},document:{},accountComfort:{current:()=>account},video,usable:()=>usable,report(){},Math};
++  vm.runInNewContext(s.slice(start,end)+"\nbindBlueMedia('single',video,{},report,usable);",ctx);assert.equal(count,0);assert.deepEqual(values,[]);nodes['#singlePreferred'].onclick();assert.equal(count,0);assert.match(nodes['#singleGain'].textContent,/unavailable/);account=prefs;assert.equal(count,0);usable=false;nodes['#singlePreferred'].onclick();assert.equal(count,0);usable=true;nodes['#singlePreferred'].onclick();await later();assert.deepEqual(values,[3.5]);assert.equal(nodes['#singleGain'].textContent,'Active boost: 350%.');assert.equal(video.volume,1);assert.equal(count,1);
++  account={...prefs,sound:100};assert.deepEqual(values,[3.5]);nodes['#singlePreferred'].onclick();await later();assert.deepEqual(values,[3.5,1]);nodes['#singleBoost'].value='1.5';nodes['#singleBoost'].onchange();await later();assert.deepEqual(values,[3.5,1,1.5]);pagehide();assert.equal(values.at(-1),1);
++ }
++});
++test('all seven connected player variants retain exact route selection, only account comfort runtime changes; signed out and sample unchanged',async()=>{
++ const id=n=>n.repeat(8)+'-'+n.repeat(4)+'-4111-8111-'+n.repeat(12),a=id('1'),b=id('2'),p=id('3'),g=id('4'),list=[a,b].join(','),o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',path='/v11/connected/stream-bandit-player-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}};
++ const cases=[[{},queuePlayer],[{id:'d223bc16-55e1-4c13-84f0-f302827421aa','renewal-check':'1'},renewalPlayer],[{id:a},singleRenewalPlayer],[{id:a,source:'library',list},singleRenewalPlayer],[{id:a,studioPage:p},studioReturnPlayer],[{id:a,source:'studio-group',studioPage:p,studioBlock:g,studioRevision:'2',list,play:'1'},studioGroupPlayer],[{id:a,source:'private-playlist-draft',draft:g,legacy:'none',draftRevision:'2',list,play:'1'},privatePlaylistPlayer],[{id:a,source:'private-creator-group',kind:'channel',group:g,stamp:'a'.repeat(64),list,play:'1'},privateCreatorGroupPlayer]];
++ for(const [q,prior] of cases){const get=(auth=true)=>new Request(o+path+'?'+new URLSearchParams(q),{headers:auth?{'oai-authenticated-user-id':'fixture'}:{}});const old=await beforeAccountPlayerComfort.fetch(get(),env),r=await worker.fetch(get(),env);const v=playerAccountVariant(prior);assert.equal(r.status,200,JSON.stringify(q));const html=await r.text();assert.ok(html.includes(v.script),JSON.stringify(q));assert.ok(r.headers.get('content-security-policy').includes(v.hash));assert.equal(html.replace(v.script,()=>prior),await old.text());assert.equal((await worker.fetch(get(false),env)).status,401);}
++ for(const v of playerAccountVariants){assert.ok(v.script.includes('accountComfort.current()'));assert.equal(v.hash,"'sha256-"+createHash('sha256').update(v.script).digest('base64')+"'");assert.doesNotThrow(()=>new Function(v.script));}
++});
+diff --git a/tests/private-creator-group-player018.test.mjs b/tests/private-creator-group-player018.test.mjs
+--- a/tests/private-creator-group-player018.test.mjs
++++ b/tests/private-creator-group-player018.test.mjs
+@@ -1 +1,2 @@
++import {playerAccountVariant} from '../dist/server/account-player-comfort018.mjs';
+ import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
+@@ -48,5 +49,5 @@
+  const path='/v11/connected/stream-bandit-player-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},get=(q,auth=true)=>worker.fetch(new Request(o+path+'?'+q,{headers:auth?{'oai-authenticated-user-id':'fixture'}:{}}),env);
+- const r=await get(params);assert.equal(r.status,200);assert.ok((await r.text()).includes(privateCreatorGroupPlayer));assert.ok(r.headers.get('content-security-policy').includes(privateCreatorGroupPlayerHash));assert.equal(privateCreatorGroupPlayerHash,"'sha256-"+createHash('sha256').update(privateCreatorGroupPlayer).digest('base64')+"'");assert.equal((await get(params,false)).status,401);assert.equal((await get(dup)).status,404);
+- const studio=new URLSearchParams({source:'studio-group',id:b,studioPage:u('7'),studioBlock:u('8'),studioRevision:'7',list:order.join(',')});assert.ok((await (await get(studio)).text()).includes(studioGroupPlayer));
+- const playlist=new URLSearchParams({source:'private-playlist-draft',id:b,draft:group,legacy:'none',draftRevision:'7',list:order.join(',')});assert.ok((await (await get(playlist)).text()).includes(privatePlaylistPlayer));
++ const r=await get(params);assert.equal(r.status,200);assert.ok((await r.text()).includes(playerAccountVariant(privateCreatorGroupPlayer).script));assert.ok(r.headers.get('content-security-policy').includes(playerAccountVariant(privateCreatorGroupPlayer).hash));assert.equal(privateCreatorGroupPlayerHash,"'sha256-"+createHash('sha256').update(privateCreatorGroupPlayer).digest('base64')+"'");assert.equal((await get(params,false)).status,401);assert.equal((await get(dup)).status,404);
++ const studio=new URLSearchParams({source:'studio-group',id:b,studioPage:u('7'),studioBlock:u('8'),studioRevision:'7',list:order.join(',')});assert.ok((await (await get(studio)).text()).includes(playerAccountVariant(studioGroupPlayer).script));
++ const playlist=new URLSearchParams({source:'private-playlist-draft',id:b,draft:group,legacy:'none',draftRevision:'7',list:order.join(',')});assert.ok((await (await get(playlist)).text()).includes(playerAccountVariant(privatePlaylistPlayer).script));
+  assert.match(privateCreatorGroupPlayer,/href\(scope.kind==='channel'\?'channels':'collections',\{privateGroup:scope.groupId\}\)/);assert.match(privateCreatorGroupPlayer,/action:'playback-scope'/);assert.match(creatorGroupScript,/Play All remains unavailable/);assert.equal(creatorGroupHash,"'sha256-"+createHash('sha256').update(creatorGroupScript).digest('base64')+"'");
+diff --git a/tests/private-playlist-player018.test.mjs b/tests/private-playlist-player018.test.mjs
+--- a/tests/private-playlist-player018.test.mjs
++++ b/tests/private-playlist-player018.test.mjs
+@@ -1 +1,2 @@
++import {playerAccountVariant} from '../dist/server/account-player-comfort018.mjs';
+ import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
+@@ -46,4 +47,4 @@
+  const path='/v11/connected/stream-bandit-player-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},get=(q,auth=true)=>worker.fetch(new Request(o+path+'?'+q,{headers:auth?{'oai-authenticated-user-id':'fixture'}:{}}),env);
+- const r=await get(params);assert.equal(r.status,200);assert.ok((await r.text()).includes(privatePlaylistPlayer));assert.ok(r.headers.get('content-security-policy').includes(privatePlaylistPlayerHash));assert.equal(privatePlaylistPlayerHash,"'sha256-"+createHash('sha256').update(privatePlaylistPlayer).digest('base64')+"'");assert.equal((await get(params,false)).status,401);assert.equal((await get(dup)).status,404);
+- const studio=new URLSearchParams({source:'studio-group',id:b,studioPage:u('7'),studioBlock:u('8'),studioRevision:'7',list:order.join(',')});assert.ok((await (await get(studio)).text()).includes(studioGroupPlayer));
++ const r=await get(params);assert.equal(r.status,200);assert.ok((await r.text()).includes(playerAccountVariant(privatePlaylistPlayer).script));assert.ok(r.headers.get('content-security-policy').includes(playerAccountVariant(privatePlaylistPlayer).hash));assert.equal(privatePlaylistPlayerHash,"'sha256-"+createHash('sha256').update(privatePlaylistPlayer).digest('base64')+"'");assert.equal((await get(params,false)).status,401);assert.equal((await get(dup)).status,404);
++ const studio=new URLSearchParams({source:'studio-group',id:b,studioPage:u('7'),studioBlock:u('8'),studioRevision:'7',list:order.join(',')});assert.ok((await (await get(studio)).text()).includes(playerAccountVariant(studioGroupPlayer).script));
+  assert.match(privatePlaylistPlayer,/href\('playlists',\{privateDraft:scope.draftId\}\)/);assert.match(privatePlaylistPlayer,/action:'playback-scope'/);assert.match(mixedScript,/Save your new order before checking playback/);
+diff --git a/tests/private-studio-playback018.test.mjs b/tests/private-studio-playback018.test.mjs
+--- a/tests/private-studio-playback018.test.mjs
++++ b/tests/private-studio-playback018.test.mjs
+@@ -1 +1,2 @@
++import {playerAccountVariant} from '../dist/server/account-player-comfort018.mjs';
+ import test from 'node:test';
+@@ -44,6 +45,6 @@
+  for(const q of ['?id='+id(1)+'&studioPage='+page,'?id='+id(1)+'&source=library&list='+id(1)+','+id(3)+'&studioPage='+page]){
+-  const r=await worker.fetch(request(q),env);assert.equal(r.status,200);assert.ok((await r.text()).includes(studioReturnPlayer));assert.ok(r.headers.get('content-security-policy').includes(studioReturnHash));assert.equal((await worker.fetch(request(q,false),env)).status,401);
++  const r=await worker.fetch(request(q),env);assert.equal(r.status,200);assert.ok((await r.text()).includes(playerAccountVariant(studioReturnPlayer).script));assert.ok(r.headers.get('content-security-policy').includes(playerAccountVariant(studioReturnPlayer).hash));assert.equal((await worker.fetch(request(q,false),env)).status,401);
+  }
+  for(const q of ['?id='+id(1),'?id='+id(1)+'&studioPage=https://evil.example','?id='+id(1)+'&studioPage='+page+'&studioPage='+page]){
+-  const r=await worker.fetch(request(q),env);assert.ok((await r.text()).includes(singleRenewalPlayer));assert.ok(!r.headers.get('content-security-policy').includes(studioReturnHash));
++  const r=await worker.fetch(request(q),env);assert.ok((await r.text()).includes(playerAccountVariant(singleRenewalPlayer).script));assert.ok(!r.headers.get('content-security-policy').includes(playerAccountVariant(studioReturnPlayer).hash));
+  }
+diff --git a/tests/studio-group-player018.test.mjs b/tests/studio-group-player018.test.mjs
+--- a/tests/studio-group-player018.test.mjs
++++ b/tests/studio-group-player018.test.mjs
+@@ -1 +1,2 @@
++import {playerAccountVariant} from '../dist/server/account-player-comfort018.mjs';
+ import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
+@@ -21,5 +22,5 @@
+  const get=(q,auth=true)=>worker.fetch(new Request(url+'?'+q,{headers:auth?{'oai-authenticated-user-id':'fixture'}:{}}),env);
+- const r=await get(params);assert.equal(r.status,200);assert.ok((await r.text()).includes(studioGroupPlayer));assert.ok(r.headers.get('content-security-policy').includes(studioGroupPlayerHash));assert.equal(studioGroupPlayerHash,"'sha256-"+createHash('sha256').update(studioGroupPlayer).digest('base64')+"'");assert.doesNotThrow(()=>new Function(studioGroupPlayer));
++ const r=await get(params);assert.equal(r.status,200);assert.ok((await r.text()).includes(playerAccountVariant(studioGroupPlayer).script));assert.ok(r.headers.get('content-security-policy').includes(playerAccountVariant(studioGroupPlayer).hash));assert.equal(studioGroupPlayerHash,"'sha256-"+createHash('sha256').update(studioGroupPlayer).digest('base64')+"'");assert.doesNotThrow(()=>new Function(studioGroupPlayer));
+  assert.equal((await get(params,false)).status,401);assert.equal((await get(new URLSearchParams({...base,list:b}))).status,404);
+- const normal=await get(new URLSearchParams({id:a}));assert.ok(!(await normal.text()).includes(studioGroupPlayer));assert.ok(!normal.headers.get('content-security-policy').includes(studioGroupPlayerHash));
++ const normal=await get(new URLSearchParams({id:a}));assert.ok(!(await normal.text()).includes(playerAccountVariant(studioGroupPlayer).script));assert.ok(!normal.headers.get('content-security-policy').includes(playerAccountVariant(studioGroupPlayer).hash));
+  assert.match(accountVisitorPlaybackScript,/source:'studio-group',id:r.queue\[0\].id/);assert.match(studioGroupPlayer,/if\(!\(await groupStill\(\)\)\)/);assert.match(studioGroupPlayer,/Press Play to continue this title/);
