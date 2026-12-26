@@ -1,0 +1,289 @@
+diff --git a/dist/server/policy-draft-connected018.mjs b/dist/server/policy-draft-connected018.mjs
+index 6feb6b1..181fdd1 100644
+--- a/dist/server/policy-draft-connected018.mjs
++++ b/dist/server/policy-draft-connected018.mjs
+@@ -1,72 +1,112 @@
+ import {parseGroupRequest,GroupError,groupFailure,jsonResponse} from './group-membership018.mjs';
+ import {actorFor} from './private-accessibility018.mjs';
+ import {selectPolicy,policyCentreScript,policyCentreCsp} from './policy-centre018.mjs';
++import {createHash} from 'node:crypto';
+ export const policyDraftPath='/v11/api/policy-draft';
+-const validSlug=s=>typeof s==='string'&&selectPolicy(s)===s, validRevision=r=>Number.isSafeInteger(r)&&r>=0&&r<2147483646;
++const validSlug=s=>typeof s==='string'&&selectPolicy(s)===s,validRevision=r=>Number.isSafeInteger(r)&&r>=0&&r<=2147483646,uuid=s=>typeof s==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(s),anchor=s=>s===null||uuid(s);
+ const validDoc=v=>typeof v.body==='string'&&v.body.trim()&&v.body.length<=12000&&typeof v.version==='string'&&v.version.length<=80;
++const exact=(a,b)=>a?.anchor===b?.anchor&&JSON.stringify(a?.draft)===JSON.stringify(b?.draft);
++function validResponse(d,slug){
++ return d?.ok===true&&Object.keys(d).sort().join(',')==='anchor,changed,draft,ok,slug'&&d.slug===slug&&anchor(d.anchor)&&typeof d.changed==='boolean'&&(d.draft===null||
++ Object.keys(d.draft).sort().join(',')==='body,instance,revision,version'&&uuid(d.draft.instance)&&d.draft.instance===d.anchor&&validRevision(d.draft.revision)&&d.draft.revision>0&&validDoc(d.draft));
++}
+ export function makePolicyDraftHandler(opts){
+  return async request=>{
+   try{
+    const {auth,value:v}=await parseGroupRequest(request,{...opts,path:policyDraftPath,maxBytes:74000});
+-   const keys=Object.keys(v).sort().join(','),read=v.action==='read'&&keys==='action,slug',save=v.action==='save'&&keys==='action,body,expectedRevision,slug,version'&&validRevision(v.expectedRevision)&&validDoc(v);
+-   if(!validSlug(v.slug)||!read&&!save)throw new GroupError(400);
+-   const actor=await actorFor(auth,opts),scope={owner_id:'eq.'+actor,slug:'eq.'+v.slug},fields='owner_id,slug,revision,body,version_label';
+-   async function rest(method,query,body,prefer){
+-    const r=await (opts.fetcher??fetch)(opts.projectUrl+'/rest/v1/sb_v11_policy_drafts?'+new URLSearchParams(query),{method,headers:{authorization:auth,apikey:opts.publishableKey,accept:'application/json',...(body?{'content-type':'application/json'}:{}),...(prefer?{prefer}:{})},...(body?{body:JSON.stringify(body)}:{}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000)});
+-    if(!r.ok)throw new GroupError([401,403,409,429].includes(r.status)?r.status:503);
+-    const rows=await r.json();if(!Array.isArray(rows)||rows.length>1||rows.some(x=>x.owner_id!==actor||x.slug!==v.slug||!validRevision(x.revision)||x.revision===0||!validDoc({body:x.body,version:x.version_label})))throw new GroupError(503);return rows;
++   const keys=Object.keys(v).sort().join(','),read=v.action==='read'&&keys==='action,slug',save=v.action==='save'&&keys==='action,body,expectedAnchor,expectedRevision,slug,version'&&anchor(v.expectedAnchor)&&validRevision(v.expectedRevision)&&v.expectedRevision<2147483646&&validDoc(v),discard=v.action==='discard'&&keys==='action,confirm,expectedAnchor,expectedRevision,slug'&&v.confirm===true&&uuid(v.expectedAnchor)&&validRevision(v.expectedRevision)&&v.expectedRevision>0;
++   if(!validSlug(v.slug)||!read&&!save&&!discard)throw new GroupError(400);
++   const actor=await actorFor(auth,opts);
++   async function rpc(action,expectedAnchor=null,revision=null,body=null,version=null,confirm=null){
++    const r=await (opts.fetcher??fetch)(opts.projectUrl+'/rest/v1/rpc/sb_v11_own_policy_draft_lifecycle',{method:'POST',headers:{authorization:auth,apikey:opts.publishableKey,accept:'application/json','content-type':'application/json'},body:JSON.stringify({p_action:action,p_slug:v.slug,p_anchor:expectedAnchor,p_revision:revision,p_body:body,p_version:version,p_confirm:confirm}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000)});
++    if(!r.ok)throw new GroupError([400,401,403,409,429].includes(r.status)?r.status:503);
++    const d=await r.json();if(!validResponse(d,v.slug)||action==='read'&&d.changed)throw new GroupError(503);return d;
+    }
+-   const load=async()=>{const r=(await rest('GET',{...scope,select:fields,limit:'2'}))[0];return r?{revision:r.revision,body:r.body,version:r.version_label}:null;};
+    const verify=async()=>{if(await actorFor(auth,opts)!==actor)throw new GroupError(403);};
+-   const before=await load();await verify();
+-   const result=doc=>jsonResponse(200,{ok:true,slug:v.slug,draft:doc});
++   const before=await rpc('read');await verify();const result=d=>jsonResponse(200,{ok:true,slug:v.slug,anchor:d.anchor,draft:d.draft});
+    if(read)return result(before);
+-   const desired={body:v.body,version:v.version.trim()},equal=q=>q&&q.body===desired.body&&q.version===desired.version;
+-   if(equal(before))return result(before);
+-   if((before?.revision??0)!==v.expectedRevision)throw new GroupError(409);
+-   const revision=v.expectedRevision+1;
+-   const changed=before?await rest('PATCH',{...scope,revision:'eq.'+v.expectedRevision,select:fields},{revision,body:desired.body,version_label:desired.version},'return=representation'):await rest('POST',{select:fields},{owner_id:actor,slug:v.slug,revision,body:desired.body,version_label:desired.version},'return=representation');
+-   if(changed.length!==1)throw new GroupError(409);
+-   const after=await load();await verify();if(!equal(after)||after.revision!==revision)throw new GroupError(409);
++   if(before.anchor!==v.expectedAnchor||(before.draft?.revision??0)!==v.expectedRevision||discard&&!before.draft)throw new GroupError(409);
++   let saved;
++   if(discard){
++    saved=await rpc('discard',v.expectedAnchor,v.expectedRevision,null,null,true);
++    if(saved.anchor!==v.expectedAnchor||saved.draft!==null||saved.changed!==true)throw new GroupError(503);
++   }else {
++    const label=v.version.trim(),changed=!before.draft||before.draft.body!==v.body||before.draft.version!==label;
++    saved=await rpc('save',v.expectedAnchor,v.expectedRevision,v.body,label);
++    if(!saved.draft||saved.draft.body!==v.body||saved.draft.version!==label||saved.draft.revision!==v.expectedRevision+(changed?1:0)||saved.changed!==changed||(before.draft?saved.anchor!==before.anchor:saved.anchor===before.anchor))throw new GroupError(503);
++   }
++   const after=await rpc('read');await verify();if(!exact(after,saved))throw new GroupError(409);
+    return result(after);
+   }catch(e){return groupFailure(e);}
+  };
+ }
++export function policyReviewText(kind,slug,title,version,body,revision=null){
++ if(!['saved-private-draft','archived-v7-original'].includes(kind)||typeof body!=='string'||!body.trim()||!/^(terms|privacy|cookies|copyright|creator-content|cancellation|family-watch|accessibility)$/.test(slug)||typeof title!=='string'||typeof version!=='string'||kind==='saved-private-draft'&&(!Number.isSafeInteger(revision)||revision<1)||kind==='archived-v7-original'&&revision!==null)throw Error('Unverified policy');
++ return 'Stream Bandit – Private policy review copy\nNOT PUBLISHED · Legal review required\nSource: '+(kind==='saved-private-draft'?'Saved private account draft':'Read-only archived V7 original')+'\nPolicy: '+JSON.stringify(title)+' ('+slug+')\nVersion label: '+JSON.stringify(version)+(revision===null?'':'\nSaved revision: '+revision)+'\n\n--- Exact saved wording begins below ---\n'+body;
++}
+ const begin=policyCentreScript.indexOf(' function read(){'),end=policyCentreScript.indexOf(' document.getElementById(\'hideDraft\')',begin);
+ if(begin<0||end<0)throw Error('Policy editor anchors changed');
+-export const connectedPolicyScript=policyCentreScript.slice(0,begin)+String.raw`
+- const save=document.getElementById('savePolicy'),editorButton=document.getElementById('editPolicy'),previewButton=document.getElementById('previewPolicy');
+- let generation=0,busy=false,editSession=null,expectedRevision=0,expiry;
++export const connectedPolicyScript=policyCentreScript.slice(0,begin)+policyReviewText.toString()+String.raw`
++ const save=document.getElementById('savePolicy'),editorButton=document.getElementById('editPolicy'),previewButton=document.getElementById('previewPolicy'),discardButton=document.getElementById('discardPolicy'),draftExport=document.getElementById('downloadDraft'),originalExport=document.getElementById('downloadOriginal');
++ let generation=0,busy=false,editSession=null,expectedRevision=0,expectedAnchor=null,reviewed=null,expiry;
+  const session=()=>{try{const a=JSON.parse(sessionStorage.getItem('sb-v11-build018-tab-session-v1')||'null');return typeof a?.token==='string'&&/^[\w-]+\.[\w-]+\.[\w-]+$/.test(a.token)&&a.token.length<=8185&&Number.isFinite(a.until)&&a.until>Date.now()?a:null;}catch{return null;}};
+  const same=(a,n)=>{const s=session();return !document.hidden&&n===generation&&s?.token===a?.token&&s?.until===a?.until;};
+  const localDraft=()=>{try{const d=JSON.parse(sessionStorage.getItem(key)||'null');return d&&typeof d.body==='string'&&d.body.length<=12000&&typeof d.version==='string'&&d.version.length<=80?d:null;}catch{return null;}};
+- function clear(msg){generation++;clearTimeout(expiry);busy=false;editSession=null;field.value='';version.value='';text.textContent='';versionOut.textContent='';view.hidden=true;if(dialog.open)dialog.close();save.disabled=false;editorButton.disabled=false;previewButton.disabled=false;if(msg)status.textContent=msg;}
++ function clear(msg){generation++;clearTimeout(expiry);busy=false;editSession=null;reviewed=null;expectedAnchor=null;field.value='';version.value='';text.textContent='';versionOut.textContent='';view.hidden=true;if(dialog.open)dialog.close();discardButton.disabled=draftExport.disabled=true;save.disabled=false;editorButton.disabled=false;previewButton.disabled=false;if(msg)status.textContent=msg;}
+  async function call(a,n,payload){
+   if(!same(a,n))throw Error('Account changed');
+   const r=await fetch('/v11/api/policy-draft',{method:'POST',headers:{authorization:'Bearer '+a.token,'content-type':'application/json'},body:JSON.stringify({slug,...payload}),credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(30000)});
+-  if(!same(a,n))throw Error('Account changed');if(r.status===409)throw Error('A newer draft exists. Reopen the editor before saving.');if(!r.ok)throw Error('Could not confirm your account draft. Sign in through Library and try again.');
+-  const d=await r.json();if(!same(a,n)||d?.ok!==true||d.slug!==slug||d.draft!==null&&(!Number.isSafeInteger(d.draft?.revision)||d.draft.revision<1||typeof d.draft.body!=='string'||d.draft.body.length>12000||typeof d.draft.version!=='string'||d.draft.version.length>80))throw Error('Could not verify the draft.');return d.draft;
++  if(!same(a,n))throw Error('Account changed');if(r.status===409)throw Error('A newer draft exists. Reopen the editor before saving or discarding.');if(!r.ok)throw Error('Could not confirm your account draft. Sign in through Library and try again.');
++  const d=await r.json();if(!same(a,n)||d?.ok!==true||d.slug!==slug||!(d.anchor===null||typeof d.anchor==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(d.anchor))||d.draft!==null&&(d.draft.instance!==d.anchor||d.anchor===null||!Number.isSafeInteger(d.draft.revision)||d.draft.revision<1||typeof d.draft.body!=='string'||d.draft.body.length>12000||typeof d.draft.version!=='string'||d.draft.version.length>80))throw Error('Could not verify the draft.');return d;
+  }
+  function arm(a){clearTimeout(expiry);expiry=setTimeout(()=>clear('Account session expired. Sign in again.'),Math.max(0,a.until-Date.now()));}
+- function show(d){versionOut.textContent=d.version||'No version label';text.textContent=d.body;view.hidden=false;view.focus();}
++ function show(record){const d=record.draft;reviewed=record;versionOut.textContent=(d.version||'No version label')+' · Saved revision '+d.revision;text.textContent=d.body;view.hidden=false;discardButton.disabled=draftExport.disabled=false;view.focus();}
++ function hide(){view.hidden=true;reviewed=null;text.textContent='';versionOut.textContent='';discardButton.disabled=draftExport.disabled=true;}
+  async function open(edit){
+-  if(busy)return;const a=session();if(!a){clear('Sign in through Library to edit or preview your saved policy drafts.');return;}busy=true;const n=++generation;editorButton.disabled=previewButton.disabled=true;status.textContent='Checking your saved policy draft…';
+-  try{const d=await call(a,n,{action:'read'});if(!same(a,n))return clear('Account changed. Sign in again.');arm(a);
+-   if(edit){const recovered=d?null:localDraft(),initial=d??recovered??await source();if(!same(a,n))return clear('Account changed. Sign in again.');editSession=a;expectedRevision=d?.revision??0;field.value=initial?.body??'';version.value=initial?.version??'';dialog.showModal();field.focus();status.textContent=recovered?'Recovered an unsaved draft from this browser tab. Save it to your account when ready.':'Edit your private draft. The original remains unchanged.';}
+-   else if(d){show(d);status.textContent='Saved account draft. Nothing published.';}else {view.hidden=true;status.textContent=localDraft()?'No account draft yet. Open Edit draft to recover your unsaved browser draft.':'No account draft is saved yet.';}
+-  }catch(e){if(n===generation)status.textContent=e.message;}finally{if(n===generation){busy=false;editorButton.disabled=previewButton.disabled=false;}}
++  if(busy)return;const a=session();if(!a){clear('Sign in through Library to edit or preview your saved policy drafts.');return;}busy=true;const n=++generation;editorButton.disabled=previewButton.disabled=discardButton.disabled=draftExport.disabled=true;status.textContent='Checking your saved policy draft…';
++  try{const record=await call(a,n,{action:'read'}),d=record.draft;if(!same(a,n))return clear('Account changed. Sign in again.');arm(a);
++   if(edit){const recovered=d||record.anchor!==null?null:localDraft(),initial=d??recovered??await source();if(!same(a,n))return clear('Account changed. Sign in again.');editSession=a;expectedRevision=d?.revision??0;expectedAnchor=record.anchor;field.value=initial?.body??'';version.value=initial?.version??'';dialog.showModal();field.focus();status.textContent=recovered?'Recovered an unsaved draft from this browser tab. Save it to your account when ready.':'Edit your private draft. The original remains unchanged.';}
++   else if(d){show(record);status.textContent='Saved account draft. Nothing published.';}else {hide();status.textContent=record.anchor===null&&localDraft()?'No account draft yet. Open Edit draft to recover your unsaved browser draft.':'No account draft is saved yet.';}
++  }catch(e){if(n===generation){hide();status.textContent=e.message;}}finally{if(n===generation){busy=false;editorButton.disabled=previewButton.disabled=false;discardButton.disabled=draftExport.disabled=!reviewed||view.hidden||dialog.open;}}
+  }
+  editorButton.onclick=()=>void open(true);previewButton.onclick=()=>void open(false);
+  save.onclick=async()=>{
+   if(busy||!editSession)return;const body=field.value,label=version.value.trim();if(!body.trim()||body.length>12000||label.length>80){field.reportValidity();return;}
+   const a=editSession,n=generation;if(!same(a,n))return clear('Account changed. Sign in again.');busy=true;save.disabled=true;
+-  try{const d=await call(a,n,{action:'save',expectedRevision,body,version:label});if(!same(a,n))return clear('Account changed. Sign in again.');if(!d||d.body!==body||d.version!==label)throw Error('Save was not confirmed.');expectedRevision=d.revision;dialog.close();status.textContent=name+' draft saved to your account. Nothing published.';if(!view.hidden)show(d);}
++  try{const record=await call(a,n,{action:'save',expectedRevision,expectedAnchor,body,version:label}),d=record.draft;if(!same(a,n))return clear('Account changed. Sign in again.');if(!d||d.body!==body||d.version!==label)throw Error('Save was not confirmed.');expectedRevision=d.revision;expectedAnchor=record.anchor;dialog.close();status.textContent=name+' draft saved to your account. Nothing published.';if(!view.hidden)show(record);}
+   catch(e){if(n===generation){status.textContent=e.message;save.title=e.message;const warning=document.getElementById('policySaveWarning');if(warning)warning.textContent=e.message;}}
+   finally{if(n===generation){busy=false;save.disabled=false;}}
+  };
+- dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});dialog.addEventListener('close',()=>{if(!busy){editSession=null;field.value='';version.value='';}const warning=document.getElementById('policySaveWarning');if(warning)warning.textContent='';});
++ function sameReview(a,b){return a?.anchor===b?.anchor&&a?.draft&&b?.draft&&a.draft.revision===b.draft.revision&&a.draft.body===b.draft.body&&a.draft.version===b.draft.version;}
++ function download(kind,title,label,body,revision=null){
++  const data=policyReviewText(kind,slug,title,label,body,revision),blob=new Blob([data],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='stream-bandit-'+slug+'-'+kind+'-review.txt';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
++ }
++ async function reviewAction(discard){
++  if(busy||view.hidden||!reviewed?.draft||dialog.open)return;const a=session(),shown=reviewed;if(!a)return clear('Sign in through Library before continuing.');
++  busy=true;const n=++generation;discardButton.disabled=draftExport.disabled=editorButton.disabled=previewButton.disabled=true;status.textContent='Checking the exact saved draft…';
++  try{
++   const fresh=await call(a,n,{action:'read'});if(!same(a,n)||view.hidden)return;
++   if(!sameReview(shown,fresh)){
++    if(fresh.draft)show(fresh);else hide();
++    status.textContent='The saved draft changed. Review the current copy before continuing.';return;
++   }
++   if(discard){
++    if(!confirm('Permanently discard this saved private '+name+' draft? Its saved wording will be removed. The archived V7 original, other policies and any published policy remain unchanged.')){status.textContent='Discard cancelled. The saved draft remains.';return;}
++    if(!same(a,n)||view.hidden)return;
++    const result=await call(a,n,{action:'discard',expectedAnchor:fresh.anchor,expectedRevision:fresh.draft.revision,confirm:true});
++    if(!same(a,n)||result.draft!==null||result.anchor!==fresh.anchor)throw Error('Discard was not confirmed. Reopen to check.');
++    hide();status.textContent='Saved private draft discarded. Original wording remains unchanged.';
++   }else{
++    download('saved-private-draft',name,fresh.draft.version,fresh.draft.body,fresh.draft.revision);status.textContent='Saved draft review copy downloaded. Nothing published or sent.';
++   }
++  }catch(e){if(n===generation){hide();status.textContent=e.message+' Reopen to check the saved draft.';}}
++  finally{if(n===generation){busy=false;editorButton.disabled=previewButton.disabled=false;discardButton.disabled=draftExport.disabled=!reviewed||view.hidden;}}
++ }
++ discardButton.onclick=()=>void reviewAction(true);draftExport.onclick=()=>void reviewAction(false);
++ originalExport?.addEventListener('click',async()=>{if(archive.hidden||document.hidden)return;try{const row=await source();if(archive.hidden||document.hidden||row.slug!==slug)return;download('archived-v7-original',row.title,row.version,row.body);status.textContent='Archived original review copy downloaded. Nothing published or sent.';}catch{status.textContent='Could not prepare the archived original.';}});
++ dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});dialog.addEventListener('close',()=>{if(!busy){editSession=null;field.value='';version.value='';}discardButton.disabled=draftExport.disabled=!reviewed||view.hidden;const warning=document.getElementById('policySaveWarning');if(warning)warning.textContent='';});
+  window.addEventListener('pagehide',()=>clear());document.addEventListener('visibilitychange',()=>{if(document.hidden)clear('Reopen to check the current account.');});window.addEventListener('storage',()=>clear('Account changed. Sign in again.'));
+ `+policyCentreScript.slice(end);
+-export const connectedPolicyHash="'sha256-74X458CuWT9UYo0jl/hBBfWTUQ7HB3C08ICc12xu1o4='";
++export const connectedPolicyHash="'sha256-"+createHash('sha256').update(connectedPolicyScript).digest('base64')+"'";
+ export const connectedPolicyCsp=policyCentreCsp.replace(/'sha256-[^']+'/ ,connectedPolicyHash);
+-export const withConnectedPolicy=html=>html.replace(policyCentreScript,()=>connectedPolicyScript).replace('Drafts are saved in this browser tab for testing only. Nothing publishes.','Drafts are saved privately to your account. Nothing publishes.').replace('Save draft in this tab','Save draft').replace('<div class="tools"><button type="button" class="primary" id="savePolicy">','<p id="policySaveWarning" role="status"></p><div class="tools"><button type="button" class="primary" id="savePolicy">');
++export const withConnectedPolicy=html=>html.replace(policyCentreScript,()=>connectedPolicyScript).replace('Drafts are saved in this browser tab for testing only. Nothing publishes.','Drafts are saved privately to your account. Nothing publishes.').replace('Save draft in this tab','Save draft').replace('<button type="button" id="hideDraft">','<div class="tools"><button type="button" id="downloadDraft" disabled>Download saved draft for review</button><button type="button" id="discardPolicy" disabled>Discard saved draft</button></div><button type="button" id="hideDraft">').replace('<button type="button" id="hideOriginal">','<button type="button" id="downloadOriginal">Download archived original for review</button> <button type="button" id="hideOriginal">').replace('<div class="tools"><button type="button" class="primary" id="savePolicy">','<p id="policySaveWarning" role="status"></p><div class="tools"><button type="button" class="primary" id="savePolicy">');
+diff --git a/supabase-migrations/20261226131233_sb_v11_private_policy_lifecycle.sql b/supabase-migrations/20261226131233_sb_v11_private_policy_lifecycle.sql
+new file mode 100644
+index 0000000..ed1f51f
+--- /dev/null
++++ b/supabase-migrations/20261226131233_sb_v11_private_policy_lifecycle.sql
+@@ -0,0 +1,68 @@
++-- Private account policy draft lifecycle. Legacy archived policy text is not in
++-- this table; no public policy, visitor agreement, role or prior policy body change.
++begin;
++alter table public.sb_v11_policy_drafts add column draft_instance uuid not null default pg_catalog.gen_random_uuid();
++alter table public.sb_v11_policy_drafts add constraint sb_v11_policy_draft_instance_unique unique(draft_instance);
++-- Existing authenticated INSERT table grant covers future columns: generate
++-- the identifier server-side regardless of any caller-supplied value.
++create function public.sb_v11_policy_draft_assign_instance()
++returns trigger language plpgsql security invoker set search_path='' as $$
++begin
++ new.draft_instance:=pg_catalog.gen_random_uuid();
++ return new;
++end $$;
++revoke all on function public.sb_v11_policy_draft_assign_instance() from public,anon,authenticated,service_role;
++create trigger v11_policy_draft_assign_instance before insert on public.sb_v11_policy_drafts for each row execute function public.sb_v11_policy_draft_assign_instance();
++-- Retain only the last discarded instance identifier per exact owner and slug.
++-- It contains no policy wording; absent -> created -> discarded cannot revive
++-- a stale open editor that previously saw an empty slot.
++create table public.sb_v11_policy_draft_tombstones(
++ owner_id uuid not null references auth.users(id) on delete cascade,
++ slug text not null check(slug in ('terms','privacy','cookies','copyright','creator-content','cancellation','family-watch','accessibility')),
++ last_discarded_instance uuid not null,
++ primary key(owner_id,slug)
++);
++alter table public.sb_v11_policy_draft_tombstones enable row level security;
++revoke all on public.sb_v11_policy_draft_tombstones from public,anon,authenticated,service_role;
++create function public.sb_v11_own_policy_draft_lifecycle(p_action text,p_slug text,p_anchor uuid,p_revision integer,p_body text,p_version text,p_confirm boolean)
++returns jsonb language plpgsql security definer set search_path='' as $$
++declare a uuid:=auth.uid(); saved public.sb_v11_policy_drafts%rowtype; current_anchor uuid; current_revision integer:=0; exists_draft boolean; changed boolean:=false;
++begin
++ if a is null or (auth.jwt()->>'is_anonymous') is distinct from 'false' or public.sb_is_owner() is not true or not exists(select 1 from public.sb_profiles p where p.id=a and p.account_status='active') then raise exception 'Denied' using errcode='42501';end if;
++ if p_action is null or p_action not in ('read','save','discard') or p_slug is null or p_slug not in ('terms','privacy','cookies','copyright','creator-content','cancellation','family-watch','accessibility') then raise exception 'Invalid request' using errcode='22023';end if;
++ if p_action='read' and (p_anchor is not null or p_revision is not null or p_body is not null or p_version is not null or p_confirm is not null) then raise exception 'Invalid read' using errcode='22023';end if;
++ if p_action='save' and (p_revision is null or p_revision<0 or p_revision>=2147483646 or p_body is null or length(p_body)<1 or length(p_body)>12000 or btrim(p_body)='' or p_version is null or length(p_version)>80 or p_version<>btrim(p_version) or p_confirm is not null) then raise exception 'Invalid save' using errcode='22023';end if;
++ if p_action='discard' and (p_anchor is null or p_revision is null or p_revision<1 or p_revision>2147483646 or p_body is not null or p_version is not null or p_confirm is distinct from true) then raise exception 'Invalid discard' using errcode='22023';end if;
++ -- Same owner and selected slug serialized; existing update row lock also
++ -- interoperates with old preview's direct RLS save path before rollout.
++ perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(a::text||':'||p_slug,310));
++ select * into saved from public.sb_v11_policy_drafts d where d.owner_id=a and d.slug=p_slug for update;
++ exists_draft:=found;
++ if exists_draft then
++  current_anchor:=saved.draft_instance;current_revision:=saved.revision;
++ else
++  select t.last_discarded_instance into current_anchor from public.sb_v11_policy_draft_tombstones t where t.owner_id=a and t.slug=p_slug;
++ end if;
++ if p_action='save' then
++  if p_anchor is distinct from current_anchor or p_revision<>current_revision then raise exception 'Draft changed; reopen' using errcode='23505';end if;
++  if not exists_draft then
++   insert into public.sb_v11_policy_drafts(owner_id,slug,revision,body,version_label) values(a,p_slug,1,p_body,p_version) returning * into saved;
++   exists_draft:=true;changed:=true;current_anchor:=saved.draft_instance;
++  elsif saved.body is distinct from p_body or saved.version_label is distinct from p_version then
++   update public.sb_v11_policy_drafts set body=p_body,version_label=p_version,revision=p_revision+1 where owner_id=a and slug=p_slug and draft_instance=p_anchor and revision=p_revision returning * into saved;
++   if not found then raise exception 'Draft changed; reopen' using errcode='23505';end if;
++   changed:=true;
++  end if;
++ elsif p_action='discard' then
++  if not exists_draft or p_anchor is distinct from current_anchor or p_revision<>current_revision then raise exception 'Draft changed; reopen' using errcode='23505';end if;
++  insert into public.sb_v11_policy_draft_tombstones(owner_id,slug,last_discarded_instance) values(a,p_slug,current_anchor)
++   on conflict(owner_id,slug) do update set last_discarded_instance=excluded.last_discarded_instance;
++  delete from public.sb_v11_policy_drafts where owner_id=a and slug=p_slug and draft_instance=p_anchor and revision=p_revision;
++  if not found then raise exception 'Draft changed; reopen' using errcode='23505';end if;
++  exists_draft:=false;changed:=true;
++ end if;
++ return jsonb_build_object('ok',true,'slug',p_slug,'anchor',current_anchor,'changed',changed,'draft',case when exists_draft then jsonb_build_object('revision',saved.revision,'body',saved.body,'version',saved.version_label,'instance',saved.draft_instance) else null end);
++end $$;
++revoke all on function public.sb_v11_own_policy_draft_lifecycle(text,text,uuid,integer,text,text,boolean) from public,anon,authenticated,service_role;
++grant execute on function public.sb_v11_own_policy_draft_lifecycle(text,text,uuid,integer,text,text,boolean) to authenticated;
++commit;
+diff --git a/tests/policy-draft-connected018.test.mjs b/tests/policy-draft-connected018.test.mjs
+index 649d12b..d912aca 100644
+--- a/tests/policy-draft-connected018.test.mjs
++++ b/tests/policy-draft-connected018.test.mjs
+@@ -1,26 +1,43 @@
+ import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
+-import worker from '../dist/server/index.js';import {makePolicyDraftHandler,policyDraftPath,connectedPolicyScript,connectedPolicyHash,connectedPolicyCsp} from '../dist/server/policy-draft-connected018.mjs';
++import worker from '../dist/server/index.js';import {makePolicyDraftHandler,policyDraftPath,connectedPolicyScript,connectedPolicyHash,connectedPolicyCsp,policyReviewText} from '../dist/server/policy-draft-connected018.mjs';
+ import {policyCentreName,policyCentreScript,policyCentreCsp} from '../dist/server/policy-centre018.mjs';
+-const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',projectUrl='https://xzxqfrvqdgkzwujbkdbk.supabase.co',a='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',b='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',projectUrl='https://xzxqfrvqdgkzwujbkdbk.supabase.co',a='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',b='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',id1='11111111-1111-4111-8111-111111111111',id2='22222222-2222-4222-8222-222222222222';
+ const req=(data,token='a.b.c',extra={})=>new Request(origin+policyDraftPath,{method:'POST',headers:{origin,authorization:'Bearer '+token,'content-type':'application/json','oai-authenticated-user-id':'fixture',...extra},body:JSON.stringify(data)});
+-test('account policy drafts save and reopen privately, exact slug and actor, stale update held, repeat idempotent, no V7 writes',async()=>{
+- const records=new Map(),writes=[];let active=true;
+- const fetcher=async(url,opts)=>{const u=new URL(url),owner=opts.headers.authorization==='Bearer d.e.f'?b:a;if(u.pathname==='/auth/v1/user')return Response.json({id:owner,is_anonymous:false});if(u.pathname.endsWith('/rpc/sb_is_owner'))return Response.json(active);if(u.pathname.endsWith('/sb_profiles'))return Response.json([{id:owner,account_status:'active'}]);assert.equal(u.pathname,'/rest/v1/sb_v11_policy_drafts');assert.equal(opts.headers.apikey,'sb_publishable_fixture');const q=u.searchParams;const body=opts.body?JSON.parse(opts.body):null;const slug=opts.method==='POST'?body.slug:q.get('slug').slice(3);const key=owner+slug;let row=records.get(key);
+-  if(opts.method==='GET'){assert.equal(q.get('owner_id'),'eq.'+owner);return Response.json(row?[row]:[]);}
+-  writes.push([owner,slug,opts.method]);if(opts.method==='POST'){assert.equal(body.owner_id,owner);if(row)return Response.json({}, {status:409});row=body;}else{assert.equal(q.get('owner_id'),'eq.'+owner);if(!row||q.get('revision')!=='eq.'+row.revision)return Response.json([]);row={...row,...body};}
+-  records.set(key,row);return Response.json([row]);};
++test('account policy lifecycle scoped exact slug, owner, instance and revision; no V7 writes or stale ABA',async()=>{
++ const records=new Map(),writes=[];let active=true,race=false,next=id1;
++ const fetcher=async(url,opts)=>{const u=new URL(url),owner=opts.headers.authorization==='Bearer d.e.f'?b:a;if(u.pathname==='/auth/v1/user')return Response.json({id:owner,is_anonymous:false});if(u.pathname.endsWith('/rpc/sb_is_owner'))return Response.json(active);if(u.pathname.endsWith('/sb_profiles'))return Response.json([{id:owner,account_status:'active'}]);assert.equal(u.pathname,'/rest/v1/rpc/sb_v11_own_policy_draft_lifecycle');assert.equal(opts.headers.apikey,'sb_publishable_fixture');const v=JSON.parse(opts.body),slug=v.p_slug,key=owner+slug;let row=records.get(key)??{anchor:null,draft:null};
++  if(v.p_action==='read')return Response.json({ok:true,slug,...row,changed:false});
++  if(v.p_anchor!==row.anchor||v.p_revision!==(row.draft?.revision??0))return new Response(null,{status:409});
++  writes.push([owner,slug,v.p_action]);
++  let changed;
++  if(v.p_action==='discard'){assert.equal(v.p_confirm,true);row={anchor:row.anchor,draft:null};changed=true;}
++  else{assert.equal(v.p_action,'save');changed=!row.draft||row.draft.body!==v.p_body||row.draft.version!==v.p_version;if(changed){const anchor=row.draft?row.anchor:next;next=id2;row={anchor,draft:{revision:v.p_revision+1,body:v.p_body,version:v.p_version,instance:anchor}};}}
++  records.set(key,row);if(race&&row.draft)records.set(key,{...row,draft:{...row.draft,body:'Race',revision:row.draft.revision+1}});
++  return Response.json({ok:true,slug,...row,changed});};
+  const handler=makePolicyDraftHandler({origin,projectUrl,publishableKey:'sb_publishable_fixture',isVisitor:r=>!!r.headers.get('oai-authenticated-user-id'),fetcher});
+  const call=async(data,token)=>{const r=await handler(req(data,token));return [r.status,await r.json()];};
+- const read={action:'read',slug:'terms'},save={action:'save',slug:'terms',body:'Private policy draft',version:'Draft 1',expectedRevision:0};
+- assert.deepEqual(await call(read),[200,{ok:true,slug:'terms',draft:null}]);
+- const [status,saved]=await call(save);assert.equal(status,200);assert.equal(saved.draft.revision,1);assert.deepEqual(await call(read),[200,saved]);assert.deepEqual(await call(save),[200,saved]);assert.equal(writes.length,1);
+- assert.equal((await call({...save,body:'stale'}))[0],409);assert.equal((await call({...save,expectedRevision:1,body:'next'}))[1].draft.revision,2);
+- assert.deepEqual(await call(read,'d.e.f'),[200,{ok:true,slug:'terms',draft:null}]);assert.equal((await call({...save,owner_id:a},'d.e.f'))[0],400);assert.equal((await call({...read,slug:'unknown'}))[0],400);
+- active=false;assert.equal((await call(read))[0],403);assert.equal(writes.length,2);
++ const read={action:'read',slug:'terms'},save={action:'save',slug:'terms',body:'Private policy draft',version:'Draft 1',expectedRevision:0,expectedAnchor:null};
++ assert.deepEqual(await call(read),[200,{ok:true,slug:'terms',anchor:null,draft:null}]);
++ const [status,saved]=await call(save);assert.equal(status,200);assert.equal(saved.draft.revision,1);assert.equal(saved.anchor,id1);assert.deepEqual(await call(read),[200,saved]);assert.equal((await call(save))[0],409);assert.equal(writes.length,1);
++ assert.equal((await call({...save,expectedAnchor:id1,expectedRevision:1}))[1].draft.revision,1);assert.equal((await call({...save,expectedAnchor:id1,expectedRevision:1,body:'next'}))[1].draft.revision,2);
++ assert.deepEqual(await call(read,'d.e.f'),[200,{ok:true,slug:'terms',anchor:null,draft:null}]);assert.equal((await call({...save,owner_id:a},'d.e.f'))[0],400);assert.equal((await call({...read,slug:'unknown'}))[0],400);
++ const discard={action:'discard',slug:'terms',expectedAnchor:id1,expectedRevision:2,confirm:true};assert.equal((await call({...discard,confirm:false}))[0],400);assert.equal((await call(discard,'d.e.f'))[0],409);assert.deepEqual(await call(discard),[200,{ok:true,slug:'terms',anchor:id1,draft:null}]);
++ assert.equal((await call(save))[0],409);const recreated=(await call({...save,expectedAnchor:id1,body:'New instance'}))[1];assert.equal(recreated.anchor,id2);assert.equal(recreated.draft.revision,1);assert.equal((await call({...discard,expectedRevision:1}))[0],409);
++ const oldWrite={...save,expectedAnchor:id1,expectedRevision:1,body:'Stale editor'};assert.equal((await call(oldWrite))[0],409);
++ assert.equal((await call({...save,expectedAnchor:id2,expectedRevision:1,body:'fresh'}))[1].draft.revision,2);
++ race=true;assert.equal((await call({...save,expectedAnchor:id2,expectedRevision:2,body:'racing write'}))[0],409);
++ active=false;assert.equal((await call(read))[0],403);
+ });
+-test('actual policy centre preserves approved markup and all original links; only private draft script and status change',async()=>{
++test('export preserves exact wording, source label, version and revision; no original archive change',()=>{
++ const body='  Exact literal text\nLine two\n  ';
++ const draft=policyReviewText('saved-private-draft','terms','Terms of Service','Draft\n1',body,2),original=policyReviewText('archived-v7-original','terms','Terms of Service','V7.12',body);
++ for(const text of [draft,original]){assert.match(text,/NOT PUBLISHED · Legal review required/);assert.equal(text.split('--- Exact saved wording begins below ---\n')[1],body);}
++ assert.match(draft,/Saved private account draft/);assert.match(draft,/Saved revision: 2/);assert.match(original,/Read-only archived V7 original/);assert.doesNotMatch(original,/Saved revision:/);
++ assert.throws(()=>policyReviewText('fake','terms','T','D',body));assert.throws(()=>policyReviewText('saved-private-draft','unknown','T','D',body,1));
++});
++test('actual policy centre preserves approved markup and all original links; only private draft tools and script change',async()=>{
+  const path=origin+'/v11/connected/'+policyCentreName+'?policy=terms',env={V11_PLAYLIST_DB:{prepare(){throw Error('unexpected db')}}},r=new Request(path,{headers:{'oai-authenticated-user-id':'fixture'}});
+  const connected=await worker.fetch(r,env),legacy=await worker.fetch(r,{});assert.equal(connected.status,200);const h=await connected.text(),old=await legacy.text();assert.equal(connected.headers.get('content-security-policy'),connectedPolicyCsp);assert.equal(legacy.headers.get('content-security-policy'),policyCentreCsp);
+- assert.equal(h.replace(connectedPolicyScript,()=>policyCentreScript).replace('Drafts are saved privately to your account. Nothing publishes.','Drafts are saved in this browser tab for testing only. Nothing publishes.').replace('Save draft</button>','Save draft in this tab</button>').replace('<p id="policySaveWarning" role="status"></p>','').replace('stream-bandit-site-contact-v11.0.001-build-018-test.html?mode=account-contact','stream-bandit-site-contact-v11.0.001-build-018-test.html?site=garden-film-club').replace('Open your private website contact form','Try the sample contact form'),old);
++ assert.equal(h.replace(connectedPolicyScript,()=>policyCentreScript).replace('Drafts are saved privately to your account. Nothing publishes.','Drafts are saved in this browser tab for testing only. Nothing publishes.').replace('Save draft</button>','Save draft in this tab</button>').replace('<p id="policySaveWarning" role="status"></p>','').replace('<div class="tools"><button type="button" id="downloadDraft" disabled>Download saved draft for review</button><button type="button" id="discardPolicy" disabled>Discard saved draft</button></div>','').replace('<button type="button" id="downloadOriginal">Download archived original for review</button> ','').replace('stream-bandit-site-contact-v11.0.001-build-018-test.html?mode=account-contact','stream-bandit-site-contact-v11.0.001-build-018-test.html?site=garden-film-club').replace('Open your private website contact form','Try the sample contact form'),old);
+  assert.equal(connectedPolicyHash,"'sha256-"+createHash('sha256').update(connectedPolicyScript).digest('base64')+"'");assert.doesNotThrow(()=>new Function(connectedPolicyScript));assert.equal((await worker.fetch(new Request(path),env)).status,401);assert.equal((await worker.fetch(req({action:'read',slug:'terms'},'a.b.c',{'oai-authenticated-user-id':''}),env)).status,401);
+ });
