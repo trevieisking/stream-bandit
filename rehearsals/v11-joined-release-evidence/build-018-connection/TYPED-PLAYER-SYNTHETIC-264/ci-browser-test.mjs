@@ -29,7 +29,7 @@ window.fetch=async function(u,o={}){let v;try{v=JSON.parse(o.body)}catch{};const
  }
  return Response.json({ok:false},{status:404});};
 const nativePlay=HTMLMediaElement.prototype.play;
-HTMLMediaElement.prototype.play=function(){const n=items.findIndex(x=>x.id===activeId)+1;fixtureState.attempts[n]=(fixtureState.attempts[n]||0)+1;if(fixtureMode()==='block'&&n===2&&!fixtureState.blocked){fixtureState.blocked=true;return Promise.reject(new DOMException('Fixture autoplay policy','NotAllowedError'));}return nativePlay.call(this);};
+HTMLMediaElement.prototype.play=function(){const n=items.findIndex(x=>x.id===activeId)+1;fixtureState.attempts[n]=(fixtureState.attempts[n]||0)+1;if(fixtureMode()==='block'&&n===1&&!fixtureState.blocked){fixtureState.blocked=true;return Promise.reject(new DOMException('Fixture autoplay policy','NotAllowedError'));}return nativePlay.call(this).catch(e=>{fixtureState.nativePlayError={name:e.name,message:e.message,src:this.currentSrc,readyState:this.readyState,networkState:this.networkState,mediaError:this.error?.code};throw e;});};
 class FixtureHls{static version='1.7.5';static isSupported(){return true;}static DefaultConfig={loader:class{}};static Events={MEDIA_ATTACHED:'attached',MANIFEST_PARSED:'manifest',ERROR:'error'};
 constructor(){this.handlers={};this.levels=[];}on(e,fn){this.handlers[e]=fn;}attachMedia(media){this.media=media;this.handlers.attached?.();}
 loadSource(url){const n=Number(new URL(url).pathname.match(/fixture-([123])/)?.[1]);if(!n||activeId!==items[n-1].id)throw Error('fictional source mismatch');fixtureState.attached++;const m=this.media;
@@ -50,7 +50,7 @@ const srv=createServer((req,res)=>{
 });
 await new Promise(ok=>srv.listen(0,'127.0.0.1',ok));
 const local='http://127.0.0.1:'+srv.address().port,params=new URLSearchParams({source:'studio-video',id:ids[0],studioPage:p,studioBlock:block,studioRevision:'2',play:'1'}),url=local+player+'?'+params;
-const browser=await chromium.launch({headless:true});
+const browser=await chromium.launch({headless:true,args:['--autoplay-policy=no-user-gesture-required']});
 async function run(mode,fn){
  const ctx=await browser.newContext();const external=[],errors=[];
  await ctx.route('**/*',route=>{if(new URL(route.request().url()).origin===local)return route.continue();external.push(new URL(route.request().url()).origin);return route.abort();});
@@ -63,6 +63,7 @@ async function exactBack(page){const link=page.getByRole('link',{name:'Back to s
 
 try{
  await run('normal',async page=>{await clock(page,1);await page.getByText('Playback complete.',{exact:true}).waitFor({timeout:15000});assert.equal(await page.locator('video').evaluate(v=>v.paused),true);assert.equal(await page.getByRole('heading',{name:'Up next',exact:true}).count(),0);await exactBack(page);const state=await page.evaluate(()=>window.fixtureState);assert.equal(state.calls.filter(c=>c.action==='play').length,1);assert.equal(state.attached,1);console.log('PASS decoded private single clock, stop, no queue, exact Back');});
+ await run('block',async page=>{await page.getByText('Press Play to continue this title.',{exact:true}).waitFor({timeout:15000});const state=await page.evaluate(()=>window.fixtureState);assert.equal(state.attempts[1],1);assert.equal(state.clock[1]??0,0);await page.locator('#singlePlay').click();await clock(page,1);await page.getByText('Playback complete.',{exact:true}).waitFor({timeout:15000});await exactBack(page);console.log('PASS autoplay refusal stays on same video and explicit Play advances clock');});
  await run('before',async page=>{await page.getByText('The saved video placement or access changed. Return to the saved page.',{exact:true}).waitFor({timeout:15000});const state=await page.evaluate(()=>window.fixtureState);assert.equal(state.calls.filter(c=>c.action==='play').length,0);assert.equal(state.attached,0);await exactBack(page);console.log('PASS stale scope before grant never calls play');});
  await run('after',async page=>{await page.getByText('The saved video placement or access changed. Return to the saved page.',{exact:true}).waitFor({timeout:15000});const state=await page.evaluate(()=>window.fixtureState);assert.equal(state.calls.filter(c=>c.action==='play').length,1);assert.equal(state.attached,0);await exactBack(page);console.log('PASS stale placement after grant never attaches signed media');});
  await run('renew',async page=>{await clock(page,1);await page.getByText('The saved video placement or access changed. Return to the saved page.',{exact:true}).waitFor({timeout:15000});const state=await page.evaluate(()=>window.fixtureState);assert.equal(state.calls.filter(c=>c.action==='play').length,1);assert.equal(state.attached,1);assert.equal(await page.locator('video').evaluate(v=>v.paused),true);await exactBack(page);console.log('PASS renewal detects lost exact placement and stops without another grant');});
