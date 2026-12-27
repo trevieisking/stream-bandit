@@ -1,0 +1,3 @@
+PASS 320 filtered available titles, no duplicate, preserves order, stale/denied, different draft resets, close clears
+PASS 390 filtered available titles, no duplicate, preserves order, stale/denied, different draft resets, close clears
+PASS 1366 filtered available titles, no duplicate, preserves order, stale/denied, different draft resets, close clears
