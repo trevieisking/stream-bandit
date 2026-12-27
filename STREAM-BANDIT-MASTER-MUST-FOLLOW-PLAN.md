@@ -3935,3 +3935,8 @@ Current exact member plan and reviewer proposal writers gate non-null new change
 ### 27 Dec 12:30 — 414 membership intake guard — LOCAL NATIVE VERIFIED / HOST HOLD
 https://github.com/trevieisking/stream-bandit/blob/02e12bbd6bcb8f6269866bed5750859ea4bbb828/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-INTAKE-MEMBER-STATUS-414/LOCAL-EVIDENCE.md
 Two native groups passed exact activation-first/stop-first, current CAS, owner-only scope, safety suspension and dependency-free historical pending forget; stopped site cannot activate/restore; independent site unchanged. Actual 348/347 unchanged, no real entitlements or billing/role changes. Next site binding and shared review destination; direct service paths and full site cancellation remain open. No hosted retry until supported recovery.
+
+
+### 27 Dec 12:35 — 415 review site-binding intake guard — LOCAL NATIVE VERIFIED / HOST HOLD
+https://github.com/trevieisking/stream-bandit/blob/d17177f6dd9f1b92beb80b242d067b2d64692c6b/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-INTAKE-BINDING-415/LOCAL-EVIDENCE.md
+Two native groups: exact binding-first/stop-first, profile→channel→root lock, fresh and repeated true binding denied after stop, prior historical read and confirmed false withdrawal still possible, no ghost, foreign/unsigned denied. Channel-level independent draft cannot resume site intake, no scope widening or actual enablement. Next audit direct service REST writers and edge routes, and design full site cancellation vs preserved private root namespace. Actual 348/347 unchanged.
