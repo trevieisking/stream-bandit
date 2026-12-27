@@ -1,0 +1,6 @@
+PASS channel 320 filter accents/year/no results, no save on Enter, preserves selection/order, stale/denied, clears on close
+PASS channel 390 filter accents/year/no results, no save on Enter, preserves selection/order, stale/denied, clears on close
+PASS channel 1366 filter accents/year/no results, no save on Enter, preserves selection/order, stale/denied, clears on close
+PASS collection 320 filter accents/year/no results, no save on Enter, preserves selection/order, stale/denied, clears on close
+PASS collection 390 filter accents/year/no results, no save on Enter, preserves selection/order, stale/denied, clears on close
+PASS collection 1366 filter accents/year/no results, no save on Enter, preserves selection/order, stale/denied, clears on close
