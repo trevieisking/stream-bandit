@@ -1,0 +1,3 @@
+PASS 320 undo/redo exact pixels; branch invalidated; replacement clears history; PNG cutout export
+PASS 390 undo/redo exact pixels; branch invalidated; replacement clears history; PNG cutout export
+PASS 1366 undo/redo exact pixels; branch invalidated; replacement clears history; PNG cutout export
