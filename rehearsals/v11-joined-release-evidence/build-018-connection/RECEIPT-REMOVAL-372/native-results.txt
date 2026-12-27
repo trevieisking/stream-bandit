@@ -1,0 +1,7 @@
+waiting for server to start.... done
+server started
+PASS exact archived terminal, stale/foreign/unsigned/extra denied, idempotent removal, old submit blocked, media/site/channel preserved
+PASS concurrent restore versus removal serializes one winner
+PASS concurrent old submit and removal cannot create a replacement
+PASS both exact lock orders: delete first denies restore; restore first denies stale delete
+PASS minimal retry marker only, no stored title/note/source
