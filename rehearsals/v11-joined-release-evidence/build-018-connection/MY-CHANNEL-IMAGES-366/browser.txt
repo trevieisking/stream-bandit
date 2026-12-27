@@ -1,0 +1,3 @@
+PASS 320 full-page avatar/banner editing, cancel, save, refresh, restore original independently
+PASS 390 full-page avatar/banner editing, cancel, save, refresh, restore original independently
+PASS 1366 full-page avatar/banner editing, cancel, save, refresh, restore original independently
