@@ -1,0 +1,17 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import worker,{beforeProviderOriginalGuard} from '../dist/server/index.js';import {guardProviderOriginal} from '../dist/server/provider-original-guard364.mjs';
+const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site/v11/connected/',path=o+'stream-bandit-player-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},req=(u,owner=true)=>new Request(u,{headers:owner?{'oai-authenticated-user-id':'fictional'}:{}});
+test('Final actual player only guards external original link with current exact source recheck, no persistent URL or custom controls changed',async()=>{
+ const a=await worker.fetch(req(path),env),b=await beforeProviderOriginalGuard.fetch(req(path),env),x=await a.text(),y=await b.text();assert.equal(a.status,200);
+ const scripts=h=>[...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);const before=scripts(y).find(s=>s.includes("watch.href=source.watch")),after=scripts(x).find(s=>s.includes("async function openVerifiedOriginal"));
+ assert(before&&after);assert.equal(after,guardProviderOriginal(before));assert.doesNotMatch(after,/watch\.href=source\.watch/);assert.match(after,/if\(!\(await recheck\(\)\)\)/);assert.match(after,/a\.rel='noopener noreferrer'/);assert.match(after,/a\.remove\(\)/);assert.match(after,/function renew\(\)/);
+ assert(a.headers.get('content-security-policy').includes("'sha256-"+createHash('sha256').update(after).digest('base64')+"'"));assert.equal((await worker.fetch(req(path,false),env)).status,401);
+ for(const u of [path+'?source=media-check&id=sample-vimeo',o+'stream-bandit-library-v11.0.001-build-018-test.html',o+'stream-bandit-studio-v11.0.001-build-018-test.html'])assert.equal(await(await worker.fetch(req(u),env)).text(),await(await beforeProviderOriginalGuard.fetch(req(u),env)).text());
+});
+
+test('Final exact queue variants guard only provider-capable scripts; isolated uploads and sample remain byte-identical',async()=>{
+ const id=n=>n.repeat(8)+'-'+n.repeat(4)+'-4111-8111-'+n.repeat(12),a=id('1'),b=id('2'),p=id('3'),g=id('4'),list=[a,b].join(',');
+ for(const params of [{id:a,source:'owner-upload'},{id:a,source:'studio-video',studioPage:p,studioBlock:g,studioRevision:'2',play:'1'},{id:'sample-vimeo',source:'media-check'}]){const u=path+'?'+new URLSearchParams(params);assert.equal(await(await worker.fetch(req(u),env)).text(),await(await beforeProviderOriginalGuard.fetch(req(u),env)).text());}
+ for(const params of [{id:a,source:'library',list},{id:a,studioPage:p},{id:a,source:'studio-group',studioPage:p,studioBlock:g,studioRevision:'2',list,play:'1'},{id:a,source:'private-playlist-draft',draft:g,legacy:'none',draftRevision:'2',list,play:'1'},{id:a,source:'private-creator-group',kind:'channel',group:g,stamp:'a'.repeat(64),list,play:'1'}]){
+  const u=path+'?'+new URLSearchParams(params),a=await worker.fetch(req(u),env),b=await beforeProviderOriginalGuard.fetch(req(u),env),before=await b.text(),after=await a.text();assert.equal(a.status,200);const s=[...before.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(m=>m[1].includes('watch.href=source.watch'))[1];const next=guardProviderOriginal(s);assert.equal(after,before.replace('<script>'+s+'</script>','<script>'+next+'</script>'));assert.ok(a.headers.get('content-security-policy').includes("'sha256-"+createHash('sha256').update(next).digest('base64')+"'"));assert.equal((await worker.fetch(req(u,false),env)).status,401);
+ }
+});
