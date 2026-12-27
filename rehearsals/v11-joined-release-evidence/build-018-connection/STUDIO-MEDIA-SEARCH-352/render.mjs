@@ -1,0 +1,3 @@
+import worker from './candidate/dist/server/index.js';import fs from 'node:fs';
+const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site/v11/connected/stream-bandit-studio-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}};
+for(const t of ['pages','library','groups','forms']){const r=await worker.fetch(new Request(o+'?mode=account-tool&tool='+t,{headers:{'oai-authenticated-user-id':'fictional'}}),env);if(r.status!==200)throw Error(t);fs.writeFileSync(t+'.html',await r.text());fs.writeFileSync(t+'-headers.json',JSON.stringify(Object.fromEntries(r.headers)));}
