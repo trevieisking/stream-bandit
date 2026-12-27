@@ -1,0 +1,238 @@
+{
+  "checked": "2026-12-27 20:28 UTC",
+  "metadata_only": [
+    {
+      "table_schema": "public",
+      "table_name": "sb_channels",
+      "cols": [
+        "id:uuid",
+        "name:text",
+        "description:text",
+        "owner_id:uuid",
+        "image_url:text",
+        "is_official:boolean",
+        "created_at:timestamp with time zone",
+        "updated_at:timestamp with time zone",
+        "avatar_url:text"
+      ]
+    },
+    {
+      "table_schema": "public",
+      "table_name": "sb_collections",
+      "cols": [
+        "id:uuid",
+        "name:text",
+        "description:text",
+        "image_url:text",
+        "created_by:uuid",
+        "created_at:timestamp with time zone",
+        "updated_at:timestamp with time zone"
+      ]
+    },
+    {
+      "table_schema": "public",
+      "table_name": "sb_movies",
+      "cols": [
+        "id:uuid",
+        "title:text",
+        "description:text",
+        "mux_playback_url:text",
+        "video_url:text",
+        "thumbnail_url:text",
+        "trailer_url:text",
+        "year:text",
+        "rating:text",
+        "runtime_text:text",
+        "age_rating:text",
+        "director:text",
+        "cast_text:text",
+        "genres:ARRAY",
+        "tags:ARRAY",
+        "channel_id:uuid",
+        "owner_id:uuid",
+        "featured:boolean",
+        "duration_seconds:numeric",
+        "source_type:text",
+        "status:text",
+        "created_at:timestamp with time zone",
+        "updated_at:timestamp with time zone",
+        "v11_visibility_intent:text"
+      ]
+    },
+    {
+      "table_schema": "public",
+      "table_name": "sb_playlists",
+      "cols": [
+        "id:uuid",
+        "name:text",
+        "image_url:text",
+        "owner_id:uuid",
+        "is_public:boolean",
+        "created_at:timestamp with time zone",
+        "updated_at:timestamp with time zone",
+        "description:text"
+      ]
+    },
+    {
+      "table_schema": "public",
+      "table_name": "sb_profiles",
+      "cols": [
+        "id:uuid",
+        "username:text",
+        "display_name:text",
+        "channel_name:text",
+        "channel_about:text",
+        "avatar_url:text",
+        "banner_url:text",
+        "role:text",
+        "can_submit:boolean",
+        "created_at:timestamp with time zone",
+        "updated_at:timestamp with time zone",
+        "account_status:text",
+        "admin_level:text",
+        "permissions_json:jsonb",
+        "plan_key:text",
+        "admin_notes:text",
+        "managed_by:uuid",
+        "managed_at:timestamp with time zone"
+      ]
+    },
+    {
+      "table_schema": "public",
+      "table_name": "sb_v11_creator_member_plan_drafts",
+      "cols": [
+        "membership_id:uuid",
+        "owner_id:uuid",
+        "site_id:uuid",
+        "revision:bigint",
+        "quote:jsonb",
+        "updated_at:timestamp with time zone"
+      ]
+    },
+    {
+      "table_schema": "public",
+      "table_name": "sb_v11_creator_memberships",
+      "cols": [
+        "id:uuid",
+        "owner_id:uuid",
+        "site_id:uuid",
+        "member_id:uuid",
+        "draft_status:text",
+        "revision:bigint",
+        "created_at:timestamp with time zone",
+        "updated_at:timestamp with time zone"
+      ]
+    },
+    {
+      "table_schema": "public",
+      "table_name": "sb_v11_creator_site_policy_drafts",
+      "cols": [
+        "site_id:uuid",
+        "owner_id:uuid",
+        "slug:text",
+        "body:text",
+        "version_label:text",
+        "revision:bigint",
+        "status:text",
+        "updated_at:timestamp with time zone"
+      ]
+    },
+    {
+      "table_schema": "public",
+      "table_name": "sb_v11_creator_subscription_drafts",
+      "cols": [
+        "owner_id:uuid",
+        "site_id:uuid",
+        "revision:bigint",
+        "catalogue:jsonb",
+        "updated_at:timestamp with time zone"
+      ]
+    },
+    {
+      "table_schema": "public",
+      "table_name": "sb_v11_own_site_review_receipts",
+      "cols": [
+        "id:uuid",
+        "owner_id:uuid",
+        "site_id:uuid",
+        "channel_id:uuid",
+        "video_id:uuid",
+        "site_title:text",
+        "channel_title:text",
+        "video_title:text",
+        "source_version:text",
+        "channel_revision:bigint",
+        "site_revision:bigint",
+        "request_id:uuid",
+        "status:text",
+        "revision:bigint",
+        "last_request:uuid",
+        "created_at:timestamp with time zone",
+        "review_note:text",
+        "decided_at:timestamp with time zone",
+        "archived:boolean",
+        "archive_request:uuid",
+        "archived_at:timestamp with time zone"
+      ]
+    },
+    {
+      "table_schema": "public",
+      "table_name": "sb_v11_review_site_bindings",
+      "cols": [
+        "owner_id:uuid",
+        "site_id:uuid",
+        "channel_id:uuid",
+        "bind_intent:boolean",
+        "revision:bigint",
+        "updated_at:timestamp with time zone"
+      ]
+    },
+    {
+      "table_schema": "public",
+      "table_name": "sb_v11_site_contact_receipts",
+      "cols": [
+        "id:uuid",
+        "owner_id:uuid",
+        "site_id:uuid",
+        "request_id:uuid",
+        "contact:jsonb",
+        "created_at:timestamp with time zone"
+      ]
+    },
+    {
+      "table_schema": "public",
+      "table_name": "sb_v11_account_accessibility",
+      "cols": [
+        "owner_id:uuid",
+        "revision:bigint",
+        "font:smallint",
+        "contrast:smallint",
+        "motion:boolean",
+        "sound:smallint",
+        "updated_at:timestamp with time zone",
+        "captions_preferred:boolean",
+        "privacy_revision:bigint"
+      ]
+    },
+    {
+      "table_schema": "public",
+      "table_name": "sb_v11_release_candidates",
+      "cols": [
+        "id:uuid",
+        "owner_id:uuid",
+        "site_id:uuid",
+        "revision:bigint",
+        "snapshot:jsonb",
+        "created_at:timestamp with time zone",
+        "group_manifest:jsonb",
+        "group_manifest_key:text"
+      ]
+    }
+  ],
+  "conclusion": [
+    "Existing creator memberships status is explicitly draft_status; member plan quotes and creator subscription catalogues are drafts, not payment or actual access entitlements.",
+    "Release candidates are immutable private snapshots, not proof of a published site or entitlement.",
+    "Existing sb_movies owner and v11_visibility_intent need precise scope: no private playback based on title ID or draft member row.",
+    "Production member access must use separate default-off admission with exact site/owner/actual member record and current release binding, scoped visibility and actual verified entitlement; keep owner-preview and V7 rules unchanged."
+  ]
+}
