@@ -3975,3 +3975,8 @@ Existing exact account-tool modes only, stopped/unknown/stale current status loc
 ### 27 Dec 13:15 — 422 stopped address and release copy safeguards — LOCAL BROWSER + REGRESSION VERIFIED / HOST HOLD
 https://github.com/trevieisking/stream-bandit/blob/2379312a8d1429720892cc61f5d76344160bf775/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-INTAKE-ADDRESS-RELEASE-422/LOCAL-EVIDENCE.md
 3 widths stopped/unknown locks exact saved address and new private release candidate, current other-tab preflight, zero forced writes, historical candidate list/check/download/discard retained. Open address save and private candidate capture normal original paths each pass. 465 existing tests pass; 45 default unchanged, enabled 44/46 unchanged vs 421, only standard Studio variants, CSP and unsigned pass. Actual preview 348/347 preserved. Next current visitor form and site contact submission affordances preserving prior confirmed retries/history, then cumulative exact native replay and true cancellation design distinct.
+
+
+### 27 Dec 13:19 — 423 visitor/contact current intake display — RENDERED LOCAL CANDIDATE, TEST PENDING / HOST HOLD
+https://github.com/trevieisking/stream-bandit/blob/332559ada6d13560dbc76e907ed772434c45afe5/rehearsals/v11-joined-release-evidence/build-018-connection/PRIVATE-INTAKE-VISITOR-423/LOCAL-CANDIDATE.json
+Existing private account visitor and contact routes rendered with explicit current-status read, new submissions held on stopped/unconfirmed while prior exact unchanged attempt remains retryable. No visual or functional pass claimed until browser tests prove open submit, lost reply then stop exact retry, changed intent denial, new stopped/unknown status; existing historic inbox/read untouched. No hosted write.
