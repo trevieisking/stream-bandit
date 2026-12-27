@@ -1,0 +1,32 @@
+waiting for server to start.... done
+server started
+PASS exact eight current release triggers and four native body hashes, actual frozen mixed/group/direct release capture prior to stop
+PASS exact old-site review detail, decline/archive/restore/withdraw history without approval, terminal remove marker and exact retry; original private media untouched
+PASS exact saved history export/discard, same request retry, frozen links detached by actual triggers only, original draft and sources retained, other owner candidate retained, stopped capture and raw insert denied
+PASS stopped exact disable and forget only old site binding, raw reenable/reinsert denied, marker read/retry after retirement, old review decline/archive/remove and new site review remains pending; channel acceptance unchanged
+PASS concurrent stopped binding removal wins: original UPSERT cannot recreate a disabled route, no unreviewed retirement
+PASS dependency-free nonblank design, one custom page + unused form: no-confirm/stale/foreign preserved; confirmed exact native retirement scrubs only reviewed draft, committed lost reply same request, fresh root and blank comparison safe
+PASS actual native current owner cancellation readiness through exact Site/Edge: stopped blocked, open, dependency-free, stale/retired/foreign denied; no site changes
+PASS exact native placement registry review mismatch denial and atomic detachment/retirement with lost exact retry; source group/playlist/video and fresh draft preserved
+PASS actual retained-history Site/Edge retirement and exact lost-reply retry, form/contact/release/review retained, blocked binding explicitly disabled and removed before retirement, fresh root untouched
+PASS explicit single stopped binding disable with exact review key and CAS, same request replay, distinct concurrent request denied, channel acceptance and other binding retained, after remove replay cannot recreate, raw/foreign/stale/unconfirmed denied
+PASS actual Site/Edge exact stopped binding detail, confirmed disable and lost committed response exact retry, stale/foreign/unconfirmed denied, no reenable
+PASS actual Site/Edge terminal disabled connection remove, lost committed reply exact same retry and retired marker retry, rejected foreign/stale/unconfirmed/enabled, no resurrection or change to new site/old receipts
+PASS historical review binding browse owner/exact stop, bounded 40+2 cursor, disabled and removed marker, retired scope, raw/foreign/stale/suspended denial, no review keys or intake
+PASS mixed draft placement detachment and all four exact historical records retained, frozen release refs and original media kept, unresolved binding/registry mismatch/stale concurrent data/foreign/no confirmation denied, atomic rollback and exact committed retry after fresh root
+PASS actual terminal old form/contact removal through owner proxy, lost committed response exact retry, no duplicate tombstone/no resurrection, optional screenshot removed with contact, unrelated fresh site and review unaffected
+PASS actual historical review withdrawal, archive, restore receipt, terminal remove, owner/site/revision/key denial and lost committed response exact retry through Site/Edge; fresh review unchanged
+PASS actual native retained release discard through Site/Edge, exact lost-response retry, denied foreign/stale/unconfirmed, fresh release untouched
+PASS actual native historical review exact metadata and frozen private release explicit sanitized JSON export, stale/foreign/new root denied, no source or manifest, later discard only original
+PASS exact native historical form/contact receipt details via Site proxy, screenshot separately requested and validated JPEG, stale key/foreign/wrong-kind/new root denied
+PASS actual local PostgreSQL through exact owner Site proxy and Edge, retired contact metadata only before exact confirmed removal, new root/stale/foreign/disabled denial
+PASS owner-only stopped/retired history discovery across 40+2 cursor, original label retained, active root and foreign/disabled actors excluded, generic legacy fallback
+PASS history-retaining retirement exact reviewed row contents, cross-owner and unsupported dependencies denied, native concurrent mutation stale rejection and atomic rollback; old historical form/contact/release remain usable on retired ID, fresh site separate, explicit old form/release removal only
+PASS terminal policy revision floor retention, no wording, active policy/foreign/stale/raw/unconfirmed denial, concurrent revision and rollback, exact retry after fresh site
+PASS policy floors plus exact media placements and retained contact/release history, only draft links detached, originals/frozen release intact
+PASS exact stopped private price/catalogue terminal cleanup with active quote denied, clear quote explicitly, exact stale review/raw/foreign/unconfirmed denial, rollback and retry; original member and cleared quote preserved; no billing
+PASS independently removed stopped prices allow exact empty retirement, old removal proof survives fresh root and does not change new pricing
+PASS exact already-cleared member quote/reviewer terminal rows, active payload blocked, explicit clear then review, stale/foreign/raw/confirm denied, atomic rollback, pending membership independent guarded forget then old exact retry, active member/catalogue retained, no billing or reviewer grant
+PASS actual Site/Edge stopped member draft native index 29 rows over 25+4 cursor, lost exact removal via protected route, exact kind order, active/cleared metadata only, raw/foreign/stale/malformed denied, exact removal refresh and previous cursor stable, other owner/member unchanged
+PASS stopped exact requested subdomain clear only, raw/foreign/stale/unconfirmed denied, forced rollback and exact concurrent retry, original design and release/contact history preserved, no DNS/provider action
+PASS requested custom address clear enables separate exact empty draft retirement, old committed proof replay after fresh root leaves new address untouched, malformed/unknown/reserved addresses held
