@@ -1,7 +1,7 @@
 {
   "status": "LOCAL HELD",
   "actual_edge_version": 6,
-  "actual_edge_package_sha256": "aea123e1b14b975a93c5f1da7f236b4c3ea19dd",
+  "actual_edge_package_sha256": "aea123e1b14b975a93c5f1da7f236b6c0bc157b696900dc286ffa342bfa9f4ae",
   "baseline": "private snapshot 348 24aab3001e51d1513bed2a004b7a1abb7de0f030",
   "files": {
     "held-private-upload-progress.sql": {
