@@ -1,0 +1,106 @@
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -252,4 +252,6 @@
+ import {mountNotificationArchive} from "./studio-notification-archive018.mjs";
+ export const beforeLegacyBookmark585=mountNotificationArchive(beforeNotificationArchive);
+ import {mountLegacyBookmark585} from "./legacy-bookmark585.mjs";
+-export default mountLegacyBookmark585(beforeLegacyBookmark585,{enableCurrentHost:true});
++export const beforeFormPortability=mountLegacyBookmark585(beforeLegacyBookmark585,{enableCurrentHost:true});
++import {mountFormPortability} from "./form-portability018.mjs";
++export default mountFormPortability(beforeFormPortability);
+--- a/dist/server/form-portability018.mjs
++++ b/dist/server/form-portability018.mjs
+@@ -0,0 +1,85 @@
++import {createHash} from 'node:crypto';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',route='/v11/connected/stream-bandit-studio-v11.0.001-build-018-test.html',cutoff=Date.UTC(2027,0,24);
++const hash=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
++const once=(s,a,b)=>{if(s.split(a).length!==2)throw Error('Form portability anchor changed: '+a.slice(0,40));return s.replace(a,()=>b);};
++export function validPortableForm(x){
++ const exact=(v,k)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).sort().join(',')===k;
++ const text=(v,n,req=false)=>typeof v==='string'&&v.length<=n&&v===v.trim()&&(!req||v.length>0)&&!/[\u0000-\u001f\u007f]/.test(v);
++ const answers=['short','long','email','tel','number','date','select','radio','checkbox'],types=[...answers,'instructions','link'],choice=['select','radio'];
++ const link=v=>{try{const u=new URL(v);return text(v,400,true)&&u.href===v&&u.protocol==='https:'&&!u.username&&!u.password;}catch{return false;}};
++ return exact(x,'fields,format,title,version')&&x.format==='stream-bandit-form-template'&&x.version===1&&text(x.title,70,true)&&Array.isArray(x.fields)&&x.fields.length>=1&&x.fields.length<=12&&x.fields.some(f=>answers.includes(f?.type))&&x.fields.every(f=>exact(f,'help,label,options,required,type,url')&&types.includes(f.type)&&text(f.label,120,true)&&text(f.help,180)&&typeof f.required==='boolean'&&(answers.includes(f.type)||!f.required)&&(f.type==='link'?link(f.url):f.url==='')&&Array.isArray(f.options)&&f.options.length<=20&&(choice.includes(f.type)?f.options.length>=2&&new Set(f.options).size===f.options.length&&f.options.every(v=>text(v,80,true)):f.options.length===0));
++}
++export function projectPortableForm(f){
++ if(!f||!Array.isArray(f.fields)||f.fields.some(y=>!y||typeof y!=='object'))return null;
++ const x={format:'stream-bandit-form-template',version:1,title:f.title,fields:f.fields.map(y=>({type:y.type,label:y.label,help:y.help,required:y.required,url:y.url,options:y.options}))};
++ return validPortableForm(x)?x:null;
++}
++export function samePortableScope(r,site,expected,displayed){
++ const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
++ return !!r&&r.siteId===site&&typeof site==='string'&&/^[a-f0-9-]{36}$/i.test(site)&&r.revision===expected&&Number.isSafeInteger(expected)&&expected>=1&&Array.isArray(r.state?.forms)&&Array.isArray(r.state?.pages)&&JSON.stringify(canonical(r.state))===JSON.stringify(canonical(displayed));
++}
++const helpers=[validPortableForm,projectPortableForm,samePortableScope].map(f=>f.toString()).join('\n');
++function enhance(s){
++ s=once(s," let active='',fields=[],copyDraft=null,copyLocked=false,copyBusy=false;"," let active='',fields=[],copyDraft=null,copyLocked=false,copyBusy=false,importDraft=null;\n"+helpers);
++ s=once(s,"function resetCopy(){copyDraft=null;","function resetCopy(){importDraft=null;copyDraft=null;");
++ s=once(s," const previewButton=document.createElement('button');",String.raw`
++ const portButton=(label,fn)=>{const b=document.createElement('button');b.type='button';b.className='action';b.textContent=label;b.onclick=fn;return b;};
++ const portStatus=()=>q(root,'#formDesignerStatus');
++ for(const b of root.querySelectorAll('[data-edit-form]')){
++  const dload=portButton('Download form template',async()=>{
++   if(busy||copyBusy||!own(s.id)||document.hidden||!dload.isConnected)return;
++   const f=all.forms.find(f=>f.id===b.dataset.editForm),site=siteIdentity,expected=rev,displayed=structuredClone(all),a=account,scope=selected;
++   if(!f||!projectPortableForm(f))return;
++   const still=()=>activeAccount()&&account===a&&siteIdentity===site&&rev===expected&&selected===scope&&dload.isConnected;
++   busy=true;dload.disabled=true;portStatus().textContent='Checking the saved form definition…';
++   try{const fresh=await call({action:'read'});if(!still())return;if(!samePortableScope(fresh,site,expected,displayed))throw Error();
++    const data=projectPortableForm(fresh.state.forms.find(x=>x.id===f.id));if(!data)throw Error();
++    const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='stream-bandit-form-template.json';a.hidden=true;document.body.append(a);try{a.click();}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
++    portStatus().textContent='Form template downloaded. No responses, account or page placements included.';
++   }catch{if(still())portStatus().textContent='The saved form could not be verified. Reopen Forms.';}finally{busy=false;if(still())dload.disabled=false;}
++  });dload.setAttribute('aria-label','Download form template: '+(all.forms.find(f=>f.id===b.dataset.editForm)?.title??'form'));b.after(dload);
++ }
++ // The function parameter named active is the current form id; owner scope is checked through own(s.id).
++ function activeAccount(){return !!own(s.id)&&!document.hidden;}
++ const importButton=portButton('Import form template',openImport);q(root,'#newSiteForm').after(importButton);
++ let portDialog=null,portSequence=0;
++ function closeImport(){portSequence++;if(portDialog){const d=portDialog;portDialog=null;if(d.open)d.close();d.remove();}}
++ function openImport(){
++  if(!activeAccount()||busy||copyBusy||dialog.open||portDialog)return;
++  if(!siteIdentity||rev<1||all.forms.length>=10){portStatus().textContent='Save a website draft first, and keep fewer than ten forms.';return;}
++  const snap={site:siteIdentity,expected:rev,scope:selected,accountAt:account,displayed:structuredClone(all)};
++  const d=document.createElement('dialog');portDialog=d;d.id='sbPortableFormDialog';d.setAttribute('aria-label','Import form template');d.style.cssText='position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;box-sizing:border-box!important;overflow:auto;border:0;background:#f9fbff;color:#192538;padding:clamp(1rem,4vw,2rem)';
++  const body=document.createElement('div');body.className='panel sidefield';const h=document.createElement('h2');h.textContent='Import form template';const desc=document.createElement('p');desc.textContent='Choose a Stream Bandit form template JSON file. It opens as a new unsaved form for your review. No website placement or response is imported.';
++  const label=document.createElement('label');label.textContent='Choose template file ';const file=document.createElement('input');file.type='file';file.accept='.json,application/json';file.id='sbPortableFormFile';label.append(file);
++  const msg=document.createElement('p');msg.setAttribute('role','status');let prepared=null;
++  const cancel=portButton('Cancel',closeImport),review=portButton('Review imported form',async()=>{
++   if(!prepared||!still()||busy)return;const value=prepared,n=portSequence;review.disabled=true;busy=true;msg.textContent='Checking your current saved draft…';
++   try{const r=await call({action:'read'});if(!still()||n!==portSequence)return;if(!samePortableScope(r,snap.site,snap.expected,snap.displayed)||r.state.forms.length>=10)throw Error();
++    closeImport();resetCopy();importDraft=snap;open({title:value.title,fields:value.fields},true);title.value=value.title;fail.textContent='Imported as a new unsaved form. Review it, then save to My Forms. Existing forms and placements stay unchanged.';
++   }catch{if(still()){msg.textContent='The saved draft changed or could not be checked. Cancel and reopen Forms.';prepared=null;}}
++   finally{busy=false;if(still())review.disabled=!prepared;}
++  });review.disabled=true;
++  const still=()=>portDialog===d&&d.open&&activeAccount()&&account===snap.accountAt&&siteIdentity===snap.site&&rev===snap.expected&&selected===snap.scope;
++  file.onchange=async()=>{const n=++portSequence;prepared=null;review.disabled=true;msg.textContent='Checking template…';try{const f=file.files?.[0];if(!f||f.size<2||f.size>65536)throw Error();const x=JSON.parse(await f.text());if(!still()||n!==portSequence)return;if(!validPortableForm(x))throw Error();prepared=x;msg.textContent=x.title+' · '+x.fields.length+' fields. Review before saving.';review.disabled=false;}catch{if(still()&&n===portSequence)msg.textContent='Invalid form template. Choose a valid Stream Bandit template JSON up to 64 KB.';}};
++  body.append(h,desc,label,msg,cancel,review);d.append(body);root.append(d);d.addEventListener('cancel',e=>{e.preventDefault();closeImport();});d.addEventListener('close',()=>{if(portDialog===d)closeImport();});d.showModal();
++ }
++ const previewButton=document.createElement('button');`);
++ const a="  if(copyDraft){\n";
++ s=once(s,a,String.raw`  if(importDraft){
++   const c=importDraft;if(copyBusy||copyLocked||busy||!dialog.open||!activeAccount())return;
++   const still=()=>dialog.isConnected&&dialog.open&&activeAccount()&&account===c.accountAt&&importDraft===c;
++   copyBusy=true;busy=true;copySave.disabled=true;fail.textContent='Checking current saved draft before importing…';
++   try{const fresh=await call({action:'read'});if(!still())return;
++    if(siteIdentity!==c.site||rev!==c.expected||selected!==c.scope||!samePortableScope(fresh,c.site,c.expected,c.displayed)||fresh.state.forms.length>=10||fresh.state.forms.some(f=>f.id===form.id)){copyLocked=true;fail.textContent='Nothing imported. The saved draft changed. Cancel and reopen Forms.';return;}
++    const nextForms=[...fresh.state.forms,{id:form.id,title:form.title,fields:form.fields}];const response=await call({action:'save-forms',pageId:c.scope,expectedRevision:c.expected,state:{forms:nextForms,placed:[...state.placed]}});
++    if(!still())return;
++    if(!samePortableScope(response,c.site,c.expected+1,{...fresh.state,forms:nextForms})||!accepted(response)){copyLocked=true;fail.textContent='Import not confirmed. Cancel and reopen Forms to verify the saved draft before retrying.';return;}
++    dialog.close();beforeChange('New form template saved to My Forms. Existing forms, placements and responses were kept.');return;
++   }catch{if(still()){copyLocked=true;fail.textContent='Import not confirmed. Cancel and reopen Forms before retrying.';}}finally{copyBusy=false;busy=false;if(still()&&!copyLocked)copySave.disabled=false;}
++   return;
++  }
++  if(copyDraft){
++`);
++ return s;
++}
++export function mountFormPortability(inner){return{async fetch(req,env,ctx){const r=await inner.fetch(req,env,ctx),u=new URL(req.url);if(req.method!=='GET'||u.origin!==origin||u.pathname!==route||u.searchParams.get('mode')!=='account-tool'||u.searchParams.get('tool')!=='forms'||r.status!==200||!env?.V11_PLAYLIST_DB||Date.now()>=cutoff)return r;const html=await r.text(),h=new Headers(r.headers);let csp=h.get('content-security-policy')??'',count=0;const out=html.replace(/<script>([\s\S]*?)<\/script>/g,(full,s)=>{if(!s.includes('function open(f,copy=false)')||!s.includes('exactFormCopySource')||!csp.includes(hash(s)))return full;const next=enhance(s);csp=csp.replace(hash(s),hash(next));count++;return '<script>'+next+'</script>';});if(count!==1)return new Response(html,r);h.set('content-security-policy',csp);h.delete('content-length');h.delete('etag');return new Response(out,{status:r.status,headers:h});}};}
+--- a/tests/form-portability018.test.mjs
++++ b/tests/form-portability018.test.mjs
+@@ -0,0 +1,5 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import current,{beforeFormPortability as base} from '../dist/server/index.js';import {validPortableForm,projectPortableForm,samePortableScope} from '../dist/server/form-portability018.mjs';import {validFormState} from '../dist/server/private-saved-forms018.mjs';
++const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',f={id:'form-'+id,title:'Contact us',fields:[{id:'answer-0',type:'email',label:'Email',help:'For a reply',required:true,url:'',options:[]},{id:'answer-1',type:'select',label:'Reason',help:'',required:true,url:'',options:['A','B']},{id:'answer-2',type:'link',label:'Policy',help:'',required:false,url:'https://example.invalid/policy',options:[]}]};
++test('form template strips all IDs and non-definition data; strict schema equivalent to valid native form',()=>{assert(validFormState({forms:[f],placed:[]}));const p=projectPortableForm(f);assert(validPortableForm(p));assert(!JSON.stringify(p).includes(id));assert(!Object.hasOwn(p.fields[0],'id'));assert(validFormState({forms:[{id:f.id,title:p.title,fields:p.fields.map((x,i)=>({id:'answer-'+i,...x}))}],placed:[]}));for(const bad of [{...p,siteId:id},{...p,fields:[{...p.fields[0],id:'a'}]}, {...p,fields:[{...p.fields[0],label:'\u0000'}]}, {...p,fields:[{...p.fields[0],type:'link',required:false,url:'javascript:alert(1)'}]}, {...p,fields:[{...p.fields[0],type:'select',options:['X','X']}]}, {...p,fields:[]}, {...p,version:2}])assert(!validPortableForm(bad));assert.equal(projectPortableForm({fields:[null]}),null);});
++test('exact current scoped snapshot and revision including design/pages; no stale or foreign results',()=>{const state={forms:[f],pages:[],design:{title:'Garden'}},r={siteId:id,revision:3,state};assert(samePortableScope(r,id,3,state));for(const d of [{...r,revision:4},{...r,siteId:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'},{...r,state:{...state,pages:[{id}]}},{...r,state:{...state,design:{title:'Other'}}}])assert(!samePortableScope(d,id,3,state));});
++test('exact private account Forms route gains portable workflow and valid CSP, all original modes protected',async()=>{const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',u=o+'/v11/connected/stream-bandit-studio-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('no DB')}}},get=(url,s=true)=>new Request(url,{headers:s?{'oai-authenticated-user-id':'fictional'}:{}});const r=await current.fetch(get(u+'?mode=account-tool&tool=forms'),env),html=await r.text();assert.equal(r.status,200);assert(html.includes('Import form template')&&html.includes('Download form template'));for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g)){assert(r.headers.get('content-security-policy').includes("'sha256-"+createHash('sha256').update(m[1]).digest('base64')+"'"));assert.doesNotThrow(()=>new Function(m[1]));}assert.equal((await current.fetch(get(u+'?mode=account-tool&tool=forms',false),env)).status,401);for(const q of ['', '?mode=sample','?mode=account-tool&tool=pages'])assert.equal(await(await current.fetch(get(u+q),env)).text(),await(await base.fetch(get(u+q),env)).text());});
