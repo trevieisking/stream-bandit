@@ -1,0 +1,101 @@
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -256,4 +256,6 @@
+ import {mountFormPortability} from "./form-portability018.mjs";
+ export const beforePrivateOwnerSafety=mountFormPortability(beforeFormPortability);
+ import {mountPrivateOwnerSafety} from "./private-owner-safety018.mjs";
+-export default mountPrivateOwnerSafety(beforePrivateOwnerSafety);
++export const beforePagePortability=mountPrivateOwnerSafety(beforePrivateOwnerSafety);
++import {mountPagePortability} from "./page-portability018.mjs";
++export default mountPagePortability(beforePagePortability);
+--- a/dist/server/page-portability018.mjs
++++ b/dist/server/page-portability018.mjs
+@@ -0,0 +1,72 @@
++import {createHash} from 'node:crypto';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',route='/v11/connected/stream-bandit-studio-v11.0.001-build-018-test.html',cutoff=Date.UTC(2027,0,24);
++const hash=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
++const once=(s,a,b)=>{if(s.split(a).length!==2)throw Error('Page template anchor changed');return s.replace(a,()=>b);};
++export function validPortablePage(x){
++ const exact=(v,k)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).sort().join(',')===k;
++ const title=t=>typeof t==='string'&&t===t.trim()&&t.length>0&&t.length<=80&&!/[\u0000-\u001f\u007f]/.test(t);
++ const content=(v,n)=>typeof v==='string'&&v.trim().length>0&&v.length<=n&&!/[\u0000-\u0008\u000b-\u001f\u007f]/.test(v);
++ return exact(x,'blocks,format,mode,title,version')&&x.format==='stream-bandit-page-layout-template'&&x.version===1&&title(x.title)&&['website','video'].includes(x.mode)&&Array.isArray(x.blocks)&&x.blocks.length<=30&&x.blocks.every(b=>['heading','text'].includes(b?.type)?exact(b,'text,type')&&content(b.text,b.type==='heading'?120:1200):['divider','host'].includes(b?.type)&&exact(b,'type'));
++}
++export function projectPortablePage(p){
++ if(!p||!Array.isArray(p.placed)||p.placed.length||p.blocks!==undefined&&!Array.isArray(p.blocks))return null;
++ const blocks=p.blocks??[];
++ if(blocks.some(b=>!b||!['heading','text','divider','host'].includes(b.type)))return null;
++ const x={format:'stream-bandit-page-layout-template',version:1,title:p.title,mode:p.mode??'website',blocks:blocks.map(b=>['heading','text'].includes(b.type)?{type:b.type,text:b.text}:{type:b.type})};
++ return validPortablePage(x)?x:null;
++}
++export function portablePageEqual(a,b){const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v;return JSON.stringify(canon(a))===JSON.stringify(canon(b));}
++export function portablePageCurrent(r,site,rev,state){return !!r&&r.ok===true&&typeof site==='string'&&/^[a-f0-9-]{36}$/i.test(site)&&r.siteId===site&&Number.isSafeInteger(rev)&&rev>=1&&r.revision===rev&&Array.isArray(r.state?.pages)&&Array.isArray(r.state?.forms)&&portablePageEqual(r.state,state);}
++export function portablePageResult(r,site,rev,prior,cmd){
++ if(!r||r.siteId!==site||r.revision!==rev+1||!Array.isArray(r.state?.pages)||r.state.pages.length!==prior.pages.length+1)return false;
++ const p=r.state.pages.at(-1);if(!p||p.id!==r.selectedPageId||!/^[a-f0-9-]{36}$/i.test(p.id)||prior.pages.some(x=>x.id===p.id)||p.createdByRequest!==cmd.requestId||p.title!==cmd.title||p.mode!==cmd.mode||p.inMenu!==false||p.seo||!Array.isArray(p.placed)||p.placed.length||!portablePageEqual(p.blocks,cmd.blocks))return false;
++ return portablePageEqual({...r.state,pages:r.state.pages.slice(0,-1)},prior);
++}
++const helpers=[validPortablePage,projectPortablePage,portablePageEqual,portablePageCurrent,portablePageResult].map(f=>f.toString()).join('\n');
++function enhance(s){
++ s=once(s,"let root,account,viewName='studio',selected=null,rev=0,","let portableSiteIdentity=null;let root,account,viewName='studio',selected=null,rev=0,");
++ s=once(s,"rev=d.revision;all=d.state;choose(d.selectedPageId??selected);return true;","portableSiteIdentity=d.siteId??null;rev=d.revision;all=d.state;choose(d.selectedPageId??selected);return true;");
++ s=once(s,"function clear(msg){savedSearchQueries.pages=savedSearchQueries.forms='';seq++;","function clear(msg){portableSiteIdentity=null;savedSearchQueries.pages=savedSearchQueries.forms='';seq++;");
++ return once(s,"  const report=t=>q(root,'#privateFormsStatus').textContent=t;",helpers+String.raw`
++  const portableStatus=document.createElement('p');portableStatus.setAttribute('role','status');q(root,'#newAccountPage').after(portableStatus);
++  const portableButton=(label,fn)=>{const b=document.createElement('button');b.type='button';b.className='action';b.textContent=label;b.onclick=fn;return b;};
++  const sourceSnapshot=()=>({rev,selected,account,site:portableSiteIdentity,displayed:structuredClone(all)});
++  const present=x=>active()&&!document.hidden&&account===x.account&&portableSiteIdentity===x.site&&rev===x.rev&&selected===x.selected&&portablePageEqual(all,x.displayed);
++  if(page){
++   const exp=portableButton('Download page layout template',async()=>{
++    if(busy||!active()||document.hidden||!exp.isConnected)return;
++    const snap=sourceSnapshot(),src=all.pages.find(p=>p.id===snap.selected);
++    if(!src||!projectPortablePage(src)){portableStatus.textContent='This page contains linked forms or media. Use Duplicate selected page to keep those links; layout templates do not copy them.';return;}
++    busy=true;exp.disabled=true;portableStatus.textContent='Checking the exact saved page…';
++    try{const r=await call({action:'read'});if(!present(snap)||!exp.isConnected)return;
++     if(!portablePageCurrent(r,snap.site,snap.rev,snap.displayed))throw Error();
++     const x=projectPortablePage(r.state.pages.find(p=>p.id===snap.selected));if(!x)throw Error();
++     const url=URL.createObjectURL(new Blob([JSON.stringify(x,null,2)+'\n'],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='stream-bandit-page-layout-template.json';a.hidden=true;document.body.append(a);try{a.click();}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
++     portableStatus.textContent='Page layout template downloaded. No page ID, URL, SEO, form responses or account data included.';
++    }catch{if(present(snap))portableStatus.textContent='The saved page could not be verified. Reopen Pages.';}finally{busy=false;if(exp.isConnected)exp.disabled=false;}
++   });q(root,'#newAccountPage').after(exp);
++  }
++  let portDialog=null,portSeq=0;
++  function closePageImport(){portSeq++;if(portDialog){const d=portDialog;portDialog=null;if(d.open)d.close();d.remove();}}
++  const startImport=portableButton('Import page layout template',async()=>{
++   if(busy||!active()||document.hidden||portDialog)return;
++   if(rev<1||all.pages.length>=12){portableStatus.textContent='Save a website draft first and keep fewer than twelve pages.';return;}
++   const snap=sourceSnapshot();const d=document.createElement('dialog');portDialog=d;d.id='sbPageTemplateDialog';d.setAttribute('aria-label','Import page layout template');d.style.cssText='position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;box-sizing:border-box!important;overflow:auto;border:0;background:#f9fbff;color:#192538;padding:clamp(1rem,4vw,2rem)';
++   const el=(t,text='')=>{const e=document.createElement(t);e.textContent=text;return e;};const b=el('div');b.className='panel sidefield';const msg=el('p');msg.setAttribute('role','status');const label=el('label','Choose layout template file '),file=el('input');file.type='file';file.accept='.json,application/json';label.append(file);const nl=el('label','New page name '),name=el('input');name.maxLength=80;nl.append(name);const preview=el('section'),confirm=el('input');confirm.type='checkbox';confirm.style.width='auto';const cl=el('label',' Save a separate private page hidden from the website menu.');cl.prepend(confirm);let prepared=null,locked=false,saving=false,site=null;
++   const still=()=>portDialog===d&&d.open&&d.isConnected&&present(snap);
++   const cancel=portableButton('Cancel',()=>{if(!saving)closePageImport();}),save=portableButton('Save new private page',async()=>{
++    if(!still()||busy||saving||locked||!prepared||!confirm.checked||!site)return;const title=name.value.trim();if(!title||title.length>80||/[\u0000-\u001f\u007f]/.test(title))return;
++    const cmd={action:'compose-page',requestId:revision(),expectedRevision:snap.rev,title,mode:prepared.mode,inMenu:false,blocks:prepared.blocks.map(x=>({...x,id:revision()}))};
++    saving=busy=true;save.disabled=cancel.disabled=file.disabled=name.disabled=confirm.disabled=true;msg.textContent='Checking the current saved website before creating a page…';
++    try{const fresh=await call({action:'read'});if(!still())return;if(!portablePageCurrent(fresh,site,snap.rev,snap.displayed)||fresh.state.pages.length>=12){locked=true;msg.textContent='Nothing imported. The saved website changed. Cancel and reopen Pages.';return;}
++     const r=await call(cmd);if(!still())return;if(!portablePageResult(r,site,snap.rev,fresh.state,cmd)||!accepted(r)){locked=true;msg.textContent='Save not confirmed. Close and reopen Pages to verify before retrying.';return;}
++     closePageImport();show('New private layout page saved, hidden from the menu. Existing pages are unchanged.');if(window.parent!==window)window.parent.postMessage({type:'sb-v11-studio-menu-saved'},location.origin);
++    }catch{if(still()){locked=true;msg.textContent='Save not confirmed. Close and reopen Pages before retrying.';}}finally{saving=busy=false;if(d.isConnected){cancel.disabled=false;file.disabled=name.disabled=confirm.disabled=locked;save.disabled=locked||!confirm.checked;}}
++   });save.disabled=true;file.disabled=true;name.disabled=confirm.disabled=true;confirm.onchange=()=>save.disabled=!prepared||!confirm.checked||locked||!site;
++   b.append(el('h2','Import page layout template'),el('p','Creates a new private page containing heading, text, divider and contact blocks only. No old URL, SEO, forms, media, submissions or site settings are imported. You can edit and place it afterwards.'),label,nl,preview,cl,msg,cancel,save);d.append(b);root.append(d);d.addEventListener('cancel',e=>{e.preventDefault();if(!saving)closePageImport();});d.addEventListener('close',()=>{if(portDialog===d)closePageImport();});d.showModal();
++   busy=true;msg.textContent='Checking the saved website…';try{const r=await call({action:'read'});if(!still())return;if(!portablePageCurrent(r,snap.site,snap.rev,snap.displayed))throw Error();site=r.siteId;file.disabled=false;msg.textContent='Choose a valid layout template JSON file.';}catch{if(still()){locked=true;msg.textContent='Saved website unavailable or changed. Cancel and reopen Pages.';}}finally{busy=false;}
++   file.onchange=async()=>{const n=++portSeq;prepared=null;confirm.checked=false;confirm.disabled=name.disabled=save.disabled=true;preview.replaceChildren();name.value='';msg.textContent='Checking layout template…';try{const f=file.files?.[0];if(!f||f.size<2||f.size>65536)throw Error();const x=JSON.parse(await f.text());if(!still()||n!==portSeq)return;if(!validPortablePage(x))throw Error();prepared=x;name.value=x.title;name.disabled=confirm.disabled=false;preview.append(el('h3',x.mode==='video'?'Website + Video page':'Website Only page'));for(const v of x.blocks){preview.append(v.type==='heading'?el('h4',v.text):v.type==='text'?el('p',v.text):el('p',v.type==='divider'?'Divider':'Contact the host block'));}msg.textContent=x.blocks.length+' layout blocks. Review before saving.';}catch{if(still()&&n===portSeq)msg.textContent='Invalid layout template. Choose a Stream Bandit page layout JSON up to 64 KB.';}};
++  });q(root,'#newAccountPage').after(startImport);
++  const report=t=>q(root,'#privateFormsStatus').textContent=t;
++`);}
++export function mountPagePortability(inner){return{async fetch(req,env,ctx){const r=await inner.fetch(req,env,ctx),u=new URL(req.url);if(req.method!=='GET'||u.origin!==origin||u.pathname!==route||u.searchParams.get('mode')!=='account-tool'||u.searchParams.get('tool')!=='pages'||r.status!==200||!env?.V11_PLAYLIST_DB||Date.now()>=cutoff)return r;const html=await r.text(),h=new Headers(r.headers);let csp=h.get('content-security-policy')??'',count=0;const out=html.replace(/<script>([\s\S]*?)<\/script>/g,(full,s)=>{if(!s.includes('Duplicate selected page')||!s.includes('compose-page')||!csp.includes(hash(s)))return full;const next=enhance(s);csp=csp.replace(hash(s),hash(next));count++;return '<script>'+next+'</script>';});if(count!==1)return new Response(html,r);h.set('content-security-policy',csp);h.delete('content-length');h.delete('etag');return new Response(out,{status:r.status,headers:h});}};}
+--- a/tests/page-portability018.test.mjs
++++ b/tests/page-portability018.test.mjs
+@@ -0,0 +1,5 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import current,{beforePagePortability as base} from '../dist/server/index.js';import {validPortablePage,projectPortablePage,portablePageCurrent,portablePageResult} from '../dist/server/page-portability018.mjs';
++const site='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',old={id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',title:'Original page',mode:'website',inMenu:true,placed:[],blocks:[{id:'cccccccc-cccc-4ccc-8ccc-cccccccccccc',type:'heading',text:'Heading'},{id:'dddddddd-dddd-4ddd-8ddd-dddddddddddd',type:'host'}],seo:{slug:'original'}},prior={forms:[],pages:[old],design:{title:'Original'}};
++test('layout-only valid portable page excludes IDs/URL/SEO and refuses forms/media rather than stripping',()=>{const x=projectPortablePage(old);assert(validPortablePage(x));assert(!JSON.stringify(x).includes(old.id));assert(!Object.hasOwn(x,'seo'));for(const x of [{...old,placed:['form-x']},{...old,blocks:[{type:'video',sourceId:site}]},{...old,blocks:[{type:'form',id:'form-x'}]}])assert.equal(projectPortablePage(x),null);for(const bad of [{...x,siteId:site},{...x,version:5},{...x,blocks:[{type:'heading',text:'\u0000'}]},{...x,blocks:[{type:'host',url:'https://evil.invalid'}]}])assert(!validPortablePage(bad));});
++test('strict current site state and result preserve original pages, forms and design',()=>{const cmd={requestId:site,title:'Imported',mode:'website',blocks:[{id:'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',type:'heading',text:'Heading'}]},p={id:'ffffffff-ffff-4fff-8fff-ffffffffffff',createdByRequest:cmd.requestId,title:cmd.title,mode:cmd.mode,placed:[],inMenu:false,blocks:cmd.blocks},r={ok:true,siteId:site,revision:4,state:prior};assert(portablePageCurrent(r,site,4,prior));assert(!portablePageCurrent({...r,revision:5},site,4,prior));const q={...r,revision:5,selectedPageId:p.id,state:{...prior,pages:[old,p]}};assert(portablePageResult(q,site,4,prior,cmd));assert(!portablePageResult({...q,state:{...q.state,design:{title:'Changed'}}},site,4,prior,cmd));assert(!portablePageResult({...q,state:{...prior,pages:[old,{...p,inMenu:true}]}},site,4,prior,cmd));});
++test('only exact private Pages route has layout template selector, all former variants and CSP protected',async()=>{const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',p='/v11/connected/stream-bandit-studio-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('no DB')}}},get=(x,s=true)=>new Request(o+p+x,{headers:s?{'oai-authenticated-user-id':'fictional'}:{}});const u='?mode=account-tool&tool=pages',r=await current.fetch(get(u),env),html=await r.text();assert(html.includes('Import page layout template'));assert(html.includes('Download page layout template'));for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g)){assert(r.headers.get('content-security-policy').includes("'sha256-"+createHash('sha256').update(m[1]).digest('base64')+"'"));assert.doesNotThrow(()=>new Function(m[1]));}assert.equal((await current.fetch(get(u,false),env)).status,401);for(const q of ['', '?mode=sample','?mode=account-tool&tool=forms'])assert.equal(await(await current.fetch(get(q),env)).text(),await(await base.fetch(get(q),env)).text());});
+--- a/tests/form-portability018.test.mjs
++++ b/tests/form-portability018.test.mjs
+@@ -1,4 +1,4 @@
+-import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import current,{beforeFormPortability as base} from '../dist/server/index.js';import {validPortableForm,projectPortableForm,samePortableScope} from '../dist/server/form-portability018.mjs';import {validFormState} from '../dist/server/private-saved-forms018.mjs';
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import {beforePrivateOwnerSafety as current,beforeFormPortability as base} from '../dist/server/index.js';import {validPortableForm,projectPortableForm,samePortableScope} from '../dist/server/form-portability018.mjs';import {validFormState} from '../dist/server/private-saved-forms018.mjs';
+ const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',f={id:'form-'+id,title:'Contact us',fields:[{id:'answer-0',type:'email',label:'Email',help:'For a reply',required:true,url:'',options:[]},{id:'answer-1',type:'select',label:'Reason',help:'',required:true,url:'',options:['A','B']},{id:'answer-2',type:'link',label:'Policy',help:'',required:false,url:'https://example.invalid/policy',options:[]}]};
+ test('form template strips all IDs and non-definition data; strict schema equivalent to valid native form',()=>{assert(validFormState({forms:[f],placed:[]}));const p=projectPortableForm(f);assert(validPortableForm(p));assert(!JSON.stringify(p).includes(id));assert(!Object.hasOwn(p.fields[0],'id'));assert(validFormState({forms:[{id:f.id,title:p.title,fields:p.fields.map((x,i)=>({id:'answer-'+i,...x}))}],placed:[]}));for(const bad of [{...p,siteId:id},{...p,fields:[{...p.fields[0],id:'a'}]}, {...p,fields:[{...p.fields[0],label:'\u0000'}]}, {...p,fields:[{...p.fields[0],type:'link',required:false,url:'javascript:alert(1)'}]}, {...p,fields:[{...p.fields[0],type:'select',options:['X','X']}]}, {...p,fields:[]}, {...p,version:2}])assert(!validPortableForm(bad));assert.equal(projectPortableForm({fields:[null]}),null);});
+ test('exact current scoped snapshot and revision including design/pages; no stale or foreign results',()=>{const state={forms:[f],pages:[],design:{title:'Garden'}},r={siteId:id,revision:3,state};assert(samePortableScope(r,id,3,state));for(const d of [{...r,revision:4},{...r,siteId:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'},{...r,state:{...state,pages:[{id}]}},{...r,state:{...state,design:{title:'Other'}}}])assert(!samePortableScope(d,id,3,state));});
