@@ -4802,3 +4802,6 @@ Prepared typed saved design edit lineage: only exact approved design object, emp
 
 ### SB621 rerun — 28 Dec 10:15 UTC
 Initial native runner reached new migration, independently saved icon and header, then stopped at test harness ReferenceError: validStudioDesign was not imported. No product failure established. Corrected harness import and deterministic used request assertion before restarting disposable DB after cleanup. Final candidate source already preserved; full native rerun pending. No hosted change.
+
+### SB621 final — 28 Dec 10:18 UTC — local native PASS
+108 PASS lines; native exit0. Exact owned typed design edits/contiguous proof, two connections race one winner, immutable original header binding/source and independent favicon/credit, prior generic/foreign/forged/stale/old replay and corrupt lineage denied; exact cleanup restores LATEST edited design when producer disabled, release pointer held. Evidence 202c9b6694ce04a62e8c2ad7ac54acfa0563e274. Next protected strict edit relay and actual existing Design UI; no hosted changes.
