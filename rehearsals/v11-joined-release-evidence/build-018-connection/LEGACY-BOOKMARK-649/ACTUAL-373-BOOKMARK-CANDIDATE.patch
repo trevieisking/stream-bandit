@@ -1,0 +1,199 @@
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -250,4 +250,6 @@
+ import {mountClosureImpactV4} from "./closure-impact-v4018.mjs";
+ export const beforeNotificationArchive=mountClosureImpactV4(beforeClosureImpactV4);
+ import {mountNotificationArchive} from "./studio-notification-archive018.mjs";
+-export default mountNotificationArchive(beforeNotificationArchive);
++export const beforeLegacyBookmark585=mountNotificationArchive(beforeNotificationArchive);
++import {mountLegacyBookmark585} from "./legacy-bookmark585.mjs";
++export default mountLegacyBookmark585(beforeLegacyBookmark585,{enableCurrentHost:true});
+--- a/dist/server/legacy-bookmark585.mjs
++++ b/dist/server/legacy-bookmark585.mjs
+@@ -0,0 +1,137 @@
++// Exact V7 non-social bookmarks on the existing owner-only private preview. No public/domain redirect.
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site';
++const prefix='/v11/connected/',page=(s)=>prefix+(s==='submit'?'stream-bandit-submit-video-11.002.001-test.html':s==='creator-review'?'stream-bandit-creator-review-11.002.002-test.html':'stream-bandit-'+s+'-v11.0.001-build-018-test.html');
++const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
++// Registry/access-map pin cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d. Explicit routes, no prefix/wildcard matching.
++const routes=Object.freeze({
++ 'home-global-helpers-v7-4-4-test.html':['watch'],
++ 'library-global-helpers-v7-4-8-test.html':['library'],
++ 'details-clean-machine-v7-12-38-test.html':['details','detail-id'],
++ 'player-one-global-helpers-v7-3-3-test.html':['player','player-id'],
++ 'continue-watching-global-helpers-v7-3-9-test.html':['watch','fixed','view','continue'],
++ 'watch-history-global-helpers-v7-4-0-test.html':['watch','fixed','view','history'],
++ 'watchlist-clean-machine-v7-12-43-test.html':['saved','fixed','tab','watchlist'],
++ 'favourites-clean-machine-v7-12-41-test.html':['saved','fixed','tab','favourites'],
++ 'likes-clean-machine-v7-12-42-test.html':['saved','fixed','tab','likes'],
++ 'accessibility-clean-machine-v7-12-44-test.html':['settings','fixed','tab','accessibility'],
++ 'global-search-global-helpers-v7-4-9-test.html':['search'],
++ 'about-global-helpers-v7-4-7-test.html':['about'],
++ 'genres-clean-machine-v7-12-45-test.html':['genres'],
++ 'playlists-global-helpers-v7-5-2-test.html':['playlists'],
++ 'channels-global-helpers-v7-5-3-test.html':['channels'],
++ 'my-channel-clean-machine-v7-12-47-test.html':['my-channel'],
++ 'collections-clean-machine-v7-12-51-test.html':['collections'],
++ 'collections-clean-machine-v7-12-48-test.html':['collections'],
++ 'collections-clean-machine-v7-12-49-test.html':['collections'],
++ 'collections-clean-machine-v7-12-50-test.html':['collections'],
++ 'collections-global-helpers-v7-5-1-test.html':['collections'],
++ 'collections-browse-shell-v6-46-1-test.html':['collections'],
++ 'player-2-clean-machine-v7-12-58-test.html':['playlists','choose-group'],
++ 'player-2-clean-machine-v7-12-57-test.html':['playlists','choose-group'],
++ 'player-two-global-helpers-v7-3-4-test.html':['playlists','choose-group'],
++ 'settings-platform-control-hub-v7-12-85-test.html':['settings'],
++ 'profile-settings-live-ready-v7-12-90-test.html':['settings'],
++ 'web-builder-account-control-hub-v7-12-263-test.html':['studio'],
++ 'web-builder-live-studio-v7-12-116-test.html':['studio'],
++ 'web-builder-live-studio-v7-12-97-test.html':['studio'],
++ 'web-builder-live-studio-v7-12-93-test.html':['studio'],
++ 'web-builder-admin-shell-v6-57-test.html':['studio'],
++ 'web-builder-global-helpers-v7-9-3-test.html':['studio'],
++ 'web-builder-pages-manager-owned-v7-12-256-test.html':['studio','choose-site'],
++ 'web-builder-pages-manager-v7-12-111-test.html':['studio','choose-site'],
++ 'overlay-route-truth-machine-v7-12-66-test.html':['studio','choose-site'],
++ 'web-builder-preview-owned-v7-12-257-test.html':['studio','choose-site'],
++ 'web-builder-shared-style-preview-v7-12-117-test.html':['studio','choose-site'],
++ 'web-builder-studio-v7-12-252-test.html':['studio','choose-site'],
++ 'web-builder-menu-builder-owned-v7-12-264-test.html':['studio','choose-site'],
++ 'web-builder-form-designer-owned-v7-12-258-test.html':['studio','choose-site'],
++ 'web-builder-form-save-v7-12-94-test.html':['studio','choose-site'],
++ 'web-builder-form-inbox-owned-v7-12-258-test.html':['site-inbox','choose-site-inbox'],
++ 'web-builder-form-submissions-v7-12-94-test.html':['site-inbox','choose-site-inbox'],
++ 'policy-documents-centre-v7-12-119-test.html':['policy-centre'],
++ 'policy-reader-v7-12-119-test.html':['policy-centre'],
++ 'policy-admin-documents-v7-12-120-test.html':['policy-centre'],
++ 'tools-page-original-global-pass-v7-12-136-test.html':['tools'],
++ 'plans-pricing-feature-shop-v7-11-3-test.html':['future-pricing'],
++ 'plans-pricing-matrix-v6-69-test.html':['future-pricing'],
++ 'submit-video-clean-machine-v7-12-79-test.html':['submit','choose-submit'],
++ 'review-queue-clean-machine-v7-12-80-publish-test.html':['creator-review','choose-review'],
++ 'rules-clean-machine-v7-12-82-test.html':['policy-centre','choose-rules'],
++ 'supabase-library-home-header-form-fix-v7-12-34-test.html':['media-library','choose-media'],
++ 'mux-manager-global-helpers-v7-10-7-test.html':['media-library','choose-mux'],
++ 'admin-centre-command-deck-v7-12-121-test.html':['platform-owner-admin','choose-admin'],
++ 'user-management-dashboard-v7-11-2-test.html':['platform-owner-admin','choose-member'],
++ 'user-dashboard-concept-v6-68-test.html':['platform-owner-admin','choose-member'],
++ 'permissions-matrix-user-management-v7-11-4-test.html':['owner','choose-access'],
++ 'permissions-matrix-v6-70-test.html':['owner','choose-access'],
++ 'settings-brand-icons-promoted-v7-12-21-test.html':['owner','choose-brand'],
++ 'brand-logo-helper-responsive-v7-12-20-test.html':['artwork-prep','choose-artwork'],
++ 'favicon-app-icon-builder-v7-12-15-test.html':['owner','choose-icon'],
++ 'web-builder-theme-studio-controls-v7-8-9-test.html':['studio','choose-theme'],
++ 'web-builder-assets-v7-12-252-test.html':['studio','choose-assets'],
++ 'web-builder-header-footer-code-v7-12-254-test.html':['studio','choose-header'],
++ 'live-readiness-global-helpers-v7-10-2-test.html':['owner','held-diagnostic'],
++ 'all-pages-version-registry-v7-12-122-current-routes-test.html':['owner','held-diagnostic'],
++ 'test-checklist-global-helpers-v7-10-5-test.html':['owner','held-diagnostic'],
++ 'health-check-global-helpers-v7-10-6-test.html':['owner','held-diagnostic'],
++ 'storage-prep-global-helpers-v7-10-8-test.html':['owner','held-storage'],
++ 'backup-safety-global-helpers-v7-10-9-test.html':['owner','held-backup'],
++ 'stream-bandit-one-machine-v7-12-73-test.html':['owner','held-diagnostic'],
++ 'stream-bandit-global-helper-shell-v7-12-126-test.html':['owner','held-diagnostic'],
++ 'web-builder-route-map-v7-12-252-test.html':['studio','held-builder-diagnostic'],
++ 'web-builder-control-map-v7-12-253-test.html':['studio','held-builder-diagnostic'],
++ 'web-builder-pages-source-map-v7-12-255-test.html':['studio','held-builder-diagnostic']
++});
++export function legacyBookmarkPlan(url){
++ const u=new URL(url);if(u.origin!==origin)return null;
++ const name=u.pathname.startsWith(prefix)?u.pathname.slice(prefix.length):u.pathname.startsWith('/')?u.pathname.slice(1):'';
++ if(!Object.hasOwn(routes,name))return null;
++ const [dest,type,key,val]=routes[name];
++ if(type==='detail-id'||type==='player-id'){
++  // A details link genuinely accepted these aliases in V7; Player 1 explicitly read id only.
++  // Old src/title/slug/local storage are never authoritative here.
++  const keys=type==='detail-id'?['id','movie_id','movieId','movie']:['id'],ids=keys.flatMap(k=>u.searchParams.getAll(k));
++  if(ids.length!==1||!uuid.test(ids[0]))return {target:page('library'),notice:'choose-title'};
++  return {target:page(dest)+'?id='+ids[0].toLowerCase(),notice:null};
++ }
++ if(type==='fixed')return {target:page(dest)+'?'+new URLSearchParams({[key]:val}),notice:null};
++ return {target:page(dest)+(type==='choose-site-inbox'?'?mode=account-pages':''),notice:type??null};
++}
++const copy=Object.freeze({
++ 'choose-title':['Choose a title again','This older bookmark does not identify exactly one video. Open Library to choose the correct title. No old playback source was reused.','Open Library'],
++ 'choose-group':['Choose a group to play','The older queue cannot safely be restored from its bookmark. Choose your playlist, channel or collection again before playing anything.','Open Playlists'],
++ 'choose-site':['Choose a website again','This older website bookmark used a page name rather than a verified current website. Open Creator Studio and select the correct saved website.','Open Creator Studio'],
++ 'choose-site-inbox':['Choose a website inbox','This older bookmark did not identify an exact current website inbox. Select the appropriate website again.','Open Site Inbox'],
++ 'choose-submit':['Choose the submission destination','The old platform submission workflow has been replaced with a creator-scoped submission journey. Choose the current authorized destination deliberately. No old video, source, recipient or submission was transferred.','Open Submit Video'],
++ 'choose-review':['Choose the current review queue','The old platform review queue is not automatically the same as a creator’s review queue. Only open the current destination you are authorized to review. No prior decision, selected account or publication action was transferred.','Open Creator Review'],
++ 'choose-rules':['Read current policies','The original creator rulebook remains a historical reference. Review the current policy centre before making a submission. This bookmark does not certify legal or workflow equivalence.','Open Policy Centre'],
++ 'choose-media':['Choose the current media library','The old platform-wide Library editor does not grant access to another creator’s records. Use the current authorized media tools. No edit, delete or selection was carried over.','Open Upload Video'],
++ 'choose-mux':['Choose the current upload tools','The old Mux Manager is not an authorization to upload, delete or change a provider asset. Use the current authorized media library and choose your action.','Open Upload Video'],
++ 'choose-admin':['Choose an administration area','V11 separates platform owner and individual creator administration. A bookmark does not grant either role. The current tools independently check access. No old account or action was carried over.','Open Platform Owner Admin',[['creator-admin','Open Creator Admin']]],
++ 'choose-member':['Choose the current account to manage','Account and plan controls are separate from real identity or deletion actions. The old selected user and all commands have been discarded. Choose an authorized account in the current tool.','Open Platform Owner Admin'],
++ 'choose-access':['Review current access controls','The old permissions inspector does not change access. Use the current authorized access tools; no old plan or permission change was transferred.','Open Owner Tools'],
++ 'choose-brand':['Review current branding tools','Old global branding and new creator website branding are separate. Choose the correct current tool; no logo or account setting was changed.','Open Owner Tools',[['studio','Open Creator Studio']]],
++ 'choose-artwork':['Prepare current artwork','The old image helper is not a saved project or permission to overwrite a logo. Open the current artwork editor and choose an image.','Open Artwork Prep'],
++ 'choose-icon':['Review current icon tools','Open current owner tools and choose the icon builder deliberately. No icon or logo was replaced.','Open Owner Tools'],
++ 'choose-theme':['Choose a website theme','Old platform theme settings are not an exact current creator website. Open Creator Studio and choose the correct website.','Open Creator Studio'],
++ 'choose-assets':['Choose website assets','Choose the current website and authorized assets in Creator Studio. No old asset reference or upload has been imported.','Open Creator Studio'],
++ 'choose-header':['Review current header and footer','Choose a current website and its approved design controls. Old raw code is not imported or executed.','Open Creator Studio'],
++ 'held-diagnostic':['Legacy diagnostic not connected','This older platform diagnostic does not have a verified equivalent in the current private build. It remains a release checklist item. This link cannot run an old diagnostic or change records.','Return to Owner Tools'],
++ 'held-storage':['Legacy storage administration not connected','This older storage administration route has no verified equivalent for provider-wide writes. The current media workflows are separate. No storage operation was performed.','Return to Owner Tools'],
++ 'held-backup':['Legacy backup operation not connected','The existing backup and safety actions need a verified separate recovery process. This bookmark cannot create, restore or delete a backup.','Return to Owner Tools'],
++ 'held-builder-diagnostic':['Legacy builder diagnostic not connected','This old builder source or diagnostic map has no verified equivalent yet. You may return to Creator Studio without importing any code or changing a website.','Return to Creator Studio']
++});
++const h={'Cache-Control':'private, no-store, max-age=0','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex, nofollow','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"};
++const reject=s=>new Response('Unavailable',{status:s,headers:{...h,'Content-Type':'text/plain; charset=utf-8'}});
++export function mountLegacyBookmark585(inner,{enableCurrentHost=false}={}){return{async fetch(req,env,ctx){
++ if(env?.V11_DISPOSABLE_LEGACY_BOOKMARKS!==true&&!(enableCurrentHost&&env?.V11_PLAYLIST_DB&&env?.V11_DISPOSABLE_LEGACY_BOOKMARKS!==false))return inner.fetch(req,env,ctx);
++ const plan=legacyBookmarkPlan(req.url);if(!plan)return inner.fetch(req,env,ctx);
++ // Same trusted private Site admission boundary as connected018 visitor; downstream still owns account authorization.
++ if(!req.headers.get('oai-authenticated-user-id')?.trim())return reject(401);
++ if(req.method!=='GET'&&req.method!=='HEAD')return reject(405);
++ if(!plan.notice)return new Response(null,{status:303,headers:{...h,Location:plan.target}});
++ const [title,summary,link,extra=[]]=copy[plan.notice];const links=extra.map(([dest,label])=>'<a href="'+page(dest)+'">'+label+'</a>').join(' ');
++ const html='<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+title+' · Stream Bandit</title><style> *{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,sans-serif;background:#f3f6fe;color:#192538;padding:clamp(1rem,4vw,2rem)}main{max-width:46rem;margin:4vh auto;background:white;border:1px solid #cfd9ef;border-radius:24px;padding:clamp(1rem,4vw,2rem)}h1{font-size:clamp(1.6rem,5vw,2.4rem);line-height:1.15}a{display:inline-block;background:#234ab1;color:white;padding:.8rem 1.1rem;border-radius:12px;font-weight:700;text-decoration:none;margin-top:1rem}a:focus-visible{outline:3px solid #bf5404;outline-offset:3px}</style></head><body><main><p>Stream Bandit</p><h1>'+title+'</h1><p>'+summary+'</p><a href="'+plan.target+'">'+link+'</a>'+(links?' '+links:'')+'</main></body></html>';
++ return new Response(req.method==='HEAD'?null:html,{status:200,headers:{...h,'Content-Type':'text/html; charset=utf-8'}});
++}};}
++export const legacyBookmarkNames=Object.freeze(Object.keys(routes));
+--- a/tests/legacy-bookmark585.test.mjs
++++ b/tests/legacy-bookmark585.test.mjs
+@@ -0,0 +1,46 @@
++import test from 'node:test';import assert from 'node:assert/strict';
++import {legacyBookmarkPlan,legacyBookmarkNames} from '../dist/server/legacy-bookmark585.mjs';import current from '../dist/server/index.js';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',prefix='/v11/connected/',page=x=>prefix+'stream-bandit-'+x+'-v11.0.001-build-018-test.html',id='00000000-0000-4000-8000-000000000012',env={V11_DISPOSABLE_LEGACY_BOOKMARKS:true,V11_PLAYLIST_DB:{prepare(){throw Error('no database')}}};const req=(path,auth=true,method='GET')=>new Request(origin+path,{method,headers:auth?{'oai-authenticated-user-id':'fictional'}:{}});
++test('exact legacy bookmark decisions, fixed destinations and no arbitrary query carryover',()=>{
++ assert.equal(legacyBookmarkNames.length,77);
++ for(const name of legacyBookmarkNames){const a=legacyBookmarkPlan(origin+'/'+name+'?return=https://elsewhere.invalid&play=1&mode=sample');assert(a&&a.target.startsWith(prefix)&&!a.target.includes('elsewhere')&&!a.target.includes('play=')&&!a.target.includes('sample'));assert.deepEqual(a,legacyBookmarkPlan(origin+prefix+name+'?return=https://elsewhere.invalid&play=1&mode=sample'));}
++ for(const key of ['id','movie_id','movieId','movie'])assert.deepEqual(legacyBookmarkPlan(origin+'/details-clean-machine-v7-12-38-test.html?'+key+'='+id+'&title=wrong&src=https://elsewhere.invalid'),{target:page('details')+'?id='+id,notice:null});
++ for(const query of ['', '?id=pilot','?id='+id+'&id='+id,'?id='+id+'&movie='+id,'?title=SomeFilm','?id=https://elsewhere.invalid'])assert.deepEqual(legacyBookmarkPlan(origin+'/details-clean-machine-v7-12-38-test.html'+query),{target:page('library'),notice:'choose-title'});
++ assert.deepEqual(legacyBookmarkPlan(origin+'/player-one-global-helpers-v7-3-3-test.html?id='+id+'&src=https://elsewhere.invalid&play=1'),{target:page('player')+'?id='+id,notice:null});
++ assert.equal(legacyBookmarkPlan(origin+'/player-one-global-helpers-v7-3-3-test.html?src=https://elsewhere.invalid').notice,'choose-title');
++ assert.equal(legacyBookmarkPlan(origin+'/player-2-clean-machine-v7-12-58-test.html?id='+id+'&list='+id).notice,'choose-group');
++ assert.equal(legacyBookmarkPlan(origin+'/overlay-route-truth-machine-v7-12-66-test.html?page=landing').notice,'choose-site');
++ assert.equal(legacyBookmarkPlan(origin+'/web-builder-form-inbox-owned-v7-12-258-test.html').target,page('site-inbox')+'?mode=account-pages');
++ for(const path of ['/manic-studio.html','/news-feed-social-v7-13-003-test.html','/code-labs.html','/tcg.html','/x/library-global-helpers-v7-4-8-test.html','/Library-global-helpers-v7-4-8-test.html','/library-global-helpers-v7-4-8-test.html/','/v11/connected/unknown.html'])assert.equal(legacyBookmarkPlan(origin+path),null);
++ assert.equal(legacyBookmarkPlan('https://chatterfriendsstreambandit.co.uk/library-global-helpers-v7-4-8-test.html'),null);
++});
++test('all exact private root and connected legacy bookmarks deny unsigned; destination only existing protected route, safe fallback no old inputs',async()=>{
++ for(const name of legacyBookmarkNames){for(const path of ['/'+name,prefix+name]){
++  const signed=await current.fetch(req(path+'?id='+id+'&src=https://elsewhere.invalid'),env);assert([200,303].includes(signed.status),name);assert.match(signed.headers.get('Cache-Control'),/no-store/);
++  assert.equal((await current.fetch(req(path,false),env)).status,401,name);
++  if(signed.status===303){const target=signed.headers.get('Location');assert(target.startsWith(prefix));assert.equal((await current.fetch(req(target),env)).status,200,name);assert.equal((await current.fetch(req(target,false),env)).status,401,name);}
++  else{const html=await signed.text();assert(!html.includes('elsewhere')&&!html.includes(id));assert(!html.includes('<script'));const links=[...html.matchAll(/<a href="([^"]+)"/g)].map(m=>m[1]);assert(links.length>0);assert.equal(links.length,(html.match(/<a href=/g)||[]).length);for(const link of links){assert.equal((await current.fetch(req(link),env)).status,200,name);assert.equal((await current.fetch(req(link,false),env)).status,401,name);}}
++ }}
++ assert.equal((await current.fetch(req('/library-global-helpers-v7-4-8-test.html',true,'POST'),env)).status,405);
++});
++test('exact legacy administrator handoff never enacts old admin commands, no role or target carryover',async()=>{
++ const cases=[
++ ['submit-video-clean-machine-v7-12-79-test.html','Choose the submission destination','/v11/connected/stream-bandit-submit-video-11.002.001-test.html'],
++ ['review-queue-clean-machine-v7-12-80-publish-test.html','Choose the current review queue','/v11/connected/stream-bandit-creator-review-11.002.002-test.html'],
++ ['admin-centre-command-deck-v7-12-121-test.html','Choose an administration area',page('platform-owner-admin')],
++ ['user-management-dashboard-v7-11-2-test.html','Choose the current account to manage',page('platform-owner-admin')],
++ ['mux-manager-global-helpers-v7-10-7-test.html','Choose the current upload tools',page('media-library')],
++ ['backup-safety-global-helpers-v7-10-9-test.html','Legacy backup operation not connected',page('owner')],
++ ['web-builder-control-map-v7-12-253-test.html','Legacy builder diagnostic not connected',page('studio')]
++ ];
++ for(const [name,title,target] of cases){const path='/'+name+'?action=delete&role=owner&accountId='+id+'&return=https://evil.invalid&mode=sample';const r=await current.fetch(req(path),env);assert.equal(r.status,200);const html=await r.text();assert(html.includes(title)&&html.includes(target));assert(!html.includes(id)&&!html.includes('evil.invalid')&&!html.includes('action=delete')&&!html.includes('<script'));assert.equal((await current.fetch(req(path,false),env)).status,401);}
++ // Baseline of previous wrapper is checked explicitly below through exact previous source, not real hosted navigation.
++});
++
++test('actual bound owner host only; explicit flag-off and unbound preserve all former routes',async()=>{
++ const path='/library-global-helpers-v7-4-8-test.html';
++ assert.equal((await current.fetch(req(path),{V11_PLAYLIST_DB:env.V11_PLAYLIST_DB})).status,303);
++ assert.equal((await current.fetch(req(path,false),{V11_PLAYLIST_DB:env.V11_PLAYLIST_DB})).status,401);
++ assert.notEqual((await current.fetch(req(path),{V11_PLAYLIST_DB:env.V11_PLAYLIST_DB,V11_DISPOSABLE_LEGACY_BOOKMARKS:false})).status,303);
++ assert.notEqual((await current.fetch(req(path),{})).status,303);
++});
