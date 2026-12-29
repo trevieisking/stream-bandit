@@ -1,0 +1,14 @@
+✔ strict owner metadata projection does not return media IDs, publication permissions or stale labels (21.22702ms)
+✔ only exact caller bearer and read scope, twice current actor checked, bounded no-store response (123.603544ms)
+✔ new route only, no fallback or private DB binding bypass (52.861004ms)
+✔ exact main Studio patch preserves every approved control and CSP except the specific readiness script (5678.940168ms)
+✔ exact visitor and export guard routes preserve all existing markup and exact CSP except intended script (5399.767078ms)
+✔ portable mixed guard exact current owner, any active row holds, unavailable or malformed fails closed (15.678836ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10496.767976
