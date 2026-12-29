@@ -1,0 +1,3 @@
+PASS 320 GBP words only in offline PCM, literal policy retained; actual offline PCM clock pause/resume, original and exact draft, denied before asset, stale revision denies resume, close/signout cleanup, no OS voice or private payload
+PASS 390 GBP words only in offline PCM, literal policy retained; actual offline PCM clock pause/resume, original and exact draft, denied before asset, stale revision denies resume, close/signout cleanup, no OS voice or private payload
+PASS 1366 GBP words only in offline PCM, literal policy retained; actual offline PCM clock pause/resume, original and exact draft, denied before asset, stale revision denies resume, close/signout cleanup, no OS voice or private payload
