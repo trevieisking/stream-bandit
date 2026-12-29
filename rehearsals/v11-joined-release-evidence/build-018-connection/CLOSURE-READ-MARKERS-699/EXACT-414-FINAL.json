@@ -1,0 +1,56 @@
+{
+  "task": "SB699",
+  "source": "c5fa94af65a45e62f0821ddbfe325c4c53da4dd8",
+  "prior": "abf1a5f6250c4ef55b943b3abf123979a15af5e3",
+  "sql": "3b3f6cea63e526b6523a50d2bb1f46d1cb438ed9b52d68c5214ef78b241de381",
+  "module": "698392a3a24a06868327629a63a092dc546db5c86d0b51e6412b63b815f66798",
+  "deployment": {
+    "id": "appgdep_6b333fa517dc8191a8e821bb8e43a5d8",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_17b472046a288191976b927a2743a2b2",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2026-12-29T05:05:55.484923+00:00"
+  },
+  "readback": {
+    "version": {
+      "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_17b472046a288191976b927a2743a2b2",
+      "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+      "version_number": 414,
+      "source": {
+        "commit_sha": "c5fa94af65a45e62f0821ddbfe325c4c53da4dd8"
+      },
+      "archive_storage": {
+        "archive_format": "tar",
+        "sediment_file_id": "file_0000000083509210ab8de31287f8b5ca",
+        "content_hash": "sha256:9ffcf7ad1114855305e9ab3e9a4394eeeb6d8d0ae9977cac4c469daf82dc52d2",
+        "size_bytes": 12052480,
+        "file_count": 330
+      },
+      "screenshot_url": null,
+      "deployment_id": "appgdep_6b333fa517dc8191a8e821bb8e43a5d8"
+    },
+    "latest": 414,
+    "audience": [
+      1,
+      0,
+      0
+    ],
+    "unsigned": "401\n401\n"
+  },
+  "results": {
+    "full": "580/580",
+    "routes": "44/45 unchanged only My Privacy; CSP exact; 84 unsigned401+2 prior404",
+    "native": "exact v5 + form image + new marker projection; v4 unrelated inventory/channel image fixture stand-ins explicitly; retained site markers, FK parent cascade, different actors, inactive/role/raw/anon/service denied",
+    "browser": "actual Worker + native PG 320/390/1366, strict counts and parent cascade, denied actor, token removal clears, close locked, no real deletion"
+  },
+  "rollback": 413,
+  "actual": "read-only scoped RPC applied, authenticated-only definer empty search path; existing v5 hash and marker RLS/raw denial/FK unchanged; no actual accounts or receipts altered"
+}
