@@ -1,0 +1,27 @@
+{
+  "status": "LOCAL exact owner-only Details source-check candidate; broad regression running, not deployed",
+  "base": "e7ca739eda6f7c7b30cc7a99dbb22487d807b992",
+  "change": "Published Details Sources output checks existing owner-gated external source classification on deliberate click; missing external -> explicit separate signed Mux metadata check using existing info (no play action); unapproved external never falls back. Strict same ID/title/no sample, provider type only, no playback URL rendered, denied clears page, no media access in tests. Existing Play and card/return controls unchanged.",
+  "module": "cd796ab4c375bd1c033d6e4ddef1b5cb0bfb46321904706855e1a5b38252f563",
+  "index": "d9fd598d660985b77d435c6c5ba44c7cb568458a9a1d5fe74a485bb52e3291de",
+  "patch": "18b83ee5d88f016751382bb45404c6cd45220a88f36a5b8750fdf4f1373011e6",
+  "browser": [
+    320,
+    390,
+    1366
+  ],
+  "browserEvidence": "Actual exact current source-read Edge1 and title-playback Edge4 code (fixture copies only added trailing newline), mock DB/provider metadata only, YouTube approved format, ready signed Mux, unapproved/missing and denied scrub; no media requests, no source URL shown.",
+  "edge": {
+    "mediaRead": "c5351899f37a9ac389246ca9bc83707a7cd2f8a886da562634fd54ee64e0232f",
+    "titlePlayback": "a77ccace612e8813ceddca9dd6ea4483bbab1800f0fe327a86ff9552b09a4929"
+  },
+  "routeAudit": {
+    "ordinaryUnchanged": 45,
+    "explicitDetailsOnly": true,
+    "csp": "exact",
+    "unsignedApi401": 86,
+    "prior404": 2
+  },
+  "noActualProviderTraffic": true,
+  "noDbOrEdgeChange": true
+}
