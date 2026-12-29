@@ -1,0 +1,73 @@
+diff --git a/dist/server/index.js b/dist/server/index.js
+index f1ee66a..641a8a9 100644
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -342,4 +342,6 @@ export const beforePrivateSearchCredits=mountHeaderUnread(beforeHeaderUnread);
+ import {mountPrivateSearchCredits} from "./private-search-credits705.mjs";
+ export const beforePricingCheckpoint706=mountPrivateSearchCredits(beforePrivateSearchCredits);
+ import {mountPricingCheckpoint706} from "./pricing-checkpoint706.mjs";
+-export default mountPricingCheckpoint706(beforePricingCheckpoint706);
++export const beforeHeaderSearchCredits707=mountPricingCheckpoint706(beforePricingCheckpoint706);
++import {mountHeaderSearchCredits} from "./header-search-credits707.mjs";
++export default mountHeaderSearchCredits(beforeHeaderSearchCredits707);
+diff --git a/tests/private-search-credits705.test.mjs b/tests/private-search-credits705.test.mjs
+index 6621116..7a022d3 100644
+--- a/tests/private-search-credits705.test.mjs
++++ b/tests/private-search-credits705.test.mjs
+@@ -1,4 +1,4 @@
+-import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import worker,{beforePrivateSearchCredits as base} from '../dist/server/index.js';import {ownUploadSearchBrowse} from '../dist/server/search-private-upload018.mjs';import {privateSearchCredits,patchPrivateSearchCredits} from '../dist/server/private-search-credits705.mjs';
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import {beforePricingCheckpoint706 as worker,beforePrivateSearchCredits as base} from '../dist/server/index.js';import {ownUploadSearchBrowse} from '../dist/server/search-private-upload018.mjs';import {privateSearchCredits,patchPrivateSearchCredits} from '../dist/server/private-search-credits705.mjs';
+ const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',item={id,state:'saved',title:'Private fixture',description:'Fixture description',year:'2026',genres:['Action'],director:'Director Fiction',cast:'Actor Example',ageRating:'PG',duration:60,video_url:'https://example.invalid/secret',mux_playback_url:'https://example.invalid/secret'};
+ test('exact own private search includes saved director, cast and rating, never source URL or pending/duplicate entry',()=>{const marker=' function globalSearch(data){',start=privateSearchCredits.indexOf('function projectOwnUploadSearch'),end=privateSearchCredits.indexOf(marker,start);const project=new Function(privateSearchCredits.slice(start,end)+';return projectOwnUploadSearch;')();const x=project({ok:true,items:[item]},[]).owned[0];assert.equal(x.director,'Director Fiction');assert.equal(x.cast,'Actor Example');assert.equal(x.rating,'PG');assert.doesNotMatch(JSON.stringify(x),/secret|example.invalid/);assert.deepEqual(project({ok:true,items:[item]},[id]).owned,[]);assert.deepEqual(project({ok:true,items:[{...item,state:'pending'}]},[]).owned,[]);assert.equal(project({ok:true,items:[{...item,cast:'a'.repeat(2401)}]},[]).owned[0].cast,'');assert.match(privateSearchCredits,/terms:\[m.year,\.\.\.m.genres,m.director,m.cast,m.rating\]/);assert.match(privateSearchCredits,/list-private-search-cards/);assert.throws(()=>patchPrivateSearchCredits('different'));});
+ test('only full Search exact script changes, existing header overlay and CSP retained; other routes and unsigned denied',async()=>{const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',p=n=>o+'/v11/connected/stream-bandit-'+n+'-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},get=(u,s=true)=>new Request(u,{headers:s?{'oai-authenticated-user-id':'fixture'}:{}}),a=await worker.fetch(get(p('search')),env),b=await base.fetch(get(p('search')),env),x=await a.text(),y=await b.text(),old='<script>'+ownUploadSearchBrowse+'</script>';assert.equal(x,y.replace(old,'<script>'+privateSearchCredits+'</script>'));assert(a.headers.get('content-security-policy').includes("'sha256-"+createHash('sha256').update(privateSearchCredits).digest('base64')+"'"));assert.doesNotThrow(()=>new Function(privateSearchCredits));for(const route of [p('library'),p('media-library'),p('search')+'?mode=sample',p('player')])assert.equal(await(await worker.fetch(get(route),env)).text(),await(await base.fetch(get(route),env)).text());assert.equal((await worker.fetch(get(p('search'),false),env)).status,401);});
+diff --git a/dist/server/header-search-credits707.mjs b/dist/server/header-search-credits707.mjs
+new file mode 100644
+index 0000000..6769891
+--- /dev/null
++++ b/dist/server/header-search-credits707.mjs
+@@ -0,0 +1,22 @@
++import {createHash} from 'node:crypto';
++import {headerPrivateUploadJs,headerPrivateUploadHash} from './header-private-upload018.mjs';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',prefix='/v11/connected/',cutoff=Date.UTC(2027,0,24);
++const hash=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
++const once=(s,a,b)=>{if(s.split(a).length!==2)throw Error('Header credits anchor changed: '+a.slice(0,50));return s.replace(a,()=>b)};
++export function patchHeaderSearchCredits(s){
++ if(s!==headerPrivateUploadJs)throw Error('Unexpected header script');
++ s=once(s,"action:'list-private-cards'","action:'list-private-search-cards'");
++ s=once(s,"rating:str(x.ageRating,80),runtime,genres,cover:","rating:str(x.ageRating,80),director:str(x.director,160),cast:str(x.cast,2400),runtime,genres,cover:");
++ s=once(s,"rating:clean(m.rating,32),runtime:clean(m.runtime,64),","rating:clean(m.rating,32),director:clean(m.director,160),cast:clean(m.cast,2400),runtime:clean(m.runtime,64),");
++ s=once(s,"[m.title,m.year,...m.genres,m.description]","[m.title,m.year,...m.genres,m.description,m.director,m.cast,m.rating]");
++ return s;
++}
++export const headerSearchCredits=patchHeaderSearchCredits(headerPrivateUploadJs);
++export const headerSearchCreditsHash=hash(headerSearchCredits);
++export function mountHeaderSearchCredits(inner){return{async fetch(req,env,ctx){
++ const r=await inner.fetch(req,env,ctx),u=new URL(req.url);
++ if(req.method!=='GET'||u.origin!==origin||!u.pathname.startsWith(prefix)||!u.pathname.endsWith('.html')||u.pathname.includes('site-preview')||u.pathname.includes('site-contact')||['sample','legacy','visitor'].includes(u.searchParams.get('mode'))||!env?.V11_PLAYLIST_DB||Date.now()>=cutoff||r.status!==200||!r.headers.get('content-type')?.includes('text/html'))return r;
++ const h=new Headers(r.headers),csp=h.get('content-security-policy')??'',html=await r.text(),old='<script>'+headerPrivateUploadJs+'</script>';
++ if(html.split(old).length!==2||csp.split(headerPrivateUploadHash).length!==2)return new Response(html,r);
++ h.set('content-security-policy',csp.replace(headerPrivateUploadHash,headerSearchCreditsHash));h.delete('content-length');h.delete('etag');return new Response(html.replace(old,()=>'<script>'+headerSearchCredits+'</script>'),{status:r.status,headers:h});
++ }};}
+diff --git a/tests/header-search-credits707.test.mjs b/tests/header-search-credits707.test.mjs
+new file mode 100644
+index 0000000..121f6bb
+--- /dev/null
++++ b/tests/header-search-credits707.test.mjs
+@@ -0,0 +1,17 @@
++import test from 'node:test';import assert from 'node:assert/strict';
++import worker,{beforeHeaderSearchCredits707 as base} from '../dist/server/index.js';
++import {headerSearchCredits,headerSearchCreditsHash,patchHeaderSearchCredits} from '../dist/server/header-search-credits707.mjs';
++import {headerPrivateUploadJs,headerPrivateUploadHash} from '../dist/server/header-private-upload018.mjs';
++test('quick search uses existing owner-scoped metadata action and matches credits and rating without projecting source URLs',()=>{
++ const start=headerSearchCredits.indexOf('function projectOwnUploadSearch'),end=headerSearchCredits.indexOf('function start()',start);
++ const code=headerSearchCredits.slice(start,end);
++ const project=new Function(code+';return projectOwnUploadSearch')();
++ const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',item={id,title:'Private fixture',state:'saved',director:'Director Fiction',cast:'Actor Example',ageRating:'PG',source:'https://example.invalid/private'};
++ const x=project({ok:true,items:[item]},[]).owned[0];assert.equal(x.director,item.director);assert.equal(x.cast,item.cast);assert.equal(x.rating,'PG');assert.doesNotMatch(JSON.stringify(x),/private\/|example.invalid/);assert.equal(project({ok:true,items:[item]},[id]).owned.length,0);
++ assert.match(headerSearchCredits,/action:'list-private-search-cards'/);assert.match(headerSearchCredits,/m.description,m.director,m.cast,m.rating/);assert.doesNotThrow(()=>new Function(headerSearchCredits));assert.throws(()=>patchHeaderSearchCredits('unexpected'));
++});
++test('actual signed route only replaces exact approved header script and CSP, no unrelated route or unsigned change',async()=>{
++ const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',p=n=>o+'/v11/connected/stream-bandit-'+n+'-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},req=(u,s=true)=>new Request(u,{headers:s?{'oai-authenticated-user-id':'fixture'}:{}});
++ for(const n of ['library','playlists','channels','collections','watch','player','studio','saved','media-library']){const a=await worker.fetch(req(p(n)),env),b=await base.fetch(req(p(n)),env);assert.equal(await a.text(),(await b.text()).replace('<script>'+headerPrivateUploadJs+'</script>','<script>'+headerSearchCredits+'</script>'));assert.equal(a.headers.get('content-security-policy'),b.headers.get('content-security-policy').replace(headerPrivateUploadHash,headerSearchCreditsHash));assert.equal((await worker.fetch(req(p(n),false),env)).status,401);}
++ for(const u of [p('search'),p('studio')+'?mode=sample',p('site-preview'),p('future-pricing')]){const a=await worker.fetch(req(u),env),b=await base.fetch(req(u),env);assert.equal(await a.text(),await b.text());}
++});
