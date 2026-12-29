@@ -1,0 +1,5 @@
+waiting for server to start.... done
+server started
+PASS typed owned standalone playlist/channel/collection, no legacy or provider id, explicit save/reopen exact canonical retry, malformed/foreign/duplicate/confirmation denied
+PASS exact previous prerequisite hashes and catalogue; real bound orphan blocks cancellation and direct delete, transaction rolls back audit insert; separate owner empty cancellation unaffected
+PASS explicit native detach and concurrent retirement serialize, exact idempotent cancellation succeeds only after detach, previous catalogue and retired-root immutability preserved, V7 unaffected, helper and raw roles denied
