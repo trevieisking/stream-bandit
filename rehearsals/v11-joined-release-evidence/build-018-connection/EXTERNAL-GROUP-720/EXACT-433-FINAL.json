@@ -1,0 +1,483 @@
+{
+  "status": "ACTUAL owner-only private snapshot 433",
+  "source": "27923f237c4f42db51c6e8ae9ac6cb6d73f6cf81",
+  "rollback": "432 / 84f20efe2466d3e31117ee37970d164c6bc4e159",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_cfa916e8a4748191b958c30ee2fb73a5",
+  "deployment": "appgdep_6b33b9bdedf081919a7ba16cc9c5e7cb",
+  "archiveSHA": "b07bad2f6c4b01c2cccaf88f4a1edb5f7c78810ad9794e3ac0467af0bca8fc61",
+  "native": {
+    "version": 433,
+    "source": {
+      "commit_sha": "27923f237c4f42db51c6e8ae9ac6cb6d73f6cf81"
+    },
+    "archive": {
+      "archive_format": "tar",
+      "sediment_file_id": "file_0000000068189210b6f89dc6b1148c33",
+      "content_hash": "sha256:54d843d631905e556dfccb4dbffa09af524060ff3cb619f6c4bc6637a79aa2e3",
+      "size_bytes": 16762880,
+      "file_count": 354
+    },
+    "access": "custom",
+    "owner": [
+      "owner"
+    ],
+    "groups": 0,
+    "external": 0
+  },
+  "migration": {
+    "name": "sb_v11_private_mixed_group_order",
+    "sha": "201442c37e47ca6404a17e8417d46663d33b489028c4fc8f2a4aa922ee9f84bd",
+    "rows": 0,
+    "rls": true,
+    "raw": "anon/authenticated/service denied",
+    "rpc": "auth only",
+    "privateMD5": "8881c034bf905e1f129578a20b37187f",
+    "publicMD5": "07d270b28eaae312e419ea5757822fd7"
+  },
+  "unsigned": {
+    "playlists": 401,
+    "channels": 401,
+    "collections": 401,
+    "api": 401
+  },
+  "test": {
+    "regressionSHA": "a25f564d45348e97e2fc74a61f08c8dd7fdaf3f2e0e6da21f63b87cf6e18d3ac",
+    "auditSHA": "9c2cc46d864f95baadabd169b93faa75b5bb84720a5818f920faa2b165f7297d",
+    "regressionTail": [
+      "ℹ tests 618",
+      "ℹ suites 0",
+      "ℹ pass 618",
+      "ℹ fail 0",
+      "ℹ cancelled 0",
+      "ℹ skipped 0",
+      "ℹ todo 0",
+      "ℹ duration_ms 416040.619907"
+    ],
+    "audit": {
+      "routes": 45,
+      "unchanged": [
+        "stream-bandit-about-v11.0.001-build-018-test.html",
+        "stream-bandit-details-v11.0.001-build-018-test.html",
+        "stream-bandit-genres-v11.0.001-build-018-test.html",
+        "stream-bandit-library-v11.0.001-build-018-test.html",
+        "stream-bandit-media-library-v11.0.001-build-018-test.html",
+        "stream-bandit-my-channel-v11.0.001-build-018-test.html",
+        "stream-bandit-owner-v11.0.001-build-018-test.html",
+        "stream-bandit-player-v11.0.001-build-018-test.html",
+        "stream-bandit-queue-v11.0.001-build-018-test.html",
+        "stream-bandit-retired-v11.0.001-build-018-test.html",
+        "stream-bandit-review-queue-v11.0.001-build-018-test.html",
+        "stream-bandit-saved-v11.0.001-build-018-test.html",
+        "stream-bandit-search-v11.0.001-build-018-test.html",
+        "stream-bandit-settings-v11.0.001-build-018-test.html",
+        "stream-bandit-site-contact-v11.0.001-build-018-test.html",
+        "stream-bandit-site-inbox-v11.0.001-build-018-test.html",
+        "stream-bandit-site-preview-v11.0.001-build-018-test.html",
+        "stream-bandit-studio-v11.0.001-build-018-test.html",
+        "stream-bandit-watch-v11.0.001-build-018-test.html",
+        "stream-bandit-creator-pricing-v11.0.001-build-018-test.html",
+        "stream-bandit-creator-admin-v11.0.001-build-018-test.html",
+        "stream-bandit-platform-owner-admin-v11.0.001-build-018-test.html",
+        "stream-bandit-platform-moderation-v11.0.001-build-018-test.html",
+        "stream-bandit-policy-centre-v11.0.001-build-018-test.html",
+        "stream-bandit-future-pricing-v11.0.001-build-018-test.html",
+        "stream-bandit-tools-v11.0.001-build-018-test.html",
+        "stream-bandit-artwork-prep-v11.0.001-build-018-test.html",
+        "stream-bandit-creator-review-11.002.002-test.html",
+        "stream-bandit-submit-video-11.002.001-test.html",
+        "stream-bandit-settings-v11.0.001-build-018-test.html?tab=privacy",
+        "stream-bandit-settings-v11.0.001-build-018-test.html?tab=accessibility",
+        "stream-bandit-studio-v11.0.001-build-018-test.html?mode=legacy",
+        "stream-bandit-studio-v11.0.001-build-018-test.html?mode=sample",
+        "stream-bandit-studio-v11.0.001-build-018-test.html?mode=account-pages",
+        "stream-bandit-studio-v11.0.001-build-018-test.html?mode=account-tool&tool=pages",
+        "stream-bandit-studio-v11.0.001-build-018-test.html?mode=account-tool&tool=forms",
+        "stream-bandit-studio-v11.0.001-build-018-test.html?mode=account-tool&tool=groups",
+        "stream-bandit-studio-v11.0.001-build-018-test.html?mode=account-tool&tool=library",
+        "stream-bandit-site-preview-v11.0.001-build-018-test.html?mode=account-pages&page=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "stream-bandit-site-contact-v11.0.001-build-018-test.html?mode=account-contact",
+        "stream-bandit-site-inbox-v11.0.001-build-018-test.html?mode=account-pages",
+        "stream-bandit-player-v11.0.001-build-018-test.html?id=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa&studioPage=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa&play=1"
+      ],
+      "changed": [
+        "stream-bandit-channels-v11.0.001-build-018-test.html",
+        "stream-bandit-collections-v11.0.001-build-018-test.html",
+        "stream-bandit-playlists-v11.0.001-build-018-test.html"
+      ],
+      "fail": [],
+      "hashIssues": [],
+      "denials": [
+        [
+          "/v11/api/accessibility-preferences",
+          401
+        ],
+        [
+          "/v11/api/account-appearance",
+          401
+        ],
+        [
+          "/v11/api/account-artwork-usage",
+          401
+        ],
+        [
+          "/v11/api/account-catalogue-usage",
+          401
+        ],
+        [
+          "/v11/api/account-channel-image-usage",
+          401
+        ],
+        [
+          "/v11/api/account-closure-impact",
+          401
+        ],
+        [
+          "/v11/api/account-closure-impact-v3",
+          401
+        ],
+        [
+          "/v11/api/account-closure-impact-v4",
+          401
+        ],
+        [
+          "/v11/api/account-closure-impact-v5",
+          401
+        ],
+        [
+          "/v11/api/account-closure-impact-v6",
+          401
+        ],
+        [
+          "/v11/api/account-closure-impact-v7",
+          401
+        ],
+        [
+          "/v11/api/account-cover-usage",
+          401
+        ],
+        [
+          "/v11/api/account-form-image-usage",
+          401
+        ],
+        [
+          "/v11/api/account-plan-status",
+          401
+        ],
+        [
+          "/v11/api/account-private-preferences",
+          401
+        ],
+        [
+          "/v11/api/account-profile-export",
+          401
+        ],
+        [
+          "/v11/api/account-status",
+          401
+        ],
+        [
+          "/v11/api/account-viewing-export",
+          401
+        ],
+        [
+          "/v11/api/catalogue-quote-impact",
+          401
+        ],
+        [
+          "/v11/api/catalogue-read",
+          401
+        ],
+        [
+          "/v11/api/creator-account-contact",
+          401
+        ],
+        [
+          "/v11/api/creator-invitation-drafts",
+          401
+        ],
+        [
+          "/v11/api/creator-invitation-forget",
+          401
+        ],
+        [
+          "/v11/api/creator-invitation-preflight",
+          401
+        ],
+        [
+          "/v11/api/creator-member-directory-filter",
+          401
+        ],
+        [
+          "/v11/api/creator-member-quote-review",
+          401
+        ],
+        [
+          "/v11/api/creator-members-draft",
+          401
+        ],
+        [
+          "/v11/api/creator-membership-forget",
+          401
+        ],
+        [
+          "/v11/api/creator-owned-page-read",
+          401
+        ],
+        [
+          "/v11/api/creator-pricing-draft",
+          401
+        ],
+        [
+          "/v11/api/creator-review",
+          401
+        ],
+        [
+          "/v11/api/creator-review-receipt-removal",
+          401
+        ],
+        [
+          "/v11/api/creator-site-activity",
+          401
+        ],
+        [
+          "/v11/api/creator-site-policy-drafts",
+          401
+        ],
+        [
+          "/v11/api/creator-site-policy-lifecycle-v2",
+          401
+        ],
+        [
+          "/v11/api/creator-subscription-drafts",
+          401
+        ],
+        [
+          "/v11/api/group-membership",
+          401
+        ],
+        [
+          "/v11/api/group-placement",
+          404
+        ],
+        [
+          "/v11/api/library",
+          401
+        ],
+        [
+          "/v11/api/my-channel-identity",
+          401
+        ],
+        [
+          "/v11/api/platform-account-directory",
+          401
+        ],
+        [
+          "/v11/api/platform-account-search",
+          401
+        ],
+        [
+          "/v11/api/platform-moderation-drafts",
+          401
+        ],
+        [
+          "/v11/api/platform-offers",
+          401
+        ],
+        [
+          "/v11/api/policy-draft",
+          401
+        ],
+        [
+          "/v11/api/policy-original",
+          401
+        ],
+        [
+          "/v11/api/private-channel-image",
+          401
+        ],
+        [
+          "/v11/api/private-contact-reply-draft",
+          401
+        ],
+        [
+          "/v11/api/private-copied-playlist-details",
+          401
+        ],
+        [
+          "/v11/api/private-creator-genres",
+          401
+        ],
+        [
+          "/v11/api/private-creator-groups",
+          401
+        ],
+        [
+          "/v11/api/private-draft-contact",
+          401
+        ],
+        [
+          "/v11/api/private-event-drafts",
+          401
+        ],
+        [
+          "/v11/api/private-external-group-assignment",
+          401
+        ],
+        [
+          "/v11/api/private-external-group-links",
+          401
+        ],
+        [
+          "/v11/api/private-external-source-draft",
+          401
+        ],
+        [
+          "/v11/api/private-form-reply-draft",
+          401
+        ],
+        [
+          "/v11/api/private-group-cover",
+          401
+        ],
+        [
+          "/v11/api/private-group-cover-navigation",
+          401
+        ],
+        [
+          "/v11/api/private-group-drafts",
+          401
+        ],
+        [
+          "/v11/api/private-group-impact",
+          401
+        ],
+        [
+          "/v11/api/private-inbox-reply-status",
+          401
+        ],
+        [
+          "/v11/api/private-mixed-group-order",
+          401
+        ],
+        [
+          "/v11/api/private-mixed-playlist-creation",
+          401
+        ],
+        [
+          "/v11/api/private-mixed-playlist-draft",
+          401
+        ],
+        [
+          "/v11/api/private-playlist-editor",
+          401
+        ],
+        [
+          "/v11/api/private-playlist-impact",
+          401
+        ],
+        [
+          "/v11/api/private-pristine-retirement-history",
+          401
+        ],
+        [
+          "/v11/api/private-pristine-site-retirement",
+          401
+        ],
+        [
+          "/v11/api/private-receipt-archive",
+          401
+        ],
+        [
+          "/v11/api/private-receipt-pause",
+          401
+        ],
+        [
+          "/v11/api/private-receipt-read-markers",
+          401
+        ],
+        [
+          "/v11/api/private-saved-forms",
+          401
+        ],
+        [
+          "/v11/api/private-site-draft-impact",
+          401
+        ],
+        [
+          "/v11/api/private-site-draft-impact-v2",
+          401
+        ],
+        [
+          "/v11/api/private-studio-genre",
+          401
+        ],
+        [
+          "/v11/api/private-studio-placement",
+          401
+        ],
+        [
+          "/v11/api/private-studio-sites",
+          401
+        ],
+        [
+          "/v11/api/private-upload-group-append",
+          401
+        ],
+        [
+          "/v11/api/private-upload-group-link",
+          401
+        ],
+        [
+          "/v11/api/private-upload-impact",
+          401
+        ],
+        [
+          "/v11/api/private-upload-playlist-append",
+          401
+        ],
+        [
+          "/v11/api/private-upload-playlist-detach",
+          401
+        ],
+        [
+          "/v11/api/site-receipts",
+          404
+        ],
+        [
+          "/v11/api/studio-notification-archive",
+          401
+        ],
+        [
+          "/v11/api/studio-notifications",
+          401
+        ],
+        [
+          "/v11/api/studio-policy-readiness",
+          401
+        ],
+        [
+          "/v11/api/studio-release-candidates",
+          401
+        ],
+        [
+          "/v11/api/video-rights-draft",
+          401
+        ],
+        [
+          "/v11/api/watch-progress-remove",
+          401
+        ],
+        [
+          "/v11/api/youtube-source",
+          401
+        ],
+        [
+          "/v11/api/private-creator-group-creation",
+          401
+        ]
+      ]
+    }
+  },
+  "localEvidence": "312322ac8b5bbffe3e275cda9995307fa6744147",
+  "notes": "No real media or rows written; only tested additive isolated private draft schema. Original playback and membership untouched, mixed queue not yet connected."
+}
