@@ -1,0 +1,13 @@
+✔ typed association API exact caller token and exact fresh scope, strict fields and malformed denial (77.474988ms)
+✔ read and reply validation rejects provider fields, duplicate refs, stale response, changed actor (14.374439ms)
+✔ only exact media library actual shell and API changed, existing provider CSP preserved (3590.963395ms)
+✔ canonical provider embed only; no unapproved origin, query, private token, fallback, or direct media (9.737633ms)
+✔ exact existing upload route only changes saved links script and adds two narrow frame paths; all other route and unsigned gates unchanged (1525.859972ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6073.634008
