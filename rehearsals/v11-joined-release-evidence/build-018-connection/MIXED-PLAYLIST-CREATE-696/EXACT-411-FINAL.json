@@ -1,0 +1,465 @@
+{
+  "base": "817777139f35141bde8201a5f90934cb22b2b799",
+  "candidate": "SB696 private standalone mixed playlist initial selection",
+  "files": {
+    "create-with-titles.sql": {
+      "sha256": "8f52d0fb812716d8b27ad7cf9c40da35e47878cc3ad0e081f4ce38045f8ad873",
+      "content": "-- Local candidate, standalone private mixed playlist initial selection in one transaction.\ndo $guard$ begin\n if md5(pg_get_functiondef('public.sb_v11_standalone_playlist_draft(text,uuid,text,bigint,uuid[])'::regprocedure))<>'8c51d9631c1012e03fef4bc5303c2bbd' or md5(pg_get_functiondef('public.sb_v11_private_playlist_draft_choices()'::regprocedure))<>'081a262231b8cd837ae328f9d5681ea3' or md5(pg_get_functiondef('sb_v11_group_guard.mixed_playlist_snapshot(uuid,uuid)'::regprocedure))<>'1a1bf32adff14ccbfff40453ceb3af23' then raise exception 'Playlist contract changed';end if;\nend $guard$;\ncreate function public.sb_v11_standalone_playlist_create_with_titles(p_draft uuid,p_name text,p_order uuid[])\nreturns jsonb language plpgsql security invoker set search_path='' as $fn$\ndeclare a uuid:=auth.uid();before_state jsonb;created jsonb;result jsonb;choices jsonb;j uuid;locked_count integer;existed boolean:=true;\nbegin\n if a is null or (auth.jwt()->>'is_anonymous') is distinct from 'false' or public.sb_is_owner() is not true or not exists(select 1 from public.sb_profiles p where p.id=a and p.account_status='active') then raise exception 'Denied' using errcode='42501';end if;\n if p_draft is null or p_name is null or char_length(p_name) not between 1 and 200 or p_name<>btrim(p_name) or p_name~'[[:cntrl:]]' or p_order is null or coalesce(array_ndims(p_order),1)<>1 or cardinality(p_order)>50 or array_position(p_order,null) is not null or cardinality(p_order)<>(select count(distinct x) from unnest(p_order) x) then raise exception 'Invalid request' using errcode='22023';end if;\n perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(a::text,23));\n perform 1 from public.sb_profiles p where p.id=a and p.account_status='active' and public.sb_is_owner() for share;\n if not found then raise exception 'Denied' using errcode='42501';end if;\n perform m.id from public.sb_movies m where m.id=any(p_order) and m.owner_id=a order by m.id for share;\n get diagnostics locked_count=row_count;\n if locked_count<>cardinality(p_order) then raise exception 'Ineligible title' using errcode='42501';end if;\n choices:=public.sb_v11_private_playlist_draft_choices()->'titles';\n foreach j in array p_order loop\n  if not exists(select 1 from jsonb_array_elements(choices) t where t->>'id'=j::text) then raise exception 'Ineligible title' using errcode='42501';end if;\n end loop;\n begin\n  before_state:=public.sb_v11_standalone_playlist_draft('read',p_draft,null,null,null);\n exception when insufficient_privilege then existed:=false;\n end;\n -- Existing create checks name/owner; read beforehand determines whether this transaction may add titles.\n created:=public.sb_v11_standalone_playlist_draft('create',p_draft,p_name,null,null);\n if existed then\n  if created is distinct from before_state or created->>'state'<>'private-draft' or created->'ordered' is distinct from to_jsonb(p_order) then raise exception 'Draft changed; reload' using errcode='23505';end if;\n  return created;\n end if;\n if created->>'state' is distinct from 'private-draft' or (created->>'revision')::bigint is distinct from 1 or created->'ordered' is distinct from '[]'::jsonb then raise exception 'Creation unverified';end if;\n result:=public.sb_v11_standalone_playlist_draft('save',p_draft,null,1,p_order);\n if result->>'state' is distinct from 'private-draft' or result->'ordered' is distinct from to_jsonb(p_order) then raise exception 'Creation order unverified';end if;\n return result;\nend $fn$;\nrevoke execute on function public.sb_v11_standalone_playlist_create_with_titles(uuid,text,uuid[]) from public,anon,service_role;\ngrant execute on function public.sb_v11_standalone_playlist_create_with_titles(uuid,text,uuid[]) to authenticated;\n\n"
+    },
+    "fixture.sql": {
+      "sha256": "a2bb650ff461fdc666487a9d36a04b5154e1a6a61f16e451c2ba536b3fc07a84",
+      "content": "create role anon;create role authenticated;create role service_role;\ncreate schema auth;\ncreate function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('test.actor',true),'')::uuid$$;\ncreate function auth.jwt() returns jsonb language sql stable as $$select jsonb_build_object('is_anonymous',coalesce(nullif(current_setting('test.anonymous',true),''),'false'))$$;\ngrant usage on schema auth to authenticated,anon,service_role;\ncreate table public.sb_profiles(id uuid primary key,account_status text,owner boolean);\ncreate function public.sb_is_owner() returns boolean language sql stable security definer set search_path='' as $$select coalesce((select owner from public.sb_profiles where id=auth.uid()),false)$$;\ncreate function public.sb_is_admin() returns boolean language sql stable as $$select public.sb_is_owner()$$;\ncreate table public.sb_movies(id uuid primary key,owner_id uuid,status text,title text,year text,source_type text,tags text[]);\ngrant select,update on public.sb_profiles,public.sb_movies to authenticated;\nalter table public.sb_movies enable row level security;\ncreate policy \"admins manage movies\" on public.sb_movies for all using(public.sb_is_admin()) with check(public.sb_is_admin());\ncreate policy \"public can read published movies\" on public.sb_movies for select using(status='published');\n\nalter table public.sb_profiles enable row level security;\ncreate policy fixture_profile_read on public.sb_profiles for select using(id=auth.uid() or public.sb_is_admin());\ncreate policy fixture_profile_own_update on public.sb_profiles for update using(id=auth.uid()) with check(id=auth.uid());\ncreate policy fixture_profile_owner_update on public.sb_profiles for update using(public.sb_is_owner()) with check(public.sb_is_owner());\nalter table public.sb_profiles add column role text default 'admin',add column admin_level text default 'owner';\nalter table public.sb_movies add column video_url text,add column mux_playback_url text,add column v11_visibility_intent text;\ncreate schema sb_v11_group_guard;\nrevoke all on schema sb_v11_group_guard from public,anon,authenticated,service_role;\ncreate table public.sb_playlists(id uuid primary key,owner_id uuid not null,name text not null,is_public boolean not null);\ncreate table public.sb_playlist_movies(playlist_id uuid,movie_id uuid,sort_order integer);\ncreate table public.sb_v11_private_playlist_drafts (\n id uuid primary key,\n owner_id uuid not null references public.sb_profiles(id) on delete cascade,\n legacy_playlist_id uuid, -- null means standalone private playlist, not a dummy legacy record\n standalone_name text,\n base_ids uuid[] not null check(cardinality(base_ids)<=50),\n ordered_ids uuid[] not null check(cardinality(ordered_ids)<=50),\n revision bigint not null check(revision>0 and revision<9007199254740991),\n created_at timestamptz not null default now(),\n unique(owner_id,legacy_playlist_id),\n check((legacy_playlist_id is not null and standalone_name is null) or (legacy_playlist_id is null and standalone_name is not null and char_length(standalone_name) between 1 and 200 and standalone_name=btrim(standalone_name) and standalone_name !~ '[[:cntrl:]]' and cardinality(base_ids)=0))\n);\ncreate unique index sb_v11_standalone_playlist_name on public.sb_v11_private_playlist_drafts(owner_id,lower(standalone_name)) where legacy_playlist_id is null;\nalter table public.sb_v11_private_playlist_drafts enable row level security;\nrevoke all on public.sb_v11_private_playlist_drafts from public,anon,authenticated,service_role;\nalter table public.sb_v11_private_playlist_drafts add column standalone_description text not null default '',add column copy_name text,add column copy_description text not null default '';\nalter table public.sb_v11_private_playlist_drafts add constraint fixture_standalone_description check(char_length(standalone_description)<=800 and standalone_description=btrim(standalone_description) and standalone_description!~'[[:cntrl:]]' and (legacy_playlist_id is null or standalone_description=''));\nalter table public.sb_v11_private_playlist_drafts add constraint fixture_copy_metadata check((copy_name is null or (legacy_playlist_id is not null and char_length(copy_name) between 1 and 200 and copy_name=btrim(copy_name) and copy_name!~'[[:cntrl:]]')) and char_length(copy_description)<=800 and copy_description=btrim(copy_description) and copy_description!~'[[:cntrl:]]' and (legacy_playlist_id is not null or copy_description=''));\nalter table public.sb_v11_private_playlist_drafts add constraint sb_v11_private_playlist_drafts_id_owner_unique unique(id,owner_id);\ncreate table public.sb_v11_private_playlist_placements(\n scope text not null check(scope in ('draft','release')),\n reference_id uuid not null, owner_id uuid not null, draft_id uuid not null,\n primary key(scope,reference_id,draft_id),\n foreign key(draft_id,owner_id) references public.sb_v11_private_playlist_drafts(id,owner_id) on delete restrict\n);\nalter table public.sb_v11_private_playlist_placements enable row level security;\nrevoke all on public.sb_v11_private_playlist_placements from public,anon,authenticated,service_role;\n"
+    },
+    "exact-functions.sql": {
+      "sha256": "7d1bddb61a493ca2e0eb590b8b47e9285d071497feacad92244b2e434fb0d093",
+      "content": "CREATE OR REPLACE FUNCTION sb_v11_group_guard.mixed_playlist_snapshot(p_owner uuid, p_draft uuid)\n RETURNS jsonb\n LANGUAGE plpgsql\n STABLE\n SET search_path TO ''\nAS $function$\ndeclare d record; parent record; label text; base uuid[]; entries jsonb; total integer; eligible integer;\n retired constant uuid[]:=array['b9ba8709-0e35-41a4-85b8-9ac9bf7517fe','78bb561d-f07a-4aef-acf7-7a786c483e52','7e69d80f-3638-428c-a3af-300d93c3d830','aa8095a4-f7e0-44db-acf2-8a574bda121f','5012fffd-215c-4b2e-8f0b-415322a130cb','18e3e997-2b5a-44b9-8dba-73d8af60c22d','9b6b9247-30db-448c-94a6-8ffea47ba21b','547e7b4c-cc1e-418a-a54a-ffe496e8c342','96f0a890-6072-4b1e-89fc-bf04f062a425','73ae8ec7-063d-4d2e-9b75-cc572085310b','2cf89c8e-764e-4f59-90a3-47e0253da3ac','752b521d-1f3b-4952-a8d0-c4040704e525','6643a40f-139c-44cd-9bee-0b3796856ce3','f60673c0-731c-458f-8d05-e2398242b3c1','2ff7578c-68e9-4cf3-8b9d-29f8560053c2','2a51a07b-c48a-4994-82ad-f35b23722722']::uuid[];\nbegin\n if p_owner is null or p_draft is null or not exists(select 1 from public.sb_profiles p where p.id=p_owner and p.account_status='active' and (p.role='admin' or p.admin_level='owner')) then return null; end if;\n select x.* into d from public.sb_v11_private_playlist_drafts x where x.id=p_draft and x.owner_id=p_owner;\n if not found then return null; end if;\n if d.legacy_playlist_id is null then\n  if d.standalone_name is null or cardinality(d.base_ids)<>0 then return null;end if;\n  label:=d.standalone_name;\n else\n select p.id,p.owner_id,p.name into parent from public.sb_playlists p where p.id=d.legacy_playlist_id and p.owner_id=p_owner and p.is_public=false;\n if not found or parent.name is null or char_length(parent.name) not between 1 and 200 or parent.name~'[[:cntrl:]]' or char_length(btrim(parent.name))=0 then return null; end if;\n select coalesce(array_agg(l.movie_id order by l.sort_order,l.movie_id),array[]::uuid[]) into base from (select l.movie_id,l.sort_order from public.sb_playlist_movies l where l.playlist_id=parent.id order by l.sort_order,l.movie_id limit 51) l;\n if base<>d.base_ids or cardinality(base)>50 then return null; end if;\n select count(*) into eligible from public.sb_movies m where m.id=any(base) and m.owner_id=p_owner and m.status='published' and not(m.id=any(retired));\n if eligible<>cardinality(base) then return null; end if;\n label:=coalesce(d.copy_name,parent.name);\n end if;\n if coalesce(array_ndims(d.ordered_ids),1)<>1 or cardinality(d.ordered_ids)>50 or array_position(d.ordered_ids,null) is not null or cardinality(d.ordered_ids)<>(select count(distinct x) from unnest(d.ordered_ids) x) then return null; end if;\n select count(*),count(m.id),coalesce(jsonb_agg(jsonb_build_object('titleId',m.id,'title',m.title,'privateUpload',m.status='draft','audienceIntent',case when m.status='draft' then coalesce(m.v11_visibility_intent,'private') else m.v11_visibility_intent end) order by x.ord) filter(where m.id is not null),'[]'::jsonb) into total,eligible,entries\n from unnest(d.ordered_ids) with ordinality x(movie_id,ord) left join public.sb_movies m on m.id=x.movie_id and m.owner_id=p_owner and not(m.id=any(retired))\n and char_length(m.title) between 1 and 240 and char_length(btrim(m.title))>0 and m.title!~'[[:cntrl:]]'\n and (m.status='published' or (m.status='draft' and m.source_type='mux' and '__sb_v11_owner_upload_v1'=any(m.tags) and not ('__sb_v11_private_removed_v1'=any(m.tags)) and m.video_url=m.mux_playback_url and m.video_url~'^https://stream[.]mux[.]com/[A-Za-z0-9_-]{5,128}[.]m3u8$'));\n if total<>eligible or total<>cardinality(d.ordered_ids) then return null; end if;\n return jsonb_build_object('name',label,'titles',entries);\nend $function$\n;\nCREATE OR REPLACE FUNCTION public.sb_v11_standalone_playlist_draft(p_action text, p_draft uuid, p_name text, p_revision bigint, p_order uuid[])\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare a uuid:=auth.uid(); d record; n bigint; eligible integer;\nbegin\n if a is null or (auth.jwt()->>'is_anonymous') is distinct from 'false' or public.sb_is_owner() is not true or not exists(select 1 from public.sb_profiles p where p.id=a and p.account_status='active') then raise exception 'Denied' using errcode='42501';end if;\n if p_draft is null or p_action is null or p_action not in ('create','read','save') then raise exception 'Invalid request' using errcode='22023';end if;\n perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(a::text,23));\n select x.* into d from public.sb_v11_private_playlist_drafts x where x.id=p_draft and x.owner_id=a and x.legacy_playlist_id is null for update;\n if p_action='create' then\n  if p_name is null or char_length(p_name) not between 1 and 200 or p_name<>btrim(p_name) or p_name~'[[:cntrl:]]' or p_revision is not null or p_order is not null then raise exception 'Invalid name' using errcode='22023';end if;\n  if found then\n   if d.standalone_name<>p_name then raise exception 'Request changed' using errcode='23505';end if;\n  else\n   if (select count(*) from public.sb_v11_private_playlist_drafts where owner_id=a)>=50 then raise exception 'Private draft limit' using errcode='22023';end if;\n   insert into public.sb_v11_private_playlist_drafts(id,owner_id,legacy_playlist_id,standalone_name,base_ids,ordered_ids,revision)\n    values(p_draft,a,null,p_name,array[]::uuid[],array[]::uuid[],1) returning * into d;\n  end if;\n elsif p_action='read' then\n  if p_name is not null or p_revision is not null or p_order is not null then raise exception 'Invalid request' using errcode='22023'; end if;\n  if not found then raise exception 'Denied' using errcode='42501';end if;\n else\n  if not found then raise exception 'Denied' using errcode='42501';end if;\n  if p_name is not null or p_revision is null or p_revision<1 or p_revision>=9007199254740990 or p_order is null or coalesce(array_ndims(p_order),1)<>1 or cardinality(p_order)>50 or array_position(p_order,null) is not null or cardinality(p_order)<>(select count(distinct x) from unnest(p_order) x) then raise exception 'Invalid order' using errcode='22023';end if;\n  if d.revision<>p_revision and not(d.revision=p_revision+1 and d.ordered_ids=p_order) then raise exception 'Draft changed' using errcode='23505';end if;\n  -- Same metadata eligibility check as exact placement. Validate requested titles before committing the new order.\n  if p_order<>d.ordered_ids then\n   update public.sb_v11_private_playlist_drafts set ordered_ids=p_order,revision=revision+1 where id=p_draft and owner_id=a returning * into d;\n  end if;\n  if sb_v11_group_guard.mixed_playlist_snapshot(a,p_draft) is null then raise exception 'Ineligible title' using errcode='42501';end if;\n end if;\n if sb_v11_group_guard.mixed_playlist_snapshot(a,p_draft) is null then\n  return jsonb_build_object('ok',true,'legacyId',null,'draftId',d.id,'revision',d.revision,'base','[]'::jsonb,'ordered','[]'::jsonb,'state','title-unavailable');\n end if;\n return jsonb_build_object('ok',true,'legacyId',null,'draftId',d.id,'revision',d.revision,'base','[]'::jsonb,'ordered',to_jsonb(d.ordered_ids),'state','private-draft');\nend $function$\n;\nCREATE OR REPLACE FUNCTION public.sb_v11_private_playlist_draft_choices()\n RETURNS jsonb\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare a uuid:=auth.uid(); parents jsonb; existing jsonb; titles jsonb; more_parents boolean; more_titles boolean;\n retired constant uuid[]:=array['b9ba8709-0e35-41a4-85b8-9ac9bf7517fe','78bb561d-f07a-4aef-acf7-7a786c483e52','7e69d80f-3638-428c-a3af-300d93c3d830','aa8095a4-f7e0-44db-acf2-8a574bda121f','5012fffd-215c-4b2e-8f0b-415322a130cb','18e3e997-2b5a-44b9-8dba-73d8af60c22d','9b6b9247-30db-448c-94a6-8ffea47ba21b','547e7b4c-cc1e-418a-a54a-ffe496e8c342','96f0a890-6072-4b1e-89fc-bf04f062a425','73ae8ec7-063d-4d2e-9b75-cc572085310b','2cf89c8e-764e-4f59-90a3-47e0253da3ac','752b521d-1f3b-4952-a8d0-c4040704e525','6643a40f-139c-44cd-9bee-0b3796856ce3','f60673c0-731c-458f-8d05-e2398242b3c1','2ff7578c-68e9-4cf3-8b9d-29f8560053c2','2a51a07b-c48a-4994-82ad-f35b23722722']::uuid[];\nbegin\n if a is null or (auth.jwt()->>'is_anonymous') is distinct from 'false' or public.sb_is_owner() is not true or not exists(select 1 from public.sb_profiles p where p.id=a and p.account_status='active') then raise exception 'Denied' using errcode='42501'; end if;\n with x as (select p.id,p.name,row_number() over(order by p.name,p.id) n from public.sb_playlists p where p.owner_id=a and p.is_public=false and char_length(p.name) between 1 and 200 and p.name !~ '[[:cntrl:]]' order by p.name,p.id limit 51)\n select coalesce(jsonb_agg(jsonb_build_object('id',id,'name',name) order by n) filter(where n<=50),'[]'::jsonb),count(*)>50 into parents,more_parents from x;\n select coalesce(jsonb_agg(jsonb_build_object('id',d.id,'legacyId',d.legacy_playlist_id,'revision',d.revision,'parentAvailable',d.legacy_playlist_id is null or p.id is not null,'name',coalesce(d.standalone_name,d.copy_name,p.name,'Unavailable original playlist'),'placementCount',(select count(*) from public.sb_v11_private_playlist_placements r where r.draft_id=d.id and r.owner_id=a)) order by d.created_at,d.id),'[]'::jsonb)\n into existing from public.sb_v11_private_playlist_drafts d left join public.sb_playlists p on p.id=d.legacy_playlist_id and p.owner_id=a and p.is_public=false and char_length(p.name) between 1 and 200 and p.name !~ '[[:cntrl:]]'\n where d.owner_id=a;\n if jsonb_array_length(existing)>50 then raise exception 'Draft limit' using errcode='22023';end if;\n with x as (select m.id,m.title,m.status,row_number() over(order by m.title,m.id) n from public.sb_movies m where m.owner_id=a and not(m.id=any(retired)) and char_length(m.title) between 1 and 240 and m.title!~'[[:cntrl:]]'\n and (m.status='published' or (m.status='draft' and m.source_type='mux' and '__sb_v11_owner_upload_v1'=any(m.tags) and not ('__sb_v11_private_removed_v1'=any(m.tags)) and m.video_url=m.mux_playback_url and m.video_url~'^https://stream[.]mux[.]com/[A-Za-z0-9_-]{5,128}[.]m3u8$')) order by m.title,m.id limit 201)\n select coalesce(jsonb_agg(jsonb_build_object('id',id,'title',title,'privateUpload',status='draft') order by n) filter(where n<=200),'[]'::jsonb),count(*)>200 into titles,more_titles from x;\n return jsonb_build_object('ok',true,'parents',parents,'drafts',existing,'titles',titles,'moreParents',more_parents,'moreTitles',more_titles);\nend $function$\n;\nrevoke execute on function public.sb_v11_standalone_playlist_draft(text,uuid,text,bigint,uuid[]),public.sb_v11_private_playlist_draft_choices() from public,anon,service_role;\ngrant execute on function public.sb_v11_standalone_playlist_draft(text,uuid,text,bigint,uuid[]),public.sb_v11_private_playlist_draft_choices() to authenticated;\n"
+    },
+    "native.mjs": {
+      "sha256": "1b01b25c441b481b1708270f0361663e1da61178e620fc95acf83b7da93bf44a",
+      "content": "import fs from 'node:fs/promises';import assert from 'node:assert/strict';import pg from '../../shared-group-native-races-20261226/node_modules/pg/lib/index.js';\nconst cfg={host:'127.0.0.1',port:55442,user:'buddy_fixture',database:'postgres',password:(await fs.readFile('fixture-pw','utf8')).trim()},[db,a,b,aa]=Array.from({length:4},()=>new pg.Client(cfg));await Promise.all([db,a,b,aa].map(x=>x.connect()));\nconst id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0'),A=id(1),B=id(2),C=id(3),V=id(11),P=id(12),F=id(13),R=id(14),BAD=id(15),T='b9ba8709-0e35-41a4-85b8-9ac9bf7517fe',G=id(21);\nconst q=(x,s,v=[])=>x.query(s,v),scalar=async(x,s,v=[])=>Object.values((await q(x,s,v)).rows[0])[0],claim=async(x,u,anon='false',role='authenticated')=>{await q(x,'reset role');await q(x,\"select set_config('test.actor',$1,false),set_config('test.anonymous',$2,false)\",[u,anon]);await q(x,'set role '+role);};\nconst choices=x=>scalar(x,'select public.sb_v11_private_playlist_draft_choices()'),create=(x,g,name,order)=>scalar(x,'select public.sb_v11_standalone_playlist_create_with_titles($1,$2,$3)',[g,name,order]),read=(x,g)=>scalar(x,\"select public.sb_v11_standalone_playlist_draft('read',$1,null,null,null)\",[g]),replace=(x,g,rev,order)=>scalar(x,\"select public.sb_v11_standalone_playlist_draft('save',$1,null,$2,$3)\",[g,rev,order]);\ntry{\n for(const f of ['fixture.sql','exact-functions.sql','create-with-titles.sql'])await q(db,await fs.readFile(f,'utf8'));\n for(const [u,owner] of [[A,true],[B,true],[C,false]])await q(db,'insert into sb_profiles(id,account_status,owner) values($1,$2,$3)',[u,'active',owner]);\n for(const [v,u,status,title,tags,good] of [[V,A,'published','One',[],true],[P,A,'draft','Private',['__sb_v11_owner_upload_v1'],true],[F,B,'published','Foreign',[],true],[R,A,'draft','Removed',['__sb_v11_owner_upload_v1','__sb_v11_private_removed_v1'],true],[BAD,A,'draft','Malformed',['__sb_v11_owner_upload_v1'],false],[T,A,'published','Retired',[],true]])await q(db,'insert into sb_movies(id,owner_id,status,title,year,source_type,tags,video_url,mux_playback_url,v11_visibility_intent) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)',[v,u,status,title,'2026','mux',tags,good?'https://stream.mux.com/fictional123.m3u8':'https://example.invalid/', 'https://stream.mux.com/fictional123.m3u8','private']);\n await Promise.all([claim(a,A),claim(aa,A),claim(b,B)]);\n assert.deepEqual((await choices(a)).titles.map(x=>x.id),[V,P]);assert.deepEqual((await choices(b)).titles.map(x=>x.id),[F]);\n for(const invalid of [[F],[R],[BAD],[T],[V,V],[null],Array(51).fill(V)])await assert.rejects(create(a,id(90),'Invalid',invalid));\n assert.equal(await scalar(db,'select count(*)::int from sb_v11_private_playlist_drafts'),0);\n const x=await create(a,G,'Garden',[P,V]);assert.equal(x.revision,2);assert.deepEqual((await read(a,G)).ordered,[P,V]);assert.deepEqual(await create(a,G,'Garden',[P,V]),x);\n await assert.rejects(create(a,G,'Garden',[V,P]));await assert.rejects(create(a,G,'Other',[P,V]));await assert.rejects(create(b,G,'Garden',[F]));await assert.rejects(create(a,id(91),'Garden',[V]));\n await replace(a,G,2,[V]);await assert.rejects(create(a,G,'Garden',[P,V]));assert.deepEqual((await read(a,G)).ordered,[V]);\n const h=id(22),race=await Promise.allSettled([create(a,h,'Both',[V]),create(aa,h,'Both',[V])]);assert(race.every(x=>x.status==='fulfilled'));assert.deepEqual(race[0].value,race[1].value);\n const k=id(23),empty=await create(a,k,'Empty',[]);assert.equal(empty.revision,1);assert.deepEqual(empty.ordered,[]);assert.deepEqual(await create(a,k,'Empty',[]),empty);\n await q(db,\"create function fixture_fail_order() returns trigger language plpgsql as $$ begin if new.id='00000000-0000-4000-8000-000000000027' and cardinality(new.ordered_ids)>0 then raise exception 'fixture order fail';end if;return new;end $$;create trigger fixture_fail_order before update on sb_v11_private_playlist_drafts for each row execute function fixture_fail_order()\");\n await assert.rejects(create(a,id(27),'Atomic rollback',[V]));assert.equal(await scalar(db,'select count(*)::int from sb_v11_private_playlist_drafts where id=$1',[id(27)]),0);\n await q(db,'begin');await q(db,\"update sb_movies set tags=array['__sb_v11_owner_upload_v1','__sb_v11_private_removed_v1'] where id=$1\",[P]);let resolved=false;const attempt=create(a,id(24),'Late source',[P]).then(()=>{resolved=true;return true},()=>{resolved=true;return false});await new Promise(r=>setTimeout(r,150));assert.equal(resolved,false);await q(db,'commit');assert.equal(await attempt,false);assert.equal(await scalar(db,'select count(*)::int from sb_v11_private_playlist_drafts where id=$1',[id(24)]),0);\n await q(db,\"insert into sb_v11_private_playlist_drafts(id,owner_id,standalone_name,base_ids,ordered_ids,revision) select gen_random_uuid(),$1,'Slot '||i,'{}','{}',1 from generate_series(4,50) i\",[A]);\n await assert.rejects(create(a,id(25),'Overflow',[V]));assert.equal(await scalar(db,\"select count(*)::int from sb_v11_private_playlist_drafts where owner_id=$1\",[A]),50);\n await claim(b,C);await assert.rejects(choices(b));await claim(b,B,'true');await assert.rejects(choices(b));await claim(b,B,'false','anon');await assert.rejects(create(b,id(26),'Denied',[F]));await claim(b,B,'false','service_role');await assert.rejects(create(b,id(26),'Denied',[F]));await claim(b,B);await assert.rejects(q(b,'select * from sb_v11_private_playlist_drafts'),/permission denied/);\n assert.equal(await scalar(db,'select count(*)::int from sb_movies'),6);assert.equal(await scalar(db,'select count(*)::int from sb_playlists'),0);console.log('PASS exact playlist scope, initial mixed selection, same-id concurrent retry, empty creation, duplicate/foreign/retired/removed/malformed/cap/role denial, atomic rollback, source retirement lock and no legacy writes');\n}finally{await Promise.all([db,a,b,aa].map(x=>x.end()));}\n"
+    },
+    "browser-worker.mjs": {
+      "sha256": "06ffd47289dfa9bbf911adfe88f9767a529163fdb9f150c74dc8c915c2502a35",
+      "content": "import fs from 'node:fs';import http from 'node:http';import {spawn} from 'node:child_process';import pg from '../../shared-group-native-races-20261226/node_modules/pg/lib/index.js';import assert from 'node:assert/strict';\nconst o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',path='/v11/connected/stream-bandit-playlists-v11.0.001-build-018-test.html',api='/v11/api/private-mixed-playlist-draft',newapi='/v11/api/private-mixed-playlist-creation',id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0'),A=id(11),B=id(12),UA=id(1),UB=id(2),actor=t=>t==='Bearer a.b.c'?UA:t==='Bearer d.e.f'?UB:null;\nconst pool=new pg.Pool({host:'127.0.0.1',port:55442,user:'buddy_fixture',database:'postgres',password:fs.readFileSync('fixture-pw','utf8').trim()});\nfor(const f of ['fixture.sql','exact-functions.sql','create-with-titles.sql'])await pool.query(fs.readFileSync(f,'utf8'));\nfor(const u of [UA,UB])await pool.query(\"insert into sb_profiles(id,account_status,owner) values($1,'active',true)\",[u]);\nfor(const [v,u,status,title,tags] of [[A,UA,'draft','First fictional upload',['__sb_v11_owner_upload_v1']],[B,UA,'published','Second fictional library',[]],[id(31),UB,'published','Separate fictional title',[]]])await pool.query(\"insert into sb_movies(id,owner_id,status,title,year,source_type,tags,video_url,mux_playback_url,v11_visibility_intent) values($1,$2,$3,$4,'2026','mux',$5,'https://stream.mux.com/fictional123.m3u8','https://stream.mux.com/fictional123.m3u8','private')\",[v,u,status,title,tags]);\nlet deny=false,lost=false;\nconst fields={sb_v11_private_playlist_draft_choices:[],sb_v11_standalone_playlist_create_with_titles:['p_draft','p_name','p_order'],sb_v11_standalone_playlist_draft:['p_action','p_draft','p_name','p_revision','p_order']};\nglobalThis.fetch=async(u,x)=>{const a=actor(x.headers.authorization);if(!a||deny)return new Response('',{status:403});const p=new URL(u).pathname;if(p==='/auth/v1/user')return Response.json({id:a,is_anonymous:false});if(p.endsWith('sb_is_owner'))return Response.json(true);if(p.endsWith('sb_profiles'))return Response.json([{id:a,account_status:'active'}]);const name=p.split('/').pop(),args=JSON.parse(x.body||'{}'),f=fields[name];assert(f&&f.length===Object.keys(args).length&&f.every(k=>Object.hasOwn(args,k)));const db=await pool.connect();try{await db.query('begin');await db.query(\"select set_config('test.actor',$1,true),set_config('test.anonymous','false',true)\",[a]);await db.query('set local role authenticated');const result=await db.query('select public.'+name+'('+f.map((_,i)=>'$'+(i+1)).join(',')+')',f.map(k=>args[k]));await db.query('commit');return Response.json(Object.values(result.rows[0])[0]);}catch(e){await db.query('rollback');return new Response('',{status:e.code==='42501'?403:e.code==='23505'?409:400});}finally{db.release();}};\nconst {default:worker}=await import('./candidate/dist/server/index.js');const env={V11_PLAYLIST_DB:{prepare(){throw Error('no DB')}}},r=await worker.fetch(new Request(o+path,{headers:{'oai-authenticated-user-id':'fixture'}}),env);if(r.status!==200)throw Error('page not served');fs.writeFileSync('playlists.html',await r.text());fs.writeFileSync('headers.json',JSON.stringify(Object.fromEntries(r.headers)));\nconst server=http.createServer(async(req,res)=>{try{if(req.url==='/deny'){deny=true;res.end('ok');return;}if(req.url==='/lost'){lost=true;res.end('ok');return;}if(req.url==='/reset'){deny=lost=false;await pool.query('delete from sb_v11_private_playlist_drafts');await pool.query(\"update sb_movies set tags=array['__sb_v11_owner_upload_v1'] where id=$1\",[A]);res.end('ok');return;}if(req.url==='/seed-unavailable'){await pool.query(\"insert into sb_v11_private_playlist_drafts(id,owner_id,legacy_playlist_id,base_ids,ordered_ids,revision) values($1,$2,$3,'{}','{}',1)\",[id(90),UA,id(91)]);res.end('ok');return;}if(req.url==='/clear-unavailable'){await pool.query('delete from sb_v11_private_playlist_drafts where id=$1',[id(90)]);res.end('ok');return;}if(req.url==='/retire'){await pool.query(\"update sb_movies set tags=array['__sb_v11_owner_upload_v1','__sb_v11_private_removed_v1'] where id=$1\",[A]);res.end('ok');return;}if(req.url==='/count'){const r=await pool.query(\"select count(*)::int as drafts,coalesce(sum(cardinality(ordered_ids)),0)::int as links from sb_v11_private_playlist_drafts\");res.end(JSON.stringify(r.rows[0]));return;}\n let body='';for await(const c of req)body+=c;const r=await worker.fetch(new Request(o+req.url,{method:'POST',headers:{origin:o,authorization:req.headers.authorization,'content-type':'application/json','oai-authenticated-user-id':'fixture'},body}),env);if(lost&&req.url===newapi){lost=false;res.writeHead(503);res.end('{}');return;}res.writeHead(r.status,Object.fromEntries(r.headers));res.end(await r.text());}catch(e){console.error(e.message);res.writeHead(500);res.end();}});\nawait new Promise(r=>server.listen(0,'127.0.0.1',r));try{await new Promise((resolve,reject)=>{const c=spawn('python',['-u','browser.py',String(server.address().port)],{stdio:'inherit'});c.on('exit',x=>x===0?resolve():reject(Error('browser failed '+x)));c.on('error',reject);});}finally{await new Promise(r=>server.close(r));await pool.end();}\n"
+    },
+    "browser.py": {
+      "sha256": "519f4ce6b085d57fa72aa25fe1a031c03ce0f8dc57f6742b13f9ee8d9dd8cbd9",
+      "content": "import re\nfrom pathlib import Path\nfrom playwright.sync_api import sync_playwright,expect\nfrom urllib.parse import urlsplit\nfrom urllib.request import Request,urlopen\nfrom urllib.error import HTTPError\nimport json,sys\np=Path(__file__).parent;o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site';path='/v11/connected/stream-bandit-playlists-v11.0.001-build-018-test.html';relay='http://127.0.0.1:'+sys.argv[1]\nexpect.set_options(timeout=10000)\nwith sync_playwright() as pw:\n b=pw.chromium.launch(executable_path='/tmp/chromium',headless=True,args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu'])\n for w in [320,390,1366]:\n  errors=[]\n  def build(token):\n   ctx=b.new_context(viewport={'width':w,'height':900},service_workers='block',accept_downloads=True);ctx.add_init_script(\"sessionStorage.setItem('sb-v11-build018-tab-session-v1',JSON.stringify({token:\"+json.dumps(token)+\",until:Date.now()+600000}));\")\n   pg=ctx.new_page();pg.on('pageerror',lambda e:errors.append(str(e)))\n   def route(r):\n    q=r.request;u=urlsplit(q.url)\n    if f'{u.scheme}://{u.netloc}'==o and u.path==path:r.fulfill(status=200,headers=json.loads((p/'headers.json').read_text()),body=(p/'playlists.html').read_text());return\n    if u.path in ['/v11/api/private-mixed-playlist-draft','/v11/api/private-mixed-playlist-creation']:\n     req=Request(relay+u.path,data=q.post_data_buffer,headers={'Authorization':q.headers.get('authorization','')},method='POST')\n     try:\n      with urlopen(req,timeout=12) as x:r.fulfill(status=x.status,body=x.read(),content_type='application/json')\n     except HTTPError as x:r.fulfill(status=x.status,body=x.read(),content_type='application/json')\n     return\n    if u.path.endswith('/sb-v11-browse-read'):r.fulfill(status=200,json={'ok':True,'playlists':[],'movies':[]},headers={'access-control-allow-origin':o});return\n    r.fulfill(status=403,json={'ok':False},headers={'access-control-allow-origin':o})\n   ctx.route('**/*',route);pg.goto(o+path);pg.locator('#mixedPlaylistOpen').click();d=pg.locator('#mixedPlaylistDialog');expect(d).to_be_visible();return ctx,pg,d\n\n  urlopen(relay+'/reset').close();ctx,pg,d=build('a.b.c');panel=d.locator('#mixedInitialSelection');expect(panel).to_be_visible();expect(panel.locator('#mixedInitialSearch')).to_be_enabled();panel.locator('#mixedInitialSearch').fill('Second');expect(panel.locator('#mixedInitialTitle option')).to_have_count(1);panel.locator('#mixedInitialSearch').fill('');panel.locator('#mixedInitialTitle').select_option(label='First fictional upload \u00b7 Private upload');panel.get_by_role('button',name='Add initial title').click();panel.locator('#mixedInitialTitle').select_option(label='Second fictional library');panel.get_by_role('button',name='Add initial title').click();panel.get_by_role('button',name='Move Second fictional library earlier').click();assert panel.locator('ol li').first.inner_text().startswith('Second fictional library')\n  d.get_by_role('button',name='Done').click();g=pg.get_by_role('dialog',name='Discard unsaved playlist order?');expect(g).to_be_visible();g.get_by_role('button',name='Keep editing').click();expect(g).to_have_count(0);assert panel.locator('ol li').first.inner_text().startswith('Second fictional library')\n  panel.locator('#standalonePlaylistName').fill('Fictional mixed');urlopen(relay+'/lost').close();panel.get_by_role('button',name='Create private playlist').click();expect(panel.get_by_role('button',name='Retry same creation')).to_be_enabled();expect(panel.locator('#standalonePlaylistName')).to_be_disabled();assert json.load(urlopen(relay+'/count'))=={'drafts':1,'links':2}\n  panel.get_by_role('button',name='Retry same creation').click();expect(d.get_by_text('Private playlist created with 2 saved titles.',exact=True)).to_be_visible();assert d.locator('ol li').first.inner_text().startswith('Second fictional library');assert json.load(urlopen(relay+'/count'))=={'drafts':1,'links':2}\n  expect(d.get_by_role('button',name='Review saved order file')).to_be_enabled();d.get_by_role('button',name='Back to private playlists').click();d.get_by_role('button',name='Open Fictional mixed').click();expect(d.get_by_role('button',name='Review saved order file')).to_be_enabled();assert d.locator('ol li').first.inner_text().startswith('Second fictional library')\n  d.get_by_role('button',name='Back to private playlists').click();expect(panel).to_be_visible();panel.locator('#standalonePlaylistName').fill('Keep alternate selection');panel.locator('#mixedInitialTitle').select_option(label='Second fictional library');panel.get_by_role('button',name='Add initial title').click()\n  d.get_by_role('button',name='Open Fictional mixed').click();expect(g).to_be_visible();g.get_by_role('button',name='Keep editing').click();expect(g).to_have_count(0);expect(panel.locator('#standalonePlaylistName')).to_have_value('Keep alternate selection');expect(panel.locator('ol li').first).to_contain_text('Second fictional library')\n  d.get_by_role('button',name='Open Fictional mixed').click();g.get_by_role('button',name='Discard unsaved order').click();expect(d.get_by_role('button',name='Review saved order file')).to_be_enabled()\n  d.get_by_role('button',name='Done').click();expect(d).not_to_be_visible();urlopen(relay+'/seed-unavailable').close();pg.locator('#mixedPlaylistOpen').click();expect(panel).to_be_visible()\n  panel.locator('#standalonePlaylistName').fill('Keep unavailable review');panel.locator('#mixedInitialTitle').select_option(label='Second fictional library');panel.get_by_role('button',name='Add initial title').click();review=d.get_by_role('button',name='Review discard of Unavailable original playlist')\n  review.click();expect(g).to_be_visible();g.get_by_role('button',name='Keep editing').click();expect(g).to_have_count(0);expect(panel.locator('#standalonePlaylistName')).to_have_value('Keep unavailable review');expect(d.get_by_role('region',name='Recorded playlist draft dependencies')).to_have_count(0)\n  review.click();g.get_by_role('button',name='Discard unsaved order').click();expect(panel.locator('#standalonePlaylistName')).to_have_value('');expect(d.get_by_role('region',name='Recorded playlist draft dependencies')).to_be_visible();panel.locator('#standalonePlaylistName').fill('New after review');expect(d.get_by_role('region',name='Recorded playlist draft dependencies')).to_have_count(0);d.get_by_role('button',name='Done').click();g.get_by_role('button',name='Discard unsaved order').click();expect(d).not_to_be_visible();urlopen(relay+'/clear-unavailable').close();pg.locator('#mixedPlaylistOpen').click();expect(panel).to_be_visible()\n  panel.locator('#standalonePlaylistName').fill('Stale mixed');panel.locator('#mixedInitialTitle').select_option(label='First fictional upload \u00b7 Private upload');panel.get_by_role('button',name='Add initial title').click();urlopen(relay+'/retire').close();panel.get_by_role('button',name='Create private playlist').click();expect(panel.get_by_role('button',name='Retry same creation')).to_be_enabled();assert json.load(urlopen(relay+'/count'))=={'drafts':1,'links':2};d.get_by_role('button',name='Done').click();g.get_by_role('button',name='Discard unsaved order').click();expect(d).not_to_be_visible();ctx.close()\n  bc,bp,bd=build('d.e.f');panel=bd.locator('#mixedInitialSelection');expect(panel).to_be_visible();expect(panel.locator('#mixedInitialTitle option')).to_have_count(1);expect(panel.locator('#mixedInitialTitle option').first).to_have_text('Separate fictional title');expect(bd.get_by_role('button',name='Open Fictional mixed')).to_have_count(0);urlopen(relay+'/deny').close();panel.locator('#standalonePlaylistName').fill('Denied');panel.get_by_role('button',name='Create private playlist').click();expect(panel.get_by_role('button',name='Retry same creation')).to_be_enabled();assert json.load(urlopen(relay+'/count'))=={'drafts':1,'links':2};bc.close()\n  assert not errors,errors;print('PASS',w,'native mixed create initial titles, search/order, keep/discard, frozen retry, reopen, retired source no orphan, foreign/revoked denied',flush=True)\n b.close()\n"
+    },
+    "candidate/dist/server/mixed-playlist-create696.mjs": {
+      "sha256": "83f3efdf36b9631d5d40299f6831fa2531d4571ce2db8b5ab361b1f2f6316f56",
+      "content": "import {createHash} from 'node:crypto';\nimport {parseGroupRequest,GroupError,groupFailure,jsonResponse,isUuid} from './group-membership018.mjs';\nimport {actorFor} from './private-accessibility018.mjs';\nconst origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',projectUrl='https://xzxqfrvqdgkzwujbkdbk.supabase.co',publishableKey='sb_publishable_1wHhSq2xo0XBwsKXO_64HQ_xyVY9xRN',cutoff=Date.UTC(2027,0,24),route='/v11/connected/stream-bandit-playlists-v11.0.001-build-018-test.html';\nexport const mixedPlaylistCreationPath='/v11/api/private-mixed-playlist-creation';\nconst keys=v=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().join(','):'',ids=v=>Array.isArray(v)&&v.length<=50&&v.every(isUuid)&&new Set(v).size===v.length,text=v=>typeof v==='string'&&v.length>=1&&v.length<=200&&v===v.trim()&&!/[\\x00-\\x1f\\x7f]/.test(v);\nexport function makeMixedPlaylistCreation({fetcher=fetch,isVisitor=r=>!!r.headers.get('oai-authenticated-user-id'),verifyActor=actorFor}={}){return async req=>{try{\n const {auth,value:v}=await parseGroupRequest(req,{origin,path:mixedPlaylistCreationPath,isVisitor});if(keys(v)!=='action,draftId,name,order'||v.action!=='standalone-create-with-titles'||!isUuid(v.draftId)||!text(v.name)||!ids(v.order))throw new GroupError(400);\n const opts={projectUrl,publishableKey,fetcher},actor=await verifyActor(auth,opts);\n const r=await fetcher(projectUrl+'/rest/v1/rpc/sb_v11_standalone_playlist_create_with_titles',{method:'POST',headers:{authorization:auth,apikey:publishableKey,accept:'application/json','content-type':'application/json'},body:JSON.stringify({p_draft:v.draftId,p_name:v.name,p_order:v.order}),signal:AbortSignal.timeout(12000),redirect:'error',cache:'no-store'});\n if(!r.ok)throw new GroupError([400,401,403,409].includes(r.status)?r.status:503);const d=await r.json();if(keys(d)!=='base,draftId,legacyId,ok,ordered,revision,state'||d.ok!==true||d.draftId!==v.draftId||d.legacyId!==null||d.state!=='private-draft'||!Array.isArray(d.base)||d.base.length!==0||!ids(d.ordered)||JSON.stringify(d.ordered)!==JSON.stringify(v.order)||!Number.isSafeInteger(d.revision)||d.revision<1||d.revision>=9007199254740991)throw new GroupError(503);if(await verifyActor(auth,opts)!==actor)throw new GroupError(403);return jsonResponse(200,d);\n }catch(e){return groupFailure(e);}};}\nconst once=(s,a,b)=>{if(s.split(a).length!==2)throw Error('Playlist creation anchor changed');return s.replace(a,()=>b);};\nfunction initialSelection(field,label){\n const panel=make('section');panel.className='panel sidefield';panel.id='mixedInitialSelection';const search=make('input'),searchLabel=make('label','Find initial titles'),picker=make('select'),pickLabel=make('label','Choose an initial title'),list=make('ol'),count=make('p');search.type='search';search.id='mixedInitialSearch';search.maxLength=120;searchLabel.htmlFor=search.id;picker.id='mixedInitialTitle';pickLabel.htmlFor=picker.id;list.id='mixedInitialOrder';count.setAttribute('role','status');\n const lock=()=>!!createFrozen||busy,byId=new Map(choices.titles.map(x=>[x.id,x])),name=t=>t.title+(t.privateUpload?' \u00b7 Private upload':'');\n const redraw=()=>{const keep=picker.value,term=search.value.trim().normalize('NFKD').replace(/\\p{M}/gu,'').toLocaleLowerCase('en-GB');picker.replaceChildren();for(const t of choices.titles.filter(x=>!order.includes(x.id)&&name(x).normalize('NFKD').replace(/\\p{M}/gu,'').toLocaleLowerCase('en-GB').includes(term))){const o=make('option',name(t));o.value=t.id;picker.append(o);}if([...picker.options].some(o=>o.value===keep))picker.value=keep;list.replaceChildren();for(const [i,id] of order.entries()){const t=byId.get(id),li=make('li',name(t)),actions=make('div');actions.className='actions';const up=button('Earlier',()=>{[order[i-1],order[i]]=[order[i],order[i-1]];redraw();},lock()||i===0),down=button('Later',()=>{[order[i+1],order[i]]=[order[i],order[i+1]];redraw();},lock()||i===order.length-1),remove=button('Remove link',()=>{order.splice(i,1);redraw();},lock());up.setAttribute('aria-label','Move '+name(t)+' earlier');down.setAttribute('aria-label','Move '+name(t)+' later');remove.setAttribute('aria-label','Remove initial link to '+name(t));actions.append(up,down,remove);li.append(actions);list.append(li);}field.disabled=search.disabled=picker.disabled=lock();add.disabled=lock()||!picker.value||order.length>=50;count.textContent=order.length+' of 50 titles selected.';};\n const add=button('Add initial title',()=>{if(lock()||!byId.has(picker.value)||order.includes(picker.value)||order.length>=50)return;order.push(picker.value);redraw();});search.oninput=redraw;search.onkeydown=e=>{if(e.key==='Enter')e.preventDefault();};picker.onchange=()=>add.disabled=lock()||!picker.value||order.length>=50;\n const create=button('Create private playlist',async()=>{if(busy||!same(seq))return;const title=field.value.trim();if(!title&&!createFrozen){status.textContent='Enter a playlist name.';field.focus();return;}const n=seq;createFrozen??={action:'standalone-create-with-titles',draftId:crypto.randomUUID(),name:title,order:[...order]};const v=createFrozen;busy=true;close.disabled=true;for(const b of [...out.querySelectorAll('button'),...form.querySelectorAll('button')])b.disabled=true;redraw();create.disabled=true;status.textContent='Saving playlist and initial titles together\u2026';\n try{const d=await call(v,n);if(!same(n)||d.draftId!==v.draftId||d.legacyId!==null||d.state!=='private-draft'||JSON.stringify(d.ordered)!==JSON.stringify(v.order))throw Error();const fresh=await call({action:'choices'},n),readback=await call({action:'standalone-read',draftId:v.draftId},n);const row=fresh.drafts.find(x=>x.id===v.draftId);if(!same(n)||!row||row.name!==v.name||row.legacyId!==null||row.revision!==d.revision||JSON.stringify(readback)!==JSON.stringify(d))throw Error();createFrozen=null;record=d;order=[...d.ordered];choices=fresh;renderRecord();status.textContent='Private playlist created with '+d.ordered.length+' saved titles.';}\n catch{if(same(n)){status.textContent='Creation not confirmed. Retry the exact selection, or close and check saved drafts before creating another.';create.textContent='Retry same creation';create.disabled=false;}}\n finally{if(same(n)){busy=false;close.disabled=false;}}});\n panel.append(label,field,make('p','Choose and arrange existing uploads or published titles, or leave the playlist empty.'),searchLabel,search,pickLabel,picker,add,count,list,create);out.append(panel);redraw();panel.addEventListener('input',()=>{if(impactPanel)clearImpact();});panel.addEventListener('click',e=>{if(impactPanel&&e.target.closest('button'))clearImpact();});\n // renderChoices is often called inside the existing run() while busy; the list is ready when that run completes.\n queueMicrotask(()=>{if(panel.isConnected&&!createFrozen){field.disabled=search.disabled=picker.disabled=false;add.disabled=!picker.value||order.length>=50;create.disabled=false;}});\n}\nconst hash=s=>\"'sha256-\"+createHash('sha256').update(s).digest('base64')+\"'\";\nexport function patchMixedPlaylistCreation(s){\n if(!s.includes('Restore saved title order')||!s.includes('Discard unsaved playlist order?'))throw Error('Prior controls missing');\n s=once(s,'let session=null,seq=0,','let createFrozen=null;let session=null,seq=0,');\n s=once(s,\"const dirty=()=>record?.state==='private-draft'&&(order.length!==record.ordered.length||order.some((x,i)=>x!==record.ordered[i]));\",\"const dirty=()=>!record?!!(createFrozen||order.length||q('standalonePlaylistName')?.value):record?.state==='private-draft'&&(order.length!==record.ordered.length||order.some((x,i)=>x!==record.ordered[i]));\");\n s=once(s,'function clear(){exitUI.closeGuard();','function clear(){createFrozen=null;exitUI.closeGuard();');\n s=once(s,\"fetch('/v11/api/private-mixed-playlist-draft',{\",\"fetch(v.action==='standalone-create-with-titles'?'/v11/api/private-mixed-playlist-creation':'/v11/api/private-mixed-playlist-draft',{\");\n s=once(s,'function renderChoices(){titleSearch','function renderChoices(){createFrozen=null;titleSearch');\n const a=\"out.append(label,field,button('Create private playlist',()=>{const name=field.value.trim();if(!name){status.textContent='Enter a playlist name.';field.focus();return;}void run(async n=>{requestId??=crypto.randomUUID();record=await call({action:'standalone-create',draftId:requestId,name},n);order=[...record.ordered];choices=await call({action:'choices'},n);renderRecord();status.textContent='Private playlist created. Add your own uploaded or published titles.';});}));\";\n s=once(s,a,'('+initialSelection.toString()+')(field,label);');\n // Existing saved-draft buttons must respect the same initial input discard guard.\n s=once(s,\"button('Open '+d.name,()=>void run(async n=>{record=await call({action:'standalone-read',draftId:d.id},n);order=[...record.ordered];renderRecord();status.textContent=record.state==='private-draft'?'Saved private order loaded.':'Private draft needs review.';})))\",\"button('Open '+d.name,()=>exitUI.leave(()=>{createFrozen=null;void run(async n=>{record=await call({action:'standalone-read',draftId:d.id},n);order=[...record.ordered];renderRecord();status.textContent=record.state==='private-draft'?'Saved private order loaded.':'Private draft needs review.';});})))\");\n s=once(s,\"'Review original list',()=>void run(async n=>{record=await call({action:'read',legacyId:p.id},n);order=[...record.ordered];renderRecord();status.textContent=record.state==='private-draft'?'Saved private order loaded.':record.state==='not-started'?'Original list reviewed; no changes made.':'Private draft needs review.';})))\",\"'Review original list',()=>exitUI.leave(()=>{createFrozen=null;void run(async n=>{record=await call({action:'read',legacyId:p.id},n);order=[...record.ordered];renderRecord();status.textContent=record.state==='private-draft'?'Saved private order loaded.':record.state==='not-started'?'Original list reviewed; no changes made.':'Private draft needs review.';});})))\");\n s=once(s,\"make('p','Original playlist unavailable. Its separate private draft is retained.'),discardButton(d));out.append(row);\",\"make('p','Original playlist unavailable. Its separate private draft is retained.'));const buttons=discardButton(d);for(const b of buttons.querySelectorAll('button'))b.onclick=()=>exitUI.leave(()=>{renderChoices();void showImpact(d);});row.append(buttons);out.append(row);\");\n return s;\n}\nexport function mountMixedPlaylistCreation(worker){const hnd=makeMixedPlaylistCreation();return{async fetch(req,env,ctx){const u=new URL(req.url);if(u.pathname===mixedPlaylistCreationPath)return env?.V11_PLAYLIST_DB&&Date.now()<cutoff?hnd(req):jsonResponse(404,{ok:false});const r=await worker.fetch(req,env,ctx);if(req.method!=='GET'||u.origin!==origin||u.pathname!==route||u.searchParams.has('mode')||r.status!==200||!env?.V11_PLAYLIST_DB||Date.now()>=cutoff||!r.headers.get('content-type')?.includes('text/html'))return r;const h=new Headers(r.headers),html=await r.text();let csp=h.get('content-security-policy')??'',count=0,invalid=false;const out=html.replace(/<script>([\\s\\S]*?)<\\/script>/g,(all,s)=>{if(!s.includes('function renderChoices()')||!s.includes('standalonePlaylistName')||!csp.includes(hash(s)))return all;let n;try{n=patchMixedPlaylistCreation(s);}catch{invalid=true;return all;}count++;csp=csp.replace(hash(s),hash(n));return '<script>'+n+'</script>';});if(invalid||count!==1)return new Response(html,r);h.set('content-security-policy',csp);h.delete('content-length');h.delete('etag');return new Response(out,{status:r.status,headers:h});}};}\n"
+    },
+    "candidate/tests/mixed-playlist-create696.test.mjs": {
+      "sha256": "1aa4bf3cf905819e71b801880713bbf8209eda71dbde06306a854c7a3e3481d6",
+      "content": "import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import {makeMixedPlaylistCreation,mixedPlaylistCreationPath} from '../dist/server/mixed-playlist-create696.mjs';import worker from '../dist/server/index.js';\nconst o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',a='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',g='11111111-1111-4111-8111-111111111111',v='33333333-3333-4333-8333-333333333333';\nconst req=(body,visitor=true,origin=o)=>new Request(o+mixedPlaylistCreationPath,{method:'POST',headers:{origin,authorization:'Bearer a.b.c','content-type':'application/json',...(visitor?{'oai-authenticated-user-id':'fixture'}:{})},body:JSON.stringify(body)});\ntest('mixed creation exact order, identity, response and origin fence',async()=>{let n=0,flip=false,bad=false,actorCalls=0;const h=makeMixedPlaylistCreation({verifyActor:async()=>flip&&++actorCalls===2?g:a,fetcher:async(url,x)=>{n++;assert.equal(x.headers.authorization,'Bearer a.b.c');assert.match(url,/sb_v11_standalone_playlist_create_with_titles$/);assert.deepEqual(JSON.parse(x.body),{p_draft:g,p_name:'New',p_order:[v]});return Response.json({ok:true,base:[],draftId:g,legacyId:null,ordered:bad?[]:[v],revision:2,state:'private-draft'});}});const p={action:'standalone-create-with-titles',draftId:g,name:'New',order:[v]};assert.equal((await h(req(p,false))).status,401);assert.equal((await h(req(p,true,'https://wrong.example'))).status,403);for(const z of [{...p,owner:a},{...p,order:[v,v]},{...p,draftId:'fake'},{...p,name:'  New'},{...p,public:true}])assert.equal((await h(req(z))).status,400);assert.equal(n,0);assert.equal((await h(req(p))).status,200);bad=true;assert.equal((await h(req(p))).status,503);bad=false;flip=true;assert.equal((await h(req(p))).status,403);});\ntest('actual composed playlist script retains prior recovery and exit controls, CSP exact, unsigned blocked',async()=>{const env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}};const r=await worker.fetch(new Request(o+'/v11/connected/stream-bandit-playlists-v11.0.001-build-018-test.html',{headers:{'oai-authenticated-user-id':'fixture'}}),env),html=await r.text(),s=[...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)].map(x=>x[1]).find(x=>x.includes('function renderChoices()')&&x.includes('standalonePlaylistName'));assert(s.includes('standalone-create-with-titles'));assert(s.includes('Restore saved title order'));assert(s.includes('Discard unsaved playlist order?'));assert(s.includes('Retry same creation'));assert.doesNotThrow(()=>new Function(s));assert(r.headers.get('content-security-policy').includes(\"'sha256-\"+createHash('sha256').update(s).digest('base64')+\"'\"));assert.equal((await worker.fetch(req({action:'standalone-create-with-titles'},false),env)).status,401);});\n"
+    },
+    "audit.mjs": {
+      "sha256": "bf0240a723f0763f3c6d2d2363cb36b319c9dc293a5cf0c9869d77f28d379341",
+      "content": "import base from '../host-recovery-20261228/.sites-checkout/dist/server/index.js';import worker from './candidate/dist/server/index.js';import assets from '../host-recovery-20261228/.sites-checkout/dist/server/preview018-assets.mjs';import {createHash} from 'node:crypto';import fs from 'node:fs';\nconst origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',prefix='/v11/connected/',p=x=>'stream-bandit-'+x+'-v11.0.001-build-018-test.html',id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';\nconst env={V11_PLAYLIST_DB:{prepare(){throw Error('No database access in audit')}}};globalThis.fetch=async()=>{throw Error('No network access in audit')};\nconst names=[...Object.keys(assets).filter(x=>x.endsWith('.html')),...['creator-pricing','creator-admin','platform-owner-admin','platform-moderation','policy-centre','future-pricing','tools','artwork-prep'].map(p),'stream-bandit-creator-review-11.002.002-test.html','stream-bandit-submit-video-11.002.001-test.html'];\nconst variants=[...names,...['privacy','accessibility'].map(t=>p('settings')+'?tab='+t),p('studio')+'?mode=legacy',p('studio')+'?mode=sample',p('studio')+'?mode=account-pages',...['pages','forms','groups','library'].map(t=>p('studio')+'?mode=account-tool&tool='+t),p('site-preview')+'?mode=account-pages&page='+id,p('site-contact')+'?mode=account-contact',p('site-inbox')+'?mode=account-pages',p('player')+'?id='+id+'&studioPage='+id+'&play=1'];\nlet unchanged=[],changed=[],fail=[],hashIssues=[];\nfor(const route of [...new Set(variants)]){\n const req=(signed=true)=>new Request(origin+prefix+route,{headers:signed?{'oai-authenticated-user-id':'fictional'}:{}});\n const a=await worker.fetch(req(),env),b=await base.fetch(req(),env);const x=await a.text(),y=await b.text(),csp=a.headers.get('content-security-policy')??'';\n if(a.status===200&&b.status===200)(x===y?unchanged:changed).push(route);else if(a.status===302&&b.status===302&&a.headers.get('location')===b.headers.get('location'))unchanged.push(route);else if(a.status!==b.status||a.status!==200)fail.push({route,current:a.status,baseline:b.status});\n if(a.status===200){const scripts=[...x.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)].filter(m=>!(/\\bsrc\\s*=/i.test(m[1])||/type\\s*=\\s*[\"'](?:application\\/json|application\\/ld\\+json)/i.test(m[1])));const bad=scripts.map(m=>\"'sha256-\"+createHash('sha256').update(m[2]).digest('base64')+\"'\").filter(h=>!csp.includes(h));if(bad.length)hashIssues.push({route,missing:bad.length});}\n if((await worker.fetch(req(false),env)).status!==401)fail.push({route,unsigned:true});\n}\nconst modules=fs.readdirSync('./candidate/dist/server').filter(n=>n.endsWith('.mjs'));const endpoints=[...new Set(modules.flatMap(n=>[...fs.readFileSync('./candidate/dist/server/'+n,'utf8').matchAll(/export const \\w+Path\\s*=\\s*['\"](\\/v11\\/api\\/[^'\"]+)['\"]/g)].map(x=>x[1])))].sort();\nendpoints.push('/v11/api/private-creator-group-creation');const denials=[];for(const path of endpoints){const r=await worker.fetch(new Request(origin+path,{method:path.endsWith('policy-original')?'GET':'POST',headers:{origin,'content-type':'application/json'},...(path.endsWith('policy-original')?{}:{body:'{\"action\":\"read\"}'})}),env);denials.push([path,r.status]);}\nconsole.log(JSON.stringify({routes:variants.length,unchanged,changed,fail,hashIssues,denials},null,2));\n"
+    },
+    "candidate/tests/group-order-recovery679.test.mjs": {
+      "sha256": "13dc28467b228b34cf6ae23c500b738bd5bae0e23c2d32b548c7f032bcca8c63",
+      "content": "import test from 'node:test';import assert from 'node:assert/strict';import {recoverGroupOrder} from '../dist/server/private-group-order-recovery679.mjs';import {beforeMixedPlaylistCreation as worker,beforeGroupRecovery as previous} from '../dist/server/index.js';import {createHash} from 'node:crypto';\nconst titles=[{id:'a',title:'One',year:'2026',privateUpload:true},{id:'b',title:'Two',year:'',privateUpload:false},{id:'c',title:'Two',year:'2026',privateUpload:false}],file={format:'stream-bandit-private-group-order-v1',groupKind:'channel',groupName:'Example',titles:[{position:1,title:'Two',year:'',kind:'library-title'},{position:2,title:'One',year:'2026',kind:'private-upload'}]};\ntest('group order recovery only rearranges exact current links and supports years',()=>assert.deepEqual(recoverGroupOrder(file,'channel','Example',['a','b'],titles),['b','a']));\ntest('refuse wrong group/kind/year, forged membership, duplicate, unknown and ambiguous values',()=>{for(const x of [{...file,groupName:'Other'},{...file,groupKind:'collection'},{...file,groupId:'x'},{...file,titles:[file.titles[0]]},{...file,titles:[file.titles[0],{...file.titles[0],position:2}]},{...file,titles:[{...file.titles[0],year:'2026'},file.titles[1]]},{...file,titles:[file.titles[0],{...file.titles[1],kind:'library-title'}]}])assert.throws(()=>recoverGroupOrder(x,'channel','Example',['a','b'],titles));assert.throws(()=>recoverGroupOrder(file,'channel','Example',['a','b'],[...titles,{...titles[0]}]));assert.throws(()=>recoverGroupOrder({...file,titles:[{...file.titles[0],position:2},file.titles[1]]},'channel','Example',['a','b'],titles));});\ntest('two private group routes only; existing overlay guard/CSP and unsigned gates retained',async()=>{const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',p=k=>'/v11/connected/stream-bandit-'+k+'-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('no DB')}}},get=(u,a=true)=>new Request(o+u,{headers:a?{'oai-authenticated-user-id':'fixture'}:{}});for(const k of ['channels','collections']){const r=await worker.fetch(get(p(k)),env),s=await r.text();assert.equal(r.status,200);assert.match(s,/Review saved order file/);assert.match(s,/Discard unsaved changes/);const script=[...s.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)].find(m=>m[1].includes('function recoverGroupOrder'));assert.ok(script);assert.ok(r.headers.get('content-security-policy').includes(\"'sha256-\"+createHash('sha256').update(script[1]).digest('base64')+\"'\"));}for(const [url,e,auth] of [[p('channels')+'?mode=sample',env,true],[p('collections'),{},true],[p('collections'),env,false],[p('playlists'),env,true]]){const a=await worker.fetch(get(url,auth),e),b=await previous.fetch(get(url,auth),e);assert.equal(a.status,b.status);assert.equal(await a.text(),await b.text());}});\n"
+    }
+  },
+  "native": "waiting for server to start.... done\nserver started\nPASS exact playlist scope, initial mixed selection, same-id concurrent retry, empty creation, duplicate/foreign/retired/removed/malformed/cap/role denial, atomic rollback, source retirement lock and no legacy writes\n",
+  "browser": "waiting for server to start.... done\nserver started\nPASS 320 native mixed create initial titles, search/order, keep/discard, frozen retry, reopen, retired source no orphan, foreign/revoked denied\nPASS 390 native mixed create initial titles, search/order, keep/discard, frozen retry, reopen, retired source no orphan, foreign/revoked denied\nPASS 1366 native mixed create initial titles, search/order, keep/discard, frozen retry, reopen, retired source no orphan, foreign/revoked denied\n",
+  "audit": {
+    "routes": 45,
+    "unchanged": [
+      "stream-bandit-about-v11.0.001-build-018-test.html",
+      "stream-bandit-channels-v11.0.001-build-018-test.html",
+      "stream-bandit-collections-v11.0.001-build-018-test.html",
+      "stream-bandit-details-v11.0.001-build-018-test.html",
+      "stream-bandit-genres-v11.0.001-build-018-test.html",
+      "stream-bandit-library-v11.0.001-build-018-test.html",
+      "stream-bandit-media-library-v11.0.001-build-018-test.html",
+      "stream-bandit-my-channel-v11.0.001-build-018-test.html",
+      "stream-bandit-owner-v11.0.001-build-018-test.html",
+      "stream-bandit-player-v11.0.001-build-018-test.html",
+      "stream-bandit-queue-v11.0.001-build-018-test.html",
+      "stream-bandit-retired-v11.0.001-build-018-test.html",
+      "stream-bandit-review-queue-v11.0.001-build-018-test.html",
+      "stream-bandit-saved-v11.0.001-build-018-test.html",
+      "stream-bandit-search-v11.0.001-build-018-test.html",
+      "stream-bandit-settings-v11.0.001-build-018-test.html",
+      "stream-bandit-site-contact-v11.0.001-build-018-test.html",
+      "stream-bandit-site-inbox-v11.0.001-build-018-test.html",
+      "stream-bandit-site-preview-v11.0.001-build-018-test.html",
+      "stream-bandit-studio-v11.0.001-build-018-test.html",
+      "stream-bandit-watch-v11.0.001-build-018-test.html",
+      "stream-bandit-creator-pricing-v11.0.001-build-018-test.html",
+      "stream-bandit-creator-admin-v11.0.001-build-018-test.html",
+      "stream-bandit-platform-owner-admin-v11.0.001-build-018-test.html",
+      "stream-bandit-platform-moderation-v11.0.001-build-018-test.html",
+      "stream-bandit-policy-centre-v11.0.001-build-018-test.html",
+      "stream-bandit-future-pricing-v11.0.001-build-018-test.html",
+      "stream-bandit-tools-v11.0.001-build-018-test.html",
+      "stream-bandit-artwork-prep-v11.0.001-build-018-test.html",
+      "stream-bandit-creator-review-11.002.002-test.html",
+      "stream-bandit-submit-video-11.002.001-test.html",
+      "stream-bandit-settings-v11.0.001-build-018-test.html?tab=privacy",
+      "stream-bandit-settings-v11.0.001-build-018-test.html?tab=accessibility",
+      "stream-bandit-studio-v11.0.001-build-018-test.html?mode=legacy",
+      "stream-bandit-studio-v11.0.001-build-018-test.html?mode=sample",
+      "stream-bandit-studio-v11.0.001-build-018-test.html?mode=account-pages",
+      "stream-bandit-studio-v11.0.001-build-018-test.html?mode=account-tool&tool=pages",
+      "stream-bandit-studio-v11.0.001-build-018-test.html?mode=account-tool&tool=forms",
+      "stream-bandit-studio-v11.0.001-build-018-test.html?mode=account-tool&tool=groups",
+      "stream-bandit-studio-v11.0.001-build-018-test.html?mode=account-tool&tool=library",
+      "stream-bandit-site-preview-v11.0.001-build-018-test.html?mode=account-pages&page=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "stream-bandit-site-contact-v11.0.001-build-018-test.html?mode=account-contact",
+      "stream-bandit-site-inbox-v11.0.001-build-018-test.html?mode=account-pages",
+      "stream-bandit-player-v11.0.001-build-018-test.html?id=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa&studioPage=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa&play=1"
+    ],
+    "changed": [
+      "stream-bandit-playlists-v11.0.001-build-018-test.html"
+    ],
+    "fail": [],
+    "hashIssues": [],
+    "denials": [
+      [
+        "/v11/api/accessibility-preferences",
+        401
+      ],
+      [
+        "/v11/api/account-appearance",
+        401
+      ],
+      [
+        "/v11/api/account-artwork-usage",
+        401
+      ],
+      [
+        "/v11/api/account-catalogue-usage",
+        401
+      ],
+      [
+        "/v11/api/account-channel-image-usage",
+        401
+      ],
+      [
+        "/v11/api/account-closure-impact",
+        401
+      ],
+      [
+        "/v11/api/account-closure-impact-v3",
+        401
+      ],
+      [
+        "/v11/api/account-closure-impact-v4",
+        401
+      ],
+      [
+        "/v11/api/account-closure-impact-v5",
+        401
+      ],
+      [
+        "/v11/api/account-closure-impact-v6",
+        401
+      ],
+      [
+        "/v11/api/account-cover-usage",
+        401
+      ],
+      [
+        "/v11/api/account-form-image-usage",
+        401
+      ],
+      [
+        "/v11/api/account-plan-status",
+        401
+      ],
+      [
+        "/v11/api/account-private-preferences",
+        401
+      ],
+      [
+        "/v11/api/account-profile-export",
+        401
+      ],
+      [
+        "/v11/api/account-status",
+        401
+      ],
+      [
+        "/v11/api/account-viewing-export",
+        401
+      ],
+      [
+        "/v11/api/catalogue-quote-impact",
+        401
+      ],
+      [
+        "/v11/api/catalogue-read",
+        401
+      ],
+      [
+        "/v11/api/creator-account-contact",
+        401
+      ],
+      [
+        "/v11/api/creator-invitation-drafts",
+        401
+      ],
+      [
+        "/v11/api/creator-invitation-forget",
+        401
+      ],
+      [
+        "/v11/api/creator-invitation-preflight",
+        401
+      ],
+      [
+        "/v11/api/creator-member-directory-filter",
+        401
+      ],
+      [
+        "/v11/api/creator-member-quote-review",
+        401
+      ],
+      [
+        "/v11/api/creator-members-draft",
+        401
+      ],
+      [
+        "/v11/api/creator-membership-forget",
+        401
+      ],
+      [
+        "/v11/api/creator-owned-page-read",
+        401
+      ],
+      [
+        "/v11/api/creator-pricing-draft",
+        401
+      ],
+      [
+        "/v11/api/creator-review",
+        401
+      ],
+      [
+        "/v11/api/creator-review-receipt-removal",
+        401
+      ],
+      [
+        "/v11/api/creator-site-activity",
+        401
+      ],
+      [
+        "/v11/api/creator-site-policy-drafts",
+        401
+      ],
+      [
+        "/v11/api/creator-site-policy-lifecycle-v2",
+        401
+      ],
+      [
+        "/v11/api/creator-subscription-drafts",
+        401
+      ],
+      [
+        "/v11/api/group-membership",
+        401
+      ],
+      [
+        "/v11/api/group-placement",
+        404
+      ],
+      [
+        "/v11/api/library",
+        401
+      ],
+      [
+        "/v11/api/my-channel-identity",
+        401
+      ],
+      [
+        "/v11/api/platform-account-directory",
+        401
+      ],
+      [
+        "/v11/api/platform-account-search",
+        401
+      ],
+      [
+        "/v11/api/platform-moderation-drafts",
+        401
+      ],
+      [
+        "/v11/api/platform-offers",
+        401
+      ],
+      [
+        "/v11/api/policy-draft",
+        401
+      ],
+      [
+        "/v11/api/policy-original",
+        401
+      ],
+      [
+        "/v11/api/private-channel-image",
+        401
+      ],
+      [
+        "/v11/api/private-contact-reply-draft",
+        401
+      ],
+      [
+        "/v11/api/private-copied-playlist-details",
+        401
+      ],
+      [
+        "/v11/api/private-creator-genres",
+        401
+      ],
+      [
+        "/v11/api/private-creator-groups",
+        401
+      ],
+      [
+        "/v11/api/private-draft-contact",
+        401
+      ],
+      [
+        "/v11/api/private-event-drafts",
+        401
+      ],
+      [
+        "/v11/api/private-form-reply-draft",
+        401
+      ],
+      [
+        "/v11/api/private-group-cover",
+        401
+      ],
+      [
+        "/v11/api/private-group-cover-navigation",
+        401
+      ],
+      [
+        "/v11/api/private-group-drafts",
+        401
+      ],
+      [
+        "/v11/api/private-group-impact",
+        401
+      ],
+      [
+        "/v11/api/private-inbox-reply-status",
+        401
+      ],
+      [
+        "/v11/api/private-mixed-playlist-creation",
+        401
+      ],
+      [
+        "/v11/api/private-mixed-playlist-draft",
+        401
+      ],
+      [
+        "/v11/api/private-playlist-editor",
+        401
+      ],
+      [
+        "/v11/api/private-playlist-impact",
+        401
+      ],
+      [
+        "/v11/api/private-pristine-retirement-history",
+        401
+      ],
+      [
+        "/v11/api/private-pristine-site-retirement",
+        401
+      ],
+      [
+        "/v11/api/private-receipt-archive",
+        401
+      ],
+      [
+        "/v11/api/private-receipt-pause",
+        401
+      ],
+      [
+        "/v11/api/private-saved-forms",
+        401
+      ],
+      [
+        "/v11/api/private-site-draft-impact",
+        401
+      ],
+      [
+        "/v11/api/private-site-draft-impact-v2",
+        401
+      ],
+      [
+        "/v11/api/private-studio-genre",
+        401
+      ],
+      [
+        "/v11/api/private-studio-placement",
+        401
+      ],
+      [
+        "/v11/api/private-studio-sites",
+        401
+      ],
+      [
+        "/v11/api/private-upload-group-append",
+        401
+      ],
+      [
+        "/v11/api/private-upload-impact",
+        401
+      ],
+      [
+        "/v11/api/private-upload-playlist-append",
+        401
+      ],
+      [
+        "/v11/api/site-receipts",
+        404
+      ],
+      [
+        "/v11/api/studio-notification-archive",
+        401
+      ],
+      [
+        "/v11/api/studio-notifications",
+        401
+      ],
+      [
+        "/v11/api/studio-policy-readiness",
+        401
+      ],
+      [
+        "/v11/api/studio-release-candidates",
+        401
+      ],
+      [
+        "/v11/api/video-rights-draft",
+        401
+      ],
+      [
+        "/v11/api/watch-progress-remove",
+        401
+      ],
+      [
+        "/v11/api/youtube-source",
+        401
+      ],
+      [
+        "/v11/api/private-creator-group-creation",
+        401
+      ]
+    ]
+  },
+  "browserFinal": "waiting for server to start.... done\nserver started\nPASS 320 native mixed create initial titles, search/order, keep/discard, frozen retry, reopen, retired source no orphan, foreign/revoked denied\nPASS 390 native mixed create initial titles, search/order, keep/discard, frozen retry, reopen, retired source no orphan, foreign/revoked denied\nPASS 1366 native mixed create initial titles, search/order, keep/discard, frozen retry, reopen, retired source no orphan, foreign/revoked denied\n",
+  "nativeFinal": "waiting for server to start.... done\nserver started\nPASS exact playlist scope, initial mixed selection, same-id concurrent retry, empty creation, duplicate/foreign/retired/removed/malformed/cap/role denial, atomic rollback, source retirement lock and no legacy writes\n",
+  "regression": [
+    "\u2139 tests 574",
+    "\u2139 suites 0",
+    "\u2139 pass 574",
+    "\u2139 fail 0",
+    "\u2139 cancelled 0",
+    "\u2139 skipped 0",
+    "\u2139 todo 0",
+    "\u2139 duration_ms 33555.394423"
+  ],
+  "actual": {
+    "source": "98ed93789dcb3c97bd5c85348b1ae282ad893cd5",
+    "snapshot": 411,
+    "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_b01c9bb00a288191a5c1a49ec3154509",
+    "deployment": "appgdep_6b3335d95ad48191bfb5ead3a5b0a971",
+    "ownerOnly": true,
+    "unsigned": [
+      401,
+      401
+    ],
+    "migration": "sb_v11_standalone_private_playlist_create_with_titles",
+    "rollback": 410
+  }
+}
