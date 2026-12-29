@@ -1,0 +1,53 @@
+{
+  "feature": "SB717 typed private saved video link → group assignments",
+  "snapshot": 431,
+  "source": "f2152780efe8d838728a7a6d2002a6b265d8beee",
+  "rollbackSnapshot": 430,
+  "rollbackSource": "38303b7893f5e74bf36c82eb5d6ffe3ecfdce85b",
+  "archiveSha256": "13aad93ac90ca795b5a6f5e22d1162872cf18850062157520f2b79842a6c974e",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_236e7c57241c81918389ae91ae2f3011",
+  "deployment": "appgdep_6b33a1b20f2c819199a0f5bafea5b7bb",
+  "status": "succeeded",
+  "verified": "2026-12-29T12:04:16Z",
+  "audience": {
+    "owner": 1,
+    "groups": 0,
+    "external": 0
+  },
+  "ordinaryUnsigned": {
+    "mediaLibrary": 401,
+    "api": 401
+  },
+  "migration": {
+    "name": "sb_v11_private_external_group_assignments",
+    "sha": "1eeee7e7a55ce47c9c3f89a60e1783a7adfafa24a7713bfd184a1508478bf85c",
+    "rls": true,
+    "rawAnonAuthService": false,
+    "rows": 0,
+    "publicInvokerAuthOnly": true,
+    "privateActorBoundDefinerAuthOnly": true,
+    "fingerprintNoCallerExecute": true,
+    "advisor": "RLS no policies deliberate, no raw access."
+  },
+  "tests": {
+    "native": 3,
+    "browser": 3,
+    "widths": [
+      320,
+      390,
+      1366
+    ],
+    "targeted": 5,
+    "regression": 610,
+    "exit": 0,
+    "regressionSha256": "05c74d3b41c20653975f6aa0cc0a3ce0e432d571db46af83102702650d4ecf4f",
+    "auditSha256": "3ab9b920ca671c6fdb008d85ca37655dfaaac76b27838b8253fd0d881cf6dfec",
+    "routes": 45,
+    "unchanged": 44,
+    "changed": "Media Library",
+    "cspMissing": 0,
+    "unsigned401": 88,
+    "existing404": 2
+  },
+  "scope": "Private own group assignments on exact current source and selected standalone playlists, channels and collections. Metadata only, no actual data rows created in production, no provider traffic, no Play All/Studio placement, no real user or V7/billing/public changes. Actual signed-in browser interactions tested with fictional account in disposable PG, not physical device or real account."
+}
