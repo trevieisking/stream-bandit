@@ -1,0 +1,110 @@
+waiting for server to start.... done
+server started
+RPC channel list 200 {"ok":true,"kind":"channel","items":[{"title":"Fictional link","provider":"youtube","sourceId":"00000000-0000-4000-8000-000000000020","sourceRevision":1,"assignmentRevision":1}],"groupId":"00000000-0000-4000-8000-000000000101","staleCount":0,"fingerp
+RPC channel open 200 {"ok":true,"kind":"channel","title":"Fictional link","groupId":"00000000-0000-4000-8000-000000000101","provider":"youtube","sourceId":"00000000-0000-4000-8000-000000000020","providerId":"AbCdEfGhI_0","fingerprint":"f4d244babcd36d74c7388bcefcd4639f09f
+RPC channel list 200 {"ok":true,"kind":"channel","items":[],"groupId":"00000000-0000-4000-8000-000000000101","staleCount":1,"fingerprint":"64f18f5c837f2dd43ff209350f4d5c0b8548449e530089d8db39acf0d0ee362d"}
+RPC channel list 200 {"ok":true,"kind":"channel","items":[],"groupId":"00000000-0000-4000-8000-000000000101","staleCount":1,"fingerprint":"64f18f5c837f2dd43ff209350f4d5c0b8548449e530089d8db39acf0d0ee362d"}
+REFRESH Saved video links
+
+Private external links are separate from the saved title order. Play All is unchanged.
+
+0 current saved links · 1 assignment need review in Media Library.
+
+Refresh saved links []
+PASS 320 channel empty legacy order; metadata, deliberate provider mocked, stale projection tears down, no extra provider fetch
+RPC collection list 200 {"ok":true,"kind":"collection","items":[{"title":"Fictional link","provider":"youtube","sourceId":"00000000-0000-4000-8000-000000000020","sourceRevision":1,"assignmentRevision":1}],"groupId":"00000000-0000-4000-8000-000000000102","staleCount":0,"fing
+RPC collection open 200 {"ok":true,"kind":"collection","title":"Fictional link","groupId":"00000000-0000-4000-8000-000000000102","provider":"youtube","sourceId":"00000000-0000-4000-8000-000000000020","providerId":"AbCdEfGhI_0","fingerprint":"ae282812097d4397d65705d57202e622
+RPC collection list 200 {"ok":true,"kind":"collection","items":[],"groupId":"00000000-0000-4000-8000-000000000102","staleCount":1,"fingerprint":"ae282812097d4397d65705d57202e622955add0e61f4d65deeaea20759e8e2a0"}
+RPC collection list 200 {"ok":true,"kind":"collection","items":[],"groupId":"00000000-0000-4000-8000-000000000102","staleCount":1,"fingerprint":"ae282812097d4397d65705d57202e622955add0e61f4d65deeaea20759e8e2a0"}
+REFRESH Saved video links
+
+Private external links are separate from the saved title order. Play All is unchanged.
+
+0 current saved links · 1 assignment need review in Media Library.
+
+Refresh saved links []
+PASS 320 collection empty legacy order; metadata, deliberate provider mocked, stale projection tears down, no extra provider fetch
+RPC playlist list 200 {"ok":true,"kind":"playlist","items":[{"title":"Fictional link","provider":"youtube","sourceId":"00000000-0000-4000-8000-000000000020","sourceRevision":1,"assignmentRevision":1}],"groupId":"00000000-0000-4000-8000-000000000103","staleCount":0,"finger
+RPC playlist open 200 {"ok":true,"kind":"playlist","title":"Fictional link","groupId":"00000000-0000-4000-8000-000000000103","provider":"youtube","sourceId":"00000000-0000-4000-8000-000000000020","providerId":"AbCdEfGhI_0","fingerprint":"24536d743a7cf463facacd20c53c44e1d1
+RPC playlist list 200 {"ok":true,"kind":"playlist","items":[],"groupId":"00000000-0000-4000-8000-000000000103","staleCount":1,"fingerprint":"24536d743a7cf463facacd20c53c44e1d18845d1138f3fb2a1b17bf448516397"}
+RPC playlist list 200 {"ok":true,"kind":"playlist","items":[],"groupId":"00000000-0000-4000-8000-000000000103","staleCount":1,"fingerprint":"24536d743a7cf463facacd20c53c44e1d18845d1138f3fb2a1b17bf448516397"}
+REFRESH Saved video links
+
+Private external links are separate from the saved title order. Play All is unchanged.
+
+0 current saved links · 1 assignment need review in Media Library.
+
+Refresh saved links []
+PASS 320 playlist empty legacy order; metadata, deliberate provider mocked, stale projection tears down, no extra provider fetch
+RPC channel list 200 {"ok":true,"kind":"channel","items":[{"title":"Fictional link","provider":"youtube","sourceId":"00000000-0000-4000-8000-000000000020","sourceRevision":1,"assignmentRevision":1}],"groupId":"00000000-0000-4000-8000-000000000101","staleCount":0,"fingerp
+RPC channel open 200 {"ok":true,"kind":"channel","title":"Fictional link","groupId":"00000000-0000-4000-8000-000000000101","provider":"youtube","sourceId":"00000000-0000-4000-8000-000000000020","providerId":"AbCdEfGhI_0","fingerprint":"a439436877bbf0329f0ac3630fa9ea650c1
+RPC channel list 200 {"ok":true,"kind":"channel","items":[],"groupId":"00000000-0000-4000-8000-000000000101","staleCount":1,"fingerprint":"acb5a6f0e5e28313d1db514591176b5204a82bdd949a838d298f3d0dd3b9acd0"}
+RPC channel list 200 {"ok":true,"kind":"channel","items":[],"groupId":"00000000-0000-4000-8000-000000000101","staleCount":1,"fingerprint":"acb5a6f0e5e28313d1db514591176b5204a82bdd949a838d298f3d0dd3b9acd0"}
+REFRESH Saved video links
+
+Private external links are separate from the saved title order. Play All is unchanged.
+
+0 current saved links · 1 assignment need review in Media Library.
+
+Refresh saved links []
+PASS 390 channel empty legacy order; metadata, deliberate provider mocked, stale projection tears down, no extra provider fetch
+RPC collection list 200 {"ok":true,"kind":"collection","items":[{"title":"Fictional link","provider":"youtube","sourceId":"00000000-0000-4000-8000-000000000020","sourceRevision":1,"assignmentRevision":1}],"groupId":"00000000-0000-4000-8000-000000000102","staleCount":0,"fing
+RPC collection open 200 {"ok":true,"kind":"collection","title":"Fictional link","groupId":"00000000-0000-4000-8000-000000000102","provider":"youtube","sourceId":"00000000-0000-4000-8000-000000000020","providerId":"AbCdEfGhI_0","fingerprint":"568ca324bd77b4655ab4376a5317865a
+RPC collection list 200 {"ok":true,"kind":"collection","items":[],"groupId":"00000000-0000-4000-8000-000000000102","staleCount":1,"fingerprint":"568ca324bd77b4655ab4376a5317865afc0f11b4c0f22506cb7b300c2bf00315"}
+RPC collection list 200 {"ok":true,"kind":"collection","items":[],"groupId":"00000000-0000-4000-8000-000000000102","staleCount":1,"fingerprint":"568ca324bd77b4655ab4376a5317865afc0f11b4c0f22506cb7b300c2bf00315"}
+REFRESH Saved video links
+
+Private external links are separate from the saved title order. Play All is unchanged.
+
+0 current saved links · 1 assignment need review in Media Library.
+
+Refresh saved links []
+PASS 390 collection empty legacy order; metadata, deliberate provider mocked, stale projection tears down, no extra provider fetch
+RPC playlist list 200 {"ok":true,"kind":"playlist","items":[{"title":"Fictional link","provider":"youtube","sourceId":"00000000-0000-4000-8000-000000000020","sourceRevision":1,"assignmentRevision":1}],"groupId":"00000000-0000-4000-8000-000000000103","staleCount":0,"finger
+RPC playlist open 200 {"ok":true,"kind":"playlist","title":"Fictional link","groupId":"00000000-0000-4000-8000-000000000103","provider":"youtube","sourceId":"00000000-0000-4000-8000-000000000020","providerId":"AbCdEfGhI_0","fingerprint":"03d6803da4f39a66accb2d1dca5a5fa42a
+RPC playlist list 200 {"ok":true,"kind":"playlist","items":[],"groupId":"00000000-0000-4000-8000-000000000103","staleCount":1,"fingerprint":"03d6803da4f39a66accb2d1dca5a5fa42aa8aad3de41bafd173e5a08d28264e0"}
+RPC playlist list 200 {"ok":true,"kind":"playlist","items":[],"groupId":"00000000-0000-4000-8000-000000000103","staleCount":1,"fingerprint":"03d6803da4f39a66accb2d1dca5a5fa42aa8aad3de41bafd173e5a08d28264e0"}
+REFRESH Saved video links
+
+Private external links are separate from the saved title order. Play All is unchanged.
+
+0 current saved links · 1 assignment need review in Media Library.
+
+Refresh saved links []
+PASS 390 playlist empty legacy order; metadata, deliberate provider mocked, stale projection tears down, no extra provider fetch
+RPC channel list 200 {"ok":true,"kind":"channel","items":[{"title":"Fictional link","provider":"youtube","sourceId":"00000000-0000-4000-8000-000000000020","sourceRevision":1,"assignmentRevision":1}],"groupId":"00000000-0000-4000-8000-000000000101","staleCount":0,"fingerp
+RPC channel open 200 {"ok":true,"kind":"channel","title":"Fictional link","groupId":"00000000-0000-4000-8000-000000000101","provider":"youtube","sourceId":"00000000-0000-4000-8000-000000000020","providerId":"AbCdEfGhI_0","fingerprint":"8a2522ebc3a6e15c4a94e46c21621805ace
+RPC channel list 200 {"ok":true,"kind":"channel","items":[],"groupId":"00000000-0000-4000-8000-000000000101","staleCount":1,"fingerprint":"b5ced0e03446d981784d1d8f546ff2828179be0880223e6812a7ab85ff808f52"}
+RPC channel list 200 {"ok":true,"kind":"channel","items":[],"groupId":"00000000-0000-4000-8000-000000000101","staleCount":1,"fingerprint":"b5ced0e03446d981784d1d8f546ff2828179be0880223e6812a7ab85ff808f52"}
+REFRESH Saved video links
+
+Private external links are separate from the saved title order. Play All is unchanged.
+
+0 current saved links · 1 assignment need review in Media Library.
+
+Refresh saved links []
+PASS 1366 channel empty legacy order; metadata, deliberate provider mocked, stale projection tears down, no extra provider fetch
+RPC collection list 200 {"ok":true,"kind":"collection","items":[{"title":"Fictional link","provider":"youtube","sourceId":"00000000-0000-4000-8000-000000000020","sourceRevision":1,"assignmentRevision":1}],"groupId":"00000000-0000-4000-8000-000000000102","staleCount":0,"fing
+RPC collection open 200 {"ok":true,"kind":"collection","title":"Fictional link","groupId":"00000000-0000-4000-8000-000000000102","provider":"youtube","sourceId":"00000000-0000-4000-8000-000000000020","providerId":"AbCdEfGhI_0","fingerprint":"23a9cfcc137a0a048f1e78e41d3fb16e
+RPC collection list 200 {"ok":true,"kind":"collection","items":[],"groupId":"00000000-0000-4000-8000-000000000102","staleCount":1,"fingerprint":"23a9cfcc137a0a048f1e78e41d3fb16e64d3cfa0f40e2d57034111d5c74f42dd"}
+RPC collection list 200 {"ok":true,"kind":"collection","items":[],"groupId":"00000000-0000-4000-8000-000000000102","staleCount":1,"fingerprint":"23a9cfcc137a0a048f1e78e41d3fb16e64d3cfa0f40e2d57034111d5c74f42dd"}
+REFRESH Saved video links
+
+Private external links are separate from the saved title order. Play All is unchanged.
+
+0 current saved links · 1 assignment need review in Media Library.
+
+Refresh saved links []
+PASS 1366 collection empty legacy order; metadata, deliberate provider mocked, stale projection tears down, no extra provider fetch
+RPC playlist list 200 {"ok":true,"kind":"playlist","items":[{"title":"Fictional link","provider":"youtube","sourceId":"00000000-0000-4000-8000-000000000020","sourceRevision":1,"assignmentRevision":1}],"groupId":"00000000-0000-4000-8000-000000000103","staleCount":0,"finger
+RPC playlist open 200 {"ok":true,"kind":"playlist","title":"Fictional link","groupId":"00000000-0000-4000-8000-000000000103","provider":"youtube","sourceId":"00000000-0000-4000-8000-000000000020","providerId":"AbCdEfGhI_0","fingerprint":"1bc297bb1fac9400068586478da99aefc7
+RPC playlist list 200 {"ok":true,"kind":"playlist","items":[],"groupId":"00000000-0000-4000-8000-000000000103","staleCount":1,"fingerprint":"1bc297bb1fac9400068586478da99aefc7e451f20ce239ed592b9459ed1687bd"}
+RPC playlist list 200 {"ok":true,"kind":"playlist","items":[],"groupId":"00000000-0000-4000-8000-000000000103","staleCount":1,"fingerprint":"1bc297bb1fac9400068586478da99aefc7e451f20ce239ed592b9459ed1687bd"}
+REFRESH Saved video links
+
+Private external links are separate from the saved title order. Play All is unchanged.
+
+0 current saved links · 1 assignment need review in Media Library.
+
+Refresh saved links []
+PASS 1366 playlist empty legacy order; metadata, deliberate provider mocked, stale projection tears down, no extra provider fetch
