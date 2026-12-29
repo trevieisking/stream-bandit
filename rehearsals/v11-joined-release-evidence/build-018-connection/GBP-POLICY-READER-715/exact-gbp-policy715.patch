@@ -1,0 +1,30 @@
+--- ../host-recovery-20261228/.sites-checkout/dist/server/offline-policy-reader712.mjs	2026-12-29 08:27:19.313156317 +0000
++++ candidate/dist/server/offline-policy-reader712.mjs	2026-12-29 10:01:41.738392397 +0000
+@@ -19,7 +19,19 @@
+   if(!response.ok||!offlinePolicyCurrent(r))throw Error();const row=await response.json();
+   if(!offlinePolicyCurrent(r)||row?.slug!==slug||row?.body!==r.body||row?.title!==r.shown?.title||row?.version!==r.shown?.version||row?.reviewRequired!==true)throw Error();
+  }
+- function offlinePolicyParts(text){let remain=text.replace(/[\r\n\t]+/g,' ').replace(/[\x00-\x08\x0b-\x1f\x7f]/g,' ').trim(),items=[];if(!remain||remain.length>12000)throw Error();while(remain){let end=remain.length<=220?remain.length:remain.lastIndexOf(' ',220);if(end<20)end=Math.min(220,remain.length);if(end<remain.length&&/[\uD800-\uDBFF]/.test(remain.charAt(end-1)))end--;items.push(remain.slice(0,end));remain=remain.slice(end).trimStart();}return items;}
++ // Deliberately speech-only. Original DOM/record, access checks and stored policy remain unchanged.
++function spokenGBP(text){
++ if(typeof text!=='string')return text;
++ return text.replace(/(?<![\p{L}\p{N}£])£[ \u00a0]?((?:[1-9]\d{0,2}(?:,\d{3}){1,2}|0|[1-9]\d{0,8}))(?:\.(\d{1,2}))?(?![\p{L}\p{N}]|[.,]\d)/gu,(_all,pounds,decimal)=>{
++  const whole=Number(pounds.replaceAll(',','')),minor=Number((decimal??'').padEnd(2,'0'));
++  const pieces=[];
++  if(whole!==0||minor===0)pieces.push(whole+' '+(whole===1?'pound':'pounds'));
++  if(minor!==0)pieces.push(minor+' '+(minor===1?'penny':'pence'));
++  return pieces.join(' and ');
++ });
++}
++
++ function offlinePolicyParts(text){let remain=spokenGBP(text).replace(/[\r\n\t]+/g,' ').replace(/[\x00-\x08\x0b-\x1f\x7f]/g,' ').trim(),items=[];if(!remain||remain.length>12000)throw Error();while(remain){let end=remain.length<=220?remain.length:remain.lastIndexOf(' ',220);if(end<20)end=Math.min(220,remain.length);if(end<remain.length&&/[\uD800-\uDBFF]/.test(remain.charAt(end-1)))end--;items.push(remain.slice(0,end));remain=remain.slice(end).trimStart();}return items;}
+  const offlineMessageExact=(d,k)=>d&&typeof d==='object'&&!Array.isArray(d)&&Object.keys(d).sort().join(',')===k.split(',').sort().join(',');
+  async function offlinePolicyNext(r){if(!offlinePolicyCurrent(r)){stopOfflinePolicyReader();return;}if(r.index>=r.parts.length){stopOfflinePolicyReader('Finished reading this policy.');return;}r.controls.play.hidden=r.controls.pause.hidden=r.controls.resume.hidden=true;r.controls.note.textContent='Preparing the next sentence on this device…';r.phase='checking';
+   try{await currentOfflinePolicy(r);if(!offlinePolicyCurrent(r))return;r.phase='synthesizing';r.request++;r.port.postMessage({type:'speak',id:r.request,text:r.parts[r.index]});clearTimeout(r.timer);r.timer=setTimeout(()=>{if(offlinePolicyCurrent(r))stopOfflinePolicyReader('Offline reading took too long. Try again.');},30000);}catch{if(offlinePolicyRead===r)stopOfflinePolicyReader('This policy changed or access is unavailable. Reopen to read.');}}
+--- /dev/null	2026-12-28 15:06:09.954555393 +0000
++++ candidate/tests/offline-policy-gbp715.test.mjs	2026-12-29 10:01:42.115595010 +0000
+@@ -0,0 +1,4 @@
++import test from 'node:test';import assert from 'node:assert/strict';import worker,{beforeOfflinePolicyReader712 as prior} from '../dist/server/index.js';import {patchPolicyReader} from '../dist/server/offline-policy-reader712.mjs';
++test('exact injected offline reader expands only clear GBP amounts, leaving original policy text/reauthorization and USD unchanged',async()=>{
++ const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',p='/v11/connected/stream-bandit-policy-centre-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('unexpected DB')}}},req=new Request(o+p,{headers:{'oai-authenticated-user-id':'fixture'}});const source=await (await prior.fetch(req.clone(),env)).text();const src=[...source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).find(x=>patchPolicyReader(x));const next=patchPolicyReader(src);assert(next);assert.equal(await(await worker.fetch(req,env)).text(),source.replace(src,()=>next));const a=next.indexOf('function spokenGBP('),b=next.indexOf('function offlinePolicyParts(',a),c=next.indexOf('const offlineMessageExact',b);assert(a>=0&&b>a&&c>b);const convert=new Function(next.slice(a,b)+';return spokenGBP;')();const parts=new Function(next.slice(a,c)+';return offlinePolicyParts;')();const raw='Price £7.50, then £1.01, not $20.00.';assert.equal(convert(raw),'Price 7 pounds and 50 pence, then 1 pound and 1 penny, not $20.00.');assert.deepEqual(parts(raw),[convert(raw)]);for(const [x,y] of [['£0.01','1 penny'],['£0.50','50 pence'],['£1,250.75','1250 pounds and 75 pence'],['£20','20 pounds'],['£7.5','7 pounds and 50 pence'],['£0.00','0 pounds']])assert.equal(convert(x),y);for(const x of ['£1.234','£1,23','£01','£15k','GBP 42.50','€8','invoiceA£3','1.01','$7.50'])assert.equal(convert(x),x);assert.equal(raw,'Price £7.50, then £1.01, not $20.00.');assert(next.includes('r.parts=offlinePolicyParts(r.body)'));assert(!next.includes('speechSynthesis'));
++});
