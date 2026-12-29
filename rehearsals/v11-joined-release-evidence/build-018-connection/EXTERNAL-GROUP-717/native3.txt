@@ -1,0 +1,5 @@
+waiting for server to start.... done
+server started
+PASS typed owned standalone playlist/channel/collection, no legacy or provider id, explicit save/reopen exact canonical retry, malformed/foreign/duplicate/confirmation denied
+PASS source revision changes require deliberate replace/remove; destination rename-back, raw same-id/created_at recreation, playlist revision stale, concurrent assignment one winner, source tombstone denies, legacy rows untouched
+PASS raw/anon/service/nonowner/wrong session/email/revoked denied, conservative full XID generation does not rebind across wrap
