@@ -1,0 +1,50 @@
+diff --git a/dist/server/index.js b/dist/server/index.js
+index fdce9df..8d6e577 100644
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -346,4 +346,6 @@ export const beforeHeaderSearchCredits707=mountPricingCheckpoint706(beforePricin
+ import {mountHeaderSearchCredits} from "./header-search-credits707.mjs";
+ export const beforeRenewalFence708=mountHeaderSearchCredits(beforeHeaderSearchCredits707);
+ import {mountSignedRenewalFence} from "./signed-renewal-fence708.mjs";
+-export default mountSignedRenewalFence(beforeRenewalFence708);
++export const beforeTypedRenewal709=mountSignedRenewalFence(beforeRenewalFence708);
++import {mountTypedQueueRenewalFence} from "./typed-queue-renewal-fence709.mjs";
++export default mountTypedQueueRenewalFence(beforeTypedRenewal709);
+diff --git a/dist/server/typed-queue-renewal-fence709.mjs b/dist/server/typed-queue-renewal-fence709.mjs
+new file mode 100644
+index 0000000..11bf969
+--- /dev/null
++++ b/dist/server/typed-queue-renewal-fence709.mjs
+@@ -0,0 +1,14 @@
++import {createHash} from 'node:crypto';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',path='/v11/connected/stream-bandit-player-v11.0.001-build-018-test.html';
++const hash=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
++export function patchTypedQueueRenewal(s){
++ const halt="const halt=()=>{attachment++;clearTimeout(renewTimer);signedSource=null;playerTokens.clear();loaded=false;tokenUntil=0;if(hls){hls.destroy();hls=null;}quality.hidden=true;levels.replaceChildren();media.pause();media.removeAttribute('src');media.load();};",deny="if(!rr.ok){halt();report(stageMessage(rr));return;}",fail="}catch{if(active()){halt();report('Signed playback is unavailable. No public or sample video was used.');}}finally{busy=false;if(active())play.disabled=false;}";
++ const scope=/if\(!\(await groupStill\(\)\)\)\{if\(active\(\)\)\{halt\(\);report\('The (?:saved group|private playlist) or its access changed\. Return to the (?:saved page|private playlist)\.'\);\}return;\}/g;
++ if(![halt,deny,fail].every(x=>s.split(x).length===2)||!s.includes('async function grant(shouldPlay,renewing=false)')||!s.includes('if(canMse&&hls){signedSource=url;')||[...s.matchAll(scope)].length!==2)return null;
++ return s.replace(halt,halt.replace("media.load();};","media.load();if(active())play.textContent='Play';};"))
++ .replace(deny,"if(!rr.ok){if(renewing)remember();halt();report(renewing&&rr.status>=500?'Playback authorization could not be checked. Press Play to retry. No public or sample video was used.':stageMessage(rr));return;}")
++ .replace(fail,"}catch{if(active()){if(renewing)remember();halt();report(renewing?'Playback authorization could not be checked. Press Play to retry. No public or sample video was used.':'Signed playback is unavailable. No public or sample video was used.');}}finally{busy=false;if(active())play.disabled=false;}")
++ .replace(scope,x=>x.replace('halt();','if(renewing)remember();halt();'));
++}
++export function mountTypedQueueRenewalFence(inner){return{async fetch(req,env,ctx){const r=await inner.fetch(req,env,ctx),u=new URL(req.url);if(!env?.V11_PLAYLIST_DB||Date.now()>=Date.UTC(2027,0,24)||req.method!=='GET'||u.origin!==origin||u.pathname!==path||u.searchParams.has('mode')||!['studio-group','private-playlist-draft'].includes(u.searchParams.get('source'))||r.status!==200||!r.headers.get('content-type')?.includes('text/html'))return r;const headers=new Headers(r.headers),csp=headers.get('content-security-policy')??'',html=await r.text();let found=null;for(const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){const s=m[2],p=patchTypedQueueRenewal(s);if(p){if(found)return new Response(html,r);found={s,p};}}if(!found||!csp.includes(hash(found.s))||html.split(found.s).length!==2)return new Response(html,r);headers.set('content-security-policy',csp.replace(hash(found.s),hash(found.p)));headers.delete('content-length');headers.delete('etag');return new Response(html.replace(found.s,()=>found.p),{status:r.status,headers});}};}
++
+diff --git a/tests/typed-queue-renewal-fence709.test.mjs b/tests/typed-queue-renewal-fence709.test.mjs
+new file mode 100644
+index 0000000..e0ea480
+--- /dev/null
++++ b/tests/typed-queue-renewal-fence709.test.mjs
+@@ -0,0 +1,12 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
++import worker,{beforeTypedRenewal709 as base} from '../dist/server/index.js';import {patchTypedQueueRenewal} from '../dist/server/typed-queue-renewal-fence709.mjs';
++const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site/v11/connected/stream-bandit-player-v11.0.001-build-018-test.html',a='11111111-1111-4111-8111-111111111111',b='22222222-2222-4222-8222-222222222222',c='33333333-3333-4333-8333-333333333333',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},hash=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
++test('exact signed typed queue only: scope and grant refusal remember current position, reset Play and maintain old healthy HLS renewal; unchanged unrelated modes',async()=>{
++ for(const query of ['?id='+a+'&source=studio-group&studioPage='+b+'&studioBlock='+c+'&studioRevision=1&list='+a+','+b,'?id='+a+'&source=private-playlist-draft&draft='+c+'&legacy=none&draftRevision=1&list='+a+','+b]){
++ const req=()=>new Request(o+query,{headers:{'oai-authenticated-user-id':'fictional'}}),before=await base.fetch(req(),env),after=await worker.fetch(req(),env),old=await before.text(),next=await after.text();
++ const matches=[...old.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m=>patchTypedQueueRenewal(m[2]));assert.equal(matches.length,1);const src=matches[0][2],patched=patchTypedQueueRenewal(src);
++ assert.equal(next,old.replace(src,()=>patched));assert.equal(after.headers.get('content-security-policy'),before.headers.get('content-security-policy').replace(hash(src),hash(patched)));assert.equal([...patched.matchAll(/if\(renewing\)remember\(\);halt\(\);report\('The (?:saved group|private playlist)/g)].length,2);assert.match(patched,/if\(active\(\)\)play.textContent='Play'/);assert.match(patched,/if\(canMse&&hls\)\{signedSource=url;/);assert.equal((await worker.fetch(new Request(o+query),env)).status,401);
++ }
++ for(const query of ['?id='+a,'?id=pilot','?id='+a+'&source=owner-upload','?id='+a+'&source=library&list='+a+','+b,'?mode=sample']){const req=()=>new Request(o+query,{headers:{'oai-authenticated-user-id':'fictional'}});assert.equal(await(await worker.fetch(req(),env)).text(),await(await base.fetch(req(),env)).text(),query);}
++ assert.equal(patchTypedQueueRenewal('foreign'),null);
++});
