@@ -1,0 +1,79 @@
+--- ../host-recovery-20261228/.sites-checkout/dist/server/index.js	2026-12-29 09:16:30.288922824 +0000
++++ candidate/dist/server/index.js	2026-12-29 09:33:30.562749057 +0000
+@@ -354,4 +354,6 @@
+ import {mountOfflinePolicyReader} from "./offline-policy-reader712.mjs";
+ export const beforeExternalDraft713=mountOfflinePolicyReader(beforeOfflinePolicyReader712);
+ import {mountExternalDraft713} from "./private-external-draft713.mjs";
+-export default mountExternalDraft713(beforeExternalDraft713);
++export const beforeExternalDraftPlayback714=mountExternalDraft713(beforeExternalDraft713);
++import {mountExternalDraftPlayback714} from "./private-external-playback714.mjs";
++export default mountExternalDraftPlayback714(beforeExternalDraftPlayback714);
+--- /dev/null	2026-12-28 15:06:09.954555393 +0000
++++ candidate/dist/server/private-external-playback714.mjs	2026-12-29 09:33:30.410759791 +0000
+@@ -0,0 +1,45 @@
++import {createHash} from 'node:crypto';
++import {externalDraftScript} from './private-external-draft713.mjs';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',route='/v11/connected/stream-bandit-media-library-v11.0.001-build-018-test.html';
++export const providerFrameSources='frame-src https://www.youtube-nocookie.com/embed/ https://player.vimeo.com/video/';
++export function privateProviderFrame(provider,id){
++ if(provider==='youtube'&&typeof id==='string'&&/^[A-Za-z0-9_-]{11}$/.test(id))return {url:'https://www.youtube-nocookie.com/embed/'+id+'?playsinline=1',title:'YouTube player',referrer:'strict-origin'};
++ if(provider==='vimeo'&&typeof id==='string'&&/^[1-9][0-9]{0,14}$/.test(id))return {url:'https://player.vimeo.com/video/'+id+'?dnt=1',title:'Vimeo player',referrer:'no-referrer'};
++ return null;
++}
++// Only the explicit click opens the exact verified source. No provider SDK, prefetch, poster, fallback or playback claim.
++async function openProviderPreview(id){
++ const ctx=start();if(!ctx)return;const {s,n}=ctx;close();if(!validId(id))return;
++ const d=node('dialog','','panel');dialog=d;d.setAttribute('aria-label','Preview saved video link');
++ for(const [k,v] of Object.entries({position:'fixed',inset:'0',width:'100vw',height:'100dvh','max-width':'none','max-height':'none',margin:'0','border-radius':'0','box-sizing':'border-box','overflow-y':'auto'}))d.style.setProperty(k,v,'important');
++ const header=node('h2','Preview saved video link'),message=node('p','Checking your saved source…'),details=node('p'),host=node('div'),foot=node('div','','actions');
++ message.setAttribute('role','status');const done=button('Close preview',close),launch=button('Load provider player',()=>void launchNow());launch.disabled=true;foot.append(done,launch);d.append(header,details,message,host,foot);document.body.append(d);d.addEventListener('cancel',e=>{e.preventDefault();close();});d.showModal();done.focus();
++ let record=null,frame=null,checking=false,lastVerified=0,timer=null,closed=false;
++ const still=()=>!closed&&same(s,n)&&dialog===d&&d.open;
++ const drop=()=>{clearInterval(timer);timer=null;if(frame){frame.remove();frame=null;}host.replaceChildren();};
++ previewCleanup=()=>{closed=true;drop();record=null;};
++ const valid=x=>good(x)&&x.id===id&&typeof x.description==='string'&&typeof x.updatedAt==='string'&&!!privateProviderFrame(x.provider,x.providerId);
++ const identical=x=>valid(x)&&record&&x.revision===record.revision&&x.provider===record.provider&&x.providerId===record.providerId&&x.title===record.title&&x.description===record.description&&x.updatedAt===record.updatedAt;
++ const fail=()=>{drop();record=null;launch.disabled=true;message.textContent='This link changed or access could not be verified. Close and reopen it.';};
++ const read=async()=>{const x=await call({action:'read',id},s,n);if(!still()||!valid(x.draft))throw Error();return x.draft;};
++ try{record=await read();if(!still())return;header.textContent=record.title;details.textContent='This will contact '+provider(record.provider)+' from your browser and share the video identifier and connection details. The provider controls viewing access and its own privacy settings. This does not publish or download the video, or save playback progress.';message.textContent='The provider is not contacted until you choose Load provider player.';launch.disabled=false;}catch{if(still())fail();return;}
++ async function launchNow(){
++  if(!still()||checking||launch.disabled||frame||!record)return;checking=true;launch.disabled=true;message.textContent='Checking the current saved link again…';
++  try{
++   const fresh=await read();if(!still())return;if(!identical(fresh))throw Error();const src=privateProviderFrame(fresh.provider,fresh.providerId);if(!src)throw Error();
++   const f=node('iframe');f.title=src.title;f.referrerPolicy=src.referrer;f.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation');f.allow='encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;f.style.width='100%';f.style.aspectRatio='16/9';f.style.border='0';f.style.maxHeight='70vh';f.src=src.url;frame=f;host.append(f);lastVerified=performance.now();
++   message.textContent='Use the provider player controls. Availability and playback are determined by the provider; playback has not been independently verified.';
++   timer=setInterval(()=>{if(!still()){drop();return;}if(performance.now()-lastVerified>=15000){fail();return;}if(!checking&&performance.now()-lastVerified>=10000){checking=true;void read().then(x=>{if(!still()||!frame)return;if(!identical(x)){fail();return;}lastVerified=performance.now();}).catch(()=>{if(still())fail();}).finally(()=>{checking=false;});}},500);
++  }catch{if(still())fail();}finally{checking=false;}
++ }
++}
++function change(s,old,next){if(s.split(old).length!==2)throw Error('External draft preview anchor changed');return s.replace(old,()=>next);}
++let script=externalDraftScript;
++script=change(script,'let current=null,seq=0,controller=null,dialog=null,loaded=false;','let current=null,seq=0,controller=null,dialog=null,loaded=false,previewCleanup=null;');
++script=change(script,'const close=()=>{if(dialog){','const close=()=>{if(previewCleanup){const cleanup=previewCleanup;previewCleanup=null;cleanup();}if(dialog){');
++script=change(script,"a.append(button('Edit link',()=>void open('edit',x.id)),button('Remove link',()=>void open('remove',x.id)));","a.append(button('Preview video link',()=>void openProviderPreview(x.id)),button('Edit link',()=>void open('edit',x.id)),button('Remove link',()=>void open('remove',x.id)));");
++script=change(script,"function field(label,tag='input')",privateProviderFrame.toString()+';'+openProviderPreview.toString()+";function field(label,tag='input')");
++export const externalDraftPlaybackScript=script;
++const hash=x=>"'sha256-"+createHash('sha256').update(x).digest('base64')+"'";
++export const externalDraftPlaybackHash=hash(script);
++export function mountExternalDraftPlayback714(worker){return{async fetch(req,env,ctx){const r=await worker.fetch(req,env,ctx),u=new URL(req.url);if(req.method!=='GET'||u.origin!==origin||u.pathname!==route||u.searchParams.has('mode')||r.status!==200||!env?.V11_PLAYLIST_DB||!r.headers.get('content-type')?.includes('text/html'))return r;const html=await r.text(),h=new Headers(r.headers),csp=h.get('content-security-policy')??'',old='<script>'+externalDraftScript+'</script>';if(html.split(old).length!==2||csp.split(hash(externalDraftScript)).length!==2||/(?:^|;)\s*frame-src\b/i.test(csp)||!csp.includes("default-src 'none'"))return new Response(html,r);h.set('content-security-policy',csp.replace(hash(externalDraftScript),externalDraftPlaybackHash)+'; '+providerFrameSources);h.delete('content-length');h.delete('etag');return new Response(html.replace(old,()=>'<script>'+script+'</script>'),{status:r.status,headers:h});}};}
+--- ../host-recovery-20261228/.sites-checkout/tests/private-external-draft713.test.mjs	2026-12-29 09:16:30.317019886 +0000
++++ candidate/tests/private-external-draft713.test.mjs	2026-12-29 09:33:30.646861565 +0000
+@@ -17,7 +17,7 @@
+  assert.equal((await run({ok:true,drafts:[draft]},{action:'list'})).status,503);
+  assert.equal((await run({ok:true,id:I,revision:2,removed:true,changed:false},{action:'remove',id:I,expectedRevision:1,requestId:J,confirm:true})).status,200);
+ });
+-import w,{beforeExternalDraft713 as prior} from '../dist/server/index.js';
++import {beforeExternalDraftPlayback714 as w,beforeExternalDraft713 as prior} from '../dist/server/index.js';
+ import {externalDraftScript} from '../dist/server/private-external-draft713.mjs';
+ import {createHash} from 'node:crypto';
+ test('only actual owner upload route adds exact script and CSP; unsigned, sample and no binding preserve gate',async()=>{
+--- /dev/null	2026-12-28 15:06:09.954555393 +0000
++++ candidate/tests/private-external-playback714.test.mjs	2026-12-29 09:33:42.463532877 +0000
+@@ -0,0 +1,7 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
++import worker,{beforeExternalDraftPlayback714 as old} from '../dist/server/index.js';
++import {externalDraftScript} from '../dist/server/private-external-draft713.mjs';
++import {privateProviderFrame,externalDraftPlaybackScript,externalDraftPlaybackHash,providerFrameSources} from '../dist/server/private-external-playback714.mjs';
++const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',p=n=>o+'/v11/connected/stream-bandit-'+n+'-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},req=(u,auth=true)=>new Request(u,{headers:auth?{'oai-authenticated-user-id':'fixture'}:{}});
++test('canonical provider embed only; no unapproved origin, query, private token, fallback, or direct media',()=>{assert.deepEqual(privateProviderFrame('youtube','AbCdEfGhI_0'),{url:'https://www.youtube-nocookie.com/embed/AbCdEfGhI_0?playsinline=1',title:'YouTube player',referrer:'strict-origin'});assert.deepEqual(privateProviderFrame('vimeo','1234'),{url:'https://player.vimeo.com/video/1234?dnt=1',title:'Vimeo player',referrer:'no-referrer'});for(const [k,v] of [['youtube','AbCdEfGhI_0?x'],['youtube','https://youtube.com'],['vimeo','0'],['vimeo','1234/secret'],['hls','1234'],['mux','1234']])assert.equal(privateProviderFrame(k,v),null);assert.doesNotThrow(()=>new Function(externalDraftPlaybackScript));assert.equal(externalDraftPlaybackHash,"'sha256-"+createHash('sha256').update(externalDraftPlaybackScript).digest('base64')+"'");});
++test('exact existing upload route only changes saved links script and adds two narrow frame paths; all other route and unsigned gates unchanged',async()=>{const a=await worker.fetch(req(p('media-library')),env),b=await old.fetch(req(p('media-library')),env);const original=await b.text(),actual=await a.text(),oldHash="'sha256-"+createHash('sha256').update(externalDraftScript).digest('base64')+"'";assert.equal(a.status,200);assert.equal(actual,original.replace('<script>'+externalDraftScript+'</script>',()=>'<script>'+externalDraftPlaybackScript+'</script>'));assert.equal(a.headers.get('content-security-policy'),b.headers.get('content-security-policy').replace(oldHash,externalDraftPlaybackHash)+'; '+providerFrameSources);for(const u of [p('media-library')+'?mode=sample',p('library'),p('studio'),p('player'),p('player-2')]){const x=await worker.fetch(req(u),env),y=await old.fetch(req(u),env);assert.equal(await x.text(),await y.text());assert.equal(x.headers.get('content-security-policy'),y.headers.get('content-security-policy'));}assert.equal((await worker.fetch(req(p('media-library'),false),env)).status,401);assert.equal((await worker.fetch(req(p('media-library')),{})).status,(await old.fetch(req(p('media-library')),{})).status);});
