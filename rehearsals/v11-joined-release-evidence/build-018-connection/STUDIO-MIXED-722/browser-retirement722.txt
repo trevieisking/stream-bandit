@@ -1,0 +1,3 @@
+PASS 320 exact rendered cancellation overlay: active/unavailable hold, race after review caught, confirm recheck holds, explicit empty confirmation sends once; mock API only, native cancellation separately verified
+PASS 390 exact rendered cancellation overlay: active/unavailable hold, race after review caught, confirm recheck holds, explicit empty confirmation sends once; mock API only, native cancellation separately verified
+PASS 1366 exact rendered cancellation overlay: active/unavailable hold, race after review caught, confirm recheck holds, explicit empty confirmation sends once; mock API only, native cancellation separately verified
