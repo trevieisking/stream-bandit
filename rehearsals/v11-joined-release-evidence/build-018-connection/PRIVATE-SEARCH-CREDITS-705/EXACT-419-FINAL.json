@@ -1,0 +1,62 @@
+{
+  "id": "SB705",
+  "status": "ACTUAL owner-only snapshot419",
+  "source": "294db110aef7f109b830247547e0f09d139c2101",
+  "actual": {
+    "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_bd2288f6c0688191997f4df3f61ee88e",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "version_number": 419,
+    "source": {
+      "commit_sha": "294db110aef7f109b830247547e0f09d139c2101"
+    },
+    "archive_storage": {
+      "archive_format": "tar",
+      "sediment_file_id": "file_0000000049a49210b1d0d1e548953259",
+      "content_hash": "sha256:820cac7409eff90c737682332dd1db7c5f2dbe23a7eb88c1e14496a267042022",
+      "size_bytes": 12083200,
+      "file_count": 335
+    },
+    "screenshot_url": null,
+    "deployment_id": "appgdep_6b334e4976f88191a6a670ffa6018acb"
+  },
+  "deploy": {
+    "id": "appgdep_6b334e4976f88191a6a670ffa6018acb",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_bd2288f6c0688191997f4df3f61ee88e",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2026-12-29T06:08:22.961830+00:00"
+  },
+  "rollback": {
+    "site": 418,
+    "source": "540d7eba129252253cd9cefd00e16dc1c0742340",
+    "owner_upload_edge": 6
+  },
+  "edge": {
+    "name": "sb-v11-owner-upload",
+    "version": 7,
+    "hash": "15e4bff8862dc31727f655cc1c50877697abdb504ff1cc994f9e949d77599dcf",
+    "files": "2/2 exact",
+    "module": "a07ba7895864a2f2739568209e4d9db56b1488165b1648b84a4e2e4553c861b1",
+    "prior": "853cb847c9e47eb2daa4ff45c346b1289e06422066c069b94495410b7ae62fb5",
+    "legacy_actions_unchanged": true
+  },
+  "patch": "a22f434c6f60f71e9f14bb8c7185ce32fd1acf50",
+  "module": "46285469d0615740e860929977e11f0809187264e24b6818775e10377d7146ac",
+  "scope": "V7 Global Search director metadata carried into existing full Search private uploads, plus cast and rating. New owner-authenticated list-private-search-cards action only returns existing saved own metadata; no public URL or provider request. Existing list-private-cards and uploader unchanged.",
+  "tests": {
+    "regression": "590/590",
+    "edge": "6/6 including four preceding uploader tests and current owner/foreign/revoked/unsigned",
+    "browser": "Actual Worker + exact Edge handler, fictional transport, 320/390/1366 director/cast/rating, private details route, separate account, revoked results scrub; no Mux calls or writes.",
+    "route": "45, 44 unchanged, only full Search exact script; CSP no errors, 86 unsigned401+2 prior404; actual Search and Upload Video 401; new and old Edge actions 401 unsigned"
+  },
+  "audience": "1 owner/0 group/0 external",
+  "limits": "No real account/asset/film data read or changed, private verified preview only. Existing Edge21 unrelated remains unchanged. No promotion, cost or permission change."
+}
