@@ -1,0 +1,34 @@
+{
+  "baseline": {
+    "snapshot": 427,
+    "source": "5146adfc911dfbd2899831df8f2b11c2616f3ae6"
+  },
+  "candidate": {
+    "module": "7a12356389e0ef6a02f8dfef5d07fd8052e9b0f0e8d109b43a23fa8b6e4aa84b",
+    "test": "d2484b61901593aefff146145a218c1b06d626d79a6898a2a106307f7a19abc0",
+    "patch": "a70a69070cbf13d363f543808fdebcda35d6619e11eb98a9320d960e20fc425a"
+  },
+  "commits": {
+    "exact-gbp-policy715.patch": "5ff7fbe69da781d1297a4e19ae00a6f88a784b11",
+    "browser.py": "841608aa3016667a23618a71997e9ba523170d40",
+    "browser.txt": "50d046562f7eaac92d982e2410d85ec1fa1488ec",
+    "targeted.txt": "1895375c640a18a7145c0f98ae1a56cc4802e671"
+  },
+  "sharedSyntheticProof": "5e9bda2191721dec9cf4b43f50a45103c218c7d9",
+  "browser": {
+    "widths": [
+      320,
+      390,
+      1366
+    ],
+    "sha": "356685390698d8442839b96274220baedf6d7b52915a06706d5cfbec33827260",
+    "firstHarness": "strict locator matched both original and draft; fixed test only to exact DOM ID, source unchanged",
+    "result": "actual local PCM, exact spoken GBP words, original literal amounts appear, both original and draft, stale/revoked denied, close/signout cleanup"
+  },
+  "targeted": {
+    "passed": 2,
+    "sha": "f756edceff1216332a7a71ad9cd88bfaf7ae58b549157ee60b68f5e1d7b6bd84"
+  },
+  "scope": "speech-only normalization of clear GBP before chunking; no original wording/reauth changes; no diagnostic logging/external speech/data writes",
+  "status": "local only full regression running"
+}
