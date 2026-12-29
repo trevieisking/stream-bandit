@@ -1,0 +1,31 @@
+{
+  "status": "ACTUAL",
+  "snapshot": 422,
+  "source": "3cfdbe819909b6f365161e3330ef3e978f18f98e",
+  "version": "appgver_9240ee9d11ac8191b52d7affc6f75ab0",
+  "deployment": "appgdep_6b33579f28688191bf33d85c06406459",
+  "publishedAt": "2026-12-29T06:48:13.103977Z",
+  "audience": [
+    1,
+    0,
+    0
+  ],
+  "rollback": 421,
+  "regression": [
+    594,
+    0
+  ],
+  "browser": "12 local actual Chromium silent synthetic HLS cases Player1 and library Player2 × 320/390/1366 ×403/503; healthy same element/blob/clock; refusal stops/destroys/remembers position and Play resets, explicit authorized retry only, queue title/order retained",
+  "routeAudit": {
+    "unchanged": 44,
+    "signedStudioOriginPlayer": 1,
+    "hashIssues": 0,
+    "unsignedApi401": 86,
+    "prior404": 2
+  },
+  "normalUnsignedPlayer": 401,
+  "module": "df0317d12089116a15a395f36a8fbd95a2f32d0a1deff6f3fdde5a530e798372",
+  "index": "310b276273cf439982c1d22f4efc31dc752cc40662524afe0ae19a54328de0c1",
+  "patch": "742d6be239b478e116d6528f4d39579476696950abcc4dec6b1b1ee3d29fed39",
+  "prior": "472 exact original fix rebased on 421; no changes to Edge, provider, account, Mux traffic or user records. No real provider continuity guarantee; mock signed scope only."
+}
