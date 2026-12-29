@@ -1,0 +1,31 @@
+{
+  "stage": "SB712 full local regression",
+  "base": "c349a379d090b7a7ce67f9d640a823cfdae95857",
+  "localEvidence": "f3e6063beddb2dbff02ad5b67752f0c70e90e4ca",
+  "regression": {
+    "tests": 597,
+    "pass": 597,
+    "fail": 0,
+    "exit": 0,
+    "sha256": "2de309be5ed89126774ecab311b6d5daf80700f9462cbfce7d8f7bb269be1c7d"
+  },
+  "audit": {
+    "routes": 45,
+    "unchanged": 44,
+    "changed": [
+      "policy-centre"
+    ],
+    "fail": [],
+    "hashIssues": [],
+    "unsignedApi401": 86,
+    "prior404": 2,
+    "sha256": "9864188fe8dd3f9771fdb25616d5325ff0c827f37a60e1e379578d266fb60742"
+  },
+  "assetHashes": {
+    "wasmModule": "32a762d920b305fb9a2365924aed9e64570632d19a22b9b813d8611b8840bd92",
+    "copyingModule": "88d1d1c443fbd7ada3e2dfa9206dc0827da16a8e7aff353c567d4ef9a97736b5",
+    "noticesModule": "34f73cc213399683b0cf04b7cd742945e387d980a4bb4c996120c18ac4f4302d",
+    "sandboxModule": "16b9f05c8b91e598ff220a24f6ef68d75254765685d3505ab9d39a9eb5320e42"
+  },
+  "verdict": "exact source validated for owner-only Site; actual 424 unchanged until save/deploy and native readback; no real data or public website changed"
+}
