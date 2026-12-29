@@ -1,0 +1,5 @@
+waiting for server to start.... done
+server started
+PASS 320 channel two-page binding detachment holds private draft export/capture while first active, stale source and prior review held, both detached permits only exact private design without metadata or provider IDs
+PASS 390 collection two-page binding detachment holds private draft export/capture while first active, stale source and prior review held, both detached permits only exact private design without metadata or provider IDs
+PASS 1366 playlist two-page binding detachment holds private draft export/capture while first active, stale source and prior review held, both detached permits only exact private design without metadata or provider IDs
