@@ -1,0 +1,31 @@
+{
+  "stage": "SB712",
+  "actual_snapshot": 425,
+  "previous_snapshot": 424,
+  "commit": "410c6c00831787cee03f777a4e7a982d975e746f",
+  "parent": "c349a379d090b7a7ce67f9d640a823cfdae95857",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_489ab110a72c8191b21b9d7b9198c579",
+  "deployment": "appgdep_6b336f02dc2881918b7c2cdeee1a590b",
+  "status": "succeeded",
+  "verified": "2026-12-29T08:28:00.996233Z",
+  "audience": {
+    "owners": 1,
+    "groups": 0,
+    "external": 0
+  },
+  "archive": {
+    "package_sha256": "deba050d29b87043e52a727407f01186e1c7ac0bc305c0b9b314873216f9b77d",
+    "native_content_hash": "sha256:b4af84b6b50b9eb87613372dd812faaae9f5ec5937a131e7edfb819195dde5c1"
+  },
+  "full_evidence": "45a2f3e585d9e77ba47038137f8d08269a95a4d0",
+  "local_evidence": "f3e6063beddb2dbff02ad5b67752f0c70e90e4ca",
+  "host_unsigned": {
+    "policy": 401,
+    "wasm": 401,
+    "sandbox": 401,
+    "copying": 401,
+    "notices": 401
+  },
+  "scope": "Private Policy Centre saved draft and archived original offline read aloud, actual preview updated; 597/597 local regression, 3 fictional browser widths actual PCM clock; exact 45 routes 44 unchanged and one expected change, no CSP failures, 86 unsigned API 401 + two unchanged 404. No actual signed-in account data read, no physical Android audible test; existing roles/storage/database/domain unchanged.",
+  "rollback": "424 exact previous safe source; never deploy 711 OS voice candidate"
+}
