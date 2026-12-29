@@ -1,0 +1,6 @@
+waiting for server to start.... done
+server started
+PASS typed owned standalone playlist/channel/collection, no legacy or provider id, explicit save/reopen exact canonical retry, malformed/foreign/duplicate/confirmation denied
+PASS two distinct fictional pages share exact owned mixed queue; detach second only, first remains playable, group order and source references unchanged, foreign path denied
+PASS same-revision site generation change, concurrent compare-and-set, separate account source denial and unrelated capture, removed block detach, anonymous/service/revoked denial
+PASS exact Studio site/page/block current mixed binding, foreign and raw denial, exact replay, stale page and group withdrawal, explicit rebind/detach, separate native order and release hold
