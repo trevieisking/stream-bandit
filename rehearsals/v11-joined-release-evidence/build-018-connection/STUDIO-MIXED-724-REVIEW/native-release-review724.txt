@@ -1,0 +1,4 @@
+waiting for server to start.... done
+server started
+PASS typed owned standalone playlist/channel/collection, no legacy or provider id, explicit save/reopen exact canonical retry, malformed/foreign/duplicate/confirmation denied
+PASS exact owner-only private review of two pages and native/external current order; no source IDs or provider tokens, public intent separately held; detach, reordered group and audience/generation change require explicit refresh; stale private labels withheld; foreign/raw/revoked denied; existing release capture remains held
