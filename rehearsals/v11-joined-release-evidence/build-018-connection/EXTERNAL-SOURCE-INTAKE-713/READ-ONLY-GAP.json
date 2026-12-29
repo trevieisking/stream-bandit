@@ -1,0 +1,19 @@
+{
+  "stage": "SB713",
+  "status": "read-only verified gap; no implementation or hosted changes",
+  "actual_snapshot": 425,
+  "actual_source": "410c6c00831787cee03f777a4e7a982d975e746f",
+  "owner_request": "21 Dec 17:16 upload Mux or YouTube or URL; separate approved media pathways, keep Mux upload intact",
+  "read_only_evidence": {
+    "upload_edge": "sb-v11-owner-upload v7 active 15e4bff8862dc31727f655cc1c50877697abdb504ff1cc994f9e949d77599dcf",
+    "source_edge": "sb-v11-media-source-read v1 active",
+    "review_edge": "sb-v11-private-creator-review v8 active 18e67d183d2eda471ce47546c2d63ef6f76f2a1ba88378fbbeb87b62a7848c17",
+    "owner_upload_predicate": "owner only, source_type mux, tag marker, status pending or draft; list source_type eq.mux",
+    "creator_review_predicate": "owner upload list currently status draft, source_type mux and owner upload marker",
+    "actual_media_library_fixture": "existing Upload video full overlay starts signed Mux; no equivalent external link editor in the exact owner-upload modules",
+    "published_source_policy": "resolvePublishedSource accepts reviewed published url rows only; official YouTube/Vimeo canonical; HLS/direct origins must be separately owner approved, existing approved direct list empty; never Mux fallback",
+    "metadata_only_schema": "sb_movies has source_type, video_url, mux_playback_url, owner_id, status, v11_visibility_intent; no table names matching upload/media_source; metadata only no user rows selected"
+  },
+  "next": "Local first: design separate private owner-only external link drafts, canonical URL classification (official YouTube/Vimeo initially), explicit rights declaration, no network requests while entering/saving, no provider credential or arbitrary URL proxy, no old V7 rows, no publication. Support exact owner create/edit/remove/retry, CAS and no stale read, source type and status kept explicit. Verify before any additive table/RPC migration, then add overlay/list plus deliberate private playback reauthorization with isolated fixtures; leave unsupported direct HLS/file origins clearly pending until exact approved origins reviewed. Review/group/Studio integration only after verified typed source authorization and scope. No extra costs or real media requests; no new permission or live public changes. No claim intake complete.",
+  "priority": "functional omission in user-approved feature list, ahead of additional cosmetic work"
+}
