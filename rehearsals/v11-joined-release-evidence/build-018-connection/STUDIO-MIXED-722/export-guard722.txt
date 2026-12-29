@@ -1,0 +1,5 @@
+waiting for server to start.... done
+server started
+PASS 320 channel native empty summary permits exact download, unavailable and active hold, race after first check caught, restore comparison held before candidate reads, no omitted placement or mutation
+PASS 390 collection native empty summary permits exact download, unavailable and active hold, race after first check caught, restore comparison held before candidate reads, no omitted placement or mutation
+PASS 1366 playlist native empty summary permits exact download, unavailable and active hold, race after first check caught, restore comparison held before candidate reads, no omitted placement or mutation
