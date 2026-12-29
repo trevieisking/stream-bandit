@@ -1,0 +1,12 @@
+✔ exact approved Pages tool script and CSP only, full-page overlay with stable scope and copy warning (5135.125047ms)
+✔ strict bounded summary only returns current site and active binding identity; foreign and stale metadata rejected (25.233637ms)
+✔ exact read-only user bearer RPC twice-verified, private no store, stale actor and malformed fail closed (172.218952ms)
+✔ only exact new route intercepted; database binding mandatory (8.64605ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8915.962102
