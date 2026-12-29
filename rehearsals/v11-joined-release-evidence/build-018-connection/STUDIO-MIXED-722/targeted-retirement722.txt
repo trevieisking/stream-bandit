@@ -1,0 +1,15 @@
+✔ Cancellation history is read-only, exact bounded owner response, stale auth and extra fields denied (238.295534ms)
+✔ Only exact Account Pages Inbox gets read-only history; prior cancellation preserved (4302.938098ms)
+✔ Empty-only private retirement API: exact verified review and explicit confirmation, malformed/foreign denied (247.483914ms)
+✔ Only exact private Inbox mode gains checked retirement script, prior intake intact (4330.837805ms)
+✔ exact private account-pages retirement route only replaces one validated CSP script, existing overlay/API preserved (8328.854114ms)
+✔ exact visitor and export guard routes preserve all existing markup and exact CSP except intended script (8126.749418ms)
+✔ portable mixed guard exact current owner, any active row holds, unavailable or malformed fails closed (6.181314ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20625.221064
