@@ -1,0 +1,42 @@
+name: V11 disposable Storage API owner fence
+on:
+  push:
+    branches: [rehearsal/v11-storage-api-owner-fence-20261229]
+    paths: ['.github/workflows/v11-storage-api-owner-fence.yml']
+permissions:
+  contents: read
+jobs:
+  storage-api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb
+        with:
+          version: 3.8.0
+      - name: Start isolated local Supabase Storage and Auth
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/sb-storage-704"
+          cd "$RUNNER_TEMP/sb-storage-704"
+          supabase --version
+          supabase init
+          supabase start --exclude realtime,imgproxy,mailpit,studio,edge-runtime,logflare,vector,supavisor > local-start.log 2>&1 || { echo "Local stack startup failed; no hosted action occurred."; exit 1; }
+          docker ps --format '{{.Image}}'
+      - name: Verify exact local storage permissions and rollback
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/sb-storage-704"
+          python "$GITHUB_WORKSPACE/rehearsals/v11-joined-release-evidence/build-018-connection/STORAGE-API-704/storage-api-check.py"
+      - name: Stop disposable local services
+        if: always()
+        shell: bash
+        run: |
+          if [ -d "$RUNNER_TEMP/sb-storage-704" ]; then
+            cd "$RUNNER_TEMP/sb-storage-704"
+            supabase stop --no-backup >/dev/null 2>&1 || true
+          fi
