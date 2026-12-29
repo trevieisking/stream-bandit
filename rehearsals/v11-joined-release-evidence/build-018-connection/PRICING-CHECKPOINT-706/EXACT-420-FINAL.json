@@ -1,0 +1,54 @@
+{
+  "id": "SB706",
+  "status": "ACTUAL owner-only private snapshot420",
+  "source": "e931bbf3b66b777e629d295e769af104e8432372",
+  "deploy": {
+    "id": "appgdep_6b3350a2a54c819192f233ee8a68f456",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_aac77c0109c88191aa6b303cfa3257ea",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2026-12-29T06:18:23.630608+00:00"
+  },
+  "version": {
+    "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_aac77c0109c88191aa6b303cfa3257ea",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "version_number": 420,
+    "source": {
+      "commit_sha": "e931bbf3b66b777e629d295e769af104e8432372"
+    },
+    "archive_storage": {
+      "archive_format": "tar",
+      "sediment_file_id": "file_00000000ecb49210b76478adaa1b720c",
+      "content_hash": "sha256:463500fce879efe10a791f6b19991ffdae4f43b52ea0584ecd789ea4cba0d9ae",
+      "size_bytes": 12083200,
+      "file_count": 336
+    },
+    "screenshot_url": null,
+    "deployment_id": "appgdep_6b3350a2a54c819192f233ee8a68f456"
+  },
+  "rollback": {
+    "snapshot": 419,
+    "source": "294db110aef7f109b830247547e0f09d139c2101"
+  },
+  "module": "2fa8fbd39ea3fb1c006f759defe5bf9a73daee7658852363a45a2c759590dca6",
+  "index": "bcf478b7ba73c3732689bf6c6c720f6765ef28b1365b2ce0ee23b8e3aa98b30c",
+  "patch": "55abd8db361d009b2c360ec8c8ae5d3624f0dd54159bc35225c0a9147b259cf0",
+  "patch_commit": "96809b6b88baf222632b7973d81450d95dd8cd7c",
+  "tests": {
+    "regression": "591/591",
+    "browser": "320/390/1366 existing private matrix filtering, current 419 evidence, schedule links, all activation buttons locked, no overflow",
+    "routes": "45; 44 unchanged, Future Pricing only, CSP exact; unsigned 86 API401+2 previous404; normal Future Pricing 401"
+  },
+  "status_basis": "Verified exact canonical snapshot419 receipts; original researched matrix 8 plans, 24 add-ons, prices, status labels, locks, links and controls unchanged. Updated factual descriptions for private form typed fields, receipt read/unread/export, avatar/banner copies, group ordering and links, calendar copy, credits search, closure counts and isolated storage fence hold. No live entitlement or public signup/checkout/launch",
+  "audience": "owner 1/0/0",
+  "database": "no DB or Edge change",
+  "limits": "Current evidence checkpoint rather than new paid features, actual nonowner verification/public provider gate remains pending."
+}
