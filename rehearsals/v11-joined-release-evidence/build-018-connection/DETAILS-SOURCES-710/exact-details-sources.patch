@@ -1,0 +1,75 @@
+diff --git a/dist/server/index.js b/dist/server/index.js
+index 8d6e577..84296e8 100644
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -348,4 +348,6 @@ export const beforeRenewalFence708=mountHeaderSearchCredits(beforeHeaderSearchCr
+ import {mountSignedRenewalFence} from "./signed-renewal-fence708.mjs";
+ export const beforeTypedRenewal709=mountSignedRenewalFence(beforeRenewalFence708);
+ import {mountTypedQueueRenewalFence} from "./typed-queue-renewal-fence709.mjs";
+-export default mountTypedQueueRenewalFence(beforeTypedRenewal709);
++export const beforeDetailsSources710=mountTypedQueueRenewalFence(beforeTypedRenewal709);
++import {mountDetailsSources} from "./details-source-check710.mjs";
++export default mountDetailsSources(beforeDetailsSources710);
+diff --git a/dist/server/details-source-check710.mjs b/dist/server/details-source-check710.mjs
+new file mode 100644
+index 0000000..bacdf36
+--- /dev/null
++++ b/dist/server/details-source-check710.mjs
+@@ -0,0 +1,44 @@
++import {createHash} from 'node:crypto';
++const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',path='/v11/connected/stream-bandit-details-v11.0.001-build-018-test.html',hash=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
++const anchor="text.append(row(playerLink(m.id,mode,filters,search,saved)),stateChips(m,data.saved),make('p','Play checks current title and account authorization.','muted small'));";
++const helper=String.raw`function openDetailsSources(m){
++  const session=readSession();if(!session||document.hidden||!uuid.test(m?.id??'')||typeof m.title!=='string'||root.hidden)return;
++  const previous=document.getElementById('v11-title-source-check');if(previous){previous.querySelector('button')?.focus();return;}
++  const gen=generation, abort=new AbortController(),box=panel(make('h3','Sources')),note=make('p','Checking the approved external source…','muted'),result=make('div');
++  box.id='v11-title-source-check';note.setAttribute('role','status');const close=button('Close sources',()=>{abort.abort();box.remove();});
++  box.append(note,result,close);root.append(box);
++  const alive=()=>!abort.signal.aborted&&!document.hidden&&gen===generation&&box.isConnected&&readSession()?.token===session.token&&readSession()?.until===session.until;
++  const deny=()=>{if(alive()){abort.abort();conceal();showMessage('Your account is no longer authorized. Open Library to sign in again.');}};
++  const exact=(d,keys)=>d&&typeof d==='object'&&!Array.isArray(d)&&Object.keys(d).length===keys.length&&keys.every(k=>Object.hasOwn(d,k));
++  const sameTitle=d=>d?.ok===true&&d.id===m.id&&d.title===m.title;
++  const labels={youtube:'YouTube',vimeo:'Vimeo',hls:'HLS stream','video-file':'Direct video','audio-file':'Direct audio'};
++  function safeKind(s){
++   if(!s||!Object.hasOwn(labels,s.kind))return null;
++   if(s.kind==='youtube'||s.kind==='vimeo'){
++    if(!exact(s,['kind','embed','watch'])||typeof s.watch!=='string'||s.watch.length>2048||typeof s.embed!=='string')return null;
++    if(!(s.kind==='youtube'?/^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]{11}$/:/^https:\/\/player\.vimeo\.com\/video\/\d{1,15}$/).test(s.embed))return null;
++   }else if(!exact(s,['kind','url'])||typeof s.url!=='string'||s.url.length>2048)return null;
++   return labels[s.kind];
++  }
++  async function muxCheck(b){if(!alive()||b.disabled)return;b.disabled=true;result.replaceChildren(b);note.textContent='Checking signed Mux source metadata…';try{
++   const r=await signedCall({action:'info',id:m.id},session,abort.signal);if(!alive())return;
++   if(r.status===401||r.status===403){deny();return;}
++   if(r.status===404){note.textContent='No current signed Mux binding was returned for this title.';return;}
++   if(!r.ok)throw Error('unavailable');const d=await r.json();if(!alive())return;
++   if(!exact(d,['ok','id','title','duration','rehearsal'])||!sameTitle(d)||d.rehearsal!==false||!Number.isFinite(d.duration)||d.duration<=0||d.duration>86400)throw Error('response');
++   result.replaceChildren(make('strong','Signed Mux'),make('p','Current signed asset metadata is ready. Playback and manifest authorization are checked when you press Play.'));note.textContent='Source metadata verified. No video was played.';
++  }catch{if(alive())note.textContent='Signed source metadata could not be verified. This does not establish that the video is broken.';}finally{if(alive()&&b.isConnected)b.disabled=false;}}
++  (async()=>{try{
++   const r=await fetch(project+'/functions/v1/sb-v11-media-source-read?id='+encodeURIComponent(m.id),{method:'POST',headers:{apikey:key,authorization:'Bearer '+session.token},credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.any([abort.signal,AbortSignal.timeout(18000)])});if(!alive())return;
++   if(r.status===401||r.status===403){deny();return;}
++   if(r.status===404){note.textContent='No approved external source was returned. If this is a Mux title, check its signed source metadata.';const b=button('Check signed Mux source',()=>void muxCheck(b));result.append(b);return;}
++   if(r.status===422){note.textContent='The stored external source is not approved for this player. No alternative source was requested.';return;}
++   if(!r.ok)throw Error('unavailable');const d=await r.json();if(!alive())return;
++   if(!exact(d,['ok','id','title','source','sample'])||!sameTitle(d)||d.sample!==false)throw Error('response');const label=safeKind(d.source);if(!label)throw Error('source');
++   result.append(make('strong',label),make('p','Approved source format. Provider playback availability is checked when you press Play.'));note.textContent='Source metadata verified. No media was played.';
++  }catch{if(alive())note.textContent='Source metadata could not be verified. This does not establish that the video is broken.';}})();
++ }`;
++export function patchDetailsSources(s){if(s.split(anchor).length!==2||s.split(' function details(data){').length!==2||!s.includes('const signedCall=')||!s.includes('function conceal(){'))return null;return s.replace(' function details(data){',()=> ' '+helper+'\n function details(data){').replace(anchor,()=>anchor.replace('row(playerLink(m.id,mode,filters,search,saved))',"row(playerLink(m.id,mode,filters,search,saved),button('Sources',()=>openDetailsSources(m)))"));}
++export function mountDetailsSources(inner){return{async fetch(req,env,ctx){const r=await inner.fetch(req,env,ctx),u=new URL(req.url);if(req.method!=='GET'||u.origin!==o||u.pathname!==path||u.searchParams.has('mode')||u.searchParams.has('source')||u.searchParams.getAll('id').length!==1||!(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i).test(u.searchParams.get('id')??'')||!env?.V11_PLAYLIST_DB||Date.now()>=Date.UTC(2027,0,24)||r.status!==200||!r.headers.get('content-type')?.includes('text/html'))return r;
++ const h=new Headers(r.headers),csp=h.get('content-security-policy')??'',html=await r.text();let f=null;for(const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){const p=patchDetailsSources(m[2]);if(p){if(f)return new Response(html,r);f={s:m[2],p};}}
++ if(!f||csp.split(hash(f.s)).length!==2||html.split(f.s).length!==2)return new Response(html,r);h.set('content-security-policy',csp.replace(hash(f.s),hash(f.p)));h.delete('content-length');h.delete('etag');return new Response(html.replace(f.s,()=>f.p),{status:r.status,headers:h});}};}
+diff --git a/tests/details-source-check710.test.mjs b/tests/details-source-check710.test.mjs
+new file mode 100644
+index 0000000..c3cb0fb
+--- /dev/null
++++ b/tests/details-source-check710.test.mjs
+@@ -0,0 +1,7 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import worker,{beforeDetailsSources710 as base} from '../dist/server/index.js';import {patchDetailsSources} from '../dist/server/details-source-check710.mjs';
++const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site/v11/connected/',p='stream-bandit-details-v11.0.001-build-018-test.html',a='11111111-1111-4111-8111-111111111111',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},hash=x=>"'sha256-"+createHash('sha256').update(x).digest('base64')+"'",req=(u,auth=true)=>new Request(o+u,{headers:auth?{'oai-authenticated-user-id':'fixture'}:{}});
++test('Only exact owner published Details gains read-only source check, existing controls and CSP retained; no stream or fallback action',async()=>{
++ const x=await worker.fetch(req(p+'?id='+a),env),y=await base.fetch(req(p+'?id='+a),env),old=await y.text(),now=await x.text();const matches=[...old.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].filter(m=>patchDetailsSources(m[1]));assert.equal(matches.length,1);const src=matches[0][1],next=patchDetailsSources(src);assert.equal(now,old.replace(src,()=>next));assert.equal(x.headers.get('content-security-policy'),y.headers.get('content-security-policy').replace(hash(src),hash(next)));const block=next.slice(next.indexOf('function openDetailsSources'),next.indexOf('function details(data)'));assert.match(block,/action:'info',id:m.id/);assert.doesNotMatch(block,/action:'play'|\.src=|window\.open|href=/);assert.match(block,/r.status===422/);assert.match(block,/sample!==false/);assert.equal((await worker.fetch(req(p+'?id='+a,false),env)).status,401);
++ for(const u of [p,p+'?id=pilot',p+'?id='+a+'&source=owner-upload',p+'?id='+a+'&mode=sample','stream-bandit-library-v11.0.001-build-018-test.html'])assert.equal(await(await worker.fetch(req(u),env)).text(),await(await base.fetch(req(u),env)).text(),u);
++ assert.equal(patchDetailsSources('unknown'),null);
++});
