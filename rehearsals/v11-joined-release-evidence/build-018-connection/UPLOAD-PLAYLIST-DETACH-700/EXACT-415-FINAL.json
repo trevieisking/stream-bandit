@@ -1,0 +1,61 @@
+{
+  "task": "SB700",
+  "baseline": "c5fa94af65a45e62f0821ddbfe325c4c53da4dd8",
+  "source": "927f5af4cb3e9584fe3f2609161f12c3e2c10b75",
+  "sql": "cad5c7fc3f334d97399ff6b6235eb8a2f43efe6ebff3e4670207e1404e6e33af",
+  "module": "caa29ca3af91c1eb674441e9268269da5bdc44e5716387b394fe4bf6d050f452",
+  "deployment": {
+    "id": "appgdep_6b334233a14c8191a766865e80d4631c",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_6a93e17434908191a7db9943e6c06c14",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2026-12-29T05:16:49.568371+00:00"
+  },
+  "readback": {
+    "version": {
+      "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_6a93e17434908191a7db9943e6c06c14",
+      "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+      "version_number": 415,
+      "source": {
+        "commit_sha": "927f5af4cb3e9584fe3f2609161f12c3e2c10b75"
+      },
+      "archive_storage": {
+        "archive_format": "tar",
+        "sediment_file_id": "file_0000000091b49210a823ad56f0b2a47a",
+        "content_hash": "sha256:5d186e73b3f89a73d0ff26571408b1847feac0461b1fed30be115b72df0deb44",
+        "size_bytes": 12052480,
+        "file_count": 331
+      },
+      "screenshot_url": null,
+      "deployment_id": "appgdep_6b334233a14c8191a766865e80d4631c"
+    },
+    "latest": 415,
+    "audience": [
+      1,
+      0,
+      0
+    ],
+    "unsigned": "401\n401\n"
+  },
+  "tests": {
+    "full": "582/582",
+    "native": "exact standalone and copied legacy private playlist save, standalone/legacy link only, other titles order and legacy parent/movie unchanged; foreign, name, revision, confirm and concurrency denied",
+    "actualWorkerChromium": [
+      320,
+      390,
+      1366
+    ],
+    "flows": "cancel, exact link removed, lost response recovered by fresh read, re-add, stale or revoked denied, other list preserved",
+    "routeAudit": "44/45 unchanged only Upload Video; exact CSP;85 unsigned401+2 prior404"
+  },
+  "actual": "new exact authenticated-only definer empty search_path, original append hash retained. No account or actual title/list modified.",
+  "rollback": 414
+}
