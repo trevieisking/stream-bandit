@@ -1,0 +1,53 @@
+{
+  "baseline": {
+    "snapshot": 424,
+    "source": "c349a379d090b7a7ce67f9d640a823cfdae95857"
+  },
+  "candidate": {
+    "index": "75a73f35a622437fa82ed6b1d450e58ada8d1cd66a02338e9f4ac62ebca640a6",
+    "module": "41e32952a240032fc52b97346eed81cfd9f29c1133f5ed0e47fadde57b107aad",
+    "patch": "33725b6874c69832a3482a3fcbaf78d76986ba1e6a7ceb33ba94b645392f47be",
+    "browser": "6bef3f4ddda45ebd9ef5719bba068ae79abc0b790b1a211e98fb1a0c6e663fdd",
+    "render": "2f8b811a6faf165f9de02d0db622cd122b4a5fcb2ea5d754583f5ab7879d2aa2",
+    "sourceCommits": {
+      "exact-policy-reader.patch": "44ac5ea5d40626327755ed633cd5d6e9b5ed99c8",
+      "browser.py": "47fb629dd481af0329e6a6fe2e0f75fe63fe5fca",
+      "render.mjs": "40b0c366bb5b4fe6b4b5c96c92003217602c295d"
+    }
+  },
+  "scope": "Exact private Policy Centre connected archived original/saved draft visible text, explicit local English voice only, no network, no reading form/editor/comparison hidden content. One active read, current session/expiry/generation and exact shown body fence, pause/resume/stop, waiting voice readiness no automatic start, hide/editor/navigation/signout cancellation; copyright has no original, only saved draft. Existing underlying policy wording and controls unchanged.",
+  "browser": {
+    "widths": [
+      320,
+      390,
+      1366
+    ],
+    "passed": true,
+    "sha256": "25acf1292300d8a5ce09551ba83374955e48b0183807f029236e0697ddffe69c",
+    "fixture": "actual Worker HTML and CSP, isolated fictional policy JSON intercepted; no real audio or account."
+  },
+  "exactTarget": {
+    "passed": 1,
+    "log": "ff93916522a163631db9df2565231d1767b3e0350d88127ea9f5f1d5f0e5519c",
+    "slugs": 8
+  },
+  "routeAudit": {
+    "unchanged": 44,
+    "only": "Policy Centre",
+    "csp": true,
+    "unsigned401": 86,
+    "prior404": 2,
+    "sha256": "9864188fe8dd3f9771fdb25616d5325ff0c827f37a60e1e379578d266fb60742"
+  },
+  "fullRegression": "running",
+  "deployed": false,
+  "noChange": [
+    "actual policy wording",
+    "DB",
+    "Edge",
+    "account",
+    "billing",
+    "public visibility",
+    "V7"
+  ]
+}
