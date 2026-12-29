@@ -1,0 +1,5 @@
+waiting for server to start.... done
+server started
+PASS 320 actual owner shell, owned typed choices, full input overlay, exact retry, page summary, reopen, changed group/source explicit replacement and removal, denied on save or idle recheck and session loss clear, no provider calls
+PASS 390 actual owner shell, owned typed choices, full input overlay, exact retry, page summary, reopen, changed group/source explicit replacement and removal, denied on save or idle recheck and session loss clear, no provider calls
+PASS 1366 actual owner shell, owned typed choices, full input overlay, exact retry, page summary, reopen, changed group/source explicit replacement and removal, denied on save or idle recheck and session loss clear, no provider calls
