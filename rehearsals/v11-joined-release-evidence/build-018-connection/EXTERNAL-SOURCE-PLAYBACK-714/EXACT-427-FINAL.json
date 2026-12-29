@@ -1,0 +1,53 @@
+{
+  "actual": 427,
+  "source": "5146adfc911dfbd2899831df8f2b11c2616f3ae6",
+  "rollback": 426,
+  "rollbackSource": "86d93402c257fd4bc7deee56ad78671528b5b145",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_e1474863bd088191bd6e848583757a8b",
+  "deployment": "appgdep_6b3380d0f698819188defa98dcad2b28",
+  "status": "succeeded 09:43:58",
+  "ownerAudience": [
+    1,
+    0,
+    0
+  ],
+  "archiveSha": "21b8576498470d8baa7c0e364929476c7fac87121396803cb4049345059f6d22",
+  "localEvidence": "ccb0e1faa7606e0350a3af86e085740d51f720e5",
+  "regression": {
+    "passed": 602,
+    "failed": 0,
+    "sha": "2b18ef68eef4abbcc015b9963cb9154b6219fef4da4d9f6a01b708cc46264ecd"
+  },
+  "audit": {
+    "variants": 45,
+    "unchanged": 44,
+    "changed": "media-library",
+    "unsigned401": 87,
+    "previous404": 2,
+    "cspErrors": 0,
+    "sha": "6a49c147bb46add2b5acf9c8f2931f1116fb6c849980477f86ad99d3b731ba0f"
+  },
+  "activeFrameSessionLoss": {
+    "widths": [
+      320,
+      390,
+      1366
+    ],
+    "sha": "33f99dbbeb15ec39a3527154d15d822d26b4fb23855030349cd676208066f081",
+    "commits": {
+      "browser-session-loss.py": "20278cc3fd13946c6e0126f1ec1b8253aa0f0b6f",
+      "browser-session-loss-worker.mjs": "5eeb69a109642eed7aa8afdf7cfad41a899acfdd",
+      "run-browser-session-loss.sh": "2b6f9a5105c711443b31a51851f895527bc2c9ec",
+      "browser-session-loss.txt": "2ba4b50d86fe738f0eebd9977636ddf7aaec0838"
+    },
+    "note": "first attempt verified teardown but synthetic restore without reload failed; fixed recovery harness only, no candidate source change; all passed"
+  },
+  "normalUnsigned": {
+    "page": 401,
+    "api": 401
+  },
+  "limitations": [
+    "Provider frame requests intercepted with fictional HTML. Actual provider playback not independently verified; no media fetched.",
+    "No actual signed-in user data, database, Edge, billing or public changes. Further group/review/Studio typed links and direct origins pending."
+  ]
+}
