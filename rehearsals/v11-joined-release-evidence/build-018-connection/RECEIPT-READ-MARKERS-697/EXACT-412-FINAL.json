@@ -1,0 +1,465 @@
+{
+  "base": "98ed93789dcb3c97bd5c85348b1ae282ad893cd5",
+  "candidate": "SB697 private receipt read/unread markers",
+  "files": {
+    "read-markers.sql": {
+      "sha256": "3f6f5d45534dec13222c0fc5c9276c496843d941cb62a6980a133439462f6c50",
+      "content": "-- Private read/unread metadata attached to the existing private receipt lifetime. No site or owner grants.\nbegin;\ndo $$begin\n if md5(pg_get_functiondef('public.sb_is_owner()'::regprocedure)) is distinct from '1c339730d3133f20f2444129b840a370'\n or md5(pg_get_functiondef('public.sb_v11_own_receipt_archive_read()'::regprocedure)) is distinct from '0f896e6b39298751de9a10e8a977bfba'\n or md5(pg_get_functiondef('public.sb_v11_own_receipt_archive_change(text,uuid,uuid,uuid,bigint,uuid,boolean,boolean)'::regprocedure)) is distinct from 'a26e99ba679eb84169bcc5f99196ebbc'\n then raise exception 'Exact receipt archive contract changed';end if;end$$;\ncreate table public.sb_v11_form_receipt_read_marker(\n receipt_id uuid primary key references public.sb_form_submissions(id) on delete cascade,\n is_read boolean not null, revision bigint not null check(revision between 1 and 9007199254740990),\n last_request uuid not null,changed_at timestamptz not null default clock_timestamp()\n);\ncreate table public.sb_v11_contact_receipt_read_marker(\n receipt_id uuid primary key references public.sb_v11_site_contact_receipts(id) on delete cascade,\n is_read boolean not null, revision bigint not null check(revision between 1 and 9007199254740990),\n last_request uuid not null,changed_at timestamptz not null default clock_timestamp()\n);\nalter table public.sb_v11_form_receipt_read_marker enable row level security;\nalter table public.sb_v11_contact_receipt_read_marker enable row level security;\nrevoke all on public.sb_v11_form_receipt_read_marker,public.sb_v11_contact_receipt_read_marker from public,anon,authenticated,service_role;\ncreate function public.sb_v11_own_receipt_marker_read()\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare a uuid:=auth.uid();s uuid;forms jsonb;contacts jsonb;\nbegin\n if a is null or public.sb_is_owner() is distinct from true or auth.jwt()->>'is_anonymous' is distinct from 'false' then return null;end if;\n perform 1 from public.sb_profiles p where p.id=a and p.account_status='active' and (p.role='admin' or p.admin_level='owner') for share;if not found then return null;end if;\n select x.id into s from public.sb_site_pages x where x.owner_id=a and x.status='draft' and x.page_type='v11_account_draft' and x.slug='v11-account-draft-'||a::text for share;if not found then return null;end if;\n select coalesce(jsonb_agg(jsonb_build_object('receiptId',r.id,'pageId',r.v11_page_id,'archived',coalesce(d.archived,false),'revision',coalesce(d.revision,0),'isRead',coalesce(m.is_read,false),'readRevision',coalesce(m.revision,0)) order by r.id),'[]'::jsonb) into forms\n from public.sb_form_submissions r left join public.sb_v11_form_receipt_archive d on d.receipt_id=r.id left join public.sb_v11_form_receipt_read_marker m on m.receipt_id=r.id where r.v11_recipient_id=a and r.submitter_id=a and r.v11_site_id=s and r.v11_page_id is not null and r.v11_request_id is not null and r.status='v11_private_test' and r.page_slug='v11-account-page-'||r.v11_page_id::text;\n select coalesce(jsonb_agg(jsonb_build_object('receiptId',r.id,'archived',coalesce(d.archived,false),'revision',coalesce(d.revision,0),'isRead',coalesce(m.is_read,false),'readRevision',coalesce(m.revision,0)) order by r.id),'[]'::jsonb) into contacts\n from public.sb_v11_site_contact_receipts r left join public.sb_v11_contact_receipt_archive d on d.receipt_id=r.id left join public.sb_v11_contact_receipt_read_marker m on m.receipt_id=r.id where r.owner_id=a and r.site_id=s;\n if jsonb_array_length(forms)>40 or jsonb_array_length(contacts)>20 then return null;end if;\n return jsonb_build_object('siteId',s,'forms',forms,'contacts',contacts);\nend$function$\n;\ncreate function public.sb_v11_own_receipt_marker_change(p_kind text, p_site uuid, p_page uuid, p_receipt uuid, p_expected bigint, p_request uuid, p_read boolean, p_confirm boolean)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare a uuid:=auth.uid();prior bigint;old boolean;last uuid;present boolean;newrev bigint;\nbegin\n if a is null or public.sb_is_owner() is distinct from true or auth.jwt()->>'is_anonymous' is distinct from 'false' or p_kind is null or p_kind not in ('form','contact') or p_site is null or p_receipt is null or p_request is null or p_expected is null or p_expected not between 0 and 9007199254740989 or p_read is null or p_confirm is distinct from true or (p_kind='form' and p_page is null) or (p_kind='contact' and p_page is not null) then return null;end if;\n perform 1 from public.sb_profiles p where p.id=a and p.account_status='active' and (p.role='admin' or p.admin_level='owner') for share;if not found then return null;end if;\n perform 1 from public.sb_site_pages s where s.id=p_site and s.owner_id=a and s.status='draft' and s.page_type='v11_account_draft' and s.slug='v11-account-draft-'||a::text for share;if not found then return null;end if;\n if p_kind='form' then\n  perform 1 from public.sb_form_submissions r where r.id=p_receipt and r.v11_site_id=p_site and r.v11_recipient_id=a and r.submitter_id=a and r.v11_page_id=p_page and r.v11_request_id is not null and r.status='v11_private_test' and r.page_slug='v11-account-page-'||p_page::text for update;if not found then return null;end if;\n  select d.revision,d.is_read,d.last_request into prior,old,last from public.sb_v11_form_receipt_read_marker d where d.receipt_id=p_receipt for update;present:=found;\n else\n  perform 1 from public.sb_v11_site_contact_receipts r where r.id=p_receipt and r.site_id=p_site and r.owner_id=a for update;if not found then return null;end if;\n  select d.revision,d.is_read,d.last_request into prior,old,last from public.sb_v11_contact_receipt_read_marker d where d.receipt_id=p_receipt for update;present:=found;\n end if;\n if present and last=p_request then\n  if prior<>p_expected+1 or old is distinct from p_read then return null;end if;newrev:=prior;\n else\n  if coalesce(prior,0)<>p_expected or coalesce(old,false)=p_read then return null;end if;\n  if p_kind='form' then insert into public.sb_v11_form_receipt_read_marker(receipt_id,is_read,revision,last_request) values(p_receipt,p_read,p_expected+1,p_request) on conflict(receipt_id) do update set is_read=excluded.is_read,revision=excluded.revision,last_request=excluded.last_request,changed_at=clock_timestamp() returning revision into newrev;\n  else insert into public.sb_v11_contact_receipt_read_marker(receipt_id,is_read,revision,last_request) values(p_receipt,p_read,p_expected+1,p_request) on conflict(receipt_id) do update set is_read=excluded.is_read,revision=excluded.revision,last_request=excluded.last_request,changed_at=clock_timestamp() returning revision into newrev;end if;\n end if;\n return jsonb_build_object('siteId',p_site,'receiptId',p_receipt,'pageId',p_page,'kind',p_kind,'isRead',p_read,'revision',newrev);\nend$function$\n;\nrevoke all on function public.sb_v11_own_receipt_marker_read(),public.sb_v11_own_receipt_marker_change(text,uuid,uuid,uuid,bigint,uuid,boolean,boolean) from public,anon,authenticated,service_role;\ngrant execute on function public.sb_v11_own_receipt_marker_read(),public.sb_v11_own_receipt_marker_change(text,uuid,uuid,uuid,bigint,uuid,boolean,boolean) to authenticated;\ndo $$begin if sb_v11_group_guard.pristine_retirement_catalogue_ok() is distinct from true then raise exception 'Read markers must preserve pristine retirement guard';end if;end$$;\ncommit;\n\n"
+    },
+    "fixture.sql": {
+      "sha256": "91161f791df2ec7938aa2dc1f5d0406db5f79e97bd368814d42c2676c9310856",
+      "content": "create role anon nologin;create role authenticated nologin;create role service_role nologin;\ncreate schema auth;create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('fixture.actor',true),'')::uuid $$;\ncreate function auth.jwt() returns jsonb language sql stable as $$ select jsonb_build_object('is_anonymous',coalesce(nullif(current_setting('fixture.anonymous',true),''),'false')::boolean,'email',coalesce(nullif(current_setting('fixture.email',true),''),'trevieisking@gmail.com')) $$;\ngrant usage on schema auth to authenticated,anon;\ncreate table public.sb_profiles(id uuid primary key, account_status text not null, channel_name text, channel_about text, display_name text, username text, avatar_url text,banner_url text,role text,admin_level text);\ncreate table public.fixture_owner(id uuid primary key);\ncreate schema private;\ncreate function private.sb_is_owner_internal() returns boolean language sql stable security definer set search_path to 'public','private' as $$\n select lower(coalesce(auth.jwt() ->> 'email', '')) = 'trevieisking@gmail.com'\n and exists (select 1 from public.sb_profiles p where p.id=auth.uid() and (p.role='admin' or p.admin_level='owner'));\n$$;\ncreate function public.sb_is_owner() returns boolean language sql stable set search_path to 'public','private' as $$\n  select case when auth.uid() is null then false else private.sb_is_owner_internal() end;\n$$;\ninsert into public.sb_profiles values\n('00000000-0000-4000-8000-000000000001','active','Original channel','Original about','Display','one','a','b','admin','owner'),\n('00000000-0000-4000-8000-000000000002','active','Second','Second about','Other','two','c','d','admin','owner'),\n('00000000-0000-4000-8000-000000000003','active','Non-owner','Non-owner','Other','three','e','f','member',null);\ninsert into public.fixture_owner values('00000000-0000-4000-8000-000000000001'),('00000000-0000-4000-8000-000000000002');\n\ncreate table public.sb_site_pages(id uuid primary key,slug text not null,title text not null,page_type text,status text,layout_json jsonb,settings_json jsonb,owner_id uuid,created_at timestamptz default now(),updated_at timestamptz,v11_revision bigint);\ncreate table public.sb_form_submissions(id uuid primary key,page_slug text not null,form_title text,form_key text,block_id text,block_title text,answers_json jsonb not null,submitter_id uuid,submitter_email text,status text not null,created_at timestamptz not null,v11_recipient_id uuid,v11_site_id uuid,v11_page_id uuid,v11_request_id uuid);\ncreate unique index v11_receipt_request on public.sb_form_submissions(v11_recipient_id,v11_site_id,v11_request_id) where v11_recipient_id is not null;\nalter table public.sb_form_submissions enable row level security;\ncreate policy fixture_hide_v11 on public.sb_form_submissions as restrictive for all to anon,authenticated using (v11_recipient_id is null and page_slug not like 'v11-account-page-%') with check (v11_recipient_id is null and page_slug not like 'v11-account-page-%');\nrevoke all on public.sb_form_submissions from public,anon,authenticated;grant select,insert,update,delete on public.sb_form_submissions,public.sb_site_pages to service_role;\nalter role service_role bypassrls;\ncreate schema sb_v11_group_guard;\ncreate table public.sb_v11_private_receipt_pause(site_id uuid primary key references public.sb_site_pages(id) on delete cascade,owner_id uuid not null references public.sb_profiles(id),revision bigint not null,paused boolean not null);\ncreate table public.sb_v11_form_receipt_archive(receipt_id uuid primary key references public.sb_form_submissions(id) on delete cascade,archived boolean not null,revision bigint not null,last_request uuid not null,changed_at timestamptz not null default now());\ncreate table public.sb_v11_site_contact_receipts(id uuid primary key,site_id uuid not null references public.sb_site_pages(id) on delete cascade,owner_id uuid not null references public.sb_profiles(id),body text);\ncreate table public.sb_v11_contact_receipt_archive(receipt_id uuid primary key references public.sb_v11_site_contact_receipts(id) on delete cascade,archived boolean not null,revision bigint not null,last_request uuid not null,changed_at timestamptz not null default now());\nalter table public.sb_v11_form_receipt_archive enable row level security;\nalter table public.sb_v11_contact_receipt_archive enable row level security;\nrevoke all on public.sb_v11_form_receipt_archive,public.sb_v11_contact_receipt_archive,public.sb_v11_site_contact_receipts from public,anon,authenticated,service_role;\n-- This minimal fixture does not carry the production site retirement graph. The migration's actual hosted guard remains mandatory.\ncreate function sb_v11_group_guard.pristine_retirement_catalogue_ok() returns boolean language sql stable as $$ select true $$;\n"
+    },
+    "exact-archive.sql": {
+      "sha256": "2f55c55f6c2cd9e03a324601a414ee0529fbb8a909f81499839f5b280d63e6f2",
+      "content": "CREATE OR REPLACE FUNCTION public.sb_v11_own_receipt_archive_read()\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare a uuid:=auth.uid();s uuid;forms jsonb;contacts jsonb;\nbegin\n if a is null or public.sb_is_owner() is distinct from true or auth.jwt()->>'is_anonymous' is distinct from 'false' then return null;end if;\n perform 1 from public.sb_profiles p where p.id=a and p.account_status='active' and (p.role='admin' or p.admin_level='owner') for share;if not found then return null;end if;\n select x.id into s from public.sb_site_pages x where x.owner_id=a and x.status='draft' and x.page_type='v11_account_draft' and x.slug='v11-account-draft-'||a::text for share;if not found then return null;end if;\n select coalesce(jsonb_agg(jsonb_build_object('receiptId',r.id,'pageId',r.v11_page_id,'archived',coalesce(d.archived,false),'revision',coalesce(d.revision,0)) order by r.id),'[]'::jsonb) into forms\n from public.sb_form_submissions r left join public.sb_v11_form_receipt_archive d on d.receipt_id=r.id where r.v11_recipient_id=a and r.submitter_id=a and r.v11_site_id=s and r.v11_page_id is not null and r.v11_request_id is not null and r.status='v11_private_test' and r.page_slug='v11-account-page-'||r.v11_page_id::text;\n select coalesce(jsonb_agg(jsonb_build_object('receiptId',r.id,'archived',coalesce(d.archived,false),'revision',coalesce(d.revision,0)) order by r.id),'[]'::jsonb) into contacts\n from public.sb_v11_site_contact_receipts r left join public.sb_v11_contact_receipt_archive d on d.receipt_id=r.id where r.owner_id=a and r.site_id=s;\n if jsonb_array_length(forms)>40 or jsonb_array_length(contacts)>20 then return null;end if;\n return jsonb_build_object('siteId',s,'forms',forms,'contacts',contacts);\nend$function$\n;\nCREATE OR REPLACE FUNCTION public.sb_v11_own_receipt_archive_change(p_kind text, p_site uuid, p_page uuid, p_receipt uuid, p_expected bigint, p_request uuid, p_archive boolean, p_confirm boolean)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare a uuid:=auth.uid();prior bigint;old boolean;last uuid;present boolean;newrev bigint;\nbegin\n if a is null or public.sb_is_owner() is distinct from true or auth.jwt()->>'is_anonymous' is distinct from 'false' or p_kind is null or p_kind not in ('form','contact') or p_site is null or p_receipt is null or p_request is null or p_expected is null or p_expected not between 0 and 9007199254740989 or p_archive is null or p_confirm is distinct from true or (p_kind='form' and p_page is null) or (p_kind='contact' and p_page is not null) then return null;end if;\n perform 1 from public.sb_profiles p where p.id=a and p.account_status='active' and (p.role='admin' or p.admin_level='owner') for share;if not found then return null;end if;\n perform 1 from public.sb_site_pages s where s.id=p_site and s.owner_id=a and s.status='draft' and s.page_type='v11_account_draft' and s.slug='v11-account-draft-'||a::text for share;if not found then return null;end if;\n if p_kind='form' then\n  perform 1 from public.sb_form_submissions r where r.id=p_receipt and r.v11_site_id=p_site and r.v11_recipient_id=a and r.submitter_id=a and r.v11_page_id=p_page and r.v11_request_id is not null and r.status='v11_private_test' and r.page_slug='v11-account-page-'||p_page::text for update;if not found then return null;end if;\n  select d.revision,d.archived,d.last_request into prior,old,last from public.sb_v11_form_receipt_archive d where d.receipt_id=p_receipt for update;present:=found;\n else\n  perform 1 from public.sb_v11_site_contact_receipts r where r.id=p_receipt and r.site_id=p_site and r.owner_id=a for update;if not found then return null;end if;\n  select d.revision,d.archived,d.last_request into prior,old,last from public.sb_v11_contact_receipt_archive d where d.receipt_id=p_receipt for update;present:=found;\n end if;\n if present and last=p_request then\n  if prior<>p_expected+1 or old is distinct from p_archive then return null;end if;newrev:=prior;\n else\n  if coalesce(prior,0)<>p_expected or coalesce(old,false)=p_archive then return null;end if;\n  if p_kind='form' then insert into public.sb_v11_form_receipt_archive(receipt_id,archived,revision,last_request) values(p_receipt,p_archive,p_expected+1,p_request) on conflict(receipt_id) do update set archived=excluded.archived,revision=excluded.revision,last_request=excluded.last_request,changed_at=clock_timestamp() returning revision into newrev;\n  else insert into public.sb_v11_contact_receipt_archive(receipt_id,archived,revision,last_request) values(p_receipt,p_archive,p_expected+1,p_request) on conflict(receipt_id) do update set archived=excluded.archived,revision=excluded.revision,last_request=excluded.last_request,changed_at=clock_timestamp() returning revision into newrev;end if;\n end if;\n return jsonb_build_object('siteId',p_site,'receiptId',p_receipt,'pageId',p_page,'kind',p_kind,'archived',p_archive,'revision',newrev);\nend$function$\n;\nrevoke all on function public.sb_v11_own_receipt_archive_read(),public.sb_v11_own_receipt_archive_change(text,uuid,uuid,uuid,bigint,uuid,boolean,boolean) from public,anon,authenticated,service_role;\ngrant execute on function public.sb_v11_own_receipt_archive_read(),public.sb_v11_own_receipt_archive_change(text,uuid,uuid,uuid,bigint,uuid,boolean,boolean) to authenticated;\n"
+    },
+    "native.mjs": {
+      "sha256": "71f37f38274baa36b88710022d24d20750f4954f6dfcec6bbd0714615c9f24df",
+      "content": "import fs from 'node:fs/promises';import assert from 'node:assert/strict';import pg from '../../shared-group-native-races-20261226/node_modules/pg/lib/index.js';\nconst cfg={host:'127.0.0.1',port:55442,user:'buddy_fixture',database:'postgres',password:(await fs.readFile('fixture-pw','utf8')).trim()},[db,a,b,aa]=Array.from({length:4},()=>new pg.Client(cfg));await Promise.all([db,a,b,aa].map(x=>x.connect()));\nconst id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0'),A=id(1),B=id(2),C=id(3),SA=id(21),SB=id(22),PA=id(31),PB=id(32),F=id(41),G=id(42),H=id(43),I=id(44),LEG=id(45);\nconst q=(x,s,v=[])=>x.query(s,v),scalar=async(x,s,v=[])=>Object.values((await q(x,s,v)).rows[0])[0],claim=async(x,u,anon='false',role='authenticated')=>{await q(x,'reset role');await q(x,\"select set_config('fixture.actor',$1,false),set_config('fixture.anonymous',$2,false)\",[u,anon]);await q(x,'set role '+role);};\nconst read=x=>scalar(x,'select public.sb_v11_own_receipt_marker_read()'),oldRead=x=>scalar(x,'select public.sb_v11_own_receipt_archive_read()'),change=(x,kind,site,page,receipt,rev,n,read,confirm=true)=>scalar(x,'select public.sb_v11_own_receipt_marker_change($1,$2,$3,$4,$5,$6,$7,$8)',[kind,site,page,receipt,rev,id(n),read,confirm]),archive=(x,kind,site,page,receipt,rev,n,archived)=>scalar(x,'select public.sb_v11_own_receipt_archive_change($1,$2,$3,$4,$5,$6,$7,true)',[kind,site,page,receipt,rev,id(n),archived]);\ntry{\n for(const f of ['fixture.sql','exact-archive.sql','read-markers.sql'])await q(db,await fs.readFile(f,'utf8'));\n for(const [s,u] of [[SA,A],[SB,B]])await q(db,\"insert into sb_site_pages(id,slug,title,page_type,status,owner_id)values($1,'v11-account-draft-'||$2::text,'Fixture','v11_account_draft','draft',$2::uuid)\",[s,u]);\n for(const [f,u,s,p] of [[F,A,SA,PA],[G,B,SB,PB]])await q(db,\"insert into sb_form_submissions(id,page_slug,answers_json,submitter_id,status,created_at,v11_recipient_id,v11_site_id,v11_page_id,v11_request_id)values($1,'v11-account-page-'||$4::text,'{}',$2,'v11_private_test',now(),$2,$3,$4::uuid,$1)\",[f,u,s,p]);\n await q(db,\"insert into sb_form_submissions(id,page_slug,answers_json,status,created_at)values($1,'legacy-fixture','{}','received',now())\",[LEG]);\n for(const [f,u,s] of [[H,A,SA],[I,B,SB]])await q(db,\"insert into sb_v11_site_contact_receipts values($1,$2,$3,'Fixture contact')\",[f,s,u]);\n await Promise.all([claim(a,A),claim(aa,A),claim(b,B)]);\n const start=await read(a);assert.deepEqual(start,{siteId:SA,forms:[{receiptId:F,pageId:PA,archived:false,revision:0,isRead:false,readRevision:0}],contacts:[{receiptId:H,archived:false,revision:0,isRead:false,readRevision:0}]});assert.deepEqual((await read(b)).forms.map(x=>x.receiptId),[G]);\n for(const x of [['form',SA,PA,G],['form',SA,PB,F],['form',SB,PB,G],['form',SA,PA,LEG],['contact',SA,null,I],['contact',SA,PA,H]])assert.equal(await change(a,...x,0,80,true),null);\n assert.equal(await change(a,'form',SA,PA,F,0,80,true,false),null);assert.equal(await change(a,'form',SA,PA,F,0,80,false),null);\n const x=await change(a,'form',SA,PA,F,0,81,true);assert.deepEqual(x,{siteId:SA,receiptId:F,pageId:PA,kind:'form',isRead:true,revision:1});assert.deepEqual(await change(a,'form',SA,PA,F,0,81,true),x);assert.equal(await change(a,'form',SA,PA,F,0,81,false),null);assert.equal(await change(a,'form',SA,PA,F,0,82,true),null);\n assert.equal((await read(a)).forms[0].isRead,true);assert.equal((await read(b)).forms[0].isRead,false);assert.deepEqual(await oldRead(a),{siteId:SA,forms:[{receiptId:F,pageId:PA,archived:false,revision:0}],contacts:[{receiptId:H,archived:false,revision:0}]});\n const ar=await archive(a,'form',SA,PA,F,0,83,true);assert.equal(ar.archived,true);assert.equal((await read(a)).forms[0].isRead,true);assert.equal((await read(a)).forms[0].archived,true);assert.equal((await archive(a,'form',SA,PA,F,1,84,false)).archived,false);\n assert.equal((await change(a,'form',SA,PA,F,1,85,false)).revision,2);assert.equal((await read(a)).forms[0].isRead,false);\n const r=await Promise.all([change(a,'contact',SA,null,H,0,86,true),change(aa,'contact',SA,null,H,0,87,true)]);assert.equal(r.filter(Boolean).length,1);assert.deepEqual(await change(aa,'contact',SA,null,H,0,r[0]?86:87,true),r.find(Boolean));assert.equal((await read(a)).contacts[0].readRevision,1);\n await claim(b,C);assert.equal(await read(b),null);await claim(b,B,'true');assert.equal(await read(b),null);await claim(b,B,'false','anon');await assert.rejects(read(b),/permission denied/);await claim(b,B,'false','service_role');await assert.rejects(read(b),/permission denied/);await claim(b,B);await assert.rejects(q(b,'select * from sb_v11_form_receipt_read_marker'),/permission denied/);\n await q(db,\"update sb_profiles set account_status='inactive' where id=$1\",[A]);assert.equal(await read(a),null);assert.equal(await change(a,'contact',SA,null,H,1,88,false),null);await q(db,\"update sb_profiles set account_status='active' where id=$1\",[A]);\n await q(db,'delete from sb_form_submissions where id=$1',[F]);assert.equal(await scalar(db,'select count(*)::int from sb_v11_form_receipt_read_marker'),0);assert.equal((await read(a)).forms.length,0);await q(db,'delete from sb_v11_site_contact_receipts where id=$1',[H]);assert.equal(await scalar(db,'select count(*)::int from sb_v11_contact_receipt_read_marker'),0);\n assert.equal(await scalar(db,'select count(*)::int from sb_form_submissions where id=$1',[LEG]),1);console.log('PASS exact private own form/contact read markers, stale/duplicate/concurrent retry, archive independence, foreign/site/page/legacy/nonowner/role deny, receipt cascade retirement metadata removed, no legacy writes');\n}finally{await Promise.all([db,a,b,aa].map(x=>x.end()));}\n"
+    },
+    "browser-worker.mjs": {
+      "sha256": "582994e45828d53ba36686f76b90e9bfed0119651d625f032e90e4f7d95d4f94",
+      "content": "import fs from 'node:fs';import http from 'node:http';import {spawn} from 'node:child_process';import pg from '../../shared-group-native-races-20261226/node_modules/pg/lib/index.js';import assert from 'node:assert/strict';\nconst id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0'),[A,B,S,P,F,C,SB]=[1,2,3,4,5,7,40].map(id),o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',path='/v11/connected/stream-bandit-site-inbox-v11.0.001-build-018-test.html?mode=account-pages',actor=t=>t==='Bearer fixture.owner.a'?A:t==='Bearer fixture.owner.b'?B:null,api='/v11/api/private-receipt-read-markers',oldapi='/v11/api/private-receipt-archive';\nconst pool=new pg.Pool({host:'127.0.0.1',port:55442,user:'buddy_fixture',database:'postgres',password:fs.readFileSync('fixture-pw','utf8').trim()});for(const f of ['fixture.sql','exact-archive.sql','read-markers.sql'])await pool.query(fs.readFileSync(f,'utf8'));\nlet deny=false,lost=false;\nconst reset=async()=>{deny=lost=false;await pool.query('delete from sb_form_submissions;delete from sb_v11_site_contact_receipts;delete from sb_site_pages');for(const [s,u] of [[S,A],[SB,B]])await pool.query(\"insert into sb_site_pages(id,slug,title,page_type,status,owner_id)values($1,'v11-account-draft-'||$2::text,'Fixture','v11_account_draft','draft',$2::uuid)\",[s,u]);await pool.query(\"insert into sb_form_submissions(id,page_slug,answers_json,submitter_id,status,created_at,v11_recipient_id,v11_site_id,v11_page_id,v11_request_id)values($1,'v11-account-page-'||$4::text,'{}',$2,'v11_private_test',now(),$2,$3,$4::uuid,$1)\",[F,A,S,P]);await pool.query(\"insert into sb_v11_site_contact_receipts values($1,$2,$3,'Fixture contact')\",[C,S,A]);};await reset();\nconst fields={sb_v11_own_receipt_marker_read:[],sb_v11_own_receipt_marker_change:['p_kind','p_site','p_page','p_receipt','p_expected','p_request','p_read','p_confirm'],sb_v11_own_receipt_archive_read:[],sb_v11_own_receipt_archive_change:['p_kind','p_site','p_page','p_receipt','p_expected','p_request','p_archive','p_confirm']};\nglobalThis.fetch=async(u,x)=>{const a=actor(x.headers.authorization);if(!a||deny)return new Response('',{status:403});const p=new URL(u).pathname;if(p==='/auth/v1/user')return Response.json({id:a,is_anonymous:false});if(p.endsWith('sb_is_owner'))return Response.json(true);if(p.endsWith('sb_profiles'))return Response.json([{id:a,account_status:'active'}]);const name=p.split('/').pop(),args=JSON.parse(x.body||'{}'),f=fields[name];assert(f&&f.length===Object.keys(args).length&&f.every(k=>Object.hasOwn(args,k)));const db=await pool.connect();try{await db.query('begin');await db.query(\"select set_config('fixture.actor',$1,true),set_config('fixture.anonymous','false',true)\",[a]);await db.query('set local role authenticated');const result=await db.query('select public.'+name+'('+f.map((_,i)=>'$'+(i+1)).join(',')+')',f.map(k=>args[k]));await db.query('commit');return Response.json(Object.values(result.rows[0])[0]);}catch(e){await db.query('rollback');return new Response('',{status:e.code==='42501'?403:400});}finally{db.release();}};\nconst {default:worker}=await import('./candidate/dist/server/index.js');const env={V11_PLAYLIST_DB:{prepare(){throw Error('no DB')}}},r=await worker.fetch(new Request(o+path,{headers:{'oai-authenticated-user-id':'fixture'}}),env);assert.equal(r.status,200);fs.writeFileSync('inbox.html',await r.text());fs.writeFileSync('headers.json',JSON.stringify(Object.fromEntries(r.headers)));\nconst server=http.createServer(async(req,res)=>{try{if(req.url==='/reset'){await reset();res.end('ok');return;}if(req.url==='/deny'){deny=true;res.end('ok');return;}if(req.url==='/allow'){deny=false;res.end('ok');return;}if(req.url==='/lost'){lost=true;res.end('ok');return;}if(req.url==='/stats'){const z=await pool.query('select (select count(*)::int from sb_form_submissions) forms,(select count(*)::int from sb_v11_site_contact_receipts) contacts,(select count(*)::int from sb_v11_form_receipt_read_marker where is_read) form_read,(select count(*)::int from sb_v11_contact_receipt_read_marker where is_read) contact_read');res.end(JSON.stringify(z.rows[0]));return;}\n let body='';for await(const c of req)body+=c;const r=await worker.fetch(new Request(o+req.url,{method:'POST',headers:{origin:o,authorization:req.headers.authorization,'content-type':'application/json','oai-authenticated-user-id':'fixture'},body}),env);if(lost&&req.url===api&&JSON.parse(body).action==='mark'){lost=false;res.writeHead(503);res.end('{}');return;}res.writeHead(r.status,Object.fromEntries(r.headers));res.end(await r.text());}catch(e){console.error(e.message);res.writeHead(500);res.end();}});\nawait new Promise(r=>server.listen(0,'127.0.0.1',r));try{await new Promise((resolve,reject)=>{const c=spawn('python',['-u','browser.py',String(server.address().port)],{stdio:'inherit'});c.on('exit',x=>x===0?resolve():reject(Error('browser failed '+x)));c.on('error',reject);});}finally{await new Promise(r=>server.close(r));await pool.end();}\n"
+    },
+    "browser.py": {
+      "sha256": "44a11131e1aa1c1729db4fb5120fbb75bf3e4b02b7848969de6c86ce6c20bedd",
+      "content": "from pathlib import Path\nfrom playwright.sync_api import sync_playwright,expect\nfrom urllib.parse import urlsplit\nfrom urllib.request import Request,urlopen\nfrom urllib.error import HTTPError\nimport json,sys\nroot=Path(__file__).parent;o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site';path='/v11/connected/stream-bandit-site-inbox-v11.0.001-build-018-test.html';relay='http://127.0.0.1:'+sys.argv[1]\ndef id(n):return '00000000-0000-4000-8000-'+str(n).zfill(12)\ndef form(n,name):return dict(id=id(n),pageId=id(4),formId='form-fixture',form=name,pageTitle='Fictional page',submittedAt='2026-12-28T01:00:00Z',revision=1,answers=[dict(id='field-email',label='Contact email',type='email',value='fiction@example.invalid')])\ndef contact(n,body):return dict(id=id(n),kind='contact',topic='idea',body=body,senderName='Fixture',replyEmail='fiction@example.invalid',feedbackDate='2026-12-28',submittedAt='2026-12-28T02:00:00Z',rating=None,screenshot='')\nexpect.set_options(timeout=12000)\nwith sync_playwright() as p:\n browser=p.chromium.launch(executable_path='/tmp/chromium',headless=True,args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu'])\n for w in (320,390,1366):\n  errors=[];writes=[]\n  def build(token):\n   ctx=browser.new_context(viewport={'width':w,'height':900},service_workers='block');ctx.add_init_script(\"sessionStorage.setItem('sb-v11-build018-tab-session-v1',JSON.stringify({token:\"+json.dumps(token)+\",until:Date.now()+600000}));\")\n   page=ctx.new_page()\n   def route(r):\n    q=r.request;u=urlsplit(q.url)\n    if f'{u.scheme}://{u.netloc}'!=o:r.abort();return\n    if u.path==path:r.fulfill(status=200,headers=json.loads((root/'headers.json').read_text()),body=(root/'inbox.html').read_text());return\n    if u.path=='/v11/api/accessibility-preferences':r.fulfill(status=200,json={'ok':True,'revision':1,'preferences':{'font':100,'contrast':0,'motion':False,'sound':100}});return\n    if u.path=='/v11/api/private-studio-sites':\n     v=q.post_data_json\n     if v.get('action')=='inbox':r.fulfill(status=200,json={'ok':True,'receipts':[form(5,'Saved form')] if token.endswith('.a') else []});return\n     if v.get('action')=='read':r.fulfill(status=200,json={'ok':True,'revision':0,'state':{'forms':[],'pages':[]}});return\n     writes.append(v);r.fulfill(status=403,json={'ok':False});return\n    if u.path=='/v11/api/creator-account-contact':\n     v=q.post_data_json\n     if v.get('action')=='inbox':r.fulfill(status=200,json={'ok':True,'site':{'pageId':id(3)},'receipts':[contact(7,'Contact with saved draft')] if token.endswith('.a') else []});return\n     writes.append(v);r.fulfill(status=403,json={'ok':False});return\n    if u.path in ['/v11/api/private-receipt-read-markers','/v11/api/private-receipt-archive']:\n     req=Request(relay+u.path,data=q.post_data_buffer,headers={'Authorization':q.headers.get('authorization','')},method='POST')\n     try:\n      with urlopen(req,timeout=20) as x:r.fulfill(status=x.status,body=x.read(),content_type='application/json')\n     except HTTPError as e:r.fulfill(status=e.code,body=e.read(),content_type='application/json')\n     return\n    r.fulfill(status=403,json={'ok':False})\n   ctx.route('**/*',route);page.on('pageerror',lambda e:errors.append(str(e)));page.goto(o+path+'?mode=account-pages');return ctx,page\n\n  urlopen(relay+'/reset').close();a,ap=build('fixture.owner.a');panel=ap.locator('#sbReceiptArchivePanel');expect(ap.get_by_role('heading',name='Saved form')).to_be_visible()\n  if not ap.get_by_text('Contact with saved draft',exact=True).is_visible():ap.locator('#reloadContactNotes').click()\n  expect(ap.get_by_text('Contact with saved draft',exact=True)).to_be_visible()\n  panel.get_by_role('button',name='Check receipt archive').click();expect(panel.get_by_text('2 active \u00b7 0 archived \u00b7 2 unread active.',exact=False)).to_be_visible()\n  fc=ap.locator('article').filter(has=ap.get_by_role('heading',name='Saved form'));cc=ap.locator('article').filter(has=ap.get_by_text('Contact with saved draft',exact=True));expect(fc.get_by_role('button',name='Mark read',exact=True)).to_have_count(1);expect(cc.get_by_role('button',name='Mark read',exact=True)).to_have_count(1)\n  urlopen(relay+'/lost').close();fc.get_by_role('button',name='Mark read',exact=True).click();expect(fc.get_by_role('button',name='Mark unread',exact=True)).to_be_visible();expect(panel.get_by_text('2 active \u00b7 0 archived \u00b7 1 unread active.',exact=False)).to_be_visible();assert json.load(urlopen(relay+'/stats'))=={'forms':1,'contacts':1,'form_read':1,'contact_read':0}\n  def choose(v):\n   panel.get_by_role('button',name='Choose receipt view').click();d=ap.get_by_role('dialog',name='Choose receipt view');expect(d).to_be_visible();d.get_by_label('Receipt view').select_option(v);d.get_by_role('button',name='Apply view').click();expect(d).to_be_hidden()\n  choose('unread');expect(fc).to_be_hidden();expect(cc).to_be_visible();cc.get_by_role('button',name='Archive receipt').click();dlg=ap.get_by_role('dialog',name='Archive private receipt?');dlg.get_by_label('I confirm this receipt archive change.').check();dlg.get_by_role('button',name='Confirm archive').click();expect(dlg).to_have_count(0);expect(panel.get_by_text('1 active \u00b7 1 archived \u00b7 0 unread active.',exact=False)).to_be_visible();expect(cc).to_be_hidden()\n  choose('archived');expect(cc).to_be_visible();cc.get_by_role('button',name='Restore receipt').click();dlg=ap.get_by_role('dialog',name='Restore private receipt?');dlg.get_by_label('I confirm this receipt archive change.').check();dlg.get_by_role('button',name='Confirm restore').click();expect(dlg).to_have_count(0);choose('all');expect(cc).to_be_visible();cc.get_by_role('button',name='Mark read',exact=True).click();expect(cc.get_by_role('button',name='Mark unread',exact=True)).to_be_visible();expect(panel.get_by_text('2 active \u00b7 0 archived \u00b7 0 unread active.',exact=False)).to_be_visible()\n  fc.get_by_role('button',name='Mark unread',exact=True).click();expect(fc.get_by_role('button',name='Mark read',exact=True)).to_be_visible();expect(panel.get_by_text('2 active \u00b7 0 archived \u00b7 1 unread active.',exact=False)).to_be_visible();urlopen(relay+'/deny').close();fc.get_by_role('button',name='Mark read',exact=True).click();expect(panel.get_by_text('Read status not confirmed.',exact=False)).to_be_visible();assert json.load(urlopen(relay+'/stats'))=={'forms':1,'contacts':1,'form_read':0,'contact_read':1};urlopen(relay+'/allow').close()\n  panel.get_by_role('button',name='Check receipt archive').click();expect(fc.get_by_role('button',name='Mark read',exact=True)).to_be_visible();ap.evaluate(\"sessionStorage.removeItem('sb-v11-build018-tab-session-v1')\");expect(fc.get_by_role('button',name='Mark read',exact=True)).to_have_count(0);a.close()\n  b,bp=build('fixture.owner.b');bp.locator('#sbReceiptArchivePanel').get_by_role('button',name='Check receipt archive').click();expect(bp.locator('#sbReceiptArchivePanel').get_by_text('0 active \u00b7 0 archived \u00b7 0 unread active.',exact=False)).to_be_visible();expect(bp.get_by_role('button',name='Mark read',exact=True)).to_have_count(0);b.close();assert not errors,errors;assert not writes,writes\n  print('PASS',w,'actual Inbox form & contact cards, native marker/archives, lost response readback, unread filter, archive/restore preserves read, denial and account isolation',flush=True)\n browser.close()\n"
+    },
+    "candidate/dist/server/receipt-read-markers697.mjs": {
+      "sha256": "079324b25d46878b68dd88bdb61039b8fefbdb3d2ec9352683b0bce8243044d6",
+      "content": "import {createHash} from 'node:crypto';\nimport {parseGroupRequest,GroupError,groupFailure,jsonResponse,isUuid} from './group-membership018.mjs';\nimport {actorFor} from './private-accessibility018.mjs';\nimport {receiptArchiveScript} from './private-receipt-archive018.mjs';\nconst origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',projectUrl='https://xzxqfrvqdgkzwujbkdbk.supabase.co',publishableKey='sb_publishable_1wHhSq2xo0XBwsKXO_64HQ_xyVY9xRN',route='/v11/connected/stream-bandit-site-inbox-v11.0.001-build-018-test.html',cutoff=Date.UTC(2027,0,24);\nexport const receiptReadMarkerPath='/v11/api/private-receipt-read-markers';\nexport function validReceiptReadMarkers(d){\n const uuid=x=>typeof x==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(x),rev=x=>Number.isSafeInteger(x)&&x>=0&&x<=9007199254740990,base=x=>uuid(x.receiptId)&&typeof x.archived==='boolean'&&rev(x.revision)&&(!x.archived||x.revision>0)&&typeof x.isRead==='boolean'&&rev(x.readRevision)&&(!x.isRead||x.readRevision>0),unique=x=>new Set(x.map(v=>v.receiptId)).size===x.length;\n return !!d&&Object.keys(d).sort().join(',')==='contacts,forms,siteId'&&uuid(d.siteId)&&Array.isArray(d.forms)&&d.forms.length<=40&&d.forms.every(x=>x&&Object.keys(x).sort().join(',')==='archived,isRead,pageId,readRevision,receiptId,revision'&&base(x)&&uuid(x.pageId))&&unique(d.forms)&&Array.isArray(d.contacts)&&d.contacts.length<=20&&d.contacts.every(x=>x&&Object.keys(x).sort().join(',')==='archived,isRead,readRevision,receiptId,revision'&&base(x))&&unique(d.contacts);\n}\nexport function makeReceiptReadMarkers({fetcher=fetch,verifyActor=actorFor,isVisitor=r=>!!r.headers.get('oai-authenticated-user-id'),now=Date.now}={}){\n return async req=>{try{\n const {auth,value:v}=await parseGroupRequest(req,{origin,path:receiptReadMarkerPath,isVisitor,maxBytes:1024});if(now()>=cutoff)throw new GroupError(403);const read=v.action==='read';\n if(read?Object.keys(v).sort().join(',')!=='action':v.action!=='mark'||Object.keys(v).sort().join(',')!=='action,confirm,isRead,kind,pageId,receiptId,requestId,revision,siteId'||!['form','contact'].includes(v.kind)||!isUuid(v.siteId)||!isUuid(v.receiptId)||!isUuid(v.requestId)||(v.kind==='form'?!isUuid(v.pageId):v.pageId!==null)||typeof v.isRead!=='boolean'||v.confirm!==true||!Number.isSafeInteger(v.revision)||v.revision<0||v.revision>=9007199254740990)throw new GroupError(400);\n const opts={projectUrl,publishableKey,fetcher},actor=await verifyActor(auth,opts);if(!isUuid(actor))throw new GroupError(403);\n const name=read?'sb_v11_own_receipt_marker_read':'sb_v11_own_receipt_marker_change',params=read?{}:{p_kind:v.kind,p_site:v.siteId,p_page:v.pageId,p_receipt:v.receiptId,p_expected:v.revision,p_request:v.requestId,p_read:v.isRead,p_confirm:true};\n const r=await fetcher(projectUrl+'/rest/v1/rpc/'+name,{method:'POST',headers:{authorization:auth,apikey:publishableKey,accept:'application/json','content-type':'application/json'},body:JSON.stringify(params),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000)});\n if(!r.ok)throw new GroupError([401,403,429].includes(r.status)?r.status:503);const d=await r.json();if(!(read?validReceiptReadMarkers(d):d&&Object.keys(d).sort().join(',')==='isRead,kind,pageId,receiptId,revision,siteId'&&d.isRead===v.isRead&&d.kind===v.kind&&d.pageId===v.pageId&&d.receiptId===v.receiptId&&d.revision===v.revision+1&&d.siteId===v.siteId))throw new GroupError(d===null?403:503);if(await verifyActor(auth,opts)!==actor||now()>=cutoff)throw new GroupError(403);return jsonResponse(200,{ok:true,...d});\n }catch(e){return groupFailure(e);}};\n}\nconst once=(s,a,b)=>{if(s.split(a).length!==2)throw Error('Private archive anchor moved');return s.replace(a,()=>b);};\nconst hash=s=>\"'sha256-\"+createHash('sha256').update(s).digest('base64')+\"'\";\nfunction markClient(x,kind,row,b){\n if(!x||record!==x||!same(x.s,x.n)||busy||dialog)return;busy=true;b.disabled=true;status.textContent='Checking current receipt status\u2026';\n const cmd={action:'mark',kind,siteId:x.d.siteId,pageId:kind==='form'?row.pageId:null,receiptId:row.receiptId,revision:row.readRevision,requestId:crypto.randomUUID(),isRead:!row.isRead,confirm:true};\n const find=d=>(kind==='form'?d.forms:d.contacts).find(y=>y.receiptId===row.receiptId);\n void (async()=>{try{const before=await send({action:'read'},x.s,x.n);if(!validate(before)||before.siteId!==x.d.siteId||JSON.stringify(find(before))!==JSON.stringify(row))throw Error();\n try{const changed=await send(cmd,x.s,x.n);if(changed.receiptId!==row.receiptId||changed.isRead!==cmd.isRead||changed.revision!==row.readRevision+1)throw Error();}\n catch{if(!same(x.s,x.n))return;const recovered=await send({action:'read'},x.s,x.n),r=find(recovered);if(!validate(recovered)||recovered.siteId!==x.d.siteId||r?.isRead!==cmd.isRead||r?.readRevision!==row.readRevision+1)throw Error();}\n if(same(x.s,x.n))await read();\n }catch{if(same(x.s,x.n)){clear();status.textContent='Read status not confirmed. Check receipt archive before trying again.';}}finally{if(same(x.s,x.n)){busy=false;b.disabled=false;}}})();\n}\nexport function patchReceiptReadMarkers(s){\n if(s!==receiptArchiveScript)throw Error('Exact previous archive script changed');const split=s.lastIndexOf(')(');if(split<0)throw Error('Archive validator anchor changed');s=s.slice(0,split+2)+validReceiptReadMarkers.toString()+');';\n s=once(s,\"for(const e of root.querySelectorAll('[data-sb-receipt-archive]'))\",\"for(const e of root.querySelectorAll('[data-sb-receipt-archive],[data-sb-receipt-read]'))\");\n s=once(s,\"const existing=card.querySelector('[data-sb-receipt-archive]');if(!row){existing?.remove();\",\"const existing=card.querySelector('[data-sb-receipt-archive]'),readButton=card.querySelector('[data-sb-receipt-read]');if(!row){existing?.remove();readButton?.remove();\");\n s=once(s,\"const hide=mode==='active'&&row.archived||mode==='archived'&&!row.archived;\",\"const hide=mode==='active'&&row.archived||mode==='archived'&&!row.archived||mode==='unread'&&(row.archived||row.isRead);\");\n s=once(s,\"e.dataset.sbReceiptArchive='1';b.after(e);}}}\",\"e.dataset.sbReceiptArchive='1';b.after(e);}const readLabel=row.isRead?'Mark unread':'Mark read';if(readButton){if(readButton.textContent!==readLabel)readButton.textContent=readLabel;readButton.onclick=()=>mark(record,kind,row,readButton);}else{const m=btn(readLabel,()=>mark(record,kind,row,m));m.dataset.sbReceiptRead='1';card.querySelector('[data-sb-receipt-archive]')?.after(m);}}}\");\n s=once(s,\"fetch('/v11/api/private-receipt-archive',{\",\"fetch(cmd.action==='mark'||cmd.action==='read'?'/v11/api/private-receipt-read-markers':'/v11/api/private-receipt-archive',{\");\n s=once(s,\"status.textContent=rows.length-archived+' active \u00b7 '+archived+' archived. Showing '+({all:'all receipts',active:'active receipts',archived:'archived receipts'}[mode])\",\"status.textContent=rows.length-archived+' active \u00b7 '+archived+' archived \u00b7 '+rows.filter(x=>!x.archived&&!x.isRead).length+' unread active. Showing '+({all:'all receipts',active:'active receipts',archived:'archived receipts',unread:'unread active receipts'}[mode])\");\n s=once(s,\"archived:'Archived only'}\",\"archived:'Archived only',unread:'Unread active only'}\");\n s=once(s,\" function review(x,kind,row){\",\" const mark=\"+markClient.toString()+\";\\n function review(x,kind,row){\");\n return s;\n}\nexport function mountReceiptReadMarkers(worker){const handler=makeReceiptReadMarkers();return{async fetch(req,env,ctx){const u=new URL(req.url);if(u.pathname===receiptReadMarkerPath)return env?.V11_PLAYLIST_DB?handler(req):jsonResponse(404,{ok:false});const r=await worker.fetch(req,env,ctx);if(req.method!=='GET'||u.origin!==origin||u.pathname!==route||u.searchParams.get('mode')!=='account-pages'||r.status!==200||!env?.V11_PLAYLIST_DB||Date.now()>=cutoff)return r;const h=new Headers(r.headers),html=await r.text();let csp=h.get('content-security-policy')??'',count=0,invalid=false;const out=html.replace(/<script>([\\s\\S]*?)<\\/script>/g,(all,s)=>{if(s!==receiptArchiveScript||!csp.includes(hash(s)))return all;let n;try{n=patchReceiptReadMarkers(s);}catch{invalid=true;return all;}count++;csp=csp.replace(hash(s),hash(n));return '<script>'+n+'</script>';});if(invalid||count!==1)return new Response(html,r);h.set('content-security-policy',csp);h.delete('content-length');h.delete('etag');return new Response(out,{status:r.status,headers:h});}};}\n"
+    },
+    "candidate/tests/receipt-read-markers697.test.mjs": {
+      "sha256": "044250e26f1c4b7692af856f42907813b750f8035870d951ee2be352d3f55372",
+      "content": "import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import {makeReceiptReadMarkers,receiptReadMarkerPath,validReceiptReadMarkers} from '../dist/server/receipt-read-markers697.mjs';import worker from '../dist/server/index.js';\nconst o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',a='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',g='11111111-1111-4111-8111-111111111111',p='22222222-2222-4222-8222-222222222222',v='33333333-3333-4333-8333-333333333333';\nconst req=(body,visitor=true,origin=o)=>new Request(o+receiptReadMarkerPath,{method:'POST',headers:{origin,authorization:'Bearer a.b.c','content-type':'application/json',...(visitor?{'oai-authenticated-user-id':'fixture'}:{})},body:JSON.stringify(body)});\ntest('receipt marker exact scoped read/change, no arbitrary recipient, stale actor and malformed payload deny',async()=>{let n=0,flip=false,bad=false,actorCalls=0;const row={receiptId:v,pageId:p,archived:false,revision:0,isRead:false,readRevision:0};const read={siteId:g,forms:[row],contacts:[]};assert(validReceiptReadMarkers(read));assert(!validReceiptReadMarkers({...read,forms:[{...row,isRead:true}]}));assert(!validReceiptReadMarkers({...read,forms:[row,row]}));const h=makeReceiptReadMarkers({verifyActor:async()=>flip&&++actorCalls===2?g:a,fetcher:async(url,x)=>{n++;assert.equal(x.headers.authorization,'Bearer a.b.c');if(url.endsWith('marker_read')){assert.deepEqual(JSON.parse(x.body),{});return Response.json(read);}assert.match(url,/marker_change$/);assert.deepEqual(JSON.parse(x.body),{p_kind:'form',p_site:g,p_page:p,p_receipt:v,p_expected:0,p_request:a,p_read:true,p_confirm:true});return Response.json({siteId:g,pageId:p,receiptId:v,revision:1,kind:'form',isRead:!bad});}});const payload={action:'mark',kind:'form',siteId:g,pageId:p,receiptId:v,requestId:a,revision:0,isRead:true,confirm:true};assert.equal((await h(req(payload,false))).status,401);assert.equal((await h(req(payload,true,'https://wrong.example'))).status,403);for(const z of [{...payload,owner:a},{...payload,confirm:false},{...payload,pageId:null},{...payload,kind:'contact'},{...payload,revision:-1},{...payload,isRead:'true'}])assert.equal((await h(req(z))).status,400);assert.equal(n,0);assert.equal((await h(req({action:'read'}))).status,200);assert.equal((await h(req(payload))).status,200);bad=true;assert.equal((await h(req(payload))).status,503);bad=false;flip=true;assert.equal((await h(req(payload))).status,403);});\ntest('actual receipt archive panel adds read markers and unread filter, original form response CSV and CSP retained, unsigned denied',async()=>{const env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}};const r=await worker.fetch(new Request(o+'/v11/connected/stream-bandit-site-inbox-v11.0.001-build-018-test.html?mode=account-pages',{headers:{'oai-authenticated-user-id':'fixture'}}),env),html=await r.text(),s=[...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)].map(x=>x[1]).find(x=>x.includes('sbReceiptArchivePanel'));assert(s.includes('Unread active only'));assert(s.includes('Mark unread'));assert(s.includes('Archive private receipt?'));assert(html.includes('Download response CSV'));assert.doesNotThrow(()=>new Function(s));assert(r.headers.get('content-security-policy').includes(\"'sha256-\"+createHash('sha256').update(s).digest('base64')+\"'\"));assert.equal((await worker.fetch(req({action:'read'},false),env)).status,401);});\n"
+    },
+    "audit.mjs": {
+      "sha256": "bf0240a723f0763f3c6d2d2363cb36b319c9dc293a5cf0c9869d77f28d379341",
+      "content": "import base from '../host-recovery-20261228/.sites-checkout/dist/server/index.js';import worker from './candidate/dist/server/index.js';import assets from '../host-recovery-20261228/.sites-checkout/dist/server/preview018-assets.mjs';import {createHash} from 'node:crypto';import fs from 'node:fs';\nconst origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',prefix='/v11/connected/',p=x=>'stream-bandit-'+x+'-v11.0.001-build-018-test.html',id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';\nconst env={V11_PLAYLIST_DB:{prepare(){throw Error('No database access in audit')}}};globalThis.fetch=async()=>{throw Error('No network access in audit')};\nconst names=[...Object.keys(assets).filter(x=>x.endsWith('.html')),...['creator-pricing','creator-admin','platform-owner-admin','platform-moderation','policy-centre','future-pricing','tools','artwork-prep'].map(p),'stream-bandit-creator-review-11.002.002-test.html','stream-bandit-submit-video-11.002.001-test.html'];\nconst variants=[...names,...['privacy','accessibility'].map(t=>p('settings')+'?tab='+t),p('studio')+'?mode=legacy',p('studio')+'?mode=sample',p('studio')+'?mode=account-pages',...['pages','forms','groups','library'].map(t=>p('studio')+'?mode=account-tool&tool='+t),p('site-preview')+'?mode=account-pages&page='+id,p('site-contact')+'?mode=account-contact',p('site-inbox')+'?mode=account-pages',p('player')+'?id='+id+'&studioPage='+id+'&play=1'];\nlet unchanged=[],changed=[],fail=[],hashIssues=[];\nfor(const route of [...new Set(variants)]){\n const req=(signed=true)=>new Request(origin+prefix+route,{headers:signed?{'oai-authenticated-user-id':'fictional'}:{}});\n const a=await worker.fetch(req(),env),b=await base.fetch(req(),env);const x=await a.text(),y=await b.text(),csp=a.headers.get('content-security-policy')??'';\n if(a.status===200&&b.status===200)(x===y?unchanged:changed).push(route);else if(a.status===302&&b.status===302&&a.headers.get('location')===b.headers.get('location'))unchanged.push(route);else if(a.status!==b.status||a.status!==200)fail.push({route,current:a.status,baseline:b.status});\n if(a.status===200){const scripts=[...x.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)].filter(m=>!(/\\bsrc\\s*=/i.test(m[1])||/type\\s*=\\s*[\"'](?:application\\/json|application\\/ld\\+json)/i.test(m[1])));const bad=scripts.map(m=>\"'sha256-\"+createHash('sha256').update(m[2]).digest('base64')+\"'\").filter(h=>!csp.includes(h));if(bad.length)hashIssues.push({route,missing:bad.length});}\n if((await worker.fetch(req(false),env)).status!==401)fail.push({route,unsigned:true});\n}\nconst modules=fs.readdirSync('./candidate/dist/server').filter(n=>n.endsWith('.mjs'));const endpoints=[...new Set(modules.flatMap(n=>[...fs.readFileSync('./candidate/dist/server/'+n,'utf8').matchAll(/export const \\w+Path\\s*=\\s*['\"](\\/v11\\/api\\/[^'\"]+)['\"]/g)].map(x=>x[1])))].sort();\nendpoints.push('/v11/api/private-creator-group-creation');const denials=[];for(const path of endpoints){const r=await worker.fetch(new Request(origin+path,{method:path.endsWith('policy-original')?'GET':'POST',headers:{origin,'content-type':'application/json'},...(path.endsWith('policy-original')?{}:{body:'{\"action\":\"read\"}'})}),env);denials.push([path,r.status]);}\nconsole.log(JSON.stringify({routes:variants.length,unchanged,changed,fail,hashIssues,denials},null,2));\n"
+    }
+  },
+  "native": "waiting for server to start.... done\nserver started\nPASS exact private own form/contact read markers, stale/duplicate/concurrent retry, archive independence, foreign/site/page/legacy/nonowner/role deny, receipt cascade retirement metadata removed, no legacy writes\n",
+  "browser": "waiting for server to start.... done\nserver started\nPASS 320 actual Inbox form & contact cards, native marker/archives, lost response readback, unread filter, archive/restore preserves read, denial and account isolation\nPASS 390 actual Inbox form & contact cards, native marker/archives, lost response readback, unread filter, archive/restore preserves read, denial and account isolation\nPASS 1366 actual Inbox form & contact cards, native marker/archives, lost response readback, unread filter, archive/restore preserves read, denial and account isolation\n",
+  "audit": {
+    "routes": 45,
+    "unchanged": [
+      "stream-bandit-about-v11.0.001-build-018-test.html",
+      "stream-bandit-channels-v11.0.001-build-018-test.html",
+      "stream-bandit-collections-v11.0.001-build-018-test.html",
+      "stream-bandit-details-v11.0.001-build-018-test.html",
+      "stream-bandit-genres-v11.0.001-build-018-test.html",
+      "stream-bandit-library-v11.0.001-build-018-test.html",
+      "stream-bandit-media-library-v11.0.001-build-018-test.html",
+      "stream-bandit-my-channel-v11.0.001-build-018-test.html",
+      "stream-bandit-owner-v11.0.001-build-018-test.html",
+      "stream-bandit-player-v11.0.001-build-018-test.html",
+      "stream-bandit-playlists-v11.0.001-build-018-test.html",
+      "stream-bandit-queue-v11.0.001-build-018-test.html",
+      "stream-bandit-retired-v11.0.001-build-018-test.html",
+      "stream-bandit-review-queue-v11.0.001-build-018-test.html",
+      "stream-bandit-saved-v11.0.001-build-018-test.html",
+      "stream-bandit-search-v11.0.001-build-018-test.html",
+      "stream-bandit-settings-v11.0.001-build-018-test.html",
+      "stream-bandit-site-contact-v11.0.001-build-018-test.html",
+      "stream-bandit-site-inbox-v11.0.001-build-018-test.html",
+      "stream-bandit-site-preview-v11.0.001-build-018-test.html",
+      "stream-bandit-studio-v11.0.001-build-018-test.html",
+      "stream-bandit-watch-v11.0.001-build-018-test.html",
+      "stream-bandit-creator-pricing-v11.0.001-build-018-test.html",
+      "stream-bandit-creator-admin-v11.0.001-build-018-test.html",
+      "stream-bandit-platform-owner-admin-v11.0.001-build-018-test.html",
+      "stream-bandit-platform-moderation-v11.0.001-build-018-test.html",
+      "stream-bandit-policy-centre-v11.0.001-build-018-test.html",
+      "stream-bandit-future-pricing-v11.0.001-build-018-test.html",
+      "stream-bandit-tools-v11.0.001-build-018-test.html",
+      "stream-bandit-artwork-prep-v11.0.001-build-018-test.html",
+      "stream-bandit-creator-review-11.002.002-test.html",
+      "stream-bandit-submit-video-11.002.001-test.html",
+      "stream-bandit-settings-v11.0.001-build-018-test.html?tab=privacy",
+      "stream-bandit-settings-v11.0.001-build-018-test.html?tab=accessibility",
+      "stream-bandit-studio-v11.0.001-build-018-test.html?mode=legacy",
+      "stream-bandit-studio-v11.0.001-build-018-test.html?mode=sample",
+      "stream-bandit-studio-v11.0.001-build-018-test.html?mode=account-pages",
+      "stream-bandit-studio-v11.0.001-build-018-test.html?mode=account-tool&tool=pages",
+      "stream-bandit-studio-v11.0.001-build-018-test.html?mode=account-tool&tool=forms",
+      "stream-bandit-studio-v11.0.001-build-018-test.html?mode=account-tool&tool=groups",
+      "stream-bandit-studio-v11.0.001-build-018-test.html?mode=account-tool&tool=library",
+      "stream-bandit-site-preview-v11.0.001-build-018-test.html?mode=account-pages&page=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "stream-bandit-site-contact-v11.0.001-build-018-test.html?mode=account-contact",
+      "stream-bandit-player-v11.0.001-build-018-test.html?id=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa&studioPage=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa&play=1"
+    ],
+    "changed": [
+      "stream-bandit-site-inbox-v11.0.001-build-018-test.html?mode=account-pages"
+    ],
+    "fail": [],
+    "hashIssues": [],
+    "denials": [
+      [
+        "/v11/api/accessibility-preferences",
+        401
+      ],
+      [
+        "/v11/api/account-appearance",
+        401
+      ],
+      [
+        "/v11/api/account-artwork-usage",
+        401
+      ],
+      [
+        "/v11/api/account-catalogue-usage",
+        401
+      ],
+      [
+        "/v11/api/account-channel-image-usage",
+        401
+      ],
+      [
+        "/v11/api/account-closure-impact",
+        401
+      ],
+      [
+        "/v11/api/account-closure-impact-v3",
+        401
+      ],
+      [
+        "/v11/api/account-closure-impact-v4",
+        401
+      ],
+      [
+        "/v11/api/account-closure-impact-v5",
+        401
+      ],
+      [
+        "/v11/api/account-closure-impact-v6",
+        401
+      ],
+      [
+        "/v11/api/account-cover-usage",
+        401
+      ],
+      [
+        "/v11/api/account-form-image-usage",
+        401
+      ],
+      [
+        "/v11/api/account-plan-status",
+        401
+      ],
+      [
+        "/v11/api/account-private-preferences",
+        401
+      ],
+      [
+        "/v11/api/account-profile-export",
+        401
+      ],
+      [
+        "/v11/api/account-status",
+        401
+      ],
+      [
+        "/v11/api/account-viewing-export",
+        401
+      ],
+      [
+        "/v11/api/catalogue-quote-impact",
+        401
+      ],
+      [
+        "/v11/api/catalogue-read",
+        401
+      ],
+      [
+        "/v11/api/creator-account-contact",
+        401
+      ],
+      [
+        "/v11/api/creator-invitation-drafts",
+        401
+      ],
+      [
+        "/v11/api/creator-invitation-forget",
+        401
+      ],
+      [
+        "/v11/api/creator-invitation-preflight",
+        401
+      ],
+      [
+        "/v11/api/creator-member-directory-filter",
+        401
+      ],
+      [
+        "/v11/api/creator-member-quote-review",
+        401
+      ],
+      [
+        "/v11/api/creator-members-draft",
+        401
+      ],
+      [
+        "/v11/api/creator-membership-forget",
+        401
+      ],
+      [
+        "/v11/api/creator-owned-page-read",
+        401
+      ],
+      [
+        "/v11/api/creator-pricing-draft",
+        401
+      ],
+      [
+        "/v11/api/creator-review",
+        401
+      ],
+      [
+        "/v11/api/creator-review-receipt-removal",
+        401
+      ],
+      [
+        "/v11/api/creator-site-activity",
+        401
+      ],
+      [
+        "/v11/api/creator-site-policy-drafts",
+        401
+      ],
+      [
+        "/v11/api/creator-site-policy-lifecycle-v2",
+        401
+      ],
+      [
+        "/v11/api/creator-subscription-drafts",
+        401
+      ],
+      [
+        "/v11/api/group-membership",
+        401
+      ],
+      [
+        "/v11/api/group-placement",
+        404
+      ],
+      [
+        "/v11/api/library",
+        401
+      ],
+      [
+        "/v11/api/my-channel-identity",
+        401
+      ],
+      [
+        "/v11/api/platform-account-directory",
+        401
+      ],
+      [
+        "/v11/api/platform-account-search",
+        401
+      ],
+      [
+        "/v11/api/platform-moderation-drafts",
+        401
+      ],
+      [
+        "/v11/api/platform-offers",
+        401
+      ],
+      [
+        "/v11/api/policy-draft",
+        401
+      ],
+      [
+        "/v11/api/policy-original",
+        401
+      ],
+      [
+        "/v11/api/private-channel-image",
+        401
+      ],
+      [
+        "/v11/api/private-contact-reply-draft",
+        401
+      ],
+      [
+        "/v11/api/private-copied-playlist-details",
+        401
+      ],
+      [
+        "/v11/api/private-creator-genres",
+        401
+      ],
+      [
+        "/v11/api/private-creator-groups",
+        401
+      ],
+      [
+        "/v11/api/private-draft-contact",
+        401
+      ],
+      [
+        "/v11/api/private-event-drafts",
+        401
+      ],
+      [
+        "/v11/api/private-form-reply-draft",
+        401
+      ],
+      [
+        "/v11/api/private-group-cover",
+        401
+      ],
+      [
+        "/v11/api/private-group-cover-navigation",
+        401
+      ],
+      [
+        "/v11/api/private-group-drafts",
+        401
+      ],
+      [
+        "/v11/api/private-group-impact",
+        401
+      ],
+      [
+        "/v11/api/private-inbox-reply-status",
+        401
+      ],
+      [
+        "/v11/api/private-mixed-playlist-creation",
+        401
+      ],
+      [
+        "/v11/api/private-mixed-playlist-draft",
+        401
+      ],
+      [
+        "/v11/api/private-playlist-editor",
+        401
+      ],
+      [
+        "/v11/api/private-playlist-impact",
+        401
+      ],
+      [
+        "/v11/api/private-pristine-retirement-history",
+        401
+      ],
+      [
+        "/v11/api/private-pristine-site-retirement",
+        401
+      ],
+      [
+        "/v11/api/private-receipt-archive",
+        401
+      ],
+      [
+        "/v11/api/private-receipt-pause",
+        401
+      ],
+      [
+        "/v11/api/private-receipt-read-markers",
+        401
+      ],
+      [
+        "/v11/api/private-saved-forms",
+        401
+      ],
+      [
+        "/v11/api/private-site-draft-impact",
+        401
+      ],
+      [
+        "/v11/api/private-site-draft-impact-v2",
+        401
+      ],
+      [
+        "/v11/api/private-studio-genre",
+        401
+      ],
+      [
+        "/v11/api/private-studio-placement",
+        401
+      ],
+      [
+        "/v11/api/private-studio-sites",
+        401
+      ],
+      [
+        "/v11/api/private-upload-group-append",
+        401
+      ],
+      [
+        "/v11/api/private-upload-impact",
+        401
+      ],
+      [
+        "/v11/api/private-upload-playlist-append",
+        401
+      ],
+      [
+        "/v11/api/site-receipts",
+        404
+      ],
+      [
+        "/v11/api/studio-notification-archive",
+        401
+      ],
+      [
+        "/v11/api/studio-notifications",
+        401
+      ],
+      [
+        "/v11/api/studio-policy-readiness",
+        401
+      ],
+      [
+        "/v11/api/studio-release-candidates",
+        401
+      ],
+      [
+        "/v11/api/video-rights-draft",
+        401
+      ],
+      [
+        "/v11/api/watch-progress-remove",
+        401
+      ],
+      [
+        "/v11/api/youtube-source",
+        401
+      ],
+      [
+        "/v11/api/private-creator-group-creation",
+        401
+      ]
+    ]
+  },
+  "regression": [
+    "\u2139 tests 576",
+    "\u2139 suites 0",
+    "\u2139 pass 576",
+    "\u2139 fail 0",
+    "\u2139 cancelled 0",
+    "\u2139 skipped 0",
+    "\u2139 todo 0",
+    "\u2139 duration_ms 34604.080965"
+  ],
+  "actual": {
+    "source": "7479f0d6a1180f49c573de4a668cf0b16e19eccf",
+    "snapshot": 412,
+    "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_d125ba0d2ba48191b238f0c4b742f53e",
+    "deployment": "appgdep_6b3338f39be081918f0739cf7f9d0dc7",
+    "ownerOnly": true,
+    "unsigned": [
+      401,
+      401
+    ],
+    "migration": "sb_v11_private_receipt_read_markers",
+    "rollback": 411,
+    "actualRetirementGuard": true,
+    "zeroFormContactMarkers": true
+  }
+}
