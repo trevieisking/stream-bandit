@@ -1,0 +1,3 @@
+PASS 320 exact proposed text/copy/download all eight, editor load no save, saved draft and original intact, offline PCM denied/clock/close, pricing annex accurate
+PASS 390 exact proposed text/copy/download all eight, editor load no save, saved draft and original intact, offline PCM denied/clock/close, pricing annex accurate
+PASS 1366 exact proposed text/copy/download all eight, editor load no save, saved draft and original intact, offline PCM denied/clock/close, pricing annex accurate
