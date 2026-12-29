@@ -1,0 +1,43 @@
+{
+  "baseline": {
+    "snapshot": 425,
+    "source": "410c6c00831787cee03f777a4e7a982d975e746f"
+  },
+  "candidate": {
+    "sqlSha": "b3c01dc2a459e1d25d895e3f615d778cab921d87f9fc1e1549593b4fdf9da610",
+    "indexSha": "ed9637da44839fd9761a9b98078d50df41534daa29ca646b1f6d774182978664",
+    "workerSha": "5c664fc3cddf0e46c82aff930229ce5e882ea348a173609504c21812f8afc4a9",
+    "testBoundarySha": "7be3811201ecbc54483c1bf0051f046cdeaac3cd7fbe47509ce1b43d7df616ed"
+  },
+  "native": "3 groups",
+  "parser": "2/2",
+  "targeted": "3/3",
+  "browser": {
+    "widths": [
+      320,
+      390,
+      1366
+    ],
+    "commit": "8fcf93205a1b814110d2508ceacb98dc13798a67",
+    "sha": "73a782dd94cdd4ce03f2a6237ab7c013180333d82edc658714c0b8bedfc63e68"
+  },
+  "regression": {
+    "count": 600,
+    "passed": 600,
+    "failed": 0,
+    "sha": "b6a7c9aa6a4e6cdde89a59b7b79d2583a74598d8b32e13c064436dcc662ab7ad",
+    "firstRun": "597 pass, 2 failed (missing fixture and historical boundary); restored fixture and pinned historical test boundary, assertions unchanged, full clean rerun exit0"
+  },
+  "audit": {
+    "routes": 45,
+    "unchanged": 44,
+    "changed": [
+      "media-library"
+    ],
+    "hashIssues": 0,
+    "unsigned401": 87,
+    "existing404": 2,
+    "sha": "6a49c147bb46add2b5acf9c8f2931f1116fb6c849980477f86ad99d3b731ba0f"
+  },
+  "host": "not installed; metadata preflight new schema/RPC absent and compatible; no real account or media"
+}
