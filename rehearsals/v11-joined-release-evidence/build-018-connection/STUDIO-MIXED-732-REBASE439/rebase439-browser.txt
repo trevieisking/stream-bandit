@@ -1,0 +1,5 @@
+waiting for server to start.... done
+server started
+PASS 320 channel exact existing Release preparation: review required, deliberate V2 capture, real lost response recovery and same request, versioned V1+V2, full historic order vs current rights/source, sanitized download, foreign denied, V2 exact discard, no publish/restore, no external network
+PASS 390 collection exact existing Release preparation: review required, deliberate V2 capture, real lost response recovery and same request, versioned V1+V2, full historic order vs current rights/source, sanitized download, foreign denied, V2 exact discard, no publish/restore, no external network
+PASS 1366 playlist exact existing Release preparation: review required, deliberate V2 capture, real lost response recovery and same request, versioned V1+V2, full historic order vs current rights/source, sanitized download, foreign denied, V2 exact discard, no publish/restore, no external network
