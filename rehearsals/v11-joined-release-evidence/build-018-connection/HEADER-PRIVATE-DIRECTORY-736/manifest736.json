@@ -1,0 +1,25 @@
+{
+  "base": "720c06c1e96dc5e3cdb93391fdbbcb0f822c924d",
+  "files": [
+    {
+      "path": "dist/server/index.js",
+      "before": "14f3fd7d10c674740cfe8494bb843b9e33e28c68f23467dc8674746b74f9838d",
+      "after": "debe23f6ef6240f00c23f621f434e1873d109f54a0d5afe5b14fce05bb664d6a"
+    },
+    {
+      "path": "dist/server/header-private-directory736.mjs",
+      "before": null,
+      "after": "9ca92c999537067aea9c5d853ebd83d23c413af1a85460971aeeeb92763ec80a"
+    },
+    {
+      "path": "tests/header-private-directory736.test.mjs",
+      "before": null,
+      "after": "623bf875a1b728422868014a6fc078815041028b8ecd7411c1a23340f63dbcf6"
+    },
+    {
+      "path": "tests/studio-mixed-candidate-ui-732.test.mjs",
+      "before": "69a774515cbac53be19990db2251ff0771044fadba18126352fdf4b168538904",
+      "after": "fa3787723cd80fcea1e00a5dc0532e8c9c38b5b38408a7ee18fdc52af04a5e63"
+    }
+  ]
+}
