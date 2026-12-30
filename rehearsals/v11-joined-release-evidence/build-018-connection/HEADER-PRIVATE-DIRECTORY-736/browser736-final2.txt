@@ -1,0 +1,3 @@
+PASS 320: all private directory types, existing exact selected channel, rename fresh, removed source denied, other account and revoked deny, saved-link retained, no provider traffic or mutation
+PASS 390: all private directory types, existing exact selected channel, rename fresh, removed source denied, other account and revoked deny, saved-link retained, no provider traffic or mutation
+PASS 1366: all private directory types, existing exact selected channel, rename fresh, removed source denied, other account and revoked deny, saved-link retained, no provider traffic or mutation
