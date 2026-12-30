@@ -1,0 +1,11 @@
+✔ canonical plain HTTPS direct source only, no credentials/query/local/IP/port/path tricks; no provider calls (4.100672ms)
+✔ exact scoped RPC only, projection no URL on list, fresh actor, denied client and forged result (25.235503ms)
+✔ only exact private Media Library variants gain direct source panel and CSP hash; existing routes and unsigned unchanged (733.829112ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2614.163893
