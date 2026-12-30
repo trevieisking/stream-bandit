@@ -1,0 +1,62 @@
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -390,4 +390,6 @@
+ import {mountStudioMixedRightsReviewUI725} from "./studio-mixed-rights-review-ui-725.mjs";
+ export const beforeStudioMixedAccessibility726=mountStudioMixedRightsReviewUI725(beforeStudioMixedRightsReviewUI725);
+ import {mountStudioMixedAccessibility726} from "./studio-mixed-accessibility-726.mjs";
+-export default mountStudioMixedAccessibility726(beforeStudioMixedAccessibility726);
++export const beforePrivateExternalSearch733=mountStudioMixedAccessibility726(beforeStudioMixedAccessibility726);
++import {mountPrivateExternalSearch733} from "./private-external-search733.mjs";
++export default mountPrivateExternalSearch733(beforePrivateExternalSearch733);
+--- /dev/null
++++ b/dist/server/private-external-search733.mjs
+@@ -0,0 +1,38 @@
++import {createHash} from 'node:crypto';
++import {privateSearchCredits} from './private-search-credits705.mjs';
++import {externalGroupScript} from './private-external-group-assignment717.mjs';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',prefix='/v11/connected/stream-bandit-',suffix='-v11.0.001-build-018-test.html',cutoff=Date.UTC(2027,0,24);
++const hash=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
++const once=(s,a,b)=>{if(s.split(a).length!==2)throw Error('External search anchor changed: '+a.slice(0,80));return s.replace(a,()=>b);};
++export function projectPrivateExternalSearch(d){
++ const uuid=x=>typeof x==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(x),exact=(x,k)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).sort().join(',')===k;
++ if(!exact(d,'drafts,ok')||d.ok!==true||!Array.isArray(d.drafts)||d.drafts.length>100||!d.drafts.every(x=>exact(x,'description,id,provider,revision,title,updatedAt')&&uuid(x.id)&&Number.isSafeInteger(x.revision)&&x.revision>0&&x.revision<9007199254740990&&['youtube','vimeo'].includes(x.provider)&&typeof x.title==='string'&&x.title===x.title.trim()&&x.title.length>=1&&x.title.length<=120&&!/[\x00-\x1f\x7f-\x9f]/.test(x.title)&&typeof x.description==='string'&&x.description.length<=2000&&!/[\x00-\x08\x0b-\x1f\x7f-\x9f]/.test(x.description)&&typeof x.updatedAt==='string'&&x.updatedAt.length<=40&&Number.isFinite(Date.parse(x.updatedAt)))||new Set(d.drafts.map(x=>x.id)).size!==d.drafts.length)throw Error('Unverified private video links');
++ return {rows:d.drafts.map(x=>({kind:'external',title:x.title,description:x.description,terms:x.provider==='youtube'?'YouTube':'Vimeo',url:'stream-bandit-media-library-v11.0.001-build-018-test.html?'+new URLSearchParams({savedLink:x.id,revision:String(x.revision)}),privateDirectory:true})),atLimit:d.drafts.length===100};
++}
++let search=privateSearchCredits;
++search=once(search,"['all','movie','genre','channel','playlist','collection'].includes(kind)","['all','movie','genre','channel','playlist','collection','external'].includes(kind)");
++search=once(search,' function globalSearch(data){',projectPrivateExternalSearch.toString()+'\n function globalSearch(data){');
++search=once(search,"collection:'Collections'};","collection:'Collections',external:'Video links'};");
++search=once(search,"Checking your private uploads, genres and groups…","Checking your private uploads, saved video links, genres and groups…");
++search=once(search,"Search your real Stream Bandit titles, genres, channels, playlists and collections.","Search your real Stream Bandit titles, saved video links, genres, channels, playlists and collections.");
++search=once(search,"const sources=[['genre'","const sources=[['external','/v11/api/private-external-source-draft',{action:'list'}],['genre'");
++search=once(search,"return projectPrivateSearchRows(type,data);","return type==='external'?projectPrivateExternalSearch(data):projectPrivateSearchRows(type,data);");
++search=once(search,"Some private uploads, genre or group results could not be checked.","Some private uploads, saved video links, genre or group results could not be checked.");
++search=once(search,"Verified private uploads, genres and groups added, up to the saved list limits.","Verified private uploads, saved video links, genres and groups added, up to the saved list limits.");
++search=once(search,"Private uploads, genres and groups are included in these results.","Private uploads, saved video links, genres and groups are included in these results.");
++export const externalFullSearchScript=search;
++export function parseSavedLinkSelection(params){
++ const id=params.get('savedLink'),rev=params.get('revision');
++ if(params.getAll('savedLink').length!==1||params.getAll('revision').length!==1||[...params.keys()].some(k=>!['savedLink','revision'].includes(k))||typeof id!=='string'||!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id)||typeof rev!=='string'||!/^[1-9][0-9]{0,15}$/.test(rev)||!Number.isSafeInteger(Number(rev))||Number(rev)>=9007199254740990)return null;
++ return {id,revision:Number(rev)};
++}
++let media=externalGroupScript;
++media=once(media," const panel=node('section'",' const selectedLink=('+parseSavedLinkSelection.toString()+')(new URLSearchParams(location.search));\n const panel=node(\'section\'');
++media=once(media,"current=s;panel.hidden=false;}}","current=s;panel.hidden=false;if(selectedLink)queueMicrotask(()=>{if(current===s&&!document.hidden&&!root.hidden&&!loaded)void load();});}}");
++media=once(media,"row.append(a,groupSummary);output.append(row);}","row.append(a,groupSummary);if(selectedLink&&x.id===selectedLink.id&&x.revision===selectedLink.revision){row.dataset.selectedSavedLink='true';row.tabIndex=-1;row.setAttribute('aria-label','Selected saved video link: '+x.title);}output.append(row);}");
++media=once(media,"notify(d.drafts.length+' saved link'+(d.drafts.length===1?'':'s')+'.');","notify(d.drafts.length+' saved link'+(d.drafts.length===1?'':'s')+'.');if(selectedLink){const target=output.querySelector('[data-selected-saved-link=\"true\"]');if(target){notify('Selected saved video link found. Choose Preview video link to check playback.');target.focus({preventScroll:true});target.scrollIntoView({block:'center',inline:'nearest'});}else notify('This selected saved link is no longer available or has changed. Use the current saved links or return to Search.');}");
++export const externalSelectedMediaScript=media;
++export function mountPrivateExternalSearch733(inner){return{async fetch(req,env,ctx){const r=await inner.fetch(req,env,ctx),u=new URL(req.url);if(req.method!=='GET'||u.origin!==origin||!env?.V11_PLAYLIST_DB||Date.now()>=cutoff||r.status!==200||!r.headers.get('content-type')?.includes('text/html')||u.searchParams.has('mode'))return r;
++ const pair=u.pathname===prefix+'search'+suffix?[privateSearchCredits,externalFullSearchScript]:u.pathname===prefix+'media-library'+suffix&&parseSavedLinkSelection(u.searchParams)?[externalGroupScript,externalSelectedMediaScript]:null;if(!pair)return r;const [old,next]=pair,html=await r.text(),h=new Headers(r.headers),csp=h.get('content-security-policy')??'',before='<script>'+old+'</script>',oldHash=hash(old);if(html.split(before).length!==2||csp.split(oldHash).length!==2)return new Response(html,r);
++ h.set('content-security-policy',csp.replace(oldHash,hash(next)));h.delete('content-length');h.delete('etag');return new Response(html.replace(before,()=>'<script>'+next+'</script>'),{status:r.status,headers:h});
++ }};}
+--- /dev/null
++++ b/tests/private-external-search733.test.mjs
+@@ -0,0 +1,8 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
++import worker,{beforePrivateExternalSearch733 as previous} from '../dist/server/index.js';
++import {privateSearchCredits} from '../dist/server/private-search-credits705.mjs';import {externalGroupScript} from '../dist/server/private-external-group-assignment717.mjs';
++import {projectPrivateExternalSearch,parseSavedLinkSelection,externalFullSearchScript,externalSelectedMediaScript} from '../dist/server/private-external-search733.mjs';
++const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',row={id,revision:3,provider:'youtube',title:'Fictional link',description:'Example',updatedAt:'2026-12-29T00:00:00Z'},data={ok:true,drafts:[row]},query=new URLSearchParams({savedLink:id,revision:'3'});
++test('private link search projection uses strict metadata only, exact typed destination and no provider or media URL',()=>{const v=projectPrivateExternalSearch(data);assert.equal(v.rows.length,1);assert.equal(v.rows[0].kind,'external');assert.equal(v.rows[0].terms,'YouTube');assert.equal(v.rows[0].url,'stream-bandit-media-library-v11.0.001-build-018-test.html?'+query);assert.equal(v.rows[0].privateDirectory,true);assert.equal(v.atLimit,false);assert.deepEqual(projectPrivateExternalSearch({ok:true,drafts:[]}),{rows:[],atLimit:false});for(const x of [{...row,providerId:'fake'},{...row,title:' bad'},{...row,revision:0},{...row,provider:'hls'},{...row,updatedAt:'bad'},{...row,description:'x\x00'}])assert.throws(()=>projectPrivateExternalSearch({ok:true,drafts:[x]}));assert.throws(()=>projectPrivateExternalSearch({...data,drafts:[row,row]}));assert.throws(()=>projectPrivateExternalSearch({...data,owner:'forged'}));});
++test('exact same-origin selection only, malformed and duplicate queries do not select an item',()=>{assert.deepEqual(parseSavedLinkSelection(query),{id,revision:3});for(const q of ['savedLink='+id,'savedLink='+id+'&revision=0','savedLink='+id+'&revision=03','savedLink='+id+'&revision=9007199254740990','savedLink='+id+'&revision=3&revision=4','savedLink='+id+'&revision=3&mode=sample','savedLink=foreign&revision=3'])assert.equal(parseSavedLinkSelection(new URLSearchParams(q)),null);});
++test('only full Search and validated selected Media Library route patch exact scripts and CSP; no unsigned access',async()=>{const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',p=n=>o+'/v11/connected/stream-bandit-'+n+'-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},get=(u,s=true)=>new Request(u,{headers:s?{'oai-authenticated-user-id':'fixture'}:{}});for(const [url,old,next] of [[p('search'),privateSearchCredits,externalFullSearchScript],[p('media-library')+'?'+query,externalGroupScript,externalSelectedMediaScript]]){const a=await worker.fetch(get(url),env),b=await previous.fetch(get(url),env);assert.equal(a.status,200);const html=await b.text();assert.equal(html.split('<script>'+old+'</script>').length,2);assert.equal(await a.text(),html.replace('<script>'+old+'</script>',()=>'<script>'+next+'</script>'));assert(a.headers.get('content-security-policy').includes("'sha256-"+createHash('sha256').update(next).digest('base64')+"'"));assert.doesNotThrow(()=>new Function(next));assert.equal((await worker.fetch(get(url,false),env)).status,401);}for(const route of [p('media-library'),p('media-library')+'?savedLink='+id+'&revision=3&revision=3',p('search')+'?mode=sample',p('library'),p('player'),p('studio')])assert.equal(await(await worker.fetch(get(route),env)).text(),await(await previous.fetch(get(route),env)).text());});
