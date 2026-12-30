@@ -1,0 +1,64 @@
+{
+  "base": "c5c486a97fc1b36faf66b61a7e3a4f13aca8cf3e",
+  "files": [
+    {
+      "path": "dist/server/index.js",
+      "before": "97973ccb1bd2610a6cb05f60fec4d377dc84f1a34162c0f8476acb4f14bd9920",
+      "after": "a5361711198bc3d5764ae92bad07d8b9f8981de426893ec750b9e47ca45a339b"
+    },
+    {
+      "path": "dist/server/studio-release-candidate018.mjs",
+      "before": "e3e455ecd49e5e267ce5e328336664c3d8397e251b786071030f5097221de114",
+      "after": "c6f852b2ac06d8d15fb9251bd58fe1be386004d4dbc62c0243bff17c30e7d849"
+    },
+    {
+      "path": "dist/server/studio-mixed-candidate-ui-732.mjs",
+      "before": null,
+      "after": "6b2d98f5df1c5145a547c51a3cddcc3d6959c82d2ad27b940288388d73b9acd8"
+    },
+    {
+      "path": "dist/server/studio-mixed-candidate-contract731.mjs",
+      "before": null,
+      "after": "a473da9849f0c06080250533a945c926d236073a7b9129cb0f576beb239f5097"
+    },
+    {
+      "path": "tests/studio-release-candidate018.test.mjs",
+      "before": "a54fb4692e991a89afbd6c564d03f2496e040646f9828cfa6bfd4dcfe65b6b76",
+      "after": "035abf980b16d00bbcd8df826d1c72c267728ff54e5316db7965bd315234efaa"
+    },
+    {
+      "path": "tests/studio-mixed-candidate-ui-732.test.mjs",
+      "before": null,
+      "after": "69a774515cbac53be19990db2251ff0771044fadba18126352fdf4b168538904"
+    },
+    {
+      "path": "tests/mixed-playlist-release249.test.mjs",
+      "before": "4d1074a8a7c9e35a1a93002fdfa7fbb5f52563ab764c60dda00c1bf475c9a089",
+      "after": "174e0617a8a543b0a93eb919e9611faf5e59ff965ba8cd14bdd58fb6496b69e8"
+    },
+    {
+      "path": "tests/studio-direct-release273.test.mjs",
+      "before": "bd517a0a6124df6be1f99ffb7987d34cee5c2608f8dacbf7977a71d934a37fc2",
+      "after": "c4c02625fa093343bcc69c857be0e7bfd0ec4a61522eba7fc5e4e79a94aef508"
+    },
+    {
+      "path": "tests/studio-frozen-export258.test.mjs",
+      "before": "10ba561788a2f351ed72a7ae55aaaf8b1b527e55192f9b18106752c0b5d6c5b3",
+      "after": "e3de215d2b940a8a0e70dec485d9e3fbcd20b2321fe8e1e28f601964207fa035"
+    },
+    {
+      "path": "tests/studio-restore-preflight261.test.mjs",
+      "before": "bda9f57279f85ecf41c3ffa9e4214c52820b03f37896c60f8bb85d3cd800fd3b",
+      "after": "ec0a26c1934c49a2eaa8628f399277e29ee01ce6b951415ce43d9980e635e4d4"
+    },
+    {
+      "path": "tests/header-external-search734.test.mjs",
+      "before": "7b43ada0596aba215c29384883704b8bc59e20a567e152ad119760053931cabc",
+      "after": "8cfb952faed102f44b0f3261fa6ebdfcd8970cb4cb04632a8f7d5cf307ce6075"
+    }
+  ],
+  "migration": {
+    "path": "supabase-migrations/20261229232600_sb_v11_private_mixed_candidate.sql",
+    "sha": "8e3db004ee8799a03444f5447d367968199d47929661beb1bf440519f5db2a2b"
+  }
+}
