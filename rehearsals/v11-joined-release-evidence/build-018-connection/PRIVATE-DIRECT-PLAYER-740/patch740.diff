@@ -1,0 +1,19 @@
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -406,4 +406,6 @@
+ import {mountPrivateGenreLocator738} from "./private-genre-locator738.mjs";
+ export const beforeDirectDraft739 = mountPrivateGenreLocator738(beforePrivateGenreLocator738);
+ import {mountDirectDraft739} from "./private-direct-draft739.mjs";
+-export default mountDirectDraft739(beforeDirectDraft739);
++export const beforeDirectPlayer740 = mountDirectDraft739(beforeDirectDraft739);
++import {mountDirectPlayer740} from "./private-direct-player740.mjs";
++export default mountDirectPlayer740(beforeDirectPlayer740);
+--- a/tests/private-direct-draft739.test.mjs
++++ b/tests/private-direct-draft739.test.mjs
+@@ -1,5 +1,5 @@
+ import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
+-import worker,{beforeDirectDraft739 as base} from '../dist/server/index.js';
++import {beforeDirectPlayer740 as worker,beforeDirectDraft739 as base} from '../dist/server/index.js';
+ import {parseDirectDraftLink,canonicalDirectDraft,directDraftPath,directDraftScript,makeDirectDraftHandler,validDirectDraftCommand,validDirectDraftResult} from '../dist/server/private-direct-draft739.mjs';
+ const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',a='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',g='11111111-1111-4111-8111-111111111111',reqid='33333333-3333-4333-8333-333333333333',url='https://media.example.com/fixture.mp4',updatedAt='2026-12-30T18:21:00Z';
+ const create={action:'create',id:g,expectedRevision:0,requestId:reqid,provider:'mp4',providerId:url,title:'Fictional direct',description:'Local smoke only',rights:true,confirm:true};
