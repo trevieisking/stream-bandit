@@ -1,0 +1,22 @@
+[
+  {
+    "file": "dist/server/index.js",
+    "previousSha": "97973ccb1bd2610a6cb05f60fec4d377dc84f1a34162c0f8476acb4f14bd9920",
+    "candidateSha": "f456c92c3a999a30455dbd315304781f4236f37ea1ffac6da4496840c36e6220"
+  },
+  {
+    "file": "dist/server/pricing-checkpoint735.mjs",
+    "previousSha": null,
+    "candidateSha": "182941037fe1c2abc5fd021fbdc6000f6aa1c5a1121ac29a149e76579dbabc36"
+  },
+  {
+    "file": "tests/pricing-checkpoint735.test.mjs",
+    "previousSha": null,
+    "candidateSha": "677a550e54192ca983c5189141f9994c2bc892fa8aaeb5500eabe4eadc3cff39"
+  },
+  {
+    "file": "tests/pricing-checkpoint706.test.mjs",
+    "previousSha": "c0a70f4090cea191559c76459187c4681b88cee849d3e5d4d277487c1b13ae5a",
+    "candidateSha": "f9ddf88bf2184956c28c2805cf458e47554ccb5558dd5026bfbefc485f76d0d5"
+  }
+]
