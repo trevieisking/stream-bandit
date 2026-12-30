@@ -1,0 +1,6 @@
+waiting for server to start.... done
+server started
+[{"proname":"sb_v11_creator_genre_editor","digest":"cb0cac4f0db86561b0dc459eecf075e5"},{"proname":"sb_v11_creator_genre_titles","digest":"12395a7a0b5ca9ed51853f67910a0ffa"}]
+PASS 320: native verified genre locator, clipboard, reopen exact owner filter, foreign denial, stale/revoked clear, no write/provider traffic
+PASS 390: native verified genre locator, clipboard, reopen exact owner filter, foreign denial, stale/revoked clear, no write/provider traffic
+PASS 1366: native verified genre locator, clipboard, reopen exact owner filter, foreign denial, stale/revoked clear, no write/provider traffic
