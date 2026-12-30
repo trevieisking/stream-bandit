@@ -1,0 +1,6 @@
+waiting for server to start.... done
+server started
+PASS native lifecycle, canonical invalid URLs, exact retries, duplicates, cross-account/session/role denial, raw RLS, scrubbed tombstone, no provider network
+PASS 320: actual native saved direct metadata in quick/global search, prior external results retained, exact private selection, rename fresh, old revision/foreign/revoke denied, no provider contact
+PASS 390: actual native saved direct metadata in quick/global search, prior external results retained, exact private selection, rename fresh, old revision/foreign/revoke denied, no provider contact
+PASS 1366: actual native saved direct metadata in quick/global search, prior external results retained, exact private selection, rename fresh, old revision/foreign/revoke denied, no provider contact
