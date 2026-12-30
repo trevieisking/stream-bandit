@@ -1,0 +1,26 @@
+[
+  {
+    "nspname": "public",
+    "proname": "sb_v11_private_direct_source_draft",
+    "digest": "620bbfa43c60284754173ec1bd1fbd72",
+    "anon": false,
+    "authenticated": true,
+    "service_role": false
+  },
+  {
+    "nspname": "sb_v11_direct_private",
+    "proname": "command",
+    "digest": "0b64a6fe4a180451b579fd95fff50473",
+    "anon": false,
+    "authenticated": true,
+    "service_role": false
+  },
+  {
+    "nspname": "sb_v11_direct_private",
+    "proname": "source_kind",
+    "digest": "5acd976822bc3bbf664fe1a6165b926c",
+    "anon": false,
+    "authenticated": false,
+    "service_role": false
+  }
+]
