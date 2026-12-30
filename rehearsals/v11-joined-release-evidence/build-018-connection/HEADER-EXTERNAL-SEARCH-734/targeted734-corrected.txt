@@ -1,0 +1,26 @@
+✔ Only exact owner published Details gains read-only source check, existing controls and CSP retained; no stream or fallback action (847.430526ms)
+✔ strict exact metadata, typed header route, provider label not provider identity (3.323624ms)
+✔ header uses fresh private list per debounce, never stores saved link rows in cached title data (0.405858ms)
+✔ only exact previous connected header scripts replaced, CSP and unauthorized denial preserved (2313.289892ms)
+✔ private link search projection uses strict metadata only, exact typed destination and no provider or media URL (3.259695ms)
+✔ exact same-origin selection only, malformed and duplicate queries do not select an item (0.696368ms)
+✔ only full Search and validated selected Media Library route patch exact scripts and CSP; no unsigned access (1857.32399ms)
+✔ proposal exact checked Git blob and all eight individual bodies plus separate annex and review (13.175373ms)
+✔ exact private Policy Centre eight routes adds only proposal card and exact patched script/CSP, all original archive/draft controls retained (1199.498933ms)
+✔ no other route or unsigned/private mode changes, original archived API exact (700.996103ms)
+✔ exact actual signed title and library queue reset label and preserve current position, healthy HLS renewal and source gating (552.571599ms)
+✔ strict binding mutation/read contract and scoped results (12.085625ms)
+✔ strict Studio scope and selected playback contract, no provider id until deliberate external load (5.734931ms)
+✔ exact user-bearer RPC request, twice actor verified, no third-party calls (81.190261ms)
+✔ unsigned, cross-origin, stale actor, malformed nested scope and expiry fail closed (14.860797ms)
+✔ exact new scoped player shell and CSP, original group and native routes untouched (921.333651ms)
+✔ exact main Studio patch preserves every approved control and CSP except the specific readiness script (1523.413062ms)
+✔ exact signed typed queue only: scope and grant refusal remember current position, reset Play and maintain old healthy HLS renewal; unchanged unrelated modes (1702.107368ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6195.10753
