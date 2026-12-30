@@ -1,0 +1,11 @@
+✔ strict exact metadata, typed header route, provider label not provider identity (2.929708ms)
+✔ header uses fresh private list per debounce, never stores saved link rows in cached title data (0.397134ms)
+✔ only exact previous connected header scripts replaced, CSP and unauthorized denial preserved (1677.290959ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2734.591403
