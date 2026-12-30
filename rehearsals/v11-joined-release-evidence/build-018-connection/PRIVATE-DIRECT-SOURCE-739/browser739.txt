@@ -1,0 +1,6 @@
+waiting for server to start.... done
+server started
+PASS native lifecycle, canonical invalid URLs, exact retries, duplicates, cross-account/session/role denial, raw RLS, scrubbed tombstone, no provider network
+PASS 320: native private direct metadata and overlay, invalid token blocked, save retry, explicit no-referrer external HLS, stale deny, foreign deny, edit and remove, no real provider traffic
+PASS 390: native private direct metadata and overlay, invalid token blocked, save retry, explicit no-referrer external HLS, stale deny, foreign deny, edit and remove, no real provider traffic
+PASS 1366: native private direct metadata and overlay, invalid token blocked, save retry, explicit no-referrer external HLS, stale deny, foreign deny, edit and remove, no real provider traffic
