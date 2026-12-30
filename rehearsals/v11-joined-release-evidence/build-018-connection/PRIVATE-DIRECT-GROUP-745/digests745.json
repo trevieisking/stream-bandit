@@ -1,0 +1,50 @@
+[
+  {
+    "nspname": "public",
+    "proname": "sb_v11_private_direct_group_assignment",
+    "digest": "e4094689e98a0756197b0e1590dbc50a",
+    "anon": false,
+    "auth": true,
+    "svc": false
+  },
+  {
+    "nspname": "sb_v11_direct_private",
+    "proname": "command",
+    "digest": "0b64a6fe4a180451b579fd95fff50473",
+    "anon": false,
+    "auth": true,
+    "svc": false
+  },
+  {
+    "nspname": "sb_v11_direct_private",
+    "proname": "group_assignment",
+    "digest": "a4fb359abae47d85ad2e0245c7002f9b",
+    "anon": false,
+    "auth": true,
+    "svc": false
+  },
+  {
+    "nspname": "sb_v11_direct_private",
+    "proname": "retire_group_assignment745",
+    "digest": "6fd5fe61433198dcbd051e14faf0b70e",
+    "anon": false,
+    "auth": false,
+    "svc": false
+  },
+  {
+    "nspname": "sb_v11_direct_private",
+    "proname": "source_kind",
+    "digest": "5acd976822bc3bbf664fe1a6165b926c",
+    "anon": false,
+    "auth": false,
+    "svc": false
+  },
+  {
+    "nspname": "sb_v11_external_private",
+    "proname": "destination_fingerprint",
+    "digest": "efc2bfaa1d6f8b0b3006da2bb5e5bf81",
+    "anon": false,
+    "auth": false,
+    "svc": false
+  }
+]
