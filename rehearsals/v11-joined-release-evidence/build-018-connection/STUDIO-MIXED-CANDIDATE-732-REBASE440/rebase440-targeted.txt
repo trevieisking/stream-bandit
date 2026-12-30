@@ -1,0 +1,28 @@
+✔ strict exact metadata, typed header route, provider label not provider identity (3.795101ms)
+✔ header uses fresh private list per debounce, never stores saved link rows in cached title data (0.405271ms)
+✔ only exact previous connected header scripts replaced, CSP and unauthorized denial preserved (2399.989344ms)
+✔ mixed metadata capture reaches exact native scoped RPC, frozen private playlist and rights readback, old capture denied on stale revision (71.377969ms)
+✔ private link search projection uses strict metadata only, exact typed destination and no provider or media URL (2.443876ms)
+✔ exact same-origin selection only, malformed and duplicate queries do not select an item (0.916069ms)
+✔ only full Search and validated selected Media Library route patch exact scripts and CSP; no unsigned access (1849.206309ms)
+✔ direct frozen group exact length/name and private group intent, normal title intent and reference-only export (22.376419ms)
+✔ exact native capture and download direct reference, frozen summary and rights; foreign and missing/forged frozen type refused; restore locked (77.480872ms)
+✔ exact earlier candidate export with frozen labels never returns current draft, token, receipts or signed media source (45.061221ms)
+✔ download is a separate exact-copy action and leaves private preview publish held (4.66615ms)
+✔ exact main Studio patch preserves every approved control and CSP except the specific readiness script (2116.084988ms)
+✔ exact main Studio candidate patch preserves previous readiness and other routes and updates only one script/CSP (2135.319246ms)
+✔ capture exact scoped revision once, list metadata only, discard only exact candidate (56.047147ms)
+✔ frozen summary rejects URLs/raw fields/invalid revision and keeps older empty candidate explicit (0.34395ms)
+✔ frozen audience is exact order with typed three-way intent; no source, ids or public grant (0.303207ms)
+✔ current declarations align with exact frozen title order and public-planned intent; no proof or raw source (0.249879ms)
+✔ exact source status and counts reject malformed or raw data and inconsistent current declaration (0.389109ms)
+✔ preflight exact owner/candidate/current revision, safe status and slot count, only read paths invoked (64.897138ms)
+✔ preflight displayed only for matching candidate and current draft; restore still disabled (4.044966ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14624.874648
