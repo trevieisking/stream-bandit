@@ -1,0 +1,10 @@
+✔ exact scoped direct-inclusive binding with direct count and metadata-only queue (2.629546ms)
+✔ adapter exact bearer actor recheck, only scoped RPC, no load or unverified payload (20.849591ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 234.02269
