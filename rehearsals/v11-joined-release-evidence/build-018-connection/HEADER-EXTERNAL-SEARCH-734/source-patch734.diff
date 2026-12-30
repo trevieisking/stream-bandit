@@ -1,0 +1,76 @@
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -392,4 +392,6 @@
+ import {mountStudioMixedAccessibility726} from "./studio-mixed-accessibility-726.mjs";
+ export const beforePrivateExternalSearch733=mountStudioMixedAccessibility726(beforeStudioMixedAccessibility726);
+ import {mountPrivateExternalSearch733} from "./private-external-search733.mjs";
+-export default mountPrivateExternalSearch733(beforePrivateExternalSearch733);
++export const beforeHeaderExternalSearch734 = mountPrivateExternalSearch733(beforePrivateExternalSearch733);
++import {mountHeaderExternalSearch734} from './header-external-search734.mjs';
++export default mountHeaderExternalSearch734(beforeHeaderExternalSearch734);
+--- /dev/null
++++ b/dist/server/header-external-search734.mjs
+@@ -0,0 +1,43 @@
++import {createHash} from 'node:crypto';
++import {headerSearchCredits,headerSearchCreditsHash} from './header-search-credits707.mjs';
++import {projectPrivateExternalSearch} from './private-external-search733.mjs';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',prefix='/v11/connected/',cutoff=Date.UTC(2027,0,24);
++const hash=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
++const once=(s,a,b)=>{if(s.split(a).length!==2)throw Error('Header stored link anchor changed: '+a.slice(0,70));return s.replace(a,()=>b);};
++export function projectQuickExternalLinks(d){
++ const v=projectPrivateExternalSearch(d);
++ return {rows:v.rows.map(x=>({privateExternal:true,externalLink:x.url,title:x.title,description:x.description,providerLabel:x.terms,year:'',rating:'',runtime:'',director:'',cast:'',genres:[],artwork:''})),atLimit:v.atLimit};
++}
++let s=headerSearchCredits;
++s=once(s,' function best(items,term){',projectPrivateExternalSearch.toString()+'\n'+projectQuickExternalLinks.toString()+'\n function best(items,term){');
++s=once(s,'m.description,m.director,m.cast,m.rating]','m.description,m.director,m.cast,m.rating,m.providerLabel]');
++s=once(s,"'Search Stream Bandit titles'","'Search Stream Bandit titles and saved video links'");
++s=once(s,"'Quick title matches'","'Quick matches'");
++s=once(s,"'Matching titles'","'Matching titles and saved video links'");
++s=once(s,"a.href=file('details',{id:m.id,...(m.privateUpload?{source:'owner-upload',type:'movie',order:'best'}:{}),from:'search',q:term});","a.href=m.privateExternal?m.externalLink:file('details',{id:m.id,...(m.privateUpload?{source:'owner-upload',type:'movie',order:'best'}:{}),from:'search',q:term});");
++s=once(s,"const meta=[m.privateUpload?'Private upload':'',m.year,m.rating,m.runtime].filter(Boolean);","const meta=[m.privateExternal?'Saved video link':m.privateUpload?'Private upload':'',m.providerLabel,m.year,m.rating,m.runtime].filter(Boolean);");
++s=once(s,"links.length+(links.length===1?' title match':' title matches')","links.length+(links.length===1?' match':' matches')");
++s=once(s,"No quick title matches. Try Global Search.","No quick matches. Try Global Search.");
++s=once(s,"Some private uploads could not be checked.","Some private uploads or saved video links could not be checked.");
++s=once(s,"open(s);if(cache?.token===s.token&&cache.until===s.until&&cache.expires>Date.now()){draw(cache.items,term,cache.partial);return;}","open(s);const baseCache=cache?.token===s.token&&cache.until===s.until&&cache.expires>Date.now()?cache:null;");
++s=once(s,"status.textContent='Finding titles…';","status.textContent='Finding matches…';");
++s=once(s,"const uploadTask=(async()=>",String.raw`// Saved links are freshly read on every debounced query; never placed in the base cache.
++     const externalTask=(async()=>{const r=await fetch('/v11/api/private-external-source-draft',{method:'POST',headers:{authorization:'Bearer '+s.token,'content-type':'application/json'},body:JSON.stringify({action:'list'}),cache:'no-store',credentials:'same-origin',redirect:'error',signal});if(r.status===401||r.status===403)return {denied:true};if(!r.ok)throw Error('saved links');return {data:await r.json()};})().catch(()=>({unavailable:true}));
++     let items,partial;
++     if(baseCache){items=[...baseCache.items];partial=baseCache.partial;}else{
++     const uploadTask=(async()=>`);
++s=once(s,"const items=data.movies.slice(0,600).map(cleanItem).filter(Boolean);","items=data.movies.slice(0,600).map(cleanItem).filter(Boolean);");
++s=once(s,"let partial=!!upload.unavailable;","partial=!!upload.unavailable;");
++s=once(s,"cache={items,partial,token:s.token,until:s.until,expires:Date.now()+(partial?5000:25000)};draw(items,term,partial);",String.raw`cache={items:[...items],partial,token:s.token,until:s.until,expires:Date.now()+(partial?5000:25000)};
++     }
++     const ext=await externalTask;if(g!==generation||!same(s))return;if(ext.denied){close();return;}
++     try{if(ext.unavailable)partial=true;else{const {rows,atLimit}=projectQuickExternalLinks(ext.data);items.push(...rows);partial||=atLimit;}}catch{partial=true;}
++     draw(items,term,partial);`);
++export const headerExternalSearch=s,headerExternalSearchHash=hash(s);
++export function mountHeaderExternalSearch734(inner){return{async fetch(req,env,ctx){
++ const r=await inner.fetch(req,env,ctx),u=new URL(req.url);
++ if(req.method!=='GET'||u.origin!==origin||!u.pathname.startsWith(prefix)||!u.pathname.endsWith('.html')||u.pathname.includes('site-preview')||u.pathname.includes('site-contact')||['sample','legacy','visitor'].includes(u.searchParams.get('mode'))||!env?.V11_PLAYLIST_DB||Date.now()>=cutoff||r.status!==200||!r.headers.get('content-type')?.includes('text/html'))return r;
++ const h=new Headers(r.headers),csp=h.get('content-security-policy')??'',html=await r.text(),old='<script>'+headerSearchCredits+'</script>';
++ if(html.split(old).length!==2||csp.split(headerSearchCreditsHash).length!==2)return new Response(html,r);
++ h.set('content-security-policy',csp.replace(headerSearchCreditsHash,headerExternalSearchHash));h.delete('content-length');h.delete('etag');return new Response(html.replace(old,()=>'<script>'+headerExternalSearch+'</script>'),{status:r.status,headers:h});
++ }};}
+--- /dev/null
++++ b/tests/header-external-search734.test.mjs
+@@ -0,0 +1,8 @@
++import test from 'node:test';import assert from 'node:assert/strict';
++import worker,{beforeHeaderExternalSearch734 as previous} from '../dist/server/index.js';
++import {headerExternalSearch,headerExternalSearchHash,projectQuickExternalLinks} from '../dist/server/header-external-search734.mjs';
++import {headerSearchCredits,headerSearchCreditsHash} from '../dist/server/header-search-credits707.mjs';
++const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',r={id,revision:2,provider:'youtube',title:'Fictional River',description:'Quiet valley',updatedAt:'2026-12-29T00:00:00Z'};
++test('strict exact metadata, typed header route, provider label not provider identity',()=>{const v=projectQuickExternalLinks({ok:true,drafts:[r]});assert.deepEqual(v.rows[0],{privateExternal:true,externalLink:'stream-bandit-media-library-v11.0.001-build-018-test.html?savedLink='+id+'&revision=2',title:'Fictional River',description:'Quiet valley',providerLabel:'YouTube',year:'',rating:'',runtime:'',director:'',cast:'',genres:[],artwork:''});assert.equal(v.atLimit,false);assert.throws(()=>projectQuickExternalLinks({ok:true,drafts:[{...r,providerId:'private'}]}));assert.throws(()=>projectQuickExternalLinks({ok:true,drafts:[r,r]}));assert.throws(()=>projectQuickExternalLinks({ok:true,drafts:[{...r,revision:0}]}));assert.doesNotThrow(()=>new Function(headerExternalSearch));});
++test('header uses fresh private list per debounce, never stores saved link rows in cached title data',()=>{assert.match(headerExternalSearch,/fetch\('\/v11\/api\/private-external-source-draft'/);assert.match(headerExternalSearch,/cache=\{items:\[\.\.\.items\],partial/);assert(headerExternalSearch.indexOf('cache={items:[...items]')<headerExternalSearch.indexOf('items.push(...rows)'));assert.match(headerExternalSearch,/ext.denied\)\{close\(\);return/);assert.match(headerExternalSearch,/m.privateExternal\?m.externalLink:file\('details'/);});
++test('only exact previous connected header scripts replaced, CSP and unauthorized denial preserved',async()=>{const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',p=n=>o+'/v11/connected/stream-bandit-'+n+'-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},get=(u,a=true)=>new Request(u,{headers:a?{'oai-authenticated-user-id':'fixture'}:{}});for(const n of ['library','watch','channels','collections','playlists','player','studio','saved','media-library']){const a=await worker.fetch(get(p(n)),env),b=await previous.fetch(get(p(n)),env);const base=await b.text();assert.equal(await a.text(),base.replace('<script>'+headerSearchCredits+'</script>',()=>'<script>'+headerExternalSearch+'</script>'));assert.equal(a.headers.get('content-security-policy'),b.headers.get('content-security-policy').replace(headerSearchCreditsHash,headerExternalSearchHash));assert.equal((await worker.fetch(get(p(n),false),env)).status,401);}for(const u of [p('search'),p('site-preview'),p('studio')+'?mode=sample']){const a=await worker.fetch(get(u),env),b=await previous.fetch(get(u),env);assert.equal(await a.text(),await b.text());}});
+--- a/tests/private-external-search733.test.mjs
++++ b/tests/private-external-search733.test.mjs
+@@ -1,5 +1,5 @@
+ import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
+-import worker,{beforePrivateExternalSearch733 as previous} from '../dist/server/index.js';
++import {beforeHeaderExternalSearch734 as worker,beforePrivateExternalSearch733 as previous} from '../dist/server/index.js';
+ import {privateSearchCredits} from '../dist/server/private-search-credits705.mjs';import {externalGroupScript} from '../dist/server/private-external-group-assignment717.mjs';
+ import {projectPrivateExternalSearch,parseSavedLinkSelection,externalFullSearchScript,externalSelectedMediaScript} from '../dist/server/private-external-search733.mjs';
+ const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',row={id,revision:3,provider:'youtube',title:'Fictional link',description:'Example',updatedAt:'2026-12-29T00:00:00Z'},data={ok:true,drafts:[row]},query=new URLSearchParams({savedLink:id,revision:'3'});
