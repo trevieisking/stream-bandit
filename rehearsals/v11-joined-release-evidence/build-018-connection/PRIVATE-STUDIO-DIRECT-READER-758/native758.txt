@@ -1,0 +1,15 @@
+waiting for server to start.... done
+server started
+REPRODUCED: existing Studio mixed release review unchanged/current after direct assignment, only original native entry shown.
+PASS exact Studio-bound direct queue/select/load, native position rejects provider load, foreign/forged/unsigned denied, metadata never returns source until deliberate load
+PASS direct-inclusive saved block bind and exact queue, distinct old review/binding, retry/concurrent CAS, foreign/invalid/unbound denial and metadata only
+PASS exact direct-inclusive private capture projection, typed order, rights metadata only, public intent still owner-only, stale stamp and foreign/unsigned denied, internal helper ungranted
+PASS V3 exact union: one authoritative route per block, V1 native and V2 old reader invariant, compatible overlap and separate mixed block, mismatch/unbound/stale/unknown/ref locator/public denial, no grant or capture write
+Exact native dependency digests [{"proname":"build_release_manifest","digest":"b46fc3fb1237bca3c468fac24c614f1b"},{"proname":"lock_direct_release_sources","digest":"10eb4cd119df25a8b1fa50d77b867d0f"},{"proname":"mixed_playlist_snapshot","digest":"1a1bf32adff14ccbfff40453ceb3af23"},{"proname":"private_video_eligible","digest":"ecc64a812fccd6c0bbdf60870c5a7503"},{"proname":"studio_mixed_rights_review","digest":"c56d13efca6c9603e026e77771917fd9"}]
+PASS guarded current native/direct/old mixed coordinator: exact v3 and review replay, stale/foreign/unsigned denied, internal helper ungranted, no capture write
+PASS actual prepared V3 save, exact concurrent retry and one copy, combined old/new unified bounded metadata list, immutable snapshot, foreign/unsigned and raw roles denied
+PASS V3 one authoritative historical label route, no overlapping duplicate, no locator/reference fingerprint, unsigned/foreign/old candidate denied, corrupt frozen manifest rejected
+PASS historical labels survive current source and site edit, prior copy discard denies reopen and no historical playback/public grant
+PASS exact discard only V3, retained historical after site edit, site retirement and old quota blocked while copy remains, stale discard and retired candidate-id replay denied, quota released after discard
+PASS direct-only active binding summary returns exact current and removed saved block without source data; explicit stale detach, foreign/stale/unsigned denied
+PASS new capture/retirement fence independently blocks active direct binding, source and site changes deny old queue, exact detach restores capture, session revoke and raw role denial
