@@ -1,0 +1,53 @@
+import fs from 'node:fs';import pg from '../shared-group-native-races-20261226/node_modules/pg/lib/index.js';import assert from 'node:assert/strict';
+const pool=new pg.Pool({host:'127.0.0.1',port:55489,user:'buddy_fixture',database:'postgres',password:fs.readFileSync('fixture-pw','utf8').trim()});
+const id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0'),A=id(1),B=id(2),SA=id(11),SB=id(12),source=id(20),other=id(21),channel=id(30),collection=id(31),playlist=id(32),foreign=id(33);
+try{
+for(const f of ['fixture.sql','prior713.sql','prior717.sql','prior739.sql','candidate745.sql','candidate746.sql','prior719.sql','prior720.sql','candidate747.sql','prior721.sql','candidate748.sql','prior722.sql','prior724.sql','candidate749.sql','candidate750.sql'])await pool.query(fs.readFileSync(f,'utf8'));
+for(const [u,s,email] of [[A,SA,'a@example.invalid'],[B,SB,'b@example.invalid']]){await pool.query('insert into auth.users(id,email,email_confirmed_at)values($1,$2,now())',[u,email]);await pool.query('insert into auth.sessions values($1,$2,null)',[s,u]);await pool.query("insert into sb_profiles values($1,'active',true)",[u]);}
+await pool.query("insert into public.sb_v11_creator_groups(id,owner_id,kind,name,description) values($1,$2,'channel','Own channel','Test'),($3,$2,'collection','Own collection',''),($4,$5,'channel','Foreign channel','')",[channel,A,collection,foreign,B]);
+await pool.query("insert into public.sb_v11_private_playlist_drafts(id,owner_id,standalone_name,base_ids,ordered_ids,revision) values($1,$2,'Own playlist','{}','{}',1)",[playlist,A]);
+async function rpc(actor,fn,values,role='authenticated',opts={}){const c=await pool.connect();try{await c.query('begin');await c.query("select set_config('test.actor',$1,true),set_config('test.session',$2,true),set_config('test.email',$3,true),set_config('test.anonymous',$4,true)",[actor,actor===A?SA:SB,actor===A?'a@example.invalid':'b@example.invalid',opts.anonymous?'true':'false']);await c.query('set local role '+role);const r=await c.query('select public.'+fn+'('+values.map((_,i)=>'$'+(i+1)).join(',')+') v',values);await c.query('commit');return r.rows[0].v;}catch(e){await c.query('rollback');throw e;}finally{c.release();}}
+const old='sb_v11_private_mixed_group_order',direct='sb_v11_private_direct_source_draft',assign='sb_v11_private_direct_group_assignment',review='sb_v11_private_studio_mixed_release_review',binding='sb_v11_private_studio_mixed_binding',diag='sb_v11_private_studio_direct_readiness',site=id(80),page=id(81),block=id(82),block2=id(83),movie='99999999-9999-4999-8999-999999999999';
+await pool.query("insert into sb_v11_creator_group_titles values($1,$2,$3,0)",[channel,A,movie]);
+const pages={pages:[{id:page,mode:'video',blocks:[{id:block,type:'draft-channel',sourceId:channel},{id:block2,type:'draft-playlist',sourceId:playlist}]}]};
+await pool.query("insert into sb_site_pages(id,owner_id,settings_json,page_type,status,slug,v11_revision) values($1,$2,$3,'v11_account_draft','draft',$4,1)",[site,A,JSON.stringify(pages),'v11-account-draft-'+A]);
+const d=await rpc(A,old,['read','channel',channel,null,null,null,null,false]);const oldRefs=d.orderedNative.map(({title,privateUpload,...r})=>r);await rpc(A,old,['save','channel',channel,d.scope,0,JSON.stringify(oldRefs),id(90),true]);const b=await rpc(A,binding,['read',site,page,block,1,null,null,null,null,null,false]);assert.equal(b.candidate.count,1);const bind=await rpc(A,binding,['bind',site,page,block,1,b.siteStamp,0,b.candidate.scope,b.candidate.revision,id(91),true]);assert.equal(bind.status,'bound');
+const pre=await rpc(A,review,[site,1,null]);assert.equal(pre.state,'current');assert.equal(pre.placements[0].entries.length,1);
+const initial=await rpc(A,diag,[site,1]);assert.equal(initial.state,'clear');assert.equal(initial.issueCount,0);assert.equal(initial.placements.length,2);
+await rpc(A,direct,['create',source,0,id(92),'mp4','https://media.example.com/fixture.mp4','Fixture direct private','Fixture',true,true]);
+const c=await rpc(A,assign,['read',source,null,null,null,null,false]);const chosen=c.choices.filter(x=>x.id===channel).map(({id,kind,fingerprint})=>({id,kind,fingerprint}));await rpc(A,assign,['save',source,1,0,JSON.stringify(chosen),id(93),true]);
+const after=await rpc(A,review,[site,1,null]);assert.deepEqual(after,pre);console.log('REPRODUCED: existing Studio mixed release review unchanged/current after direct assignment, only original native entry shown.');
+const check=await rpc(A,diag,[site,1]);assert.equal(check.state,'needs-review');assert.equal(check.issueCount,1);assert.notEqual(check.reviewStamp,initial.reviewStamp);assert.deepEqual(check.placements[0],{pageId:page,blockId:block,kind:'channel',directCount:1,staleCount:0,unavailable:false});assert.deepEqual(check.placements[1],{pageId:page,blockId:block2,kind:'playlist',directCount:0,staleCount:0,unavailable:false});assert.ok(!JSON.stringify(check).includes('media.example.com')&&!JSON.stringify(check).includes('Fixture direct private'));
+for(const role of ['anon','service_role'])await assert.rejects(rpc(A,diag,[site,1],role),e=>e.code==='42501');await assert.rejects(rpc(B,diag,[site,1]),e=>e.code==='42501');await assert.rejects(rpc(A,diag,[site,2]),e=>e.code==='42501');assert.deepEqual(await rpc(A,diag,[site,1]),check);
+const mixed='sb_v11_private_direct_mixed_order',newBind='sb_v11_private_studio_direct_binding';
+const read=(rev=1,p=page,b=block)=>['read',site,p,b,rev,null,null,null,null,null,false];
+const w=(op,s,expected,scope,rev,request)=>[op,site,page,block,s.siteRevision,s.siteStamp,expected,scope,rev,request,true];
+const q=(s,br=s.bindingRevision)=>['queue',site,page,block,s.siteRevision,s.siteStamp,br,null,null,null,true];
+const beforeOrder=await rpc(A,newBind,read());assert.equal(beforeOrder.status,'not-bound');assert.equal(beforeOrder.candidate,null);await assert.rejects(rpc(A,newBind,q(beforeOrder,1)),e=>e.code==='42501');
+const m=await rpc(A,mixed,['read','channel',channel,null,null,null,null,false]);
+const refs=[...m.direct.map(({title,provider,...r})=>r),...m.orderedNative.map(({title,privateUpload,...r})=>r)];
+const order=await rpc(A,mixed,['save','channel',channel,m.scope,m.revision,JSON.stringify(refs),id(96),true]);assert.equal(order.state,'saved');
+const ready=await rpc(A,newBind,read());assert.equal(ready.status,'not-bound');assert.equal(ready.candidate.directCount,1);assert.equal(ready.candidate.count,2);assert.equal(ready.candidate.scope,order.scope);
+assert.equal((await rpc(A,newBind,read(1,page,block2))).candidate,null);
+await assert.rejects(rpc(B,newBind,read()),e=>e.code==='42501');await assert.rejects(rpc(A,newBind,read(1,page,id(888))),e=>e.code==='42501');await assert.rejects(rpc(A,newBind,read(2)),e=>e.code==='42501');
+for(const role of ['anon','service_role'])await assert.rejects(rpc(A,newBind,read(),role),e=>e.code==='42501');
+const commands=[w('bind',ready,0,ready.candidate.scope,ready.candidate.revision,id(97)),w('bind',ready,0,ready.candidate.scope,ready.candidate.revision,id(107))];const races=await Promise.allSettled(commands.map(x=>rpc(A,newBind,x)));assert.equal(races.filter(x=>x.status==='fulfilled').length,1);assert.equal(races.find(x=>x.status==='rejected').reason.code,'23505');const win=races.findIndex(x=>x.status==='fulfilled'),cmd=commands[win],result=races[win].value;assert.equal(result.status,'bound');assert.equal(result.changed,true);assert.equal(result.bindingRevision,1);
+assert.equal((await rpc(A,newBind,cmd)).changed,false);
+await assert.rejects(rpc(A,newBind,w('bind',ready,0,ready.candidate.scope,ready.candidate.revision,id(98))),e=>e.code==='23505');
+const out=await rpc(A,newBind,q(result));assert.deepEqual(out.queue.entries.map(({title,provider,privateUpload,...r})=>r),refs);assert.ok(!JSON.stringify(out).includes('media.example.com'));assert.equal(out.queue.entries[0].kind,'direct');
+assert.deepEqual(await rpc(A,review,[site,1,null]),pre);assert.deepEqual(await rpc(A,diag,[site,1]),check);
+await assert.rejects(rpc(B,newBind,q(result)),e=>e.code==='42501');await assert.rejects(rpc(A,newBind,q(result,2)),e=>e.code==='42501');
+console.log('PASS direct-inclusive saved block bind and exact queue, distinct old review/binding, retry/concurrent CAS, foreign/invalid/unbound denial and metadata only');
+const oldRead=await rpc(A,binding,['read',site,page,block,1,null,null,null,null,null,false]);await rpc(A,binding,['detach',site,page,block,1,oldRead.siteStamp,oldRead.bindingRevision,null,null,id(99),true]);
+await assert.rejects(pool.query('insert into sb_v11_release_candidates values($1,$2,$3,1,$4)',[id(100),A,site,'{}']),e=>e.code==='42501'&&/direct-inclusive/.test(e.message));
+await assert.rejects(pool.query("update sb_site_pages set page_type='v11_account_retired' where id=$1",[site]),e=>e.code==='42501'&&/direct-inclusive/.test(e.message));
+await rpc(A,direct,['edit',source,1,id(101),'mp4','https://media.example.com/fixture.mp4','Changed private direct','Fixture',true,true]);
+assert.equal((await rpc(A,newBind,read())).status,'needs-review');await assert.rejects(rpc(A,newBind,q(result)),e=>e.code==='42501');
+await pool.query("update sb_site_pages set v11_revision=2 where id=$1",[site]);
+await assert.rejects(rpc(A,newBind,q(result)),e=>e.code==='42501');
+const changed=await rpc(A,newBind,read(2));assert.equal(changed.status,'needs-review');const detach=await rpc(A,newBind,w('detach',changed,1,null,null,id(102)));assert.equal(detach.status,'not-bound');
+await pool.query('insert into sb_v11_release_candidates values($1,$2,$3,2,$4)',[id(103),A,site,'{}']);
+await pool.query("update auth.sessions set not_after=now()-interval '1 second' where id=$1",[SA]);await assert.rejects(rpc(A,newBind,read(2)),e=>e.code==='42501');
+const acl=(await pool.query("select relrowsecurity,has_table_privilege('authenticated',oid,'select') auth,has_table_privilege('anon',oid,'select') anon,has_table_privilege('service_role',oid,'select') svc from pg_class where oid='sb_v11_direct_private.studio_direct_bindings750'::regclass")).rows[0];assert.deepEqual(acl,{relrowsecurity:true,auth:false,anon:false,svc:false});
+console.log('PASS new capture/retirement fence independently blocks active direct binding, source and site changes deny old queue, exact detach restores capture, session revoke and raw role denial');
+}finally{await pool.end();}
