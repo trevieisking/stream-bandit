@@ -1,0 +1,12 @@
+✔ exact scoped direct-inclusive binding with direct count and metadata-only queue (3.659878ms)
+✔ adapter exact bearer actor recheck, only scoped RPC, no load or unverified payload (19.02364ms)
+✔ only existing account Pages overlay gains separate direct binding summary and lifecycle, CSP exact, no default main or visitor change (1659.105177ms)
+✔ summary exact current owner including removed placements, no source or unauthorized access (6.41879ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2631.431502
