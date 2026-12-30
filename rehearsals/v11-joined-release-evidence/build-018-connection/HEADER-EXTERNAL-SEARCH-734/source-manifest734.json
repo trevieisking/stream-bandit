@@ -1,0 +1,22 @@
+[
+  {
+    "file": "dist/server/index.js",
+    "previousSha": "5716d51f1069e713c74b1dbeb4217d1c8cc83df11a13c68323ab627ce79fb428",
+    "candidateSha": "97973ccb1bd2610a6cb05f60fec4d377dc84f1a34162c0f8476acb4f14bd9920"
+  },
+  {
+    "file": "dist/server/header-external-search734.mjs",
+    "previousSha": null,
+    "candidateSha": "56f3efc47596f5fd0c6c40f89d6f0f19a42b6c7c451e0059c9e3398a393a6f50"
+  },
+  {
+    "file": "tests/header-external-search734.test.mjs",
+    "previousSha": null,
+    "candidateSha": "7b43ada0596aba215c29384883704b8bc59e20a567e152ad119760053931cabc"
+  },
+  {
+    "file": "tests/private-external-search733.test.mjs",
+    "previousSha": "1b8da875fdff01784df2d4ffc771f5ea21423cd2f0e7d663d95a682d17ab5143",
+    "candidateSha": "4a8678afc838f8fe9dee934256754d570ac6841334255e7b0aefba817299f533"
+  }
+]
