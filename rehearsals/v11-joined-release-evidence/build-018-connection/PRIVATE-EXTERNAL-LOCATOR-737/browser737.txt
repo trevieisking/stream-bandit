@@ -1,0 +1,5 @@
+waiting for server to start.... done
+server started
+PASS 320: native owner saved link private copy, exact selected locator, fresh stale/revoked denial, separate owner, no writes/provider traffic
+PASS 390: native owner saved link private copy, exact selected locator, fresh stale/revoked denial, separate owner, no writes/provider traffic
+PASS 1366: native owner saved link private copy, exact selected locator, fresh stale/revoked denial, separate owner, no writes/provider traffic
