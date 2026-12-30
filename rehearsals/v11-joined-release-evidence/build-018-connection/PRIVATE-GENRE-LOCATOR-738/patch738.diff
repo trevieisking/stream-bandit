@@ -1,0 +1,10 @@
+--- ../recover-20261230-0310/.sites-checkout/dist/server/index.js	2026-12-30 10:02:35.317069376 +0000
++++ dist/server/index.js	2026-12-30 18:03:37.610260037 +0000
+@@ -402,4 +402,6 @@
+ import {mountHeaderPrivateDirectory736} from "./header-private-directory736.mjs";
+ export const beforePrivateExternalLocator737 = mountHeaderPrivateDirectory736(beforeHeaderPrivateDirectory736);
+ import {mountPrivateExternalLocator737} from "./private-external-locator737.mjs";
+-export default mountPrivateExternalLocator737(beforePrivateExternalLocator737);
++export const beforePrivateGenreLocator738 = mountPrivateExternalLocator737(beforePrivateExternalLocator737);
++import {mountPrivateGenreLocator738} from "./private-genre-locator738.mjs";
++export default mountPrivateGenreLocator738(beforePrivateGenreLocator738);
