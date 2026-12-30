@@ -1,0 +1,5 @@
+waiting for server to start.... done
+server started
+PASS direct membership overlay lost response retry, exact native persisted three destinations, direct-inclusive queue exact load with isolated synthetic MP4, no precontact, combined saved order and foreign denial; width 320
+PASS direct membership overlay lost response retry, exact native persisted three destinations, direct-inclusive queue exact load with isolated synthetic MP4, no precontact, combined saved order and foreign denial; width 390
+PASS direct membership overlay lost response retry, exact native persisted three destinations, direct-inclusive queue exact load with isolated synthetic MP4, no precontact, combined saved order and foreign denial; width 1366
