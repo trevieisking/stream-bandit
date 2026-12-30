@@ -1,0 +1,3 @@
+waiting for server to start.... done
+server started
+PASS actual direct and external source removal without blocking V3 copy, tombstone locator scrub, historical labels unchanged, exact stale current queue/load and renewal denied, private status only, revoked/foreign/unsigned denied
