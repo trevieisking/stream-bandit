@@ -1,0 +1,14 @@
+{
+  "dist/server/index.js": {
+    "sha256": "12747f9f650f3c37129597bfb10d8e2b70b85bf23ee7df867e7a3b78d5aab258",
+    "baseSha256": "0d1daf80ac074b4a143be71b343620ce27169c2123ab05cc644a496f2697266b"
+  },
+  "dist/server/private-saved-source744.mjs": {
+    "sha256": "37edf432580ba5a23a3088b53669b6ce97e254066f8693319e2981eab948a44f",
+    "baseSha256": null
+  },
+  "tests/private-saved-source744.test.mjs": {
+    "sha256": "11f8e9c81ed84a290ae129a51320eb1be8ee1ca3541a070a01b16e0a5f414c8d",
+    "baseSha256": null
+  }
+}
