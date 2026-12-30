@@ -1,0 +1,3 @@
+PASS exact existing Studio general and mixed review warning, capture disabled with excluded direct links, cleared on fresh check, native entries retained, no capture or publication width 320
+PASS exact existing Studio general and mixed review warning, capture disabled with excluded direct links, cleared on fresh check, native entries retained, no capture or publication width 390
+PASS exact existing Studio general and mixed review warning, capture disabled with excluded direct links, cleared on fresh check, native entries retained, no capture or publication width 1366
