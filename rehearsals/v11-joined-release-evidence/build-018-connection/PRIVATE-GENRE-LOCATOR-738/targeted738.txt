@@ -1,0 +1,10 @@
+✔ private genre link only fixed private library route and exact UUID (6.882632ms)
+✔ exact genre route only, approved controls preserved, scoped CSP change, anonymous denied (1032.77969ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3331.085369
