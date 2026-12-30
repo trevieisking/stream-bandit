@@ -1,0 +1,25 @@
+{
+  "base": "40f01a1c268de7c85f965fcbe5287f07696fdce5",
+  "files": [
+    {
+      "path": "dist/server/index.js",
+      "before": "debe23f6ef6240f00c23f621f434e1873d109f54a0d5afe5b14fce05bb664d6a",
+      "after": "bc0aeb0568c02846f72f4ccb57f7be513df2de4cf7187aef3fd167d441395653"
+    },
+    {
+      "path": "dist/server/private-external-locator737.mjs",
+      "before": null,
+      "after": "8b3d1e90c75aabc52099b677fb25ec0ed9a92afa71acdc71d3abed0958b83be2"
+    },
+    {
+      "path": "tests/private-external-locator737.test.mjs",
+      "before": null,
+      "after": "fc11ba2b9a58d66cbdf8f815e39675bb3634c23559c91b7e78c0784c1e229cef"
+    },
+    {
+      "path": "tests/header-private-directory736.test.mjs",
+      "before": "623bf875a1b728422868014a6fc078815041028b8ecd7411c1a23340f63dbcf6",
+      "after": "28e8fbf71447df6634e7a9548374fbbd7a70c065473a5d360964495dce45cbd7"
+    }
+  ]
+}
