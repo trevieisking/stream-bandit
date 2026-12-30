@@ -1,0 +1,10 @@
+✔ exact direct type, strict fields, duplicate choices denied (216.201626ms)
+✔ same-origin authenticated owner twice checked, no provider calls, forged response denied (154.886392ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1034.074467
