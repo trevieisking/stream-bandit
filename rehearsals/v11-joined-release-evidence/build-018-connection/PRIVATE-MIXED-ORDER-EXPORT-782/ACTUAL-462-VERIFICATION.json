@@ -1,0 +1,27 @@
+{
+  "version": 462,
+  "source": "ca62ac9fbae849ab7bc3961c74977e1cb498bd14",
+  "archive": "sha256:6dd71c26b4c7ca92ce6c5b60557c56ee426687eff9b82b391878d44d1cfbaa70",
+  "deployment": "appgdep_6b35fc1c93808191a01ca41b48229369",
+  "current": 462,
+  "owner": "owner",
+  "mode": "custom",
+  "users": 1,
+  "groups": 0,
+  "editors": 0,
+  "external": 0,
+  "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_38d950e7711881919730ef51daed555b",
+  "status": "succeeded",
+  "rollback": 461,
+  "full": "694/694 zero fail/skip/stderr",
+  "full_sha": "2644c807e519bf51b03da8518a5991b1ed8c3c03be0caedbc3b784db2d98a4d6",
+  "shell_archive": "2b606477a68170121562d966d2abe3c5f6452a55f3abb6bbbf5d49930f683380",
+  "ordinary_unsigned": {
+    "playlists": 401,
+    "channels": 401,
+    "collections": 401
+  },
+  "native_browser": "three widths, actual native fixture, direct-inclusive all3 group kinds and mixed playlist; no file on denied or cleared",
+  "route_audit": "56/50 unchanged/6 intended/103 unsigned",
+  "user_update": "Sentinel_e005414f5af8819188b51d906cb434f9"
+}
