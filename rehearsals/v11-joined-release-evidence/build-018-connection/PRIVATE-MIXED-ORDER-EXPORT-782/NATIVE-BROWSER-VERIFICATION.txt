@@ -1,0 +1,9 @@
+SB782 exact candidate module260e8415abd16f291879317dd9016615c1e7618eb563ec2581fc8b2f95f85d1c, current SB461 unchanged. Target2 pass, exact 56/50 unchanged/6 intended/103 unsigned, no hash/route issues. Native disposable SQL and current exact existing handlers, Chromium 320/390/1366: saved direct-inclusive order for all 3 group kinds and mixed playlist downloaded exact title-only projection in verified order, cleared/denied no file, separate actor, no provider contacts. No new storage/rights/payments. Full regression still running.
+7c674aa3a83075de760b762bbf0dbf6f1391c73dcd7bcd60d1ec4ab5a2561250  target782.txt
+74852dab34e864e7698ac86c3daa418ec340c388167f4250bde32dcc36d35752  audit782.txt
+94bd1cf5c88b70c0823e6a23925f154e1ed6e6e330bc31597200c8296df14c3a  browser782.txt
+0 target782.err
+0 audit782.err
+0 browser782.err
+0 total
+226
