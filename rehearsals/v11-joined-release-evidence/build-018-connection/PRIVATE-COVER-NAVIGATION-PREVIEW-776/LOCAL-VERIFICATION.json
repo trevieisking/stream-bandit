@@ -1,0 +1,17 @@
+{
+  "scope": "local actual browser pages, fictional existing owner cover/nav API projections, no actual DB writes",
+  "module_sha256": "1889e702061c779447180efa745d52ff653a52ccd652dc617cd8dc54c9e36a5a",
+  "index_sha256": "aa324785b898506596eb823dd76d0df8e797c339f56573c961d2813e37dcb88c",
+  "target_pass": 3,
+  "target_sha256": "b63742ec8e0a9978c42d07e5461a23cf830f1dbd8c72ffdd49366f1dd87a3a07",
+  "browser_pass": 3,
+  "browser_sha256": "38529484a48868d2c380dbd3cd8b70b11c835d5176710c793879cc8c310644f2",
+  "routes": 53,
+  "unchanged": 50,
+  "changed": 3,
+  "unsigned_denials": 103,
+  "audit_sha256": "8fa7c3e7d8e26384284da8a213347d1c86f7d63f5f0cdc268531a3bc57fe80a6",
+  "current_cover_rpc": "00795c061930e347c59105c24b454365",
+  "current_nav_rpc": "5fde2f8f51067f2a93c1f4bfd6a74faa",
+  "actual": "SB455 unchanged; full regression pending"
+}
