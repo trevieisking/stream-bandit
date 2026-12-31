@@ -1,0 +1,15 @@
+{
+  "scope": "local only; real native fictional PostgreSQL and Chromium widths 320/390/1366; existing upload metadata projections mocked, direct/external native list reads and dependency route native; no mutation",
+  "module_sha256": "b41881b33ada030e510f4c45d39f13596196d57eb36d5f5006560d490892fa47",
+  "index_sha256": "3095899f69cbed25561a593be9116ad3b6354473c074a7497afbb3f9266f1a76",
+  "native_browser": 31,
+  "native_sha256": "88180638c257f1b5c05c8987ff1d55dc6c0517ac9a6ab064226b12734d9bbed3",
+  "target": 4,
+  "target_sha256": "353e38ca2fafadf8d31d7aa8299e76dbbfb5bc3e0979532be3e1f7067d033225",
+  "routes": 53,
+  "byte_identical": 50,
+  "unsigned_denials": 108,
+  "audit_sha256": "0eec1e513995321d080a751a3527f15070a112afbb2300b7f9ac57148b269a2f",
+  "hosted": "unchanged 455",
+  "full_suite": "running"
+}
