@@ -1,0 +1,19 @@
+{
+  "baseline484": "169dab99860e5c17d1960bfdf88a967dfc4bf4c1",
+  "candidateSource": "e6eb48e2da9d61e35bf9830ee4773022884a82f7",
+  "moduleSha256": "7123bad2544eabfdb3210824d5b52c8e72b7d83cb862491cadb946904f905532",
+  "archiveSha256": "f18ca843b8dd428b2a03f34ea497e1b432c555fc84041223b567bc279099826f",
+  "full": {
+    "passed": 748,
+    "total": 748,
+    "logSha256": "942c548282af33be0873a55288786fc96d27d8cc8539cd90ebee95908d9df27e"
+  },
+  "browser": {
+    "passed": 6,
+    "scope": "Pages and My Forms at 320,390,1366; 44px existing action icons and original accessible names; modal edit/delete cancel, no writes, no overflow",
+    "logSha256": "7b459fb50f69f75886097d72631724bd95e0970e5ddb35baa06a2949d33a1bb3"
+  },
+  "exact": "only output CSS changed for two exact account-tool routes; scripts, CSP, input overlays, page choices and authorization unchanged",
+  "publicRelease": false,
+  "realRecordsWritten": 0
+}
