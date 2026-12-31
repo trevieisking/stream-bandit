@@ -1,0 +1,19 @@
+{
+  "status": "local-only",
+  "actualSite": "SB455 owner-only",
+  "source": "ba5ef4e3d1efdce7cc53e0e77db62dfd149dddef",
+  "candidateSQL": "094d2674862eec03764d07bb74948e39cce9cb9f00b680dd3f04ab476aaf76a4",
+  "native": {
+    "session": 30152,
+    "exit": 0,
+    "passes": 25,
+    "sha": "68e1a2052c5a9c18828ac9e9ac688ff4eb8cca518fae0015367b1ddb114ce59c"
+  },
+  "nativeRights": {
+    "session": 61015,
+    "exit": 0,
+    "passes": 3,
+    "sha": "0b049c366e0843ae5d3646c5cf20caecb71e3fecb3840b5e099c49fa379cbb79"
+  },
+  "note": "Three explicit owner-authenticated V3 review/capture/discard wrappers tested only on fictional PostgreSQL. Existing exact preparation/immutable storage and CAS/role guards re-used; review contains ordered labels and quota only, not locator or raw manifest. Concurrent exact capture one changed; identical retry stable; legacy IDs denied; actual rights declaration withdrawal invalidates earlier review, existing eligible private playback unaffected; simulated removal denies review. Hosted preview unchanged."
+}
