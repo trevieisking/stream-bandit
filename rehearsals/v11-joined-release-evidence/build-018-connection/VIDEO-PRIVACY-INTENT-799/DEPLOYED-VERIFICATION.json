@@ -1,0 +1,45 @@
+{
+  "status": "ACTUAL_OWNER_ONLY_VERIFIED",
+  "snapshot": 478,
+  "source": "79d25c296e440f019ca46aa330eacfe67680b21e",
+  "siteVersion": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_f5ff6523da488191b72bcfa3445ca8f9",
+  "deployment": "appgdep_6b3685e5cabc8191ace4dc59a6e3f079",
+  "deploymentStatus": "succeeded",
+  "rollback": 477,
+  "siteAudience": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "exactFourFiles": [
+    "dist/server/index.js",
+    "dist/server/private-upload-permissions799.mjs",
+    "supabase-migrations/20261231164053_sb_v11_private_upload_permissions799.sql",
+    "tests/private-upload-permissions799.test.mjs"
+  ],
+  "archiveSha": "93277ce84bf78243bfbfab373a429f084fdb840fb5275be0e1ba34d7db5c5964",
+  "full": "a1b9c838927df7a2396e08a043a14fb084215596",
+  "migration": {
+    "version": "20261231164053",
+    "name": "sb_v11_private_upload_permissions799",
+    "sqlSha": "bcaa61ad61f087315a7367c5997c2b62be14560ed39a1a9ea24046b91a1b1065",
+    "rowCount": 0,
+    "rls": true,
+    "rawAllRolesDenied": true,
+    "onlyAuthExecute": true,
+    "privateCommandBodySha": "35166c487df7c10d45cb13286c37f3f6e5bddb0c4aa6ff4c05c4764ac2e16f9e",
+    "publicWrapperBodySha": "9e7f4d92896e493e37f4babac3b69557691c889ef712d372ea11da3832a42fc3",
+    "anonymousRpc": "401 code42501",
+    "ownerGuardUnchanged": true,
+    "existingMovieTriggerPolicyUnchanged": true,
+    "advisor": "RLS enabled no policies intentional for raw deny; only scoped definer can access."
+  },
+  "unsigned": {
+    "media": 401,
+    "tracked": 401,
+    "library": 401,
+    "newApi": 401
+  },
+  "scope": "Only requested settings, actual public comments, share and embed not enabled; no download setting, provider change, paid feature, real record write, public release or V7 changes."
+}
