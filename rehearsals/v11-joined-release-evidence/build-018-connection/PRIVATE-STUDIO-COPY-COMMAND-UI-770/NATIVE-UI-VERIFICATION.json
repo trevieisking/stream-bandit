@@ -1,0 +1,35 @@
+{
+  "status": "local only",
+  "actualPreview": 455,
+  "module": "c03e3b90bdc0d2685632d27ae7bacbf69533d191731bfa9cc55d949799ad3f4b",
+  "index": "18346f9499db2d2f5a3bc0098a1d614e379444bbcdd78893b389b2665f370e51",
+  "nativeBrowser": {
+    "session": 66210,
+    "pass": 29,
+    "exit": 0,
+    "sha256": "49cd397612f6dd470651fd0e73f6b63f5d5415422734c785bda8fac39ed9b170",
+    "newWidths": [
+      320,
+      390,
+      1366
+    ]
+  },
+  "target": {
+    "pass": 5,
+    "sha256": "db38a79f53a8e65879e171502938404bb839e860d6912b09738ebcef082b2bc5"
+  },
+  "audit": {
+    "session": 63795,
+    "exit": 0,
+    "routes": 53,
+    "unchanged": 51,
+    "changed": [
+      "studio",
+      "studio?alerts=1"
+    ],
+    "cspProblems": 0,
+    "unsignedDenials": 107,
+    "sha256": "5ab2eee1b0a514e20d928cec0bc4fe4d0394ae89109af763ac4fb80d484b7beb"
+  },
+  "scope": "Exact current V3 review, explicit capture/discard confirmation and stable lost-response retry, existing V1/V2 and private metadata details retained. Native disposable database and 3 Chromium sizes, no real accounts or provider, no actual hosted activation."
+}
