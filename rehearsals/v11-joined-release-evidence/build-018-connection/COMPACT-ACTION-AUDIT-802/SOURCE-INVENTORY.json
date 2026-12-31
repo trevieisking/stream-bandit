@@ -1,0 +1,733 @@
+{
+  "source": "319465398634bcf92f40b10e0fe18c550d220de0",
+  "scope": "static candidate scan only; includes overlay controls and existing icons, not fault count",
+  "modules": 75,
+  "occurrences": 599,
+  "rows": [
+    {
+      "module": "artwork-prep018.mjs",
+      "candidateCount": 3,
+      "examples": [
+        "Edit sample poster",
+        "Remove text layer",
+        "Remove button"
+      ]
+    },
+    {
+      "module": "blue-controls018.mjs",
+      "candidateCount": 9,
+      "examples": [
+        "Copy title link",
+        "Copy the selected title link.",
+        "Remove title",
+        "Remove title from channel",
+        "Add title to collection",
+        "Remove title from collection",
+        "Create managed genre",
+        "Delete genre label"
+      ]
+    },
+    {
+      "module": "contact-feedback018.mjs",
+      "candidateCount": 1,
+      "examples": [
+        "Remove screenshot"
+      ]
+    },
+    {
+      "module": "controls-approved018.mjs",
+      "candidateCount": 18,
+      "examples": [
+        "Copy title link",
+        "Copy the selected title link.",
+        "Remove title",
+        "Remove title from channel",
+        "Add title to collection",
+        "Remove title from collection",
+        "Create managed genre",
+        "Delete genre label"
+      ]
+    },
+    {
+      "module": "copied-playlist-details018.mjs",
+      "candidateCount": 2,
+      "examples": [
+        "Edit the saved name and description of this private copy.",
+        "Edit private copy details"
+      ]
+    },
+    {
+      "module": "copied-playlist-share018.mjs",
+      "candidateCount": 5,
+      "examples": [
+        "Copy private link",
+        "Share publicly",
+        "Edit private copy details",
+        "Share private copy"
+      ]
+    },
+    {
+      "module": "creator-admin018.mjs",
+      "candidateCount": 1,
+      "examples": [
+        "Change test plan"
+      ]
+    },
+    {
+      "module": "creator-approved018.mjs",
+      "candidateCount": 9,
+      "examples": [
+        "Edit form",
+        "Add field",
+        "Remove field",
+        "Add a label to each field and use HTTPS for links.",
+        "Remove logo",
+        "Restore version",
+        "Add a page introduction or a content block.",
+        "Remove unavailable Library items before saving."
+      ]
+    },
+    {
+      "module": "creator-catalogue-edit018.mjs",
+      "candidateCount": 4,
+      "examples": [
+        "Remove draft entry",
+        "Remove related deals first.",
+        "Remove this private draft entry? No existing membership will change."
+      ]
+    },
+    {
+      "module": "creator-catalogue-save-guard681.mjs",
+      "candidateCount": 1,
+      "examples": [
+        "Remove draft entry"
+      ]
+    },
+    {
+      "module": "creator-contact-edit018.mjs",
+      "candidateCount": 2,
+      "examples": [
+        "Remove test note",
+        "Remove test note\u2026"
+      ]
+    },
+    {
+      "module": "creator-library-connected.mjs",
+      "candidateCount": 3,
+      "examples": [
+        "Add a title before saving to your account.",
+        "Add a page title first.",
+        "Remove unavailable groups before saving or previewing."
+      ]
+    },
+    {
+      "module": "creator-members-page018.mjs",
+      "candidateCount": 3,
+      "examples": [
+        "Remove plan draft",
+        "Remove reviewer proposal",
+        "Change draft status"
+      ]
+    },
+    {
+      "module": "creator-pricing018.mjs",
+      "candidateCount": 2,
+      "examples": [
+        "copy;el(",
+        "Edit draft prices"
+      ]
+    },
+    {
+      "module": "creator-review-edit018.mjs",
+      "candidateCount": 1,
+      "examples": [
+        "Change not confirmed. Retry this exact request or close and reload."
+      ]
+    },
+    {
+      "module": "event-calendar-export702.mjs",
+      "candidateCount": 4,
+      "examples": [
+        "Edit",
+        "Delete"
+      ]
+    },
+    {
+      "module": "event-draft-locator795.mjs",
+      "candidateCount": 7,
+      "examples": [
+        "Edit",
+        "Delete",
+        "Copy private event link",
+        "Copy private link"
+      ]
+    },
+    {
+      "module": "form-authoring-copy.mjs",
+      "candidateCount": 14,
+      "examples": [
+        "Edit form",
+        "Delete form",
+        "Add field",
+        "Remove field",
+        "Add at least two different choices, one per line.",
+        "Remove logo",
+        "Restore version",
+        "Delete \u201c"
+      ]
+    },
+    {
+      "module": "form-block-placement.mjs",
+      "candidateCount": 15,
+      "examples": [
+        "Edit form",
+        "Delete form",
+        "Add field",
+        "Remove field",
+        "Add a label to each field and use HTTPS for links.",
+        "Add at least two different choices, one per line.",
+        "Remove logo",
+        "Restore version"
+      ]
+    },
+    {
+      "module": "form-multichoice-ui677.mjs",
+      "candidateCount": 1,
+      "examples": [
+        "Add at least two different choices, one per line."
+      ]
+    },
+    {
+      "module": "form-placement-designer.mjs",
+      "candidateCount": 11,
+      "examples": [
+        "Edit form",
+        "Add field",
+        "Remove from page",
+        "Remove field",
+        "Add a label to each field and use HTTPS for links.",
+        "Add at least two different choices, one per line.",
+        "Remove logo",
+        "Restore version"
+      ]
+    },
+    {
+      "module": "form-preview-receipts.mjs",
+      "candidateCount": 9,
+      "examples": [
+        "Edit form",
+        "Add field",
+        "Remove field",
+        "Add a label to each field and use HTTPS for links.",
+        "Remove logo",
+        "Restore version",
+        "Add a page introduction or a content block.",
+        "Remove unavailable Library items before saving."
+      ]
+    },
+    {
+      "module": "form-reply-save018.mjs",
+      "candidateCount": 1,
+      "examples": [
+        "Change not confirmed. Close and reopen the exact response."
+      ]
+    },
+    {
+      "module": "form-template-picker.mjs",
+      "candidateCount": 14,
+      "examples": [
+        "Edit form",
+        "Delete form",
+        "Add field",
+        "Remove field",
+        "Add at least two different choices, one per line.",
+        "Remove logo",
+        "Restore version",
+        "Delete \u201c"
+      ]
+    },
+    {
+      "module": "global-search-return.mjs",
+      "candidateCount": 9,
+      "examples": [
+        "Copy title link",
+        "Copy the selected title link.",
+        "Remove title",
+        "Remove title from channel",
+        "Add title to collection",
+        "Remove title from collection",
+        "Create managed genre",
+        "Delete genre label"
+      ]
+    },
+    {
+      "module": "library-return.mjs",
+      "candidateCount": 9,
+      "examples": [
+        "Copy title link",
+        "Copy the selected title link.",
+        "Remove title",
+        "Remove title from channel",
+        "Add title to collection",
+        "Remove title from collection",
+        "Create managed genre",
+        "Delete genre label"
+      ]
+    },
+    {
+      "module": "mixed-playlist-create696.mjs",
+      "candidateCount": 4,
+      "examples": [
+        "Remove link",
+        "Add initial title",
+        "Create private playlist"
+      ]
+    },
+    {
+      "module": "my-channel-identity018.mjs",
+      "candidateCount": 1,
+      "examples": [
+        "Edit channel details"
+      ]
+    },
+    {
+      "module": "owner-upload-browse.mjs",
+      "candidateCount": 6,
+      "examples": [
+        "Edit",
+        "Restore to My uploads",
+        "Remove cover on save",
+        "Remove from My uploads\u2026",
+        "Restore\u2026"
+      ]
+    },
+    {
+      "module": "page-block-copy359.mjs",
+      "candidateCount": 4,
+      "examples": [
+        "Edit",
+        "copy?"
+      ]
+    },
+    {
+      "module": "platform-owner-admin018.mjs",
+      "candidateCount": 1,
+      "examples": [
+        "Edit test assignment"
+      ]
+    },
+    {
+      "module": "player2-queue-controls.mjs",
+      "candidateCount": 9,
+      "examples": [
+        "Copy title link",
+        "Copy the selected title link.",
+        "Remove title",
+        "Remove title from channel",
+        "Add title to collection",
+        "Remove title from collection",
+        "Create managed genre",
+        "Delete genre label"
+      ]
+    },
+    {
+      "module": "playlist-choice-filter018.mjs",
+      "candidateCount": 24,
+      "examples": [
+        "Create private playlist",
+        "Remove link",
+        "Add selected title",
+        "Copy private link",
+        "Share publicly",
+        "Share private playlist",
+        "Edit private copy details",
+        "Share private copy"
+      ]
+    },
+    {
+      "module": "policy-centre018.mjs",
+      "candidateCount": 1,
+      "examples": [
+        "Edit draft"
+      ]
+    },
+    {
+      "module": "preview018-assets.mjs",
+      "candidateCount": 217,
+      "examples": [
+        "Copy title link",
+        "Copy the selected title link.",
+        "Remove title",
+        "Remove title from channel",
+        "Add title to collection",
+        "Remove title from collection",
+        "Create managed genre",
+        "Delete genre label"
+      ]
+    },
+    {
+      "module": "privacy-edit018.mjs",
+      "candidateCount": 1,
+      "examples": [
+        "Edit preference"
+      ]
+    },
+    {
+      "module": "private-direct-draft739.mjs",
+      "candidateCount": 3,
+      "examples": [
+        "Edit direct link",
+        "Remove direct link",
+        "Remove \u201c"
+      ]
+    },
+    {
+      "module": "private-direct-group-ui746.mjs",
+      "candidateCount": 3,
+      "examples": [
+        "Copy private link",
+        "Add to groups"
+      ]
+    },
+    {
+      "module": "private-direct-locator742.mjs",
+      "candidateCount": 4,
+      "examples": [
+        "Remove direct link",
+        "Copy private link"
+      ]
+    },
+    {
+      "module": "private-event-drafts018.mjs",
+      "candidateCount": 5,
+      "examples": [
+        "Edit",
+        "Delete",
+        "remove?",
+        "Change not confirmed. Close and reload before retrying."
+      ]
+    },
+    {
+      "module": "private-external-draft713.mjs",
+      "candidateCount": 3,
+      "examples": [
+        "Edit link",
+        "Remove link",
+        "Remove \u201c"
+      ]
+    },
+    {
+      "module": "private-external-group-assignment717.mjs",
+      "candidateCount": 5,
+      "examples": [
+        "Edit link",
+        "Remove link",
+        "Add to groups"
+      ]
+    },
+    {
+      "module": "private-external-locator737.mjs",
+      "candidateCount": 6,
+      "examples": [
+        "Copy private link",
+        "Add to groups",
+        "Remove link"
+      ]
+    },
+    {
+      "module": "private-external-playback714.mjs",
+      "candidateCount": 4,
+      "examples": [
+        "Edit link",
+        "Remove link"
+      ]
+    },
+    {
+      "module": "private-mixed-playlist-editor018.mjs",
+      "candidateCount": 7,
+      "examples": [
+        "Create private playlist",
+        "Remove link",
+        "Add selected title",
+        "Copy private link",
+        "Share publicly",
+        "Share private playlist",
+        "Create a new private playlist or start from your own existing private playlist."
+      ]
+    },
+    {
+      "module": "private-page-removal-review662.mjs",
+      "candidateCount": 1,
+      "examples": [
+        "Remove \u201c"
+      ]
+    },
+    {
+      "module": "private-playlist-editor018.mjs",
+      "candidateCount": 3,
+      "examples": [
+        "Edit playlist details",
+        "Add titles to playlist",
+        "Delete playlist"
+      ]
+    },
+    {
+      "module": "private-receipt-archive018.mjs",
+      "candidateCount": 1,
+      "examples": [
+        "Change not confirmed. Close and check the current receipt."
+      ]
+    },
+    {
+      "module": "private-saved-forms-edit018.mjs",
+      "candidateCount": 3,
+      "examples": [
+        "Add form block",
+        "Remove block",
+        "Remove this saved form and its placement on this private page?"
+      ]
+    },
+    {
+      "module": "private-share-cards018.mjs",
+      "candidateCount": 5,
+      "examples": [
+        "Share",
+        "Share website preview",
+        "Copy private link",
+        "Share publicly"
+      ]
+    },
+    {
+      "module": "private-single-renewal.mjs",
+      "candidateCount": 9,
+      "examples": [
+        "Copy title link",
+        "Copy the selected title link.",
+        "Remove title",
+        "Remove title from channel",
+        "Add title to collection",
+        "Remove title from collection",
+        "Create managed genre",
+        "Delete genre label"
+      ]
+    },
+    {
+      "module": "private-studio-inbox-edit018.mjs",
+      "candidateCount": 2,
+      "examples": [
+        "Remove test response"
+      ]
+    },
+    {
+      "module": "private-studio-page-delete018.mjs",
+      "candidateCount": 3,
+      "examples": [
+        "Delete page",
+        "Remove \u201c"
+      ]
+    },
+    {
+      "module": "private-studio-sites-edit018.mjs",
+      "candidateCount": 3,
+      "examples": [
+        "Edit",
+        "Remove block",
+        "Remove this form from My Forms and every saved page? Past inbox receipts are kept"
+      ]
+    },
+    {
+      "module": "private-upload-edit-guard680.mjs",
+      "candidateCount": 2,
+      "examples": [
+        "Remove from My uploads\u2026"
+      ]
+    },
+    {
+      "module": "private-upload-filter360.mjs",
+      "candidateCount": 1,
+      "examples": [
+        "Restore\u2026"
+      ]
+    },
+    {
+      "module": "renewal-test-player.mjs",
+      "candidateCount": 9,
+      "examples": [
+        "Copy title link",
+        "Copy the selected title link.",
+        "Remove title",
+        "Remove title from channel",
+        "Add title to collection",
+        "Remove title from collection",
+        "Create managed genre",
+        "Delete genre label"
+      ]
+    },
+    {
+      "module": "saved-search.mjs",
+      "candidateCount": 9,
+      "examples": [
+        "Copy title link",
+        "Copy the selected title link.",
+        "Remove title",
+        "Remove title from channel",
+        "Add title to collection",
+        "Remove title from collection",
+        "Create managed genre",
+        "Delete genre label"
+      ]
+    },
+    {
+      "module": "signed-player018.mjs",
+      "candidateCount": 9,
+      "examples": [
+        "Copy title link",
+        "Copy the selected title link.",
+        "Remove title",
+        "Remove title from channel",
+        "Add title to collection",
+        "Remove title from collection",
+        "Create managed genre",
+        "Delete genre label"
+      ]
+    },
+    {
+      "module": "site-draft-impact018.mjs",
+      "candidateCount": 1,
+      "examples": [
+        "Remove website draft"
+      ]
+    },
+    {
+      "module": "site-policy-drafts018.mjs",
+      "candidateCount": 4,
+      "examples": [
+        "edit?",
+        "Edit draft",
+        "Create draft"
+      ]
+    },
+    {
+      "module": "site-policy-forget400.mjs",
+      "candidateCount": 3,
+      "examples": [
+        "edit?",
+        "Delete withdrawn draft"
+      ]
+    },
+    {
+      "module": "studio-compose-page018.mjs",
+      "candidateCount": 1,
+      "examples": [
+        "Remove the video or group blocks before switching to Website Only."
+      ]
+    },
+    {
+      "module": "studio-form-preview018.mjs",
+      "candidateCount": 1,
+      "examples": [
+        "Add a question or text to every field and at least two choices where needed be"
+      ]
+    },
+    {
+      "module": "studio-mixed-candidate-ui-732.mjs",
+      "candidateCount": 1,
+      "examples": [
+        "Restore locked"
+      ]
+    },
+    {
+      "module": "studio-mixed-editor-722.mjs",
+      "candidateCount": 1,
+      "examples": [
+        "Remove mixed placement"
+      ]
+    },
+    {
+      "module": "studio-publish-review018.mjs",
+      "candidateCount": 14,
+      "examples": [
+        "Edit form",
+        "Delete form",
+        "Add field",
+        "Remove field",
+        "Add at least two different choices, one per line.",
+        "Remove logo",
+        "Restore version",
+        "Delete \u201c"
+      ]
+    },
+    {
+      "module": "studio-toolbar018.mjs",
+      "candidateCount": 17,
+      "examples": [
+        "Add a title before saving to your account.",
+        "Add a page title first.",
+        "Remove unavailable groups before saving or previewing.",
+        "Edit form",
+        "Delete form",
+        "Add field",
+        "Remove field",
+        "Add at least two different choices, one per line."
+      ]
+    },
+    {
+      "module": "studio-unified018.mjs",
+      "candidateCount": 2,
+      "examples": [
+        "Edit menu",
+        "Add block"
+      ]
+    },
+    {
+      "module": "tools018.mjs",
+      "candidateCount": 12,
+      "examples": [
+        "Copy"
+      ]
+    },
+    {
+      "module": "upload-group-detach701.mjs",
+      "candidateCount": 1,
+      "examples": [
+        "Remove this upload from"
+      ]
+    },
+    {
+      "module": "upload-removal-impact018.mjs",
+      "candidateCount": 2,
+      "examples": [
+        "Remove from My uploads\u2026"
+      ]
+    },
+    {
+      "module": "verified-form-copy018.mjs",
+      "candidateCount": 2,
+      "examples": [
+        "Copy not confirmed. Cancel and reopen Forms to verify the saved draft before re",
+        "Copy not confirmed. Cancel and reopen Forms before retrying."
+      ]
+    },
+    {
+      "module": "watch-progress379.mjs",
+      "candidateCount": 2,
+      "examples": [
+        "Remove progress"
+      ]
+    },
+    {
+      "module": "watch-return.mjs",
+      "candidateCount": 9,
+      "examples": [
+        "Copy title link",
+        "Copy the selected title link.",
+        "Remove title",
+        "Remove title from channel",
+        "Add title to collection",
+        "Remove title from collection",
+        "Create managed genre",
+        "Delete genre label"
+      ]
+    }
+  ]
+}
