@@ -1,0 +1,50 @@
+{
+  "verifiedAt": "2026-12-31T10:42:13Z",
+  "actualBefore": {
+    "snapshot": 467,
+    "source": "90d5d8bc6d8cc1e419f18b6db7b2d07691e56906"
+  },
+  "candidate": {
+    "module": "9f876a2f846bd5eb28c2df9510f2d688e8b923a8733bd6b1d50dd0b4e25b6a51",
+    "index": "8dc9fa120fbe43f5e8a1e0ef1851390fe3b76047b8d6f488bddc408854d39d75",
+    "newTest": "19f9a135f8e04f615ef863f19fb53373946ded1bc6f0c2ac778a72296f6bbb63",
+    "pinned788": "8aa0adca9a9b63a3464679953d785b2fc57ba5e80af958f2e17f5860c7d0e94f",
+    "pinned787": "5b22c795c0caec0c0921a03ebf616b6db126b4ac9007d3d24e05207ffec1beac"
+  },
+  "test": {
+    "tests": 704,
+    "pass": 704,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "exit": 0,
+    "stderrBytes": 0,
+    "stdoutSHA256": "efd93efd42cac031395a80eb346e8e86fb10ad7550f03fce419f776dcaf8bce1",
+    "durationMs": 107435.895684
+  },
+  "route": {
+    "variants": 61,
+    "unchanged": 60,
+    "intended": 1,
+    "unsigned": 104,
+    "hashIssues": 0
+  },
+  "browser": {
+    "widths": [
+      320,
+      390,
+      1366
+    ],
+    "passed": true,
+    "sha": "43c686add9abd1a1988c971e69997f0ffaaac58bd8483d51d0670f41b9213706"
+  },
+  "historicalPin": "Original SB788 and SB787 checks expected unrelated Media Library unchanged. Pin only their imports to exact preceding workers beforeSavedLinkFilter789 and beforeSavedLinkCapacity788 respectively; assertions unchanged. Initial stopped after first expected failure; second 703/704 had only SB787 expected historical difference; final 704/704. Current exact route audited separately and tested.",
+  "changedPaths": [
+    "dist/server/index.js",
+    "dist/server/media-saved-link-filter789.mjs",
+    "tests/media-saved-link-filter789.test.mjs",
+    "tests/account-saved-link-capacity788.test.mjs",
+    "tests/library-saved-links787.test.mjs"
+  ],
+  "scope": "Owner-only private preview; no database, provider, billing, public launch, access or actual user data changes."
+}
