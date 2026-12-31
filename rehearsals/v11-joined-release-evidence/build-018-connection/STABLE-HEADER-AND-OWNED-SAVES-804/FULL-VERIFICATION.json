@@ -1,0 +1,10 @@
+{
+  "localProof": "53768614d404c6a5db0ff15f804d9bd7b294ef41",
+  "source": "3615d6246a6b940419f996499c61877d1c8e0b44",
+  "base": "d500ef09716cb4ab021d4b03c568e4d3fa9cfe6c",
+  "archiveSha": "fe7fe6aff19bf7bd7f50dc5d526ac9f73292fdabc81209d034ff32b31dc09248",
+  "fullLogSha": "11aa77477437885afd52543c3dca192b233a8402f0162b2f131183ecff957de8",
+  "test": "743/743 pass, no failures/skipped, duration94768ms, exact final CSS/script. Seven old test imports target exact pre-SB804 worker, no assertion changes; final route/API tests prove exact reversible header/card mutations and CSP. 39 shared header cases (13 pages x 320/900/1366), 5 Media Library widths + neutral signed-out fixture, 2 mixed private/published cards + neutral signed-out fixture; actual quick suggestion navigation, focus and Escape, stable rail toggle, selected state read/set/reload, private upload state/edit/privacy intact, no real account mutations.",
+  "package": "fe7fe6aff19bf7bd7f50dc5d526ac9f73292fdabc81209d034ff32b31dc09248  sb804.tar.gz\ndist/.openai/hosting.json\ndist/server/index.js\ndist/server/stable-header-and-owned-saves804.mjs\n3615d62 Update Site source\n dist/server/index.js                              |  4 +-\n dist/server/stable-header-and-owned-saves804.mjs  | 79 +++++++++++++++++++++++\n tests/account-event-export798.test.mjs            |  2 +-\n tests/compact-creator-actions802.test.mjs         |  2 +-\n tests/compact-media-actions803.test.mjs           |  2 +-\n tests/private-event-search797.test.mjs            |  2 +-\n tests/private-upload-permissions799.test.mjs      |  2 +-\n tests/private-upload-privacy-shortcut800.test.mjs |  2 +-\n tests/stable-header-and-owned-saves804.test.mjs   | 31 +++++++++\n tests/studio-mixed-retirement-722.test.mjs        |  2 +-\n 10 files changed, 120 insertions(+), 8 deletions(-)\n✔ connection order and access placeholders only change three private routes; original script and CSP unchanged (84.741167ms)\nℹ tests 743\nℹ suites 0\nℹ pass 743\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 94768.402562\n",
+  "status": "Ready for exact private deployment"
+}
