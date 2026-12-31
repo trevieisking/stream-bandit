@@ -1,0 +1,20 @@
+{
+  "step": "SB793",
+  "status": "local exact full pass",
+  "baseline": "0ea8c3d97a8c4e67b30421a509b12b5ae02779e9",
+  "tests": 713,
+  "passed": 713,
+  "failed": 0,
+  "skipped": 0,
+  "stderrBytes": 0,
+  "fullSHA256": "170dc67077a0b8cc188694c83c6558f711e8d95ad493050afc14ec3a9a14123e",
+  "targetCommit": "6d564e32f8cd79463723e7a16b9424e98530ef31",
+  "paths": [
+    "dist/server/index.js",
+    "dist/server/proposed-policy-centre793.mjs",
+    "dist/server/proposed-policy-text793.mjs",
+    "tests/proposed-policy-factual793.test.mjs"
+  ],
+  "audit": "73 routes (64 unchanged, 9 intended), 104 unsigned endpoints, 3 Chromium widths, no actual account mutation or provider request",
+  "promotion": "owner-only private preview eligible; public launch or policy activation not authorized"
+}
