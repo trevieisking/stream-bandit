@@ -1,0 +1,52 @@
+{
+  "status": "local target pass, full suite running; actual snapshot478",
+  "baseSource": "79d25c296e440f019ca46aa330eacfe67680b21e",
+  "files": {
+    "dist/server/index.js": "f68ab9d6858abba356fb3f6bf7641ab35a9875ab1f948d607c042619fe163286",
+    "dist/server/private-upload-privacy-shortcut800.mjs": "a6afafd226173df44ed715c91cf97e042cd1158eb3a79430f644feb2d11d1c6c",
+    "tests/private-upload-privacy-shortcut800.test.mjs": "7cceb3b1ba4bf43b1cb3d4dc4e2315c7a75d18ac849011b45fdb60941e5568bc"
+  },
+  "sourceCommits": {
+    "module": "aba1b60a6546bcbcce49e9166dbe5e197bd47b27",
+    "indexDiff": "4c556a401de306ac589e68d7544ef83d23d8ac98",
+    "test": "bd6fc0d4b1d2f8879f5865abe7f78e1b7b8ccad8",
+    "browser": "7851b85818c59b95d4add71d235eb746799c6243",
+    "audit": "b22979defbb703ffacd5fef358643386043323c5"
+  },
+  "target": {
+    "nodePass": 4,
+    "exit": 0,
+    "stderrBytes": 0,
+    "logSha": "161a63994e6e81ba9273f0d0de69f90858cd1de75e43ca96d2434e8f3a46ee6f",
+    "browserWidths": [
+      320,
+      390,
+      1366
+    ],
+    "browserExit": 0,
+    "browserStderrBytes": 0,
+    "browserSha": "733593c7d4c38e6f3d6b4f23d44b676824939f66f7378f1cffee0da7655d9bd1",
+    "browserFixtureSha": "50a90e914ed921bddf1558cdc4899befc83f0a7cd299778467544655b9abc6ba",
+    "checks": [
+      "direct card shortcut checks current exact saved id before existing secure editor",
+      "stale removed card denied without opening restore or requesting permissions",
+      "saved receipt shortcut calls same exact existing permissions",
+      "requested comments/share/embed save and reopen, cancel, lost-response retry, malformed/denied/current session",
+      "no uploads, provider traffic, new permission or downloads; old transfer block byte identical"
+    ]
+  },
+  "audit": {
+    "sha": "1677dc8bfb54afc4c848bf5a749e461e56656659ee60a74557509c3cae365d6e",
+    "routes": 81,
+    "unchanged": 79,
+    "changed": 2,
+    "changedRoutes": [
+      "Media Library",
+      "Media Library tracked link"
+    ],
+    "cspErrors": 0,
+    "unsignedEndpoints": 106,
+    "fail": 0
+  },
+  "notes": "Actual preview remains owner-only current snapshot478. No migration, provider or public visibility change; shortcut is to existing SB799 requested settings only."
+}
