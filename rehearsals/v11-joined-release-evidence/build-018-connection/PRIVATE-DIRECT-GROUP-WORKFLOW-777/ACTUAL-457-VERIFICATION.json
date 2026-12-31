@@ -1,0 +1,61 @@
+{
+  "stage": "SB777",
+  "status": "ACTUAL_OWNER_ONLY_PREVIEW",
+  "baseline": 456,
+  "rollbackSource": "08b855e8f93ba2d3cc8346d32cd791cf282fb643",
+  "source": "de03754ff523826b6a2a5e79ae38e51404ea85fe",
+  "version": {
+    "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_f9ff1ccf74908191887ac210cf43c67d",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "version_number": 457,
+    "source": {
+      "commit_sha": "de03754ff523826b6a2a5e79ae38e51404ea85fe"
+    },
+    "archive_storage": {
+      "archive_format": "tar",
+      "sediment_file_id": "file_0000000022349210bf974f4c749c04d8",
+      "content_hash": "sha256:951ee3a1f795c21106e2b66694e17bf838b296b3c808740da734becc17ef9137",
+      "size_bytes": 17735680,
+      "file_count": 393
+    },
+    "screenshot_url": null,
+    "deployment_id": "appgdep_6b35cf075908819198bdd30f86f440b4"
+  },
+  "deployment": {
+    "id": "appgdep_6b35cf075908819198bdd30f86f440b4",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_f9ff1ccf74908191887ac210cf43c67d",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2026-12-31T03:42:13.946346+00:00"
+  },
+  "audience": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "test": {
+    "total": 686,
+    "pass": 686,
+    "fail": 0,
+    "skip": 0,
+    "stderr": 0,
+    "exit": 0,
+    "fullSha": "c83fc9d9a078fa3cd8244e283dd6f1bd9b61cfd7eb0e5e32d62155cc0be9939e",
+    "auditSha": "c1f4cd5dbd8fd58ec20e6c25210ba8a34204ac74086272caec2c1528cc344857",
+    "routes": 53,
+    "unchanged": 47,
+    "expected6": true,
+    "unsignedDenials": 103,
+    "threeWidths": true
+  },
+  "scope": "Exact existing saved direct group navigation and corrected playback workflow; exact current assignment and authorization rechecked; no DB, media, account, permissions, billing, V7 or release changes. Native deployed readback; no real account test."
+}
