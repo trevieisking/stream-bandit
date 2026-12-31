@@ -1,0 +1,31 @@
+{
+  "status": "local-only server adapter, UI not connected",
+  "actualSite": "SB455 source unchanged",
+  "native": {
+    "session": 94411,
+    "exit": 0,
+    "passes": 26,
+    "sha": "0f3afccfd34d7efe11f1a4b51c6e2988cb3b7e88336d4c8b3776dc16e7a9c784"
+  },
+  "routeTests": {
+    "session": 87013,
+    "targetPass": 3,
+    "sha": "798edc236704eeec9d3b4ccb5405950652113277e7cee91c1de4db3b9ee639ba"
+  },
+  "baselineEnv": {
+    "session": 42891,
+    "passes": 32,
+    "sha": "9900cdc62dbbd6d744ec8e7ca9980100abcb620d78db10255b01b946f7ea4"
+  },
+  "routeAudit": {
+    "session": 30147,
+    "exit": 0,
+    "routes": 53,
+    "unchanged": 53,
+    "unsigned": 107,
+    "sha": "29ea9acc01c7a2866b428cc994f6368d47b9c0b33b9a902a7078f4ef49fa0ee5"
+  },
+  "moduleSHA": "b8077a5fbdce5ba7f6685f1220a0ad0a45c752523370fd5296d79a4b99f694a7",
+  "indexSHA": "f10a91c58c4f22715e21ac8a4ae43abb1da715931cdee57ac0675cac2891853a",
+  "note": "Six actions fixed caller-token RPC mapping; exact schemas and response, site/copy IDs and revisions, no raw locator, actor before/after, cutoff/origin/visitor/host binding. Underconfigured full suite stopped; correct baseline environment subset 32/32 passed, no claim full suite completed. UI and impact adapter still pending; no hosted changes."
+}
