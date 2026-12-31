@@ -1,0 +1,15 @@
+{
+  "status": "local full pass; actual snapshot478 pending deployment",
+  "target": "c0a8ba8690c1cefd8a440ba85952bdc000369e54",
+  "baseSource": "79d25c296e440f019ca46aa330eacfe67680b21e",
+  "testCount": 732,
+  "pass": 732,
+  "fail": 0,
+  "skipped": 0,
+  "exit": 0,
+  "stderrBytes": 0,
+  "logSha256": "ad5ed210d3b99c42f3c07f876032522763ab125da22c6a0bd4c9f70ab5ff1cfa",
+  "durationMs": 96211.856959,
+  "routeAudit": "81 variants 79 unchanged, exact 2 Media Library, CSP0, 106 unsigned",
+  "note": "Existing transfer and provider untouched; only direct privacy editor shortcut, same permission RPC, no migration or public access."
+}
