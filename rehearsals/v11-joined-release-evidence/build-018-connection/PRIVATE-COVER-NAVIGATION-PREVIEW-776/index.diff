@@ -1,0 +1,10 @@
+--- v11-header-work/recover-20261230-0310/.sites-checkout/dist/server/index.js	2026-12-30 21:34:25.294720292 +0000
++++ v11-header-work/cover-navigation-preview776/dist/server/index.js	2026-12-31 03:02:28.696979455 +0000
+@@ -426,4 +426,6 @@
+ import {mountDirectMixedPlayer748} from './direct-mixed-player748.mjs';
+ export const beforeStudioDirectReadiness749=mountDirectMixedPlayer748(beforeDirectMixedPlayer748);
+ import {mountStudioDirectReadiness749} from './studio-direct-readiness749.mjs';
+-export default mountStudioDirectReadiness749(beforeStudioDirectReadiness749);
++export const beforeGroupCoverNavigationPreview776=mountStudioDirectReadiness749(beforeStudioDirectReadiness749);
++import {mountGroupCoverNavigationPreview776} from './group-cover-navigation-preview776.mjs';
++export default mountGroupCoverNavigationPreview776(beforeGroupCoverNavigationPreview776);
