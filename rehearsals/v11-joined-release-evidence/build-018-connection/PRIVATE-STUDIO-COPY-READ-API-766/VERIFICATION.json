@@ -1,0 +1,19 @@
+{
+  "status": "local-only",
+  "actualSite": "SB455 owner-only",
+  "source": "ba5ef4e3d1efdce7cc53e0e77db62dfd149dddef",
+  "candidateSQL": "e87a01a6c11e83e63d80ec03bb588a22d605509c2e85c7dd4da177915bbbe226",
+  "native": {
+    "session": 34757,
+    "exit": 0,
+    "passes": 23,
+    "sha": "2f3721d16f700aba6106f386f3ad98693813c636bfde681986f104dee233a49c"
+  },
+  "nativeRights": {
+    "session": 25277,
+    "exit": 0,
+    "passes": 2,
+    "sha": "460cf421173eefb212a682d9614121c3e926a4aa3c6eeb84b97e4ee5c4351514"
+  },
+  "note": "Three new read-only owner-authenticated wrappers tested only in fictional PostgreSQL. Exact V1/V2 list entries hand off to old readers unchanged. V3 validated ordered historical labels merged with exact typed current position metadata, export frozen labels only; account/site/group/playlist/video combined old+V3 impact; expicit partial direct/external impact. No locator/playback/publish/removal grants. No hosted install."
+}
