@@ -1,0 +1,78 @@
+{
+  "scope": "NOT INSTALLED; no real data; exact prior stages assembled in one transaction",
+  "sha256": "22a8399510bedcdd8abb42603fa2e75bf260138d31dce24cd089bc6decec7eef",
+  "files": [
+    {
+      "name": "candidate750.sql",
+      "sha256": "cee15e9d931005664fe702a1570e554b65f97a002637da00a80756bd2fb48763"
+    },
+    {
+      "name": "candidate751.sql",
+      "sha256": "979480c6f501b48fd1430a65622b37c26ed7507b578fb1e34190e9ba9fe0f549"
+    },
+    {
+      "name": "candidate752.sql",
+      "sha256": "11fec807875d99d3a724efc3fa7c173e13e5c1d01ba57dc1371906ef33794cd1"
+    },
+    {
+      "name": "candidate754.sql",
+      "sha256": "0d5206226f2914c32b7ecee07009c46a6643661db4ebb9a9b1b742f44211a484"
+    },
+    {
+      "name": "candidate755-rebased.sql",
+      "sha256": "30d2614211845ab442f0aae4b4f6fefaec797a400c8b55506d00f29547858c1f"
+    },
+    {
+      "name": "candidate756.sql",
+      "sha256": "b632ab5b6796a93d9209299a78e1b44590c0eb9b6486f8da4399dccee495655a"
+    },
+    {
+      "name": "candidate757.sql",
+      "sha256": "737547140194a5e3632cf45c1d2bcd9119decc137b61597deaf7c1b63fe04645"
+    },
+    {
+      "name": "candidate758.sql",
+      "sha256": "a679363d60002db3b6d1f173208922533b1bd49f9feb0831b825c61144de7fb3"
+    },
+    {
+      "name": "candidate759.sql",
+      "sha256": "0b707010b5f17e1ddc589903d3216052fe061f88366ff68ef8937338d59aa8e9"
+    },
+    {
+      "name": "candidate760.sql",
+      "sha256": "457b93d965aaed8ba22b50e1f1ec676fad4b1337dc5f7a6c3ecccf0d54d6c293"
+    },
+    {
+      "name": "candidate761.sql",
+      "sha256": "076b421c8b5d68ebca6b83704721f7ac2d9fd0da0c4ab29c0262a35719fa5079"
+    },
+    {
+      "name": "candidate762.sql",
+      "sha256": "6fdeff8b48b2a337e5592fa89abd76865ab09786cd7bc63b62add1664f21ff79"
+    },
+    {
+      "name": "candidate763.sql",
+      "sha256": "72c3c54ce1a6576b55b3c5fb9a8f62f62a33b4ac645ec33a3a3dcb87211995d5"
+    },
+    {
+      "name": "candidate764.sql",
+      "sha256": "f09211c3e1934a6dbed28cd9b30c5b6206eec8deb15439b4bce8e145491185fc"
+    },
+    {
+      "name": "candidate765.sql",
+      "sha256": "ca81dba096d756ec10f559895470b9355a07eb7b06e33a21ba257aa6f6767d56"
+    },
+    {
+      "name": "candidate766.sql",
+      "sha256": "e87a01a6c11e83e63d80ec03bb588a22d605509c2e85c7dd4da177915bbbe226"
+    },
+    {
+      "name": "candidate767.sql",
+      "sha256": "094d2674862eec03764d07bb74948e39cce9cb9f00b680dd3f04ab476aaf76a4"
+    },
+    {
+      "name": "candidate771-site-v2.sql",
+      "sha256": "4a40c2209c56c345b0fdf376e90d31ba0cbf00bb19c5f41329c23788a1851cdd"
+    }
+  ]
+}
