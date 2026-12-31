@@ -1,0 +1,25 @@
+{
+  "step": "SB794",
+  "decision": "PROMOTE exact owner-only preview; HOLD public activation or account closure",
+  "snapshot": 473,
+  "rollback": 472,
+  "source": "7ab082e5a31194a919401cb2dc657e74353c5dcc",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_5a7632638fa081919ad277e5df4d8ed0",
+  "deployment": "appgdep_6b3655d126508191b1c5cfc6d4b0ee6b",
+  "nativeArchive": "sha256:c931f219dea447606458f85be4b4298f47433e61c8f9e2d68c1046920aa17c13",
+  "localArchive": "3232c41481df3bea73d3454f6bead71722317323219d2c329ad38465be1b4fc3",
+  "status": "succeeded",
+  "audience": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "actualUnsigned": {
+    "privacy": 401,
+    "count": 401
+  },
+  "fullProof": "d44bd85cbc344bd112012a82a761d1e7ffc71c33",
+  "scope": "private event records count only, existing authorization/feature switch, unknown not zero; closure remains unavailable; no DB/Edge/provider/data/account/access/public changes",
+  "signedActualBrowser": "not independently exercised; real Chromium fictional fixture and native host deployed"
+}
