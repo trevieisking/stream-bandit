@@ -1,0 +1,40 @@
+{
+  "version": 466,
+  "role": "owner",
+  "mode": "custom",
+  "owners": 1,
+  "users": 1,
+  "groups": 0,
+  "editors": 0,
+  "external": 0,
+  "source": "d30b5d5c85091229bc37daca8fc683c45131ed09",
+  "archive": "sha256:cadbf7e7af928c06b8e49113a267afe653433bb208539c931c1b8a075a3c7865",
+  "versionId": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_861cc362c8f4819182fdb656757a118c",
+  "deploymentId": "appgdep_6b362497ac00819196c94a6b186cc8be",
+  "verifiedAt": "2026-12-31T09:47:36Z",
+  "status": "succeeded",
+  "preview": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site/v11/connected/stream-bandit-library-v11.0.001-build-018-test.html",
+  "unsignedStatus": 401,
+  "archiveLocalSha256": "72b1ac94c5439eb03c89aff6670aa71c95aedc7a5cceba90c952803f08b128f5",
+  "full": {
+    "passed": 700,
+    "total": 700,
+    "failed": 0,
+    "skipped": 0,
+    "stderrBytes": 0,
+    "sha256": "5137fd025c06a72e097897f02c6c786dcdd8c71802a01930e65d371ebe6b20e2"
+  },
+  "routeAudit": {
+    "variants": 61,
+    "unchanged": 59,
+    "changed": 2,
+    "unsigned": 103
+  },
+  "targeted": 1,
+  "browser": 6,
+  "targetEvidence": "cba3d79a0a805acd697fd4f2e0bc0f0c60b16d95",
+  "rollback": 465,
+  "actualRealAccountsOrMediaTested": false,
+  "newDatabaseOrEdge": false,
+  "publicPromotion": false
+}
