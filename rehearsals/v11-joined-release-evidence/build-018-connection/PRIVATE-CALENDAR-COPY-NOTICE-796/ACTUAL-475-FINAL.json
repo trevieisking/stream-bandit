@@ -1,0 +1,31 @@
+{
+  "status": "PRIVATE_PREVIEW_ACTUAL_PASS",
+  "snapshot": 475,
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_6b3748b0ea748191964af05cc73586b9",
+  "source": "bbc62b16396380104a85dbee68237730d2b9872d",
+  "deployment": "appgdep_6b3664db98d88191bc16720fd41564c6",
+  "archiveSha256": "ddcc26fa4dd96d5ab6a227c840f90be39915c7d53de64401222f8c48cf13f09b",
+  "rollbackSnapshot": 474,
+  "rollbackSource": "8f32af9b4b247877d1b568cd905a31f21fdc3aa5",
+  "targetAndFull": "05c5f6869c31a983bfb661bdd1c9142920fc30e3",
+  "full": 723,
+  "failed": 0,
+  "scope": "Warning distinguishes detached calendar copies from exact current private event links, not auto sync, no new event action or ICS content change.",
+  "site": {
+    "version": 475,
+    "source": {
+      "commit_sha": "bbc62b16396380104a85dbee68237730d2b9872d"
+    },
+    "deploy": "appgdep_6b3664db98d88191bc16720fd41564c6",
+    "role": "owner",
+    "access": "custom",
+    "owners": 1,
+    "users": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0,
+    "latest": 475
+  },
+  "unsignedMyChannel": 401,
+  "noDbEdgeProviderDataPublicChanges": true
+}
