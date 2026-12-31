@@ -1,0 +1,13 @@
+✔ exact private source API forwards only canonical source fields to same Supabase RPC, rechecks actor (61.529354ms)
+✔ strict existing link offer, no raw URL or unexpected fields, stale and changed actor deny (23.76037ms)
+✔ only actual owner upload route adds exact script and CSP; unsigned, sample and no binding preserve gate (2288.619312ms)
+✔ canonical provider embed only; no unapproved origin, query, private token, fallback, or direct media (17.928896ms)
+✔ exact existing upload route only changes saved links script and adds two narrow frame paths; all other route and unsigned gates unchanged (2604.0758ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6271.084197

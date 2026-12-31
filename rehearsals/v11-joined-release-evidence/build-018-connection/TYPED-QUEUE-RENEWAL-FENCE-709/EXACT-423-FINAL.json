@@ -1,0 +1,33 @@
+{
+  "status": "ACTUAL",
+  "snapshot": 423,
+  "source": "e7ca739eda6f7c7b30cc7a99dbb22487d807b992",
+  "version": "appgver_c2acce154cbc819187e6e3f8e6618a93",
+  "deployment": "appgdep_6b335b10f52c81919cf141ac654afd5c",
+  "publishedAt": "2026-12-29T07:02:54.675036Z",
+  "audience": [
+    1,
+    0,
+    0
+  ],
+  "rollback": 422,
+  "regression": [
+    595,
+    0
+  ],
+  "browser": "12 exact current Chromium mock signed silent HLS cases studio-group/private-playlist-draft × 320/390/1366 ×403/503. Healthy same element/blob/clock; refusal remembers position, destroys/revokes old source, reset Play, explicit retry only, queue unchanged. Two scope denial anchors verified.",
+  "routeAudit": {
+    "unchanged": 45,
+    "changedOrdinary": 0,
+    "typedSpecific": 2,
+    "hashIssues": 0,
+    "unsignedApi401": 86,
+    "prior404": 2
+  },
+  "normalUnsignedTypedPlayer": 401,
+  "module": "ab554f0fe400c95ff4ae7a03c17c94cd4383f04bc4c2fc60404f2f45daebb18e",
+  "index": "6a949b245cbe8a3ce1c970862f371db968df747414389225adc73ea9cd692a80",
+  "patch": "d9bdcf08fa7f4a2ba0616b4437c5639e0594da0125d59eb51994f1193c984778",
+  "noActualMedia": true,
+  "noDatabaseWrites": true
+}

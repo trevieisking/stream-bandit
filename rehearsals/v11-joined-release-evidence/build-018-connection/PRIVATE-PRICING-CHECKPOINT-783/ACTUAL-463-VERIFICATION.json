@@ -1,0 +1,23 @@
+{
+  "version": 463,
+  "source": "1deef13e4b557c88e7c9047a420a5e79c98588ce",
+  "archive": "sha256:1e4cea24ef3dc6c7228de31980ae1b0231c2eb3d8d9e213b5cbbe1010197be11",
+  "deployment": "appgdep_6b360008446c8191b06f3e50c0c85ba4",
+  "current": 463,
+  "owner": "owner",
+  "mode": "custom",
+  "users": 1,
+  "groups": 0,
+  "editors": 0,
+  "external": 0,
+  "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_4d00b9b7e3648191909956044118d0d3",
+  "status": "succeeded",
+  "rollback": 462,
+  "full": "695/695 zero fail/skip/stderr",
+  "full_sha": "4768bfda6714df1ad93e1b1efe464582c6fa302204d35b269e43308d8471ecfa",
+  "shell_archive": "3ae97b7f4f3f182d4d2e57508dac8e48f679158eb005eec6631064a4fada5e91",
+  "ordinary_unsigned": 401,
+  "native_browser": "3 widths actual worker-generated read-only page; current evidence and locked controls",
+  "route_audit": "56/55 unchanged/1 intended/103 unsigned",
+  "user_update": "Sentinel_6955a368c51c819195eb9f1c52b6174e"
+}

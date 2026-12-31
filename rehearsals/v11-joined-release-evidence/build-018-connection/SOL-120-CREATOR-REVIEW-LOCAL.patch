@@ -1,0 +1,405 @@
+diff --git a/dist/server/connected018.mjs b/dist/server/connected018.mjs
+index 37c7588..360abf6 100644
+--- a/dist/server/connected018.mjs
++++ b/dist/server/connected018.mjs
+@@ -1,3 +1,5 @@
++import {creatorReviewPath,makeCreatorReviewHandler} from './creator-review018.mjs';
++import {isolatedReviewHtml,isolatedReviewCsp} from './creator-review-edit018.mjs';
+ import {placementPath,makePlacementHandler} from './group-placement018.mjs';
+ import {placementStudioScript,placementStudioHash} from './group-placement-edit018.mjs';
+ import {membershipPath,makeMembershipHandler} from './group-membership018.mjs';
+@@ -60,13 +62,14 @@ const reject=(status)=>Response.json({ok:false},{status,headers:{
+  'cache-control':'private, no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer','x-robots-tag':'noindex, nofollow'
+ }});
+ const visitor=(request)=>!!request.headers.get('oai-authenticated-user-id')?.trim();
+-export function mountConnected018(existing,{accountScript,accountHash,sessionScript,sessionHash,browseScript,browseHash,fixtureMainHash,connectedMainHash,fetcher=fetch,isolatedGroups=null}={}){
++export function mountConnected018(existing,{accountScript,accountHash,sessionScript,sessionHash,browseScript,browseHash,fixtureMainHash,connectedMainHash,fetcher=fetch,isolatedGroups=null,isolatedReview=null}={}){
+  const original=mount018(existing);
+  const catalogue=withCatalogueRead(existing,{origin,projectUrl,publishableKey,enabled:true,fetcher});
+  const libraryRead=makeLibraryRead({origin,projectUrl,publishableKey,fetcher});
+  const youtubeSource=makeYouTubeSource({origin,projectUrl,publishableKey,fetcher,isVisitor:visitor});
+  const accountStatus=makeAccountStatus({origin,projectUrl,publishableKey,fetcher,isVisitor:visitor});
+  const membership=makeMembershipHandler({origin,isVisitor:visitor,isolated:isolatedGroups});
++ const review=makeCreatorReviewHandler({origin,isVisitor:visitor,isolated:isolatedReview});
+  const placement=makePlacementHandler({origin,isVisitor:visitor,isolated:isolatedGroups});
+  if(typeof accountScript!=='string'||!/^'sha256-[A-Za-z0-9+/]+=*'$/.test(accountHash??'')||/<\/script/i.test(accountScript))throw Error('Invalid reviewed account script');
+  if(typeof sessionScript!=='string'||!/^'sha256-[A-Za-z0-9+/]+=*'$/.test(sessionHash??'')||/<\/script/i.test(sessionScript))throw Error('Invalid reviewed session script');
+@@ -87,6 +90,7 @@ export function mountConnected018(existing,{accountScript,accountHash,sessionScr
+   if(u.pathname===youtubePath)return youtubeSource(request);
+   if(u.pathname===accountStatusPath)return accountStatus(request);
+   if(u.pathname===membershipPath)return membership?membership(request):reject(404);
++  if(u.pathname===creatorReviewPath)return review?review(request):reject(404);
+   if(u.pathname===placementPath)return placement?placement(request):reject(404);
+   if(u.pathname===cataloguePath){
+    if(!visitor(request))return reject(401);
+@@ -100,6 +104,7 @@ export function mountConnected018(existing,{accountScript,accountHash,sessionScr
+   if(name==='stream-bandit-tools-v11.0.001-build-018-test.html')return new Response(request.method==='HEAD'?null:v11ToolsPage,{headers:{...headers,'content-security-policy':"default-src 'none'; script-src 'sha256-8zE5QeOvLc2iXXuT1FBHuFINI25mChrAb5omZ6yMgPs='; style-src 'unsafe-inline'; connect-src 'self'; frame-src https://maestro.tv https://www.maestro.tv; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"}});
+   if(name==='stream-bandit-artwork-prep-v11.0.001-build-018-test.html')return new Response(request.method==='HEAD'?null:artworkPrepPage,{headers:{...headers,'content-security-policy':"default-src 'none'; script-src 'sha256-63SECE3PtOSXC11NIC/ZDYwbPX6w26r8xVLYpoEl2Ek='; style-src 'unsafe-inline'; img-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"}});
+   if(name===submissionName||name===creatorReviewName){
++   if(review&&u.searchParams.get('mode')!=='sample')return new Response(request.method==='HEAD'?null:isolatedReviewHtml,{headers:{...headers,'content-security-policy':isolatedReviewCsp}});
+    return new Response(request.method==='HEAD'?null:withRailHints(submissionFixture),{headers:{...headers,'content-security-policy':withHintCsp(submissionCsp,submissionFixture)}});
+   }
+   if(name==='stream-bandit-hls-1.7.5.min.js')return new Response(request.method==='HEAD'?null:hlsSource,{headers:{...headers,'content-type':'application/javascript; charset=utf-8','content-security-policy':"default-src 'none'"}});
+@@ -111,7 +116,7 @@ export function mountConnected018(existing,{accountScript,accountHash,sessionScr
+    const activeBrowse=browseScope==='genres'?genresReturn:browseScope==='media-library'?(membership?membershipBrowseScript:uploadBrowseScript):browseScope==='watch'?watchPolish:browseScope==='details'?genreDetailsReturn:browseScope==='my-channel'?channelScript:browseScope==='playlists'?playlistFocus:browseScope==='channels'?channelsFocus:browseScope==='collections'?collectionsScript:browseScope==='saved'?savedBrowse:browseScope==='search'?searchBrowse:browseScope==='queue'?queueOverview:privateParity?privateParityBrowseScript:browseScript,activeHash=browseScope==='genres'?genresReturnHash:browseScope==='media-library'?(membership?membershipBrowseHash:uploadBrowseHash):browseScope==='watch'?watchPolishHash:browseScope==='details'?genreDetailsReturnHash:browseScope==='my-channel'?channelHash:browseScope==='playlists'?playlistFocusHash:browseScope==='channels'?channelsFocusHash:browseScope==='collections'?collectionsHash:browseScope==='saved'?savedBrowseHash:browseScope==='search'?searchBrowseHash:browseScope==='queue'?queueOverviewHash:privateParity?privateParityBrowseHash:browseHash;
+    const browseConfig=config.replace('v11-library-config','v11-browse-config').replace('></div>',' data-scope="'+browseScope+'"></div>'); 
+    const realBadge=badge.replace('Sample page · connection pending','Private connected · Signed access check');
+-   const browsePage=browseScope==='my-channel'?assets[name].replace('<h1>My Channel</h1>','<h1>My Channel</h1><a class="button" href="'+submissionName+'">Submit to a creator (sample)</a>'):assets[name];
++   const browsePage=browseScope==='my-channel'?assets[name].replace('<h1>My Channel</h1>','<h1>My Channel</h1><a class="button" href="'+submissionName+'">Submit to a creator '+(review?'(isolated)':'(sample)')+'</a>'):assets[name];
+    const queueSource=browseScope==='queue'?browsePage.replace('<script>'+sampleClipScript+'</script>',''):browsePage;
+    const page=withAlignedCards(queueSource).replace('<span class="small muted">Fictional test · No live account</span>',realBadge)
+     .replace('<main class="shell" id="content"',browseConfig+'<main hidden class="shell" id="content"')
+@@ -166,7 +171,7 @@ export function mountConnected018(existing,{accountScript,accountHash,sessionScr
+     .replace('<script>'+assets['stream-bandit-v11.0.001-build-018-builder.js']+'</script>',()=>'<script>'+(studioReview?studioToolbarScript:inboxView?feedbackInbox:contactView?feedbackContact:draftPreviewView?draftPreviewScript:testReceiptView?templateScript:builderScript)+'</script>')
+     .replace('</style>',()=>creatorStyles+'</style>'):previous;
+    const label=studioSample?badge.replace('Sample page · connection pending','Creator Studio rehearsal · sample data only'):controlSample?badge.replace('Sample page · connection pending','Account controls rehearsal · sample data only'):badge;
+-   const linked=name==='stream-bandit-review-queue-v11.0.001-build-018-test.html'?base.replace('<h1>Review Queue</h1>','<h1>Review Queue</h1><a class="button" href="'+creatorReviewName+'">Creator review (sample)</a>'):base;
++   const linked=name==='stream-bandit-review-queue-v11.0.001-build-018-test.html'?base.replace('<h1>Review Queue</h1>','<h1>Review Queue</h1><a class="button" href="'+creatorReviewName+'">Creator review '+(review&&u.searchParams.get('mode')!=='sample'?'(isolated)':'(sample)')+'</a>'):base;
+    const linkedPricing=name==='stream-bandit-about-v11.0.001-build-018-test.html'?linked.replace('<h1>About</h1>','<h1>About</h1><p><a class="button" href="stream-bandit-future-pricing-v11.0.001-build-018-test.html">Future Pricing</a></p><p><a class="button" href="stream-bandit-tools-v11.0.001-build-018-test.html">Tools</a></p><p><a class="button" href="stream-bandit-artwork-prep-v11.0.001-build-018-test.html">Artwork Prep</a></p>'):linked;
+    const sample=linkedPricing.replace('<span class="small muted">Fictional test · No live account</span>',label).replace('</body></html>','<script>'+sessionScript+'</script>\n</body></html>');
+    const scriptHashes=studioSample?hashes[name].replace(builderHashBefore,studioReview?studioToolbarHash:inboxView?feedbackInboxHash:contactView?feedbackContactHash:draftPreviewView?draftPreviewHash:testReceiptView?templateHash:builderHashAfter):controlSample?hashes[name].replace(controlHashBefore,isSettings?settingsControlHash:ownerControlHash):playerSample?hashes[name].replace(blueHashBefore,blueHashAfter):hashes[name];
+diff --git a/dist/server/creator-review-edit018.mjs b/dist/server/creator-review-edit018.mjs
+new file mode 100644
+index 0000000..2b823d3
+--- /dev/null
++++ b/dist/server/creator-review-edit018.mjs
+@@ -0,0 +1,98 @@
++import {submissionFixture,submissionCsp} from './submission-approved018.mjs';
++// Reuse the approved submission/review markup, CSS, dialogs, routes and controls.
++// No fictional role selector in the isolated connected variant.
++export function mountCreatorReview(){
++ const $=id=>document.getElementById(id), make=(tag,text='',cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e;};
++ const session=()=>{try{const s=JSON.parse(sessionStorage.getItem('sb-v11-build018-tab-session-v1')||'null');return typeof s?.token==='string'&&s.token.length<=8185&&/^[\w-]+\.[\w-]+\.[\w-]+$/.test(s.token)&&Number.isFinite(s.until)&&s.until>Date.now()?s:null;}catch{return null;}};
++ const status=t=>{$('status').textContent=t;}, uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
++ const route=()=>location.hash==='#review'?'review':'submit';
++ const btn=(label,fn,cls)=>{const b=make('button',label,cls);b.type='button';b.onclick=fn;return b;};
++ let data=null,identity=null,request,sequence=0,timer,busy=false,selected=null,pending=null,filter='Active',q='';
++ const same=s=>{const a=session();return !document.hidden&&s&&a?.token===s.token&&a.until===s.until;};
++ const isRow=r=>r&&uuid.test(r.id)&&uuid.test(r.channelId)&&['Pending','Approved','Declined','Published'].includes(r.status)&&typeof r.archived==='boolean'&&Number.isSafeInteger(r.revision)&&r.revision>=0&&[null,'creator','reviewer'].includes(r.role)&&['title','channelTitle','videoTitle','genre','rating','description','note','reviewNote'].every(k=>typeof r[k]==='string')&&typeof r.kids==='boolean';
++ const choices=rows=>Array.isArray(rows)&&rows.length<=200&&rows.every(x=>uuid.test(x?.id)&&typeof x.title==='string');
++ function valid(d){return d?.ok===true&&choices(d.channels)&&choices(d.videos)&&choices(d.reviewChannels)&&d.reviewChannels.every(c=>['creator','reviewer'].includes(c.role))&&['mine','review'].every(k=>Array.isArray(d[k])&&d[k].length<=200&&d[k].every(isRow))&&d.review.every(r=>d.reviewChannels.some(c=>c.id===r.channelId&&c.role===r.role))&&choices(d.published)&&d.published.every(r=>d.reviewChannels.some(c=>c.id===r.channelId));}
++ function closeDialogs(){for(const id of ['submitDialog','reviewDialog','publishDialog'])if($(id).open)$(id).close();selected=null;$('details').replaceChildren();$('reviewActions').replaceChildren();$('reviewNote').value='';$('publishText').textContent='';$('submitForm').reset();for(const id of ['channel','video'])$(id).replaceChildren();}
++ function clear(msg='Check the current account to load submissions.'){
++  sequence++;request?.abort();clearTimeout(timer);busy=false;data=identity=pending=null;filter='Active';q='';closeDialogs();$('page').replaceChildren();status(msg);$('refreshReview').disabled=false;
++ }
++ async function call(v,s){
++  const op=++sequence;request?.abort();request=new AbortController();busy=true;$('refreshReview').disabled=true;
++  try{
++   const response=await fetch('/v11/api/creator-review',{method:'POST',headers:{authorization:'Bearer '+s.token,'content-type':'application/json'},body:JSON.stringify(v),credentials:'same-origin',redirect:'error',cache:'no-store',signal:AbortSignal.any([request.signal,AbortSignal.timeout(15000)])});
++   if(op!==sequence)return null;if(!same(s)){clear();return null;}
++   if([401,403,404].includes(response.status)){clear('Access could not be confirmed. Check your account and reopen the queue.');return null;}
++   if(response.status===409){pending=null;status('This request conflicts with saved state. Refresh the queue before retrying.');return null;}
++   if(!response.ok)throw Error('unconfirmed');const result=await response.json();
++   if(op!==sequence)return null;if(!same(s)){clear();return null;}if(result?.ok!==true)throw Error('unconfirmed');return result;
++  }catch{if(op===sequence)status('Request not confirmed. Refresh or retry the same request; do not submit a duplicate.');return null;}
++  finally{if(op===sequence){busy=false;$('refreshReview').disabled=false;}}
++ }
++ async function refresh(){
++  if(busy)return;const s=session();if(!same(s)){clear('Sign in through Library, then check your submissions.');return;}
++  if(identity&&!same(identity))clear();
++  identity=s;closeDialogs();data=null;$('page').replaceChildren();clearTimeout(timer);
++  timer=setTimeout(()=>clear('Session needs rechecking.'),Math.max(0,Math.min(s.until-Date.now(),60000)));
++  status('Checking scoped submissions…');const d=await call({action:'overview'},s);
++  if(!d)return;if(!valid(d)){clear('Could not verify the queue response.');return;}data=d;render();status('Current saved submissions loaded.');
++ }
++ function select(id,rows){const el=$(id);el.replaceChildren();const blank=make('option','Choose…');blank.value='';el.append(blank);for(const r of rows){const o=make('option',r.title);o.value=r.id;el.append(o);}el.value='';}
++ function cards(host,rows,review){const box=make('div','','cards');host.append(box);if(!rows.length)box.append(make('p',review?'No submissions in this view.':'You haven’t submitted a video yet.'));
++  for(const r of rows){const a=make('article');a.append(make('span',r.archived?'Archived · '+r.status:r.status,'pill'),make('h3',r.title),make('p',r.channelTitle,'sub'));if(review)a.append(btn('Open review',()=>openReview(r)));else if(r.reviewNote)a.append(make('p','Reviewer feedback: '+r.reviewNote));box.append(a);}}
++ const fold=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
++ function render(){
++  const review=route()==='review',host=$('page');host.replaceChildren();$('submitNav').setAttribute('aria-current',review?'false':'page');$('reviewNav').setAttribute('aria-current',review?'page':'false');if(!data)return;
++  const sec=make('section');host.append(sec);sec.append(make('h2',review?'Creator Review Queue':'Submit Video'));
++  if(!review){
++   sec.append(make('p','Choose a creator that accepts submissions. Track your own requests here.'));
++   const add=btn('New submission',()=>{if(!same(identity)||busy)return clear();$('submitForm').reset();select('channel',data.channels);select('video',data.videos);$('submitDialog').showModal();},'primary');add.disabled=!data.channels.length||!data.videos.length;sec.append(add,make('h3','My submissions'));cards(sec,data.mine,false);return;
++  }
++  if(!data.reviewChannels.length){sec.append(make('p','This queue is available only to its creator and invited reviewers.','notice'));return;}
++  sec.append(make('p',data.reviewChannels.map(c=>c.title+' · '+(c.role==='creator'?'creator':'delegated reviewer')).join(' / '),'notice'),make('p','Approval does not publish. Only the creator can explicitly publish an approved submission to the isolated catalogue.'));
++  const f=make('select'),label=make('label','Show submissions'),field=make('label','Find by video title'),search=make('input'),count=make('p'),rows=make('div');
++  for(const name of ['Active','Archived','All']){const o=make('option',name);o.value=name;f.append(o);}f.value=filter;label.append(f);search.type='search';search.maxLength=100;search.value=q;field.append(search);
++  const reset=btn('Clear filters',()=>{filter='Active';q='';f.value=filter;search.value='';draw();});const draw=()=>{const words=fold(q).split(/\s+/).filter(Boolean),visible=data.review.filter(r=>(filter==='All'||(filter==='Archived'?r.archived:!r.archived))&&words.every(w=>fold(r.title).includes(w)));count.textContent=visible.length+' of '+data.review.length+' submissions shown';rows.replaceChildren();cards(rows,visible,true);};
++  f.onchange=()=>{filter=f.value;draw();};search.oninput=()=>{q=search.value.slice(0,100);draw();};count.setAttribute('role','status');sec.append(label,field,reset,count,rows);draw();
++  const pub=make('section');pub.append(make('h3','Published in the isolated test catalogue'));if(!data.published.length)pub.append(make('p','Nothing published.'));for(const r of data.published)pub.append(make('p',r.title));host.append(pub);
++ }
++ function openReview(r){
++  if(!same(identity)||busy)return clear();selected=r;$('details').replaceChildren(make('h3',r.title));for(const [k,v] of [['Video',r.videoTitle],['Channel',r.channelTitle],['Status',r.status],['Genre',r.genre],['Age rating',r.rating],['Suitable for children',r.kids?'Yes':'No'],['Description',r.description],['Submitter note',r.note]])if(v)$('details').append(make('p',k+': '+v));
++  $('reviewNote').value=r.reviewNote;const a=$('reviewActions');a.replaceChildren();
++  if(!r.archived&&r.status==='Pending')a.append(btn('Approve only',()=>change('approve'),'primary'),btn('Decline',()=>change('decline'),'danger'));
++  if(!r.archived&&r.status==='Approved'&&r.role==='creator')a.append(btn('Publish to '+r.channelTitle,()=>{$('publishText').textContent=r.title+' will be published only in the isolated test catalogue.';$('publishDialog').showModal();},'primary'));
++  if(!r.archived)a.append(btn('Archive from queue',()=>change('archive')));
++  $('reviewDialog').showModal();
++ }
++ async function write(input,confirmed){
++  if(busy||!same(identity))return clear();const signature=JSON.stringify(input);
++  if(pending&&pending.signature!==signature){status('An earlier request is unconfirmed. Refresh, check its saved state, then retry.');return;}
++  pending=pending||{signature,requestId:crypto.randomUUID()};const result=await call({...input,requestId:pending.requestId},identity);
++  if(!result)return;if(!isRow(result.submission)){clear('Could not confirm saved result. Reopen the queue.');return;}pending=null;await refresh();if(data)status(confirmed);
++ }
++ function change(action){if(!selected||!same(identity)||busy)return;return write({action,submissionId:selected.id,expectedRevision:selected.revision,note:$('reviewNote').value.trim()},action==='approve'?'Approved. Not published.':action==='archive'?'Archived. Existing publication unchanged.':action==='publish'?'Published in the isolated test catalogue.':'Declined.');}
++ $('confirmPublish').onclick=()=>change('publish');
++ $('submitForm').onsubmit=e=>{e.preventDefault();const channelId=$('channel').value,videoId=$('video').value;if(!uuid.test(channelId)||!uuid.test(videoId)||!$('rights').checked||!$('title').value.trim()){status('Choose an eligible channel and video, add a title and confirm permission.');return;}
++  return write({action:'submit',channelId,videoId,rights:true,metadata:{title:$('title').value.trim(),genre:$('genre').value.trim(),rating:$('rating').value,kids:$('kids').value==='Yes',description:$('description').value.trim(),note:$('note').value.trim()}},'Sent for review. Not published.');
++ };
++ $('refreshReview').onclick=()=>{pending=null;return refresh();};
++ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
++ if(!location.hash&&location.pathname.includes('11.002.002'))history.replaceState(null,'','#review');
++ window.addEventListener('hashchange',()=>{clear();void refresh();});
++ window.addEventListener('pagehide',()=>clear());window.addEventListener('pageshow',e=>{if(e.persisted)clear();});document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();});
++ void refresh();
++}
++const script='('+mountCreatorReview.toString()+')();';
++function once(text,needle,replacement){if(text.split(needle).length!==2)throw Error('Approved review anchor moved: '+needle.slice(0,40));return text.replace(needle,()=>replacement);}
++const a='<div class="bar"><label for="role">Test as</label><select id="role"><option value="member">Morgan · member</option><option value="other">Robin · another member</option><option value="north">Northlight · creator</option><option value="delegate">Alex · Northlight reviewer</option><option value="harbour">Harbour · creator</option></select><small>Fictional accounts and media. Resets on refresh. No services connected.</small></div>';
++const top='<div class="bar"><button type="button" id="refreshReview">Refresh my submissions</button><a class="tab" href="stream-bandit-library-v11.0.001-build-018-test.html">Library / Account</a><small>Isolated local candidate. No live publishing.</small></div>';
++let html=once(submissionFixture,a,top);
++html=once(html,'Stream Bandit · V11 offline rehearsal','Stream Bandit · V11 isolated review');
++html=once(html,'Existing demo video','Existing owned video');
++html=once(html,'<select id="channel" required><option value="">Choose a channel</option><option value="n">Northlight Cinema</option><option value="h">Harbour Films</option><option value="c" disabled>Hilltop Studio · submissions closed</option></select>','<select id="channel" required><option value="">Choose a channel</option></select>');
++html=once(html,'<select id="video" required><option value="">Choose a video</option><option value="shore">Morning Shore</option><option value="trail">Woodland Trail</option></select>','<select id="video" required><option value="">Choose an owned video</option></select>');
++html=once(html,'<label>Trailer <select id="trailer"><option value="">None</option><option>Teaser clip</option></select></label>','');
++html=once(html,'<label>Poster <select id="poster"><option>None</option><option>Sample poster</option></select></label>','');
++if((html.match(/<script>/g)||[]).length!==1||(html.match(/<\/script>/g)||[]).length!==1)throw Error('Review script changed');
++export const isolatedReviewHtml=html.replace(/<script>[\s\S]*?<\/script>/,()=>'<script>'+script+'</script>');
++export const isolatedReviewScript=script;
++export const isolatedReviewCsp=submissionCsp.replace(/'sha256-[^']+'/,"'sha256-/MB8M6Zp2LNV8xW+U+SCrM/WnZ63cD9Igc8CZ0l4rbU='").replace("connect-src 'none'","connect-src 'self'");
+diff --git a/dist/server/creator-review018.mjs b/dist/server/creator-review018.mjs
+new file mode 100644
+index 0000000..e32bd56
+--- /dev/null
++++ b/dist/server/creator-review018.mjs
+@@ -0,0 +1,21 @@
++// Local candidate. An approved isolated persistence and current server identity adapter are required before deployment.
++import {authorizedRequest,groupFailure,GroupError,isUuid,revisionOk,jsonResponse} from './group-membership018.mjs';
++export const creatorReviewPath='/v11/api/creator-review';
++const keys=(v,...expected)=>Object.keys(v).sort().join(',')===expected.sort().join(',');
++const string=(s,max,required=false)=>typeof s==='string'&&s.length<=max&&(!required||!!s.trim());
++const validMetadata=m=>m&&typeof m==='object'&&!Array.isArray(m)&&keys(m,'title','genre','rating','kids','description','note')&&string(m.title,100,true)&&string(m.genre,60)&&['Not set','U','PG','12','15','18'].includes(m.rating)&&typeof m.kids==='boolean'&&string(m.description,500)&&string(m.note,300);
++export function makeCreatorReviewHandler({origin,isVisitor,isolated}){
++ if(isolated?.mode!=='disposable-local'||isolated.enableReview!==true||typeof isolated.verifyActor!=='function'||!['overview','submit','transition'].every(k=>typeof isolated.store?.[k]==='function'))return null;
++ const {store,verifyActor}=isolated;
++ return async request=>{
++  try{
++   const {actor,value:v}=await authorizedRequest(request,{origin,path:creatorReviewPath,isVisitor,verifyActor});
++   let data;
++   if(v.action==='overview'&&keys(v,'action'))data=await store.overview(actor);
++   else if(v.action==='submit'&&keys(v,'action','channelId','videoId','requestId','metadata','rights')&&[v.channelId,v.videoId,v.requestId].every(isUuid)&&v.rights===true&&validMetadata(v.metadata))data=await store.submit(actor,v);
++   else if(['approve','decline','archive','publish'].includes(v.action)&&keys(v,'action','submissionId','expectedRevision','requestId','note')&&[v.submissionId,v.requestId].every(isUuid)&&revisionOk(v.expectedRevision)&&string(v.note,300))data=await store.transition(actor,v);
++   else throw new GroupError(400);
++   return jsonResponse(200,{ok:true,...data});
++  }catch(e){return groupFailure(e);}
++ };
++}
+diff --git a/tests/creator-review018.test.mjs b/tests/creator-review018.test.mjs
+new file mode 100644
+index 0000000..2d4992f
+--- /dev/null
++++ b/tests/creator-review018.test.mjs
+@@ -0,0 +1,131 @@
++import {test} from 'node:test';
++import assert from 'node:assert/strict';
++import {mkdtempSync,rmSync} from 'node:fs';
++import {tmpdir} from 'node:os';
++import {join} from 'node:path';
++import {randomUUID,createHash} from 'node:crypto';
++import vm from 'node:vm';
++import {makeCreatorReviewHandler,creatorReviewPath as path} from '../dist/server/creator-review018.mjs';
++import {isolatedReviewScript,isolatedReviewHtml,isolatedReviewCsp} from '../dist/server/creator-review-edit018.mjs';
++import {submissionFixture,submissionCsp,submissionName,creatorReviewName} from '../dist/server/submission-approved018.mjs';
++import {openDisposableReview,seed,f,verifyFixtureActor,token} from './helpers/disposable-review.mjs';
++import {Node,document,find,until} from './helpers/local-dom.mjs';
++import {mountConnected018} from '../dist/server/connected018.mjs';
++import {accountScript,accountHash,sessionScript,sessionHash,browseScript,browseHash,fixtureMainHash,connectedMainHash} from '../dist/server/account-script.mjs';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site';
++const send=(v,role='member',headers={})=>new Request(origin+path,{method:'POST',headers:{origin,authorization:token(role),'content-type':'application/json','oai-authenticated-user-id':'fictional-preview-owner',...headers},body:JSON.stringify(v)});
++const read={action:'overview'};
++const submit=(overrides={})=>({action:'submit',channelId:f.north,videoId:f.video,requestId:randomUUID(),rights:true,metadata:{title:'Morning Shore',genre:'Nature',rating:'U',kids:true,description:'Disposable rehearsal',note:'Review please.'},...overrides});
++const change=(action,r,overrides={})=>({action,submissionId:r.id,expectedRevision:r.revision,requestId:randomUUID(),note:'Review feedback',...overrides});
++async function body(r,status=200){assert.equal(r.status,status);return r.json();}
++function setup(t){
++ const dir=mkdtempSync(join(tmpdir(),'sb-v11-review-')),file=join(dir,'review.sqlite');let store=openDisposableReview(file);seed(store);
++ t.after(()=>{store.close();rmSync(dir,{recursive:true,force:true});});
++ return {get store(){return store;},config:()=>({mode:'disposable-local',enableReview:true,store,verifyActor:verifyFixtureActor}),handler(){return makeCreatorReviewHandler({origin,isVisitor:r=>!!r.headers.get('oai-authenticated-user-id'),isolated:this.config()});},reopen(){store.close();store=openDisposableReview(file);}};
++}
++test('member submits to chosen accepting creator; durable own status, retry, isolated queue routing',async t=>{
++ const s=setup(t),h=s.handler(),data=await body(await h(send(read)));
++ assert.deepEqual(data.channels.map(c=>c.id).sort(),[f.north,f.harbour].sort());assert.deepEqual(data.videos.map(v=>v.id).sort(),[f.video,f.secondVideo].sort());
++ const req=submit(),a=await body(await h(send(req)));assert.equal(a.submission.status,'Pending');
++ assert.deepEqual(await body(await h(send(req))),a);
++ assert.equal((await h(send({...req,requestId:randomUUID()}))).status,409);
++ s.reopen();const h2=s.handler();
++ assert.deepEqual((await body(await h2(send(read)))).mine,[a.submission]);
++ for(const who of ['other','otherCreator']){const d=await body(await h2(send(read,who)));assert.equal(d.mine.length,0);assert.equal(d.review.length,0);}
++ const d=await body(await h2(send(read,'creator')));assert.equal(d.review[0].id,a.submission.id);assert.equal(d.review[0].role,'creator');assert.equal(d.published.length,0);
++ const other=await body(await h2(send(submit({videoId:f.secondVideo,channelId:f.harbour}))));
++ assert.equal((await body(await h2(send(read,'otherCreator')))).review[0].id,other.submission.id);
++ assert.equal((await body(await h2(send(read,'creator')))).review.length,1);
++});
++test('submit requires own ready media, open destination, rights and strict server input',async t=>{
++ const s=setup(t),h=s.handler();
++ for(const bad of [submit({videoId:f.otherVideo}),submit({channelId:f.closed})])assert.equal((await h(send(bad))).status,404);
++ for(const bad of [submit({rights:false}),submit({status:'Published'}),submit({role:'creator'}),submit({owner:f.creator}),submit({metadata:{...submit().metadata,poster:'https://bad.invalid'}})])assert.equal((await h(send(bad))).status,400);
++ assert.equal((await h(send(submit(),'member',{origin:'https://bad.invalid'}))).status,403);
++ assert.equal((await h(send(read,'invalid'))).status,403);
++ assert.equal((await h(send(read,'member',{'oai-authenticated-user-id':''}))).status,401);
++ s.store.db.prepare('UPDATE media SET ready=0 WHERE id=?').run(f.video);assert.equal((await h(send(submit()))).status,404);
++ assert.equal(s.store.db.prepare('SELECT count(*) AS n FROM submissions').get().n,0);
++});
++test('delegated review can approve but cannot publish; creator-only explicit publish, replay and archive preserve release',async t=>{
++ const s=setup(t),h=s.handler();const a=(await body(await h(send(submit())))).submission;
++ assert.equal((await h(send(change('publish',a),'creator'))).status,409);
++ for(const who of ['member','other','otherCreator'])assert.equal((await h(send(change('approve',a),who))).status,404);
++ const approval=change('approve',a),b=(await body(await h(send(approval,'delegate')))).submission;assert.equal(b.status,'Approved');assert.equal(b.revision,1);
++ assert.deepEqual((await body(await h(send(approval,'delegate')))).submission,b);
++ assert.equal(s.store.db.prepare('SELECT count(*) AS n FROM publications').get().n,0);
++ assert.equal((await h(send(change('publish',b),'delegate'))).status,403);
++ const publish=change('publish',b),c=(await body(await h(send(publish,'creator')))).submission;assert.equal(c.status,'Published');assert.equal(c.revision,2);
++ assert.deepEqual((await body(await h(send(publish,'creator')))).submission,c);
++ const archive=change('archive',c),d=(await body(await h(send(archive,'delegate')))).submission;assert.equal(d.status,'Published');assert.equal(d.archived,true);
++ assert.equal((await h(send(change('publish',d),'creator'))).status,409);
++ s.reopen();const h2=s.handler();assert.equal((await body(await h2(send(read,'creator')))).published.length,1);
++ assert.equal(s.store.db.prepare('SELECT count(*) AS n FROM publications').get().n,1);
++ assert.equal(s.store.db.prepare('SELECT visibility FROM media WHERE id=?').get(f.video).visibility,'private');
++ assert.equal((await body(await h2(send(read)))).mine[0].archived,true);
++});
++test('declined and archived pending submissions cannot publish, stale revision and altered replay fail',async t=>{
++ const s=setup(t),h=s.handler(),a=(await body(await h(send(submit())))).submission;
++ const decline=change('decline',a),r=(await body(await h(send(decline,'creator')))).submission;assert.equal(r.status,'Declined');
++ assert.equal((await h(send(change('publish',r),'creator'))).status,409);
++ assert.equal((await h(send(change('approve',a),'creator'))).status,409);
++ assert.equal((await h(send({...decline,note:'Different payload'},'creator'))).status,409);
++ const b=(await body(await h(send(submit({videoId:f.secondVideo}))))).submission;
++ const archive=(await body(await h(send(change('archive',b),'delegate')))).submission;assert.equal(archive.archived,true);
++ assert.equal((await h(send(change('approve',archive),'creator'))).status,409);
++ assert.equal(s.store.db.prepare('SELECT count(*) AS n FROM publications').get().n,0);
++});
++test('current delegation, active account and source ownership rechecked before every action including replay',async t=>{
++ const s=setup(t),h=s.handler(),a=(await body(await h(send(submit())))).submission;
++ const approval=change('approve',a),b=(await body(await h(send(approval,'delegate')))).submission;
++ s.store.db.prepare('DELETE FROM reviewers WHERE actor=?').run(f.delegate);
++ assert.deepEqual((await body(await h(send(read,'delegate')))).review,[]);
++ assert.equal((await h(send(approval,'delegate'))).status,404);assert.equal((await h(send(change('archive',b),'delegate'))).status,404);
++ s.store.db.prepare('UPDATE actors SET active=0 WHERE id=?').run(f.creator);
++ assert.equal((await h(send(read,'creator'))).status,403);assert.equal((await h(send(change('publish',b),'creator'))).status,403);
++ s.store.db.prepare('UPDATE actors SET active=1 WHERE id=?').run(f.creator);
++ s.store.db.prepare('UPDATE media SET owner=? WHERE id=?').run(f.other,f.video);
++ assert.equal((await h(send(change('publish',b),'creator'))).status,409);assert.equal(s.store.db.prepare('SELECT count(*) AS n FROM publications').get().n,0);
++});
++const opts={accountScript,accountHash,sessionScript,sessionHash,browseScript,browseHash,fixtureMainHash,connectedMainHash,fetcher:()=>{throw Error('External provider prohibited');}};
++const dummy={fetch:()=>new Response('Not connected',{status:404})};
++const req=(name,query='')=>new Request(origin+'/v11/connected/'+name+query,{headers:{'oai-authenticated-user-id':'fictional-preview-owner'}});
++test('existing source routes, exact script and CSP; no fixture role chooser, switch off by default, explicit sample stays unchanged',async t=>{
++ const s=setup(t),off=mountConnected018(dummy,opts),on=mountConnected018(dummy,{...opts,isolatedReview:s.config()});
++ assert.equal((await off.fetch(send(read))).status,404);
++ assert.equal((await on.fetch(new Request(origin+'/v11/connected/'+creatorReviewName))).status,401);
++ assert.doesNotThrow(()=>new Function(isolatedReviewScript));assert.ok(isolatedReviewCsp.includes("'sha256-"+createHash('sha256').update(isolatedReviewScript).digest('base64')+"'"));
++ assert.ok(isolatedReviewCsp.includes("connect-src 'self'"));assert.ok(!isolatedReviewHtml.includes('id="role"'));
++ for(const name of [submissionName,creatorReviewName]){
++  assert.equal(await (await off.fetch(req(name))).text(),submissionFixture);
++  const sample=await on.fetch(req(name,'?mode=sample'));assert.equal(await sample.text(),submissionFixture);assert.equal(sample.headers.get('content-security-policy'),submissionCsp);
++  const connected=await on.fetch(req(name));assert.equal(await connected.text(),isolatedReviewHtml);assert.equal(connected.headers.get('content-security-policy'),isolatedReviewCsp);
++ }
++ const assets=(await import('../dist/server/preview018-assets.mjs')).default;
++ const names=Object.keys(assets).filter(x=>x.endsWith('.html')&&!x.includes('-my-channel-')&&!x.includes('-review-queue-'));
++ for(const name of names){const a=await off.fetch(req(name)),b=await on.fetch(req(name));assert.equal(a.status,b.status,name);assert.equal(a.headers.get('content-security-policy'),b.headers.get('content-security-policy'),name);assert.equal(await a.text(),await b.text(),name);}
++ console.log('Review enabled: unchanged non-target HTML routes:',names.length);
++});
++test('exact isolated review DOM harness submits, refreshes persisted status, reviewer approves, creator explicitly publishes, hides data on tab loss',async t=>{
++ const s=setup(t),worker=mountConnected018(dummy,{...opts,isolatedReview:s.config()});
++ const nodes={},tags={status:'p',page:'main',submitDialog:'dialog',reviewDialog:'dialog',publishDialog:'dialog',submitForm:'form',channel:'select',video:'select',details:'div',reviewActions:'div',reviewNote:'textarea',title:'input',genre:'input',rating:'select',kids:'select',description:'textarea',note:'textarea',rights:'input',publishText:'p',confirmPublish:'button',submitNav:'a',reviewNav:'a',refreshReview:'button'};
++ for(const [id,tag] of Object.entries(tags)){const n=nodes[id]=new Node(tag);n.value='';n.showModal=()=>{n.open=true;};n.close=()=>{n.open=false;};n.reset=()=>{for(const id of ['title','genre','description','note'])nodes[id].value='';nodes.rating.value='Not set';nodes.kids.value='No';nodes.rights.checked=false;};}
++ let current='member',docEvents={},winEvents={},session={token:token(current).slice(7),until:Date.now()+120000};
++ const doc={...document,hidden:false,getElementById:id=>nodes[id],querySelectorAll:()=>[],addEventListener:(k,fn)=>{docEvents[k]=fn;}};
++ const location={hash:'#submit',pathname:'/v11/connected/'+submissionName},window={addEventListener:(k,fn)=>{winEvents[k]=fn;}};
++ const fetcher=(p,o)=>{assert.equal(p,path);return worker.fetch(new Request(origin+p,{...o,headers:{...o.headers,origin,'oai-authenticated-user-id':'fixture-owner'}}));};
++ const context={document:doc,window,location,history:{replaceState(){}},sessionStorage:{getItem:()=>JSON.stringify(session)},fetch:fetcher,crypto:{randomUUID},AbortController,AbortSignal,Date,Number,JSON,String,Set,Error,setTimeout:()=>0,clearTimeout:()=>{}};
++ vm.runInNewContext(isolatedReviewScript,context);
++ const button=(root,label)=>find(root,x=>x.tagName==='button'&&x.textContent===label)[0];
++ await until(()=>button(nodes.page,'New submission'));await button(nodes.page,'New submission').onclick();assert.equal(nodes.submitDialog.open,true);
++ nodes.channel.value=f.north;nodes.video.value=f.video;nodes.title.value='Morning Shore';nodes.rights.checked=true;
++ await nodes.submitForm.onsubmit({preventDefault(){}});await until(()=>find(nodes.page,x=>x.textContent==='Pending').length===1);
++ await nodes.refreshReview.onclick();assert.equal(find(nodes.page,x=>x.textContent==='Pending').length,1);
++ async function as(role){doc.hidden=true;docEvents.visibilitychange();assert.equal(nodes.page.children.length,0);doc.hidden=false;current=role;session={token:token(role).slice(7),until:Date.now()+120000};location.hash='#review';await nodes.refreshReview.onclick();}
++ await as('otherCreator');assert.equal(find(nodes.page,x=>x.textContent==='Morning Shore').length,0);
++ await as('delegate');await button(nodes.page,'Open review').onclick();await button(nodes.reviewActions,'Approve only').onclick();assert.equal(s.store.db.prepare('SELECT count(*) AS n FROM publications').get().n,0);
++ await button(nodes.page,'Open review').onclick();assert.equal(button(nodes.reviewActions,'Publish to Northlight Cinema'),undefined);
++ await as('creator');await button(nodes.page,'Open review').onclick();await button(nodes.reviewActions,'Publish to Northlight Cinema').onclick();assert.equal(nodes.publishDialog.open,true);assert.equal(s.store.db.prepare('SELECT count(*) AS n FROM publications').get().n,0);
++ await nodes.confirmPublish.onclick();assert.equal(s.store.db.prepare('SELECT count(*) AS n FROM publications').get().n,1);
++ doc.hidden=true;docEvents.visibilitychange();assert.equal(nodes.page.children.length,0);assert.equal(nodes.reviewDialog.open,false);
++});
+diff --git a/tests/helpers/disposable-review.mjs b/tests/helpers/disposable-review.mjs
+new file mode 100644
+index 0000000..3d23c54
+--- /dev/null
++++ b/tests/helpers/disposable-review.mjs
+@@ -0,0 +1,71 @@
++// Disposable test store: this database and fixture credentials are never shipped.
++import {DatabaseSync} from 'node:sqlite';
++import {randomUUID} from 'node:crypto';
++import {GroupError} from '../../dist/server/group-membership018.mjs';
++export function openDisposableReview(file){
++ const db=new DatabaseSync(file);
++ db.exec(`PRAGMA foreign_keys=ON; PRAGMA busy_timeout=1000;
++ CREATE TABLE IF NOT EXISTS actors(id TEXT PRIMARY KEY,active INTEGER NOT NULL CHECK(active IN(0,1)));
++ CREATE TABLE IF NOT EXISTS channels(id TEXT PRIMARY KEY,owner TEXT NOT NULL REFERENCES actors(id),title TEXT NOT NULL,accepting INTEGER NOT NULL CHECK(accepting IN(0,1)));
++ CREATE TABLE IF NOT EXISTS reviewers(actor TEXT NOT NULL REFERENCES actors(id),channel TEXT NOT NULL REFERENCES channels(id),PRIMARY KEY(actor,channel));
++ CREATE TABLE IF NOT EXISTS media(id TEXT PRIMARY KEY,owner TEXT NOT NULL REFERENCES actors(id),title TEXT NOT NULL,ready INTEGER NOT NULL,visibility TEXT NOT NULL);
++ CREATE TABLE IF NOT EXISTS submissions(id TEXT PRIMARY KEY,channel TEXT NOT NULL REFERENCES channels(id),member TEXT NOT NULL REFERENCES actors(id),video TEXT NOT NULL REFERENCES media(id),metadata TEXT NOT NULL,rights INTEGER NOT NULL CHECK(rights=1),status TEXT NOT NULL CHECK(status IN('Pending','Approved','Declined','Published')),archived INTEGER NOT NULL CHECK(archived IN(0,1)),revision INTEGER NOT NULL,review_note TEXT NOT NULL,UNIQUE(channel,member,video));
++ CREATE TABLE IF NOT EXISTS publications(submission TEXT PRIMARY KEY REFERENCES submissions(id),channel TEXT NOT NULL REFERENCES channels(id),video TEXT NOT NULL REFERENCES media(id),title TEXT NOT NULL);
++ CREATE TABLE IF NOT EXISTS operations(actor TEXT NOT NULL REFERENCES actors(id),request TEXT NOT NULL,submission TEXT NOT NULL REFERENCES submissions(id),payload TEXT NOT NULL,PRIMARY KEY(actor,request));`);
++ const get=(sql,...args)=>db.prepare(sql).get(...args),all=(sql,...args)=>db.prepare(sql).all(...args),run=(sql,...args)=>db.prepare(sql).run(...args);
++ function tx(actor,fn){db.exec('BEGIN IMMEDIATE');try{if(!get('SELECT 1 FROM actors WHERE id=? AND active=1',actor))throw new GroupError(403);const r=fn();db.exec('COMMIT');return r;}catch(e){db.exec('ROLLBACK');throw e;}}
++ const role=(actor,channel)=>get('SELECT 1 FROM channels WHERE id=? AND owner=?',channel,actor)?'creator':get('SELECT 1 FROM reviewers WHERE channel=? AND actor=?',channel,actor)?'reviewer':null;
++ const row=id=>get('SELECT s.*,c.title AS channel_title,m.title AS video_title FROM submissions s JOIN channels c ON c.id=s.channel JOIN media m ON m.id=s.video WHERE s.id=?',id);
++ const view=(r,actor)=>({id:r.id,channelId:r.channel,channelTitle:r.channel_title,videoTitle:r.video_title,...JSON.parse(r.metadata),status:r.status,archived:!!r.archived,revision:r.revision,reviewNote:r.review_note,role:role(actor,r.channel)});
++ const visible=(r,actor)=>r&&(r.member===actor||role(actor,r.channel));
++ function bounded(rows){if(rows.length>200)throw new GroupError(413);return rows;}
++ const overview=actor=>tx(actor,()=>{
++  const channels=bounded(all('SELECT id,title FROM channels WHERE accepting=1 ORDER BY title,id LIMIT 201'));
++  const videos=bounded(all('SELECT id,title FROM media WHERE owner=? AND ready=1 ORDER BY title,id LIMIT 201',actor));
++  const reviewChannels=bounded(all('SELECT id,title FROM channels WHERE owner=? OR EXISTS(SELECT 1 FROM reviewers WHERE actor=? AND channel=channels.id) ORDER BY title,id LIMIT 201',actor,actor)).map(c=>({...c,role:role(actor,c.id)}));
++  const mine=bounded(all('SELECT id FROM submissions WHERE member=? ORDER BY id LIMIT 201',actor)).map(x=>view(row(x.id),actor));
++  const review=bounded(all('SELECT s.id FROM submissions s JOIN channels c ON c.id=s.channel WHERE c.owner=? OR EXISTS(SELECT 1 FROM reviewers WHERE actor=? AND channel=c.id) ORDER BY s.id LIMIT 201',actor,actor)).map(x=>view(row(x.id),actor));
++  const published=bounded(all('SELECT p.submission AS id,p.channel AS channelId,p.title FROM publications p JOIN channels c ON c.id=p.channel WHERE c.owner=? OR EXISTS(SELECT 1 FROM reviewers WHERE actor=? AND channel=c.id) ORDER BY p.submission LIMIT 201',actor,actor));
++  return {channels,videos,reviewChannels,mine,review,published};
++ });
++ function replay(actor,v){const old=get('SELECT * FROM operations WHERE actor=? AND request=?',actor,v.requestId);if(!old)return null;if(old.payload!==JSON.stringify(v))throw new GroupError(409);const r=row(old.submission);if(!visible(r,actor))throw new GroupError(404);return {submission:view(r,actor)};}
++ const record=(actor,v,id)=>run('INSERT INTO operations VALUES(?,?,?,?)',actor,v.requestId,id,JSON.stringify(v));
++ function submit(actor,v){return tx(actor,()=>{
++  const prior=replay(actor,v);if(prior)return prior;
++  if(!get('SELECT 1 FROM channels WHERE id=? AND accepting=1',v.channelId))throw new GroupError(404);
++  if(!get('SELECT 1 FROM media WHERE id=? AND owner=? AND ready=1',v.videoId,actor))throw new GroupError(404);
++  // One live submission per member/video/channel. A retried request cannot create another.
++  if(get('SELECT 1 FROM submissions WHERE channel=? AND member=? AND video=?',v.channelId,actor,v.videoId))throw new GroupError(409);
++  const id=randomUUID();
++  run("INSERT INTO submissions VALUES(?,?,?,?,?,1,'Pending',0,0,'')",id,v.channelId,actor,v.videoId,JSON.stringify(v.metadata));
++  record(actor,v,id);return {submission:view(row(id),actor)};
++ });}
++ function transition(actor,v){return tx(actor,()=>{
++  const r=row(v.submissionId),authority=r&&role(actor,r.channel);
++  if(!authority)throw new GroupError(404);
++  if(v.action==='publish'&&authority!=='creator')throw new GroupError(403);
++  const prior=replay(actor,v);if(prior)return prior;
++  if(r.revision!==v.expectedRevision||r.archived)throw new GroupError(409);
++  if(v.action==='publish'){
++   if(r.status!=='Approved'||!r.rights||!get('SELECT 1 FROM media WHERE id=? AND owner=? AND ready=1',r.video,r.member))throw new GroupError(409);
++   run('INSERT INTO publications VALUES(?,?,?,?)',r.id,r.channel,r.video,JSON.parse(r.metadata).title);
++   run("UPDATE submissions SET status='Published',revision=revision+1 WHERE id=?",r.id);
++  }else if(v.action==='archive')run('UPDATE submissions SET archived=1,revision=revision+1,review_note=? WHERE id=?',v.note,r.id);
++  else{
++   if(r.status!=='Pending')throw new GroupError(409);
++   run('UPDATE submissions SET status=?,revision=revision+1,review_note=? WHERE id=?',v.action==='approve'?'Approved':'Declined',v.note,r.id);
++  }
++  record(actor,v,r.id);return {submission:view(row(r.id),actor)};
++ });}
++ return {db,overview,submit,transition,close:()=>db.close()};
++}
++const id=n=>'50000000-0000-4000-8000-'+String(n).padStart(12,'0');
++export const f=Object.freeze({member:id(1),other:id(2),creator:id(3),delegate:id(4),otherCreator:id(5),closed:id(6),north:id(7),harbour:id(8),video:id(9),otherVideo:id(10),secondVideo:id(11),request:id(12)});
++export const token=role=>'Bearer fictional.'+role+'.signature';
++export const verifyFixtureActor=async authorization=>{const name=Object.keys(f).find(k=>token(k)===authorization&&['member','other','creator','delegate','otherCreator'].includes(k));return name?{id:f[name],active:true}:null;};
++export function seed(store){
++ const {db}=store;for(const k of ['member','other','creator','delegate','otherCreator'])db.prepare('INSERT INTO actors VALUES(?,1)').run(f[k]);
++ for(const [id,owner,title,accepting] of [[f.north,f.creator,'Northlight Cinema',1],[f.harbour,f.otherCreator,'Harbour Films',1],[f.closed,f.otherCreator,'Closed Studio',0]])db.prepare('INSERT INTO channels VALUES(?,?,?,?)').run(id,owner,title,accepting);
++ db.prepare('INSERT INTO reviewers VALUES(?,?)').run(f.delegate,f.north);
++ for(const [id,owner,title] of [[f.video,f.member,'Morning Shore'],[f.secondVideo,f.member,'Woodland Trail'],[f.otherVideo,f.other,'Other private film']])db.prepare("INSERT INTO media VALUES(?,?,?,1,'private')").run(id,owner,title);
++}

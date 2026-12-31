@@ -1,0 +1,17 @@
+{
+  "local_only": true,
+  "native_browser_pass": 32,
+  "sha256": "56c747bd07493c8082d67af8d4461a5c19f10954e300db7a15a7d579d84b40c1",
+  "stderr_bytes": 0,
+  "synthetic_legacy_non_v11_repeatable_read": "passed scoped update/delete rollback",
+  "profile_erasure": "rolled-back disposable owner only, binding and V3 copy/tombstone refs cascade",
+  "candidate757_sha256": "737547140194a5e3632cf45c1d2bcd9119decc137b61597deaf7c1b63fe04645",
+  "candidate765_sha256": "ca81dba096d756ec10f559895470b9355a07eb7b06e33a21ba257aa6f6767d56",
+  "initial_full": {
+    "tests": 705,
+    "pass": 695,
+    "fail": 10,
+    "causes": "nine fixture ENOENT (drizzle), one historical 749 exact-render test imported latest instead of 749 wrapper; exact prior wrapper corrected; repeat running"
+  },
+  "hosted": "SB455 unchanged"
+}

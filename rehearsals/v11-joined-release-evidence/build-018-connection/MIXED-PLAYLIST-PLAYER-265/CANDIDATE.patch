@@ -1,0 +1,201 @@
+diff --git a/dist/server/private-studio-playback-edit018.mjs b/dist/server/private-studio-playback-edit018.mjs
+--- a/dist/server/private-studio-playback-edit018.mjs
++++ b/dist/server/private-studio-playback-edit018.mjs
+@@ -37,10 +37,10 @@
+ // control locked until the exact ordered player route is connected and tested.
+ script=replace(script,"placement · playback not connected","placement · check playback readiness");
+ script=replace(script,"+'</ol>':found?'<p>'+escape(found.titleCount!==undefined?'Saved title order loads after saving the page.':'No titles assigned yet.')+'</p>':'')+'</article>'; }","+'</ol>':found?'<p>'+escape(found.titleCount!==undefined?'Saved title order loads after saving the page.':'No titles assigned yet.')+'</p>':'')+(found&&found.items.length?'<div class=\"actions\"><button type=\"button\" class=\"action\" data-playback-block=\"'+escape(b.id)+'\">Check group playback</button></div><div data-playback-results=\"'+escape(b.id)+'\" role=\"status\"></div>':'')+'</article>'; }");
+-script=replace(script,"    drawPlayback(target,r.queue,r.unchecked,id==='all');",String.raw`    const group=page.media?.find(m=>m.blockId===id&&['draft-channel','draft-collection'].includes(m.type));
++script=replace(script,"    drawPlayback(target,r.queue,r.unchecked,id==='all');",String.raw`    const group=page.media?.find(m=>m.blockId===id&&['draft-channel','draft-collection','draft-playlist'].includes(m.type));
+     if(group){
+      const complete=r.groupType===group.type&&r.expectedCount===group.items.length&&r.blocks.length===1&&r.blocks[0].blockId===id&&Number.isInteger(r.unchecked)&&r.unchecked<=r.expectedCount;
+-     if(!complete||r.unchecked&&r.queue.length||!r.unchecked&&(r.queue.length!==group.items.length||r.queue.some((m,i)=>m.id!==group.items[i].id||m.privateUpload!==group.items[i].privateUpload))){target.textContent='Group order or access changed. Reopen the saved page and check again.';return;}
++     if(!complete||r.unchecked&&r.queue.length||!r.unchecked&&(r.queue.length!==group.items.length||r.queue.some((m,i)=>m.id!==group.items[i].id||m.title!==group.items[i].title||m.privateUpload!==group.items[i].privateUpload))){target.textContent='Group order or access changed. Reopen the saved page and check again.';return;}
+      if(r.unchecked){target.textContent=r.unchecked+' of '+r.expectedCount+' titles could not be verified. Play All remains locked; no titles were skipped.';return;}
+      if(!r.queue.length){target.textContent='No titles assigned yet.';return;}
+      const route=link('player')+'?'+new URLSearchParams({source:'studio-group',id:r.queue[0].id,studioPage:page.id,studioBlock:id,studioRevision:String(page.revision),list:r.queue.map(m=>m.id).join(','),play:'1'});
+@@ -74,4 +74,4 @@
+ script=replace(script,"items.length&&(!summary||items.length===1)?","items.length&&(!summary||items.length===1||omitted)?");
+ script=replace(script,"    drawPlayback(target,r.queue,r.unchecked,id==='all');\n    if(id==='all')", "    if(!matchLegacyDisplayedQueue(current,r)){target.textContent='The saved media list or order changed. Reopen the saved page before playing.';return;}\n    drawPlayback(target,r.queue,r.unchecked,id==='all');\n    if(id==='all')");
+ export const accountVisitorPlaybackScript=addMixedPlaylistUI(script,{visitor:true});
+-export const accountVisitorPlaybackHash="'sha256-t6eCExvGmwGaHPg0wkeKWVHVVJGybjyWT/NR4EUMtAI='";
++export const accountVisitorPlaybackHash="'sha256-jIZzIN0HPpZy5iM+JY6Ba7EFkKiYS/tHVUOw3a+O5VE='";
+diff --git a/dist/server/private-studio-playback018.mjs b/dist/server/private-studio-playback018.mjs
+--- a/dist/server/private-studio-playback018.mjs
++++ b/dist/server/private-studio-playback018.mjs
+@@ -55,7 +55,7 @@
+ // Never fetch a media host, request a playback grant, or return a partial queue.
+ export async function checkTypedStudioPlayback(auth,opts,media){
+  const {projectUrl,publishableKey,origin,fetcher=fetch}=opts;
+- if(!['draft-channel','draft-collection'].includes(media?.type)||!isUuid(media.blockId)||!isUuid(media.id)||!Array.isArray(media.items)||media.items.length>maxStudioQueue||media.items.some(m=>!retained(m?.id)||!safeTitle(m.title)||typeof m.privateUpload!=='boolean')||new Set(media.items.map(m=>m.id)).size!==media.items.length)throw new GroupError(503);
++ if(!['draft-channel','draft-collection','draft-playlist'].includes(media?.type)||!isUuid(media.blockId)||!isUuid(media.id)||!Array.isArray(media.items)||media.items.length>(media.type==='draft-playlist'?50:maxStudioQueue)||media.items.some(m=>!retained(m?.id)||!safeTitle(m.title)||typeof m.privateUpload!=='boolean')||new Set(media.items.map(m=>m.id)).size!==media.items.length)throw new GroupError(503);
+  if(projectUrl!=='https://xzxqfrvqdgkzwujbkdbk.supabase.co'||!/^sb_publishable_[\w-]+$/.test(publishableKey??''))throw new GroupError(503);
+  const privateItems=media.items.filter(m=>m.privateUpload),published=media.items.filter(m=>!m.privateUpload);
+  const deadline=Date.now()+25000,eligible=new Set();let index=0,stopped=false;
+diff --git a/dist/server/private-studio-sites018.mjs b/dist/server/private-studio-sites018.mjs
+--- a/dist/server/private-studio-sites018.mjs
++++ b/dist/server/private-studio-sites018.mjs
+@@ -89,9 +89,14 @@
+    if(before.revision!==v.revision)throw new GroupError(409);
+    const blocks=blocksFor(p).filter(b=>mediaKinds.includes(b.type)&&(v.blockId===null?!draftMediaKinds.includes(b.type):b.id===v.blockId));
+    if(!blocks.length)throw new GroupError(404);
+-   if(blocks.some(b=>b.type==='draft-playlist'))throw new GroupError(403); // typed mixed playback held; no source request
+-   const media=await resolveStudioMedia(auth,opts,blocks);
+    const typed=v.blockId!==null&&blocks.length===1&&draftMediaKinds.includes(blocks[0].type);
++   const mixed=typed&&blocks[0].type==='draft-playlist';
++   // A mixed playlist must come from the exact current saved owner/site/page/block,
++   // not the generic picker, legacy library, or an arbitrary group ID.
++   const readMixed=async()=>{if(typeof db.readSavedMixed!=='function')throw new GroupError(503);return db.readSavedMixed(actor,before.siteId,before.revision,v.pageId,v.blockId);};
++   const mixedRaw=mixed?await readMixed():null;
++   const mixedMedia=mixed?projectMixedPlaylist(blocks[0],mixedRaw):null;
++   const media=mixed?(mixedMedia?[mixedMedia]:[]):await resolveStudioMedia(auth,opts,blocks);
+    if(typed&&media.length!==1)throw new GroupError(404);
+    // Hosted store checks the exact unfiltered membership for the saved page/block.
+    // Existing browse results are a display projection, not authority to shorten a queue.
+@@ -106,7 +111,8 @@
+    const result=typed?await checkTypedStudioPlayback(auth,opts,media[0]):await checkStudioPlayback(auth,opts,media);
+    // Group membership is versioned separately from the website; reject an order
+    // or current eligibility change even if the saved page revision stayed put.
+-   if(typed&&JSON.stringify(await resolveStudioMedia(auth,opts,blocks))!==JSON.stringify(media))throw new GroupError(409);
++   if(mixed&&!equal(mixedRaw,await readMixed()))throw new GroupError(409);
++   if(typed&&!mixed&&JSON.stringify(await resolveStudioMedia(auth,opts,blocks))!==JSON.stringify(media))throw new GroupError(409);
+    if(scope&&!equal(scope,await db.readLegacyScope(actor,before.siteId,before.revision,v.pageId,v.blockId)))throw new GroupError(409);
+    const after=await load();
+    if(await actorFor(auth,opts)!==actor)throw new GroupError(403);
+diff --git a/dist/server/studio-group-player018.mjs b/dist/server/studio-group-player018.mjs
+--- a/dist/server/studio-group-player018.mjs
++++ b/dist/server/studio-group-player018.mjs
+@@ -8,8 +8,8 @@
+  return {page,block,revision,ids,current};
+ }
+ export function exactStudioGroupQueue(d,scope){
+- const kinds=['draft-channel','draft-collection'];
+- if(d?.ok!==true||!kinds.includes(d.groupType)||d.expectedCount!==scope.ids.length||d.unchecked!==0||!Array.isArray(d.queue)||d.queue.length!==scope.ids.length||!Array.isArray(d.blocks)||d.blocks.length!==1||d.blocks[0]?.blockId!==scope.block||!Array.isArray(d.blocks[0].items)||d.blocks[0].items.length!==scope.ids.length)return null;
++ const kinds=['draft-channel','draft-collection','draft-playlist'];
++ if(d?.ok!==true||!kinds.includes(d.groupType)||d.groupType==='draft-playlist'&&scope.ids.length>50||d.expectedCount!==scope.ids.length||d.unchecked!==0||!Array.isArray(d.queue)||d.queue.length!==scope.ids.length||!Array.isArray(d.blocks)||d.blocks.length!==1||d.blocks[0]?.blockId!==scope.block||!Array.isArray(d.blocks[0].items)||d.blocks[0].items.length!==scope.ids.length)return null;
+  const match=(m,i)=>m?.id===scope.ids[i]&&typeof m.title==='string'&&m.title.trim()&&m.title.length<=240&&!/[\x00-\x1f\x7f]/.test(m.title)&&typeof m.privateUpload==='boolean';
+  if(!d.queue.every(match)||!d.blocks[0].items.every((m,i)=>match(m,i)&&m.title===d.queue[i].title&&m.privateUpload===d.queue[i].privateUpload))return null;
+  return {type:d.groupType,items:d.queue.map(({id,title,privateUpload})=>({id,title,privateUpload}))};
+@@ -54,4 +54,4 @@
+ script=once(script,"const v=await rr.json();if(!active())return;if(!valid(v,id)","const v=await rr.json();if(!active())return;if(!(await groupStill())){if(active()){halt();report('The saved group or its access changed. Return to the saved page.');}return;}if(!active())return;if(!valid(v,id)");
+ script=once(script,"return active()&&rr.ok&&d.ok===true&&d.id===id&&d.sample===sampleCheck&&d.title===data.title&&JSON.stringify(d.source)===JSON.stringify(data.source);","return active()&&rr.ok&&d.ok===true&&d.id===id&&d.sample===sampleCheck&&d.title===data.title&&JSON.stringify(d.source)===JSON.stringify(data.source)&&await groupStill();");
+ export const studioGroupPlayer=script;
+-export const studioGroupPlayerHash="'sha256-TgTbvwBscxWxyF1vjs3XlTTx2BRe0P2SbZYw8XKMP0c='";
++export const studioGroupPlayerHash="'sha256-9llsSPdjDnioVVmnP0q1cXjAtZem8ZfPgDUWg5UXThg='";
+diff --git a/dist/server/studio-mixed-playlist-client018.mjs b/dist/server/studio-mixed-playlist-client018.mjs
+--- a/dist/server/studio-mixed-playlist-client018.mjs
++++ b/dist/server/studio-mixed-playlist-client018.mjs
+@@ -10,6 +10,8 @@
+  once(start,start+String.raw`  if(b.type==='draft-playlist'){const found=media.find(m=>m.blockId===b.id);return '<article class="panel sidefield"><h4>'+escape(found?.title??'Private playlist draft')+'</h4><p>'+escape(found?'Private playlist draft · playback connection pending':'Private playlist unavailable; reopen or remove this block.')+'</p>'+(found?.items.length?'<ol>'+found.items.map(m=>'<li>'+escape(m.title+(m.privateUpload?' · Private upload':''))+'</li>').join('')+'</ol>':found?'<p>'+escape(found.titleCount!==undefined?'Saved title order loads after saving the page.':'No titles assigned yet.')+'</p>':'')+'<button type="button" class="button" disabled>'+escape(found?.items.length===1?'Play · connection pending':'Play All · connection pending')+'</button></article>'; }
+ `);
+  if(visitor){
++  once("Private playlist draft · playback connection pending","Private playlist draft · check playback readiness");
++  once(`+'<button type="button" class="button" disabled>'+escape(found?.items.length===1?'Play · connection pending':'Play All · connection pending')+'</button></article>'`,`+(found&&found.items.length?'<div class="actions"><button type="button" class="action" data-playback-block="'+escape(b.id)+'">Check group playback</button></div><div data-playback-results="'+escape(b.id)+'" role="status"></div>':'')+'</article>'`);
+   // Keep public/legacy page-wide playback completely distinct.
+   once("page.media?.some(m=>!['draft-channel','draft-collection'].includes(m.type))","page.media?.some(m=>!['draft-channel','draft-collection','draft-playlist'].includes(m.type))");
+   once("id==='all'?!['draft-channel','draft-collection'].includes(m.type)","id==='all'?!['draft-channel','draft-collection','draft-playlist'].includes(m.type)");
+diff --git a/tests/private-mixed-studio243.test.mjs b/tests/private-mixed-studio243.test.mjs
+--- a/tests/private-mixed-studio243.test.mjs
++++ b/tests/private-mixed-studio243.test.mjs
+@@ -17,11 +17,11 @@
+ function setup(){
+  const sql=new DatabaseSync(':memory:');sql.exec(readFileSync(new URL('../drizzle/0008_v11_private_studio_sites.sql',import.meta.url),'utf8'));
+  sql.exec(readFileSync(new URL('../drizzle/0009_v11_private_studio_receipts.sql',import.meta.url),'utf8'));
+- let available=true,scoped=true;const calls=[];
++ let available=true,scoped=true,denyPrivate=false,drift=false,savedReads=0;const calls=[];
+  const db={prepare:q=>({bind:(...args)=>({first:async()=>sql.prepare(q).get(...args)??null,all:async()=>({success:true,results:sql.prepare(q).all(...args)}),run:async()=>({success:true,meta:sql.prepare(q).run(...args)})})}),
+   readSavedMixed:async(a,site,rev,p,b)=>{calls.push(['saved',a,site,rev,p,b]);const row=sql.prepare('select * from v11_preview_studio_sites where owner_id=?').get(a);
+    if(!scoped||!available||!row||row.site_id!==site||row.revision!==rev||a!==owner)return null;
+-   const page=JSON.parse(row.site_state).pages.find(x=>x.id===p);return page?.blocks.find(x=>x.id===b&&x.type==='draft-playlist'&&x.sourceId===draft)?{id:draft,snapshot}:null;
++   const page=JSON.parse(row.site_state).pages.find(x=>x.id===p);return page?.blocks.find(x=>x.id===b&&x.type==='draft-playlist'&&x.sourceId===draft)?{id:draft,snapshot:drift&&++savedReads===2?{...snapshot,titles:[...titles].reverse()}:snapshot}:null;
+   }};
+  const fetcher=async(url,o)=>{const p=new URL(url).pathname,a=o.headers.authorization==='Bearer a.b.c'?owner:other;calls.push([p,a]);
+   if(p==='/auth/v1/user')return Response.json({id:a,is_anonymous:false});
+@@ -29,14 +29,21 @@
+   if(p.endsWith('/sb_profiles'))return Response.json([{id:a,account_status:'active'}]);
+   if(p.endsWith('/sb_v11_private_playlist_studio_metadata')){const {p_draft}=JSON.parse(o.body);if(p_draft===null)return Response.json({ok:true,choices:a===owner&&available?[{id:draft,name:snapshot.name,titleCount:2}]:[]});
+    return Response.json(a===owner&&p_draft===draft&&available?{ok:true,available:true,id:draft,snapshot}:{ok:true,available:false});}
++  if(p.endsWith('/sb-v11-library-read'))return Response.json({ok:true,items:[{id:v1,title:'First'}],next:null});
++  if(p.endsWith('/sb-v11-title-playback')||p.endsWith('/sb-v11-owner-upload')){
++   const v=JSON.parse(o.body);assert.equal(v.action,'info');
++   assert.equal(v.id,p.endsWith('/sb-v11-owner-upload')?v2:v1);
++   if(denyPrivate&&v.id===v2)return Response.json({ok:false},{status:404});
++   return Response.json({ok:true,id:v.id,title:v.id===v2?'Private upload':'First',duration:30,rehearsal:false,privateUpload:v.id===v2,stream:'never disclose'});
++  }
+   throw Error('Unexpected provider request: '+p);
+  };
+  const send=(body,a=owner)=>studioSitesRequest(new Request(origin+studioSitesPath,{method:'POST',headers:{origin,authorization:a===owner?'Bearer a.b.c':'Bearer d.e.f','content-type':'application/json'},body:JSON.stringify(body)}),db,{origin,projectUrl,publishableKey:'sb_publishable_fixture',fetcher,isVisitor:()=>true});
+- return {send,db,calls,unavailable:()=>available=false,restore:()=>available=true,unscoped:()=>scoped=false};
++ return {send,db,calls,unavailable:()=>available=false,restore:()=>available=true,unscoped:()=>scoped=false,denyPrivate:()=>denyPrivate=true,allowPrivate:()=>denyPrivate=false,drift:()=>{drift=true;savedReads=0}};
+ }
+ const ok=async p=>{const r=await p;assert.equal(r.status,200,await r.clone().text());return r.json()};
+-test('typed picker, exact composer/save/read, scoped saved preview, deny playback, detach without altering independent playlist',async()=>{
+- const {send,db,calls,unavailable,restore,unscoped}=setup();
++test('typed picker, exact composer/save/read, scoped saved preview, exact playback, detach without altering independent playlist',async()=>{
++ const {send,db,calls,unavailable,restore,unscoped,denyPrivate,allowPrivate,drift}=setup();
+  const pick=await ok(send({action:'media-candidates',kind:'draft-playlist',pageId:null}));assert.deepEqual(pick.choices,[{type:'draft-playlist',id:draft,title:snapshot.name,titleCount:2,items:[]}]);
+  assert.deepEqual((await ok(send({action:'media-candidates',kind:'draft-playlist',pageId:null},other))).choices,[]);
+  const compose={action:'compose-page',expectedRevision:0,requestId:u('8'),title:'Video series',mode:'video',inMenu:true,blocks:[item]};
+@@ -48,8 +55,16 @@
+  const checked=await ok(send({action:'page-view',pageId:page}));assert.deepEqual(checked.page.media,[{blockId:block,type:'draft-playlist',id:draft,title:snapshot.name,items:[{id:v1,title:'First',privateUpload:false},{id:v2,title:'Private upload',privateUpload:true}]}]);
+  assert.ok(calls.some(c=>c[0]==='saved'&&c[1]===owner&&c[2]===first.siteId&&c[3]===1&&c[4]===page&&c[5]===block));
+  assert.equal((await send({action:'page-view',pageId:page},other)).status,404);
+- for(const blockId of [block,null])assert.ok([403,404].includes((await send({action:'playback-check',pageId:page,blockId,revision:1})).status));
+- assert.ok(!calls.some(c=>c[0].includes('/functions/v1/')));
++ const request={action:'playback-check',pageId:page,blockId:block,revision:1};
++ const n=calls.length;
++ for(const r of [await send({...request,blockId:null}),await send({...request,blockId:u('9')}),await send({...request,revision:2}),await send(request,other)])assert.ok([403,404,409].includes(r.status));
++ assert.ok(!calls.slice(n).some(c=>c[0].includes('/functions/v1/')));
++ const result=await ok(send(request));assert.equal(result.groupType,'draft-playlist');assert.equal(result.expectedCount,2);
++ assert.deepEqual(result.queue,checked.page.media[0].items);assert.equal(result.unchecked,0);
++ assert.deepEqual(result.blocks,[{blockId:block,items:result.queue}]);assert.doesNotMatch(JSON.stringify(result),/never disclose/);
++ denyPrivate();const partial=await ok(send(request));assert.equal(partial.unchecked,1);assert.deepEqual(partial.queue,[]);assert.deepEqual(partial.blocks,[{blockId:block,items:[]}]);allowPrivate();
++ drift();assert.equal((await send(request)).status,409);
++ const beforeUnavailable=calls.length;unavailable();assert.equal((await send(request)).status,404);assert.ok(!calls.slice(beforeUnavailable).some(c=>c[0].includes('/functions/v1/')));restore();
+  unavailable();assert.deepEqual((await ok(send({action:'page-view',pageId:page}))).page.media,[]);restore();unscoped();assert.deepEqual((await ok(send({action:'page-view',pageId:page}))).page.media,[]);
+  const removed=await ok(send({action:'save-blocks',expectedRevision:1,pageId:page,blocks:[]}));assert.equal(removed.revision,2);assert.deepEqual(removed.state.pages[0].blocks,[]);
+  assert.equal((await ok(send({action:'media-candidates',kind:'draft-playlist',pageId:page}))).choices[0].id,draft);
+@@ -62,20 +77,21 @@
+  await assert.rejects(store.readSavedMixed(other,u('8'),7,u('9'),block),e=>e.status===403);assert.equal(calls,1);
+  for(const forged of [{id:legacy,snapshot},{id:draft,snapshot:{...snapshot,source:'forged'}},{id:draft,snapshot:{...snapshot,titles:[titles[0],titles[0]]}},{id:draft,snapshot:{...snapshot,titles:[{...titles[0],url:'forged'}]}}])assert.throws(()=>projectMixedPlaylist(item,forged),e=>e.status===503);
+ });
+-test('frozen private playlist cannot be represented as legacy or public; client scripts valid and locked',()=>{
++test('frozen private playlist cannot be represented as legacy or public; client scripts valid and Studio placement locked',()=>{
+  const m={revision:2,captured:true,groups:[{kind:'private-playlist',name:'Mixed series',titles:['First','Private upload']}]};
+  const a={revision:2,captured:true,groups:[{kind:'private-playlist',groupIntent:'private',titles:['unspecified','private']}]};
+  assert.equal(validFrozenMedia(m,2),true);assert.equal(validFrozenAudience(a,m),true);
+  assert.equal(validFrozenAudience({...a,groups:[{...a.groups[0],kind:'playlist'}]},m),false);
+  assert.equal(validFrozenAudience({...a,groups:[{...a.groups[0],groupIntent:'public'}]},m),false);
+  for(const [s,h] of [[unifiedStudioScript,unifiedStudioHash],[unifiedAccountToolScript,unifiedAccountToolHash],[accountStudioDeleteScript,accountStudioDeleteHash],[accountVisitorPlaybackScript,accountVisitorPlaybackHash]]){assert.doesNotThrow(()=>new Function(s));assert.equal(h,"'sha256-"+createHash('sha256').update(s).digest('base64')+"'");}
+- for(const s of [unifiedAccountToolScript,accountStudioDeleteScript,accountVisitorPlaybackScript]){assert.match(s,/option value="draft-playlist"/);assert.match(s,/Play All · connection pending/);}
++ for(const s of [unifiedAccountToolScript,accountStudioDeleteScript]){assert.match(s,/option value="draft-playlist"/);assert.match(s,/Play All · connection pending/);}
++ assert.match(accountVisitorPlaybackScript,/Private playlist draft · check playback readiness/);
+  assert.match(accountVisitorPlaybackScript,/!\['draft-channel','draft-collection','draft-playlist'\]\.includes/);
+ });
+ 
+-test('immutable metadata capture is enabled but every typed Play action stays disabled',()=>{
++test('immutable metadata capture stays enabled; only the exact saved visitor offers a playback check',()=>{
+  assert.doesNotMatch(unifiedStudioScript,/Save private candidate · playlist connection pending/);assert.match(unifiedStudioScript,/exact stored source metadata when available/);assert.match(unifiedStudioScript,/This is not verification of the provider asset/);assert.match(unifiedStudioScript,/Saved source or declaration needs review/);
+  assert.match(unifiedAccountToolScript,/option value="draft-playlist"/);
+- assert.match(accountVisitorPlaybackScript,/Play · connection pending/);
++ assert.match(accountVisitorPlaybackScript,/Private playlist draft · check playback readiness/);
+  assert.match(accountVisitorPlaybackScript,/!\['draft-channel','draft-collection','draft-playlist'\]\.includes/);
+ });
+diff --git a/tests/studio-group-player018.test.mjs b/tests/studio-group-player018.test.mjs
+--- a/tests/studio-group-player018.test.mjs
++++ b/tests/studio-group-player018.test.mjs
+@@ -43,8 +43,11 @@
+  assert.match(studioGroupPlayer,/JSON.stringify\(d.source\)===JSON.stringify\(data.source\)&&await groupStill\(\)/);
+ });
+ 
+-test('new mixed private playlist stays locked and cannot enter older channel/collection route',()=>{
+- assert.equal(exactStudioGroupQueue({...response,groupType:'draft-playlist'},scope),null);
+- assert.match(accountVisitorPlaybackScript,/Private playlist draft · playback connection pending/);
++test('mixed private playlist enters only the exact saved scope and keeps its narrower cap',()=>{
++ const mix={...response,groupType:'draft-playlist'};
++ assert.deepEqual(exactStudioGroupQueue(mix,scope),{type:'draft-playlist',items});
++ assert.match(accountVisitorPlaybackScript,/Private playlist draft · check playback readiness/);
+  assert.match(accountVisitorPlaybackScript,/\['draft-channel','draft-collection','draft-playlist'\]/);
++ const ordered=Array.from({length:51},(_,i)=>({id:i.toString(16).padStart(8,'0')+'-1111-4111-8111-111111111111',title:'Title '+i,privateUpload:false}));
++ assert.equal(exactStudioGroupQueue({...mix,queue:ordered,expectedCount:51,blocks:[{blockId:block,items:ordered}]},{...scope,ids:ordered.map(x=>x.id)}),null);
+ });

@@ -1,0 +1,6 @@
+waiting for server to start.... done
+server started
+PASS native lifecycle, canonical invalid URLs, exact retries, duplicates, cross-account/session/role denial, raw RLS, scrubbed tombstone, no provider network
+PASS 320: exact owner direct MP4/WebM/HLS private locator, clipboard, reopen selected only, no precontact/auto player, stale/invalid/foreign/revoked denied and prior list intact
+PASS 390: exact owner direct MP4/WebM/HLS private locator, clipboard, reopen selected only, no precontact/auto player, stale/invalid/foreign/revoked denied and prior list intact
+PASS 1366: exact owner direct MP4/WebM/HLS private locator, clipboard, reopen selected only, no precontact/auto player, stale/invalid/foreign/revoked denied and prior list intact

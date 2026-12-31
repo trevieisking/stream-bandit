@@ -1,0 +1,137 @@
+diff --git a/dist/server/creator-members-connected018.mjs b/dist/server/creator-members-connected018.mjs
+--- a/dist/server/creator-members-connected018.mjs
++++ b/dist/server/creator-members-connected018.mjs
+@@ -13,2 +13,20 @@
+ }
++const positive=v=>revisionOk(v)&&v>0;
++export function reviewerProposalAction(v){
++ if(!isUuid(v?.siteId)||!isUuid(v?.membershipId)||!positive(v.expectedRevision))return false;
++ if(v.action==='proposal-read')return keys(v)==='action,expectedRevision,membershipId,siteId';
++ if(keys(v)!=='action,bindingRevision,channelId,channelRevision,expectedRevision,membershipId,proposalRevision,siteId'||!revisionOk(v.proposalRevision))return false;
++ if(v.action==='proposal-clear')return v.proposalRevision>0&&v.channelId===null&&v.channelRevision===null&&v.bindingRevision===null;
++ return v.action==='proposal-save'&&isUuid(v.channelId)&&positive(v.channelRevision)&&positive(v.bindingRevision);
++}
++const validProposalChoice=c=>c&&keys(c)==='bindingRevision,channelRevision,id,title'&&isUuid(c.id)&&text(c.title,200)&&positive(c.channelRevision)&&positive(c.bindingRevision);
++export function validReviewerProposal(d,v){
++ if(!d||keys(d)!=='destinations,eligible,membershipId,membershipRevision,proposal,proposalRevision,reviewerAccessEnabled,siteId,stale'||d.siteId!==v.siteId||d.membershipId!==v.membershipId||d.membershipRevision!==v.expectedRevision||!revisionOk(d.proposalRevision)||typeof d.eligible!=='boolean'||typeof d.stale!=='boolean'||d.reviewerAccessEnabled!==false||!Array.isArray(d.destinations)||d.destinations.length>100||new Set(d.destinations.map(c=>c?.id)).size!==d.destinations.length||!d.destinations.every(validProposalChoice))return false;
++ const p=d.proposal;if(p===null)return !d.stale;
++ if(!d.proposalRevision||!p||keys(p)!=='bindingRevision,channelRevision,id,membershipRevision,title'||!positive(p.membershipRevision))return false;
++ const {membershipRevision,...choice}=p;if(!validProposalChoice(choice))return false;
++ const stale=!d.eligible||membershipRevision!==d.membershipRevision||!d.destinations.some(c=>['id','title','channelRevision','bindingRevision'].every(k=>c[k]===choice[k]));
++ return stale===d.stale;
++}
++const matchesProposalWrite=(d,v)=>validReviewerProposal(d,v)&&d.proposalRevision===v.proposalRevision+1&&!d.stale&&(v.action==='proposal-clear'?d.proposal===null:d.proposal?.id===v.channelId&&d.proposal.channelRevision===v.channelRevision&&d.proposal.bindingRevision===v.bindingRevision);
+ const nextStatus=(old,action)=>old==='Pending'&&action==='activate'?'Active':old==='Active'&&action==='suspend'?'Suspended':old==='Suspended'&&action==='restore'?'Active':null;
+@@ -22,3 +40,3 @@
+    const change=['activate','suspend','restore'].includes(v.action)&&keys(v)==='action,expectedRevision,membershipId,siteId'&&isUuid(v.membershipId)&&isUuid(v.siteId)&&revisionOk(v.expectedRevision)&&v.expectedRevision>0;
+-   const plan=memberPlanAction(v),team=readinessAction(v);if(!read&&!change&&!plan&&!team)throw new GroupError(400);
++   const plan=memberPlanAction(v),team=readinessAction(v),proposal=reviewerProposalAction(v);if(!read&&!change&&!plan&&!team&&!proposal)throw new GroupError(400);
+    const opts={projectUrl,publishableKey,fetcher},actor=await actorFor(auth,opts),verify=async()=>{if(await actorFor(auth,opts)!==actor)throw new GroupError(403);};
+@@ -33,4 +51,15 @@
+    }
+-   const s=await site();if((change||plan||team)&&(!s||v.siteId!==s.id))throw new GroupError(404);
++   const s=await site();if((change||plan||team||proposal)&&(!s||v.siteId!==s.id))throw new GroupError(404);
+    if(!s){await verify();return jsonResponse(200,{ok:true,site:null,offset:0,hasMore:false,members:[]});}
++   if(proposal){
++    const args={p_owner:actor,p_site:s.id,p_membership:v.membershipId,p_member_revision:v.expectedRevision};
++    const readProposal=async()=>{const d=await rest('rpc/sb_v11_read_reviewer_proposal','POST',null,args);if(d===null)throw new GroupError(409);if(!validReviewerProposal(d,v))throw new GroupError(503);return d;};
++    const before=await readProposal();await verify();if((await site())?.id!==s.id)throw new GroupError(409);
++    if(v.action==='proposal-read')return jsonResponse(200,{ok:true,reviewerProposal:before});
++    if(before.proposalRevision!==v.proposalRevision||v.action==='proposal-save'&&(!before.eligible||!before.destinations.some(c=>c.id===v.channelId&&c.channelRevision===v.channelRevision&&c.bindingRevision===v.bindingRevision)))throw new GroupError(409);
++    const n=await rest('rpc/sb_v11_save_reviewer_proposal','POST',null,{...args,p_proposal_revision:v.proposalRevision,p_channel:v.channelId,p_channel_revision:v.channelRevision,p_binding_revision:v.bindingRevision});
++    if(n!==1)throw new GroupError(n===0?409:503);
++    const after=await readProposal();await verify();if((await site())?.id!==s.id||!matchesProposalWrite(after,v))throw new GroupError(409);
++    return jsonResponse(200,{ok:true,reviewerProposal:after});
++   }
+    if(team){
+@@ -82,2 +111,3 @@
+   if(!r.ok)return jsonResponse([400,401,403,404,405,409,413,415,429,503].includes(r.status)?r.status:503,{ok:false});const d=await r.json();if(d?.ok!==true)throw new GroupError(503);
++  if(reviewerProposalAction(value)){if(!validReviewerProposal(d.reviewerProposal,value)||value.action!=='proposal-read'&&!matchesProposalWrite(d.reviewerProposal,value))throw new GroupError(503);return jsonResponse(200,{ok:true,reviewerProposal:d.reviewerProposal});}
+   if(readinessAction(value)){if(!validMemberReviewReadiness(d.readiness,value))throw new GroupError(503);return jsonResponse(200,{ok:true,readiness:d.readiness});}
+diff --git a/dist/server/creator-members-page018.mjs b/dist/server/creator-members-page018.mjs
+--- a/dist/server/creator-members-page018.mjs
++++ b/dist/server/creator-members-page018.mjs
+@@ -27,2 +27,25 @@
+ 
++ let proposalSeq=0,proposalCtrl=null,proposalBase=null,proposalBusy=false;
++ const proposalSelect=by('memberReviewerChannel'),proposalSave=by('memberReviewerSave'),proposalClear=by('memberReviewerClear'),proposalOut=by('memberReviewerOutput');
++ function resetProposal(){proposalSeq++;proposalCtrl?.abort();proposalBase=null;proposalBusy=false;proposalSelect.replaceChildren();proposalSelect.disabled=proposalSave.disabled=proposalClear.disabled=true;proposalOut.textContent='';}
++ function proposalControls(){proposalSelect.disabled=proposalBusy||!proposalBase?.eligible||!proposalBase?.destinations.length;proposalSave.disabled=proposalSelect.disabled||!proposalSelect.value;proposalClear.disabled=proposalBusy||!proposalBase?.proposal;}
++ proposalSelect.onchange=proposalControls;
++ async function requestProposal(action,row){
++  const a=active,siteId=base?.site?.id;if(!siteId||!same(a)||!detail.open)return;
++  const c=proposalBase?.destinations.find(x=>x.id===proposalSelect.value);
++  if(action==='proposal-save'&&(!proposalBase?.eligible||!c))return;
++  const n=++proposalSeq;proposalCtrl?.abort();proposalCtrl=new AbortController();proposalBusy=true;proposalControls();
++  const scope=()=>n===proposalSeq&&same(a)&&detail.open&&selected?.id===row.id&&selected.revision===row.revision&&base?.site?.id===siteId;
++  const body={action,siteId,membershipId:row.id,expectedRevision:row.revision,...(action==='proposal-read'?{}:{proposalRevision:proposalBase.proposalRevision,channelId:action==='proposal-save'?c.id:null,channelRevision:action==='proposal-save'?c.channelRevision:null,bindingRevision:action==='proposal-save'?c.bindingRevision:null})};
++  proposalOut.textContent=action==='proposal-read'?'Reading your private reviewer proposal…':'Saving private proposal…';
++  try{const r=await fetch('/v11/api/creator-members-draft',{method:'POST',headers:{authorization:'Bearer '+a.token,'content-type':'application/json'},body:JSON.stringify(body),credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([proposalCtrl.signal,AbortSignal.timeout(30000)])});
++   if(!scope())return;if(!r.ok)throw Error('not confirmed');const x=await r.json(),d=x?.reviewerProposal;if(!scope())return;
++   if(x.ok!==true||d?.siteId!==siteId||d.membershipId!==row.id||d.membershipRevision!==row.revision||d.reviewerAccessEnabled!==false||typeof d.eligible!=='boolean'||typeof d.stale!=='boolean'||!Number.isSafeInteger(d.proposalRevision)||!Array.isArray(d.destinations)||action!=='proposal-read'&&(d.proposalRevision!==body.proposalRevision+1||d.stale))throw Error('scope');
++   proposalBase=d;proposalSelect.replaceChildren(new Option('Choose a prepared channel',''));for(const dest of d.destinations)proposalSelect.append(new Option(dest.title,dest.id));if(d.proposal&&!d.stale)proposalSelect.value=d.proposal.id;
++   proposalOut.textContent=d.proposal?'Proposed reviewer for '+d.proposal.title+(d.stale?' · Needs review: member or destination changed.':' · Private proposal only. No access granted.'):'No reviewer proposal saved.';if(!d.eligible)proposalOut.textContent+=' Active membership draft and active account required to propose.';
++  }catch{if(scope()){proposalBase=null;proposalOut.textContent='Proposal not confirmed. Close Actions and reopen before retrying.';}}
++  finally{if(n===proposalSeq){proposalBusy=false;proposalControls();}}
++ }
++ proposalSave.onclick=()=>{if(!proposalBusy&&selected&&proposalBase)void requestProposal('proposal-save',selected);};
++ proposalClear.onclick=()=>{if(!proposalBusy&&selected&&proposalBase?.proposal)void requestProposal('proposal-clear',selected);};
+  const planPanel=by('memberPlanDraft'),tier=by('memberPlanTier'),deal=by('memberPlanDeal'),savePlan=by('memberPlanSave'),clearPlanButton=by('memberPlanClear'),planNote=by('memberPlanNote'),planOut=by('memberPlanOutput');
+@@ -57,3 +80,3 @@
+  function lock(on){busy=on;by('loadMembership').disabled=on;by('membershipPrev').disabled=on;by('membershipNext').disabled=on;by('confirmMembership').disabled=on;for(const b of list.querySelectorAll('button'))b.disabled=on;}
+- function close(){resetPlan();resetTeam();selected=null;confirmed=false;if(detail.open)detail.close();}
++ function close(){resetPlan();resetTeam();resetProposal();selected=null;confirmed=false;if(detail.open)detail.close();}
+  function clear(message){seq++;ctrl?.abort();active=null;base=null;offset=0;close();if(site.open)site.close();if(filter.open)filter.close();list.replaceChildren();by('actualSiteTitle').textContent='Not loaded';by('siteDialogTitle').textContent='No website loaded';by('results-count').textContent='0 shown';for(const el of document.querySelectorAll('[data-count]'))el.textContent='0';by('membershipPrev').hidden=true;by('membershipNext').hidden=true;by('memberSearch').value='';by('memberFilter').value='All statuses';lock(false);status.textContent=message;}
+@@ -66,3 +89,3 @@
+  }
+- function open(row){if(busy||!base?.site||!same(active))return;selected=row;confirmed=false;by('memberDetailName').textContent=row.name;by('memberDetailStatus').textContent=row.status;by('memberDetailDate').textContent=day(row.joinedAt);by('confirmMembership').textContent=states[row.status][0];by('memberActionFeedback').textContent='This changes the membership draft only. It does not grant or restrict live website access.';detail.showModal();planPanel.hidden=false;void planRequest('plan-read',row);void loadTeam(row);}
++ function open(row){if(busy||!base?.site||!same(active))return;selected=row;confirmed=false;by('memberDetailName').textContent=row.name;by('memberDetailStatus').textContent=row.status;by('memberDetailDate').textContent=day(row.joinedAt);by('confirmMembership').textContent=states[row.status][0];by('memberActionFeedback').textContent='This changes the membership draft only. It does not grant or restrict live website access.';detail.showModal();planPanel.hidden=false;void planRequest('plan-read',row);void loadTeam(row);void requestProposal('proposal-read',row);}
+  async function call(body,a,n){const r=await fetch('/v11/api/creator-members-draft',{method:'POST',headers:{authorization:'Bearer '+a.token,'content-type':'application/json'},body:JSON.stringify(body),credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([ctrl.signal,AbortSignal.timeout(30000)])});if(n!==seq||!same(a))throw Error('stale session');if(r.status===401||r.status===403)throw Error('access');if(r.status===409||r.status===404)throw Error('stale');if(!r.ok)throw Error('unavailable');return r.json();}
+@@ -73,3 +96,3 @@
+  }
+- by('confirmMembership').onclick=async()=>{if(!selected||busy||planBusy||!base?.site||!same(active))return;const row=selected,action=states[row.status][1];if(!confirmed){confirmed=true;by('confirmMembership').textContent='Confirm '+states[row.status][0].toLowerCase();by('memberActionFeedback').textContent='Only the status for this private membership draft changes. Confirm to save.';return;}
++ by('confirmMembership').onclick=async()=>{if(!selected||busy||planBusy||proposalBusy||!base?.site||!same(active))return;const row=selected,action=states[row.status][1];if(!confirmed){confirmed=true;by('confirmMembership').textContent='Confirm '+states[row.status][0].toLowerCase();by('memberActionFeedback').textContent='Only the status for this private membership draft changes. Confirm to save.';return;}
+   const a=active,n=++seq;ctrl?.abort();ctrl=new AbortController();lock(true);by('memberActionFeedback').textContent='Saving…';
+@@ -79,7 +102,7 @@
+  by('loadMembership').onclick=()=>void load(offset);by('membershipPrev').onclick=()=>void load(Math.max(0,offset-25));by('membershipNext').onclick=()=>void load(offset+25);
+- by('site-open').onclick=()=>site.showModal();by('filters-open').onclick=()=>filter.showModal();by('applyMemberFilter').onclick=()=>{filter.close();fmt();};by('resetMemberFilter').onclick=()=>{by('memberSearch').value='';by('memberFilter').value='All statuses';fmt();filter.close();};by('closeMembership').onclick=()=>{if(!busy&&!planBusy)close();};
+- detail.addEventListener('cancel',e=>{if(busy||planBusy)e.preventDefault();});detail.addEventListener('close',()=>{resetPlan();resetTeam();});
++ by('site-open').onclick=()=>site.showModal();by('filters-open').onclick=()=>filter.showModal();by('applyMemberFilter').onclick=()=>{filter.close();fmt();};by('resetMemberFilter').onclick=()=>{by('memberSearch').value='';by('memberFilter').value='All statuses';fmt();filter.close();};by('closeMembership').onclick=()=>{if(!busy&&!planBusy&&!proposalBusy)close();};
++ detail.addEventListener('cancel',e=>{if(busy||planBusy||proposalBusy)e.preventDefault();});detail.addEventListener('close',()=>{resetPlan();resetTeam();resetProposal();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clear('Private members hidden. Load again when you return.');});window.addEventListener('pagehide',()=>clear('Private members hidden.'));window.addEventListener('pageshow',e=>{if(e.persisted)load(0);});load(0);
+ })();`;
+-export const memberDirectoryHash="'sha256-Q3gs5zWavN7IXjOtYKOCN4vDOL7XjBoy29mKptAWNZw='";
++export const memberDirectoryHash="'sha256-4kaai4SIX49a3+Rp8KsuNLRUDXOmnQvynPJhh4UQ2u0='";
+ export const memberDirectoryCsp="default-src 'none'; script-src "+memberDirectoryHash+"; style-src 'unsafe-inline'; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'";
+@@ -92,3 +115,3 @@
+  <dialog id="membershipFilters"><h2>Search and filter members</h2><p>Filters apply to the currently loaded page.</p><label for="memberSearch">Search by name</label><input id="memberSearch" type="search" maxlength="80"><label for="memberFilter">Draft status</label><select id="memberFilter"><option>All statuses</option><option>Active</option><option>Pending</option><option>Suspended</option></select><div class="toolbar"><button id="applyMemberFilter">Apply filters</button><button id="resetMemberFilter">Reset filters</button><form method="dialog"><button>Close</button></form></div></dialog>
+- <dialog id="membershipAction"><p class="eyebrow">Private membership record</p><h2 id="memberDetailName"></h2><dl><dt>Draft membership status</dt><dd id="memberDetailStatus"></dd><dt>Recorded on</dt><dd id="memberDetailDate"></dd></dl><section class="plan-box"><h3>Plan &amp; billing</h3><p>Actual subscription, payment and live permission enforcement are not connected. Do not treat draft status as paid membership.</p><a class="button" href="stream-bandit-creator-pricing-v11.0.001-build-018-test.html">Creator pricing and deals</a><div id="memberPlanDraft" hidden><h4>Planned membership tier</h4><p id="memberPlanOutput"></p><label for="memberPlanTier">Saved tier and price</label><select id="memberPlanTier" disabled></select><label for="memberPlanDeal">Optional introductory offer</label><select id="memberPlanDeal" disabled></select><p id="memberPlanNote" role="status"></p><div class="toolbar"><button type="button" class="primary" id="memberPlanSave" disabled>Save plan draft</button><button type="button" id="memberPlanClear" disabled>Remove plan draft</button></div></div></section><section class="plan-box"><h3>Member access &amp; team readiness</h3><p id="memberTeamOutput" role="status"></p><h4>Prepared review channels for this website</h4><ul id="memberTeamChannels"></ul><p>These are readiness checks, not a reviewer assignment. Invitations, reviewer permissions and member intake are locked.</p><button type="button" disabled>Grant reviewer access · Locked</button></section><p role="status" id="memberActionFeedback"></p><div class="toolbar"><button class="primary" id="confirmMembership">Change draft status</button><button id="closeMembership">Close</button></div></dialog>
++ <dialog id="membershipAction"><p class="eyebrow">Private membership record</p><h2 id="memberDetailName"></h2><dl><dt>Draft membership status</dt><dd id="memberDetailStatus"></dd><dt>Recorded on</dt><dd id="memberDetailDate"></dd></dl><section class="plan-box"><h3>Plan &amp; billing</h3><p>Actual subscription, payment and live permission enforcement are not connected. Do not treat draft status as paid membership.</p><a class="button" href="stream-bandit-creator-pricing-v11.0.001-build-018-test.html">Creator pricing and deals</a><div id="memberPlanDraft" hidden><h4>Planned membership tier</h4><p id="memberPlanOutput"></p><label for="memberPlanTier">Saved tier and price</label><select id="memberPlanTier" disabled></select><label for="memberPlanDeal">Optional introductory offer</label><select id="memberPlanDeal" disabled></select><p id="memberPlanNote" role="status"></p><div class="toolbar"><button type="button" class="primary" id="memberPlanSave" disabled>Save plan draft</button><button type="button" id="memberPlanClear" disabled>Remove plan draft</button></div></div></section><section class="plan-box"><h3>Member access &amp; team readiness</h3><p id="memberTeamOutput" role="status"></p><h4>Prepared review channels for this website</h4><ul id="memberTeamChannels"></ul><p>These are readiness checks, not a reviewer assignment. Invitations, reviewer permissions and member intake are locked.</p><h4>Private reviewer proposal</h4><p id="memberReviewerOutput" role="status"></p><label for="memberReviewerChannel">Proposed review channel</label><select id="memberReviewerChannel" disabled></select><div class="toolbar"><button type="button" id="memberReviewerSave" disabled>Save reviewer proposal</button><button type="button" id="memberReviewerClear" disabled>Remove reviewer proposal</button></div><button type="button" disabled>Grant reviewer access · Locked</button></section><p role="status" id="memberActionFeedback"></p><div class="toolbar"><button class="primary" id="confirmMembership">Change draft status</button><button id="closeMembership">Close</button></div></dialog>
+  </main><script>${memberDirectoryScript}</script></body></html>`;
+diff --git a/tests/creator-members-connected018.test.mjs b/tests/creator-members-connected018.test.mjs
+--- a/tests/creator-members-connected018.test.mjs
++++ b/tests/creator-members-connected018.test.mjs
+@@ -1,3 +1,3 @@
+ import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
+-import {makeCreatorMembersHandler,creatorMembersPath,creatorMembersEdge,creatorMembersProxy} from '../dist/server/creator-members-connected018.mjs';
++import {makeCreatorMembersHandler,creatorMembersPath,creatorMembersEdge,creatorMembersProxy,reviewerProposalAction,validReviewerProposal} from '../dist/server/creator-members-connected018.mjs';
+ import {memberDirectoryScript,memberDirectoryHash,memberDirectoryCsp,renderConnectedCreatorMembers} from '../dist/server/creator-members-page018.mjs';
+@@ -51 +51,18 @@
+ });
++
++test('reviewer proposal exact revision/destination contract and scoped save/clear never grants role',async()=>{
++ const read={action:'proposal-read',siteId:s,membershipId:m,expectedRevision:2},save={...read,action:'proposal-save',proposalRevision:0,channelId:t,channelRevision:1,bindingRevision:2},choice={id:t,title:'Fictional channel',channelRevision:1,bindingRevision:2};
++ let d={siteId:s,membershipId:m,membershipRevision:2,proposalRevision:0,eligible:true,destinations:[choice],proposal:null,stale:false,reviewerAccessEnabled:false};
++ assert.equal(reviewerProposalAction(read),true);assert.equal(reviewerProposalAction(save),true);assert.equal(reviewerProposalAction({...save,role:'reviewer'}),false);assert.equal(validReviewerProposal(d,read),true);
++ const fetcher=async(raw,o)=>{const u=new URL(raw),p=u.pathname,actor=o.headers.authorization==='Bearer a.b.c'?a:b;
++ if(p==='/auth/v1/user')return Response.json({id:actor,is_anonymous:false});if(p.endsWith('sb_is_owner'))return Response.json(true);if(p.endsWith('/sb_profiles'))return Response.json([{id:actor,account_status:'active'}]);assert.equal(o.headers.authorization,'Bearer '+serviceKey);if(p.endsWith('/sb_site_pages')){const owner=u.searchParams.get('owner_id').slice(3);return Response.json([{id:owner===a?s:t,owner_id:owner,design_title:'Fictional site'}]);}
++ const args=JSON.parse(o.body); assert.equal(args.p_owner,a);assert.equal(args.p_site,s);assert.equal(args.p_membership,m);assert.equal(args.p_member_revision,2);
++ if(p.endsWith('sb_v11_read_reviewer_proposal'))return Response.json(d);
++ if(p.endsWith('sb_v11_save_reviewer_proposal')){assert.equal(args.p_proposal_revision,d.proposalRevision);d={...d,proposalRevision:d.proposalRevision+1,proposal:args.p_channel?{...choice,membershipRevision:2}:null};return Response.json(1);}throw Error('unexpected');};
++ const handler=makeCreatorMembersHandler({projectUrl,publishableKey,serviceKey,fetcher}),send=(x,auth='Bearer a.b.c')=>handler(new Request(projectUrl+'/functions/v1/'+creatorMembersEdge,{method:'POST',headers:{origin,authorization:auth,'content-type':'application/json'},body:JSON.stringify(x)}));
++ assert.equal((await send(read,'Bearer d.e.f')).status,404);assert.equal((await send({...save,bindingRevision:1})).status,409);let r=await send(save);assert.equal(r.status,200);assert.equal((await r.json()).reviewerProposal.proposal.id,t);assert.equal((await send(save)).status,409);
++ const current=structuredClone(d);for(const bad of [{...d,reviewerAccessEnabled:true},{...d,proposal:{...d.proposal,title:'Changed'}},{...d,proposal:{...d.proposal,memberId:b}},{...d,membershipId:b}])assert.equal(validReviewerProposal(bad,read),false);
++ const proxy=async(v)=>creatorMembersProxy(new Request(origin+creatorMembersPath,{method:'POST',headers:{origin,authorization:'Bearer a.b.c','content-type':'application/json'},body:JSON.stringify(read)}),{origin,projectUrl,publishableKey,isVisitor:()=>true,fetcher:async()=>Response.json({ok:true,reviewerProposal:v})});
++ assert.equal((await proxy(current)).status,200);assert.equal((await proxy({...current,reviewerAccessEnabled:true})).status,503);
++ r=await send({...save,action:'proposal-clear',proposalRevision:1,channelId:null,channelRevision:null,bindingRevision:null});assert.equal(r.status,200);assert.equal((await r.json()).reviewerProposal.proposal,null);assert.match(renderConnectedCreatorMembers(),/Save reviewer proposal/);assert.match(renderConnectedCreatorMembers(),/Grant reviewer access · Locked/);
++});

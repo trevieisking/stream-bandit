@@ -1,0 +1,1 @@
+PASS exact owner counts across 20 fields, other owner isolated, anonymous/non-owner/suspended denied, execute auth-only, original rows unchanged, no deletion/request.

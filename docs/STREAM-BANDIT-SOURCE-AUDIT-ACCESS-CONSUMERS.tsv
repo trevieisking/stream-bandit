@@ -1,0 +1,610 @@
+Path	Indexed route group	Direct script tags	Other literal helper references
+about-browse-real-links-sync-v6-88-test.html	unclassified-keep		
+about-browse-shell-v6-42-test.html	unclassified-keep		
+about-clean-machine-v7-12-46-test.html	unclassified-keep		
+about-global-helpers-v7-4-7-test.html	earlier-live-checklist	Footer,Header,SignIn	
+accessibility-clean-machine-v7-12-44-test.html	earlier-live-checklist	Footer,Header,SignIn	
+accessibility-global-helpers-v7-4-1-test.html	unclassified-keep		
+accessibility-global-helpers-v7-4-2-test.html	unclassified-keep		
+accessibility-label-sync-v6-85-test.html	unclassified-keep		
+accessibility-watch-shell-v6-40-test.html	unclassified-keep		
+account-landing-global-helpers-v7-2-1-test.html	unclassified-keep		
+account-landing-login-v6-72-1-test.html	unclassified-keep		
+account-landing-public-gate-v7-2-4-test.html	unclassified-keep		
+account-landing-sync-v6-72-2-test.html	unclassified-keep		
+account-login-style-borrow-v6-72-0-test.html	unclassified-keep		
+admin-centre-admin-shell-v6-53-test.html	unclassified-keep		
+admin-centre-command-deck-v7-10-0-test.html	unclassified-keep	Decision	
+admin-centre-command-deck-v7-12-121-test.html	earlier-live-checklist	Footer,Header,Presenter	
+admin-centre-command-deck-v7-3-2-test.html	unclassified-keep		
+admin-centre-command-hub-v7-3-0-test.html	unclassified-keep		
+admin-centre-command-hub-v7-3-1-test.html	unclassified-keep		
+admin-centre-menu-upgrade-v6-18-1-test.html	unclassified-keep		
+admin-centre-menu-upgrade-v6-18-2-test.html	unclassified-keep		
+admin-centre-menu-upgrade-v6-18-3-test.html	unclassified-keep		
+admin-centre-menu-upgrade-v6-18-test.html	unclassified-keep		
+admin-centre-v5-40-test.html	unclassified-keep		
+all-pages-version-registry-admin-shell-v6-61-test.html	unclassified-keep		
+all-pages-version-registry-v6-29-test.html	unclassified-keep		
+all-pages-version-registry-v7-1-0-test.html	unclassified-keep		
+all-pages-version-registry-v7-1-1-full-test.html	unclassified-keep		
+all-pages-version-registry-v7-1-2-full-test.html	unclassified-keep		
+all-pages-version-registry-v7-1-3-full-test.html	unclassified-keep		
+all-pages-version-registry-v7-1-4-full-test.html	unclassified-keep		
+all-pages-version-registry-v7-10-3-full-test.html	unclassified-keep		
+all-pages-version-registry-v7-10-4-full-test.html	unclassified-keep		
+all-pages-version-registry-v7-12-122-current-routes-test.html	earlier-live-checklist	Footer,Header,Presenter	
+app-shell-plan3-test.html	unclassified-keep		
+auth-profile-shell-v6-31-test.html	unclassified-keep		
+backup-safety-admin-shell-v6-67-test.html	unclassified-keep		
+backup-safety-global-helpers-v7-10-9-test.html	earlier-live-checklist	Footer,Header,Presenter	
+backup-safety-menu-upgrade-v6-11-test.html	unclassified-keep		
+backup-safety-style-borrow-v6-67-2-test.html	unclassified-keep		
+backups/index-before-browse-group-live-v6-86-2026-05-16.html	unclassified-keep		
+backups/index-before-browse-group-v7-12-92-2026-05-26.html	unclassified-keep		
+backups/index-before-creator-group-live-v7-2-2026-05-16.html	unclassified-keep		
+backups/index-before-creator-group-v7-12-56-2026-05-24.html	unclassified-keep		
+backups/index-before-creator-menu-v7-12-94-2026-05-27.html	unclassified-keep		
+backups/index-before-group-play-v7-12-49-2026-05-24.html	unclassified-keep		
+backups/index-before-group-play-v7-12-93-2026-05-26.html	unclassified-keep		
+backups/index-before-owner-control-v7-12-62-2026-05-24.html	unclassified-keep		
+backups/index-before-settings-studio-v7-12-95-2026-05-27.html	unclassified-keep		
+backups/index-before-watch-browse-v7-12-46-2026-05-24.html	unclassified-keep		
+backups/index-before-web-builder-group-v7-12-106-2026-05-27.html	unclassified-keep		
+brand-icons-favicon-v7-12-19-test.html	unclassified-keep		
+brand-logo-helper-proof-v7-12-12-test.html	unclassified-keep		
+brand-logo-helper-proof-v7-12-13-test.html	unclassified-keep		
+brand-logo-helper-responsive-v7-12-19-test.html	unclassified-keep		
+brand-logo-helper-responsive-v7-12-20-test.html	earlier-live-checklist	Footer,Header	
+channels-browse-shell-v6-45-test.html	unclassified-keep		
+channels-global-helpers-v7-5-2-test.html	unclassified-keep		
+channels-global-helpers-v7-5-3-test.html	earlier-live-checklist	Footer,Header,SignIn,Tier	
+channels-image-column-fix-v6-94-2-test.html	unclassified-keep		
+channels-owner-create-edit-v7-12-268-test.html	unclassified-keep	Footer,Header	
+clickable-child-button-auditor-v7-12-61-test.html	unclassified-keep		
+code-labs/about.html	adjacent-separate-workstream		
+code-labs/ai-handoff.html	adjacent-separate-workstream		
+code-labs/app-reader-test.html	adjacent-separate-workstream		
+code-labs/buddy-canvas-receipt-v115.html	adjacent-separate-workstream		
+code-labs/buddy-canvas-v128-test.html	adjacent-separate-workstream		
+code-labs/buddy-canvas.html	adjacent-separate-workstream		
+code-labs/cg-repair-lab.html	adjacent-separate-workstream		
+code-labs/chatgpt-buddy-tools.html	adjacent-separate-workstream		
+code-labs/chatgpt-connection.html	adjacent-separate-workstream		
+code-labs/checklist-builder.html	adjacent-separate-workstream		
+code-labs/checkpoints.html	adjacent-separate-workstream		
+code-labs/code-god.html	adjacent-separate-workstream		
+code-labs/connection-guide.html	adjacent-separate-workstream		
+code-labs/connector-status.html	adjacent-separate-workstream		
+code-labs/context-packet.html	adjacent-separate-workstream		
+code-labs/faq.html	adjacent-separate-workstream		
+code-labs/file-lab.html	adjacent-separate-workstream		
+code-labs/fix-wizard.html	adjacent-separate-workstream		
+code-labs/github-tracker.html	adjacent-separate-workstream		
+code-labs/help.html	adjacent-separate-workstream		
+code-labs/helper-route-map.html	adjacent-separate-workstream		
+code-labs/index.html	adjacent-separate-workstream		
+code-labs/oauth-discovery.html	adjacent-separate-workstream		
+code-labs/oauth-flow-test.html	adjacent-separate-workstream		
+code-labs/owner-read-proof.html	adjacent-separate-workstream		
+code-labs/packet-builder.html	adjacent-separate-workstream		
+code-labs/patch-desk.html	adjacent-separate-workstream		
+code-labs/patch-lab.html	adjacent-separate-workstream		
+code-labs/preview-test.html	adjacent-separate-workstream		
+code-labs/project-picker.html	adjacent-separate-workstream		
+code-labs/publish-prep.html	adjacent-separate-workstream		
+code-labs/read-only-proof.html	adjacent-separate-workstream		
+code-labs/repair-bridge-status.html	adjacent-separate-workstream		
+code-labs/repo-desk.html	adjacent-separate-workstream		
+code-labs/rescue-room.html	adjacent-separate-workstream		
+code-labs/saved-files.html	adjacent-separate-workstream		
+code-labs/scan-labs.html	adjacent-separate-workstream		
+code-labs/setup.html	adjacent-separate-workstream		
+code-labs/start-guide.html	adjacent-separate-workstream		
+code-labs/system-contract-scanner.html	adjacent-separate-workstream		
+code-labs/url-reader-test.html	adjacent-separate-workstream		
+code-labs/v20.html	adjacent-separate-workstream		
+collections-browse-shell-v6-46-1-test.html	unclassified-keep		
+collections-browse-shell-v6-46-test.html	unclassified-keep		
+collections-clean-machine-v7-12-48-test.html	unclassified-keep		
+collections-clean-machine-v7-12-49-test.html	unclassified-keep		
+collections-clean-machine-v7-12-50-test.html	unclassified-keep		
+collections-clean-machine-v7-12-51-test.html	earlier-live-checklist	Footer,Header,SignIn,Tier	
+collections-direct-canonical-v6-95-0-test.html	unclassified-keep		
+collections-global-helpers-v7-5-1-test.html	unclassified-keep		
+collections-header-shell-v7-12-180-test.html	unclassified-keep	Footer,Header	
+collections-menu-upgrade-v6-00-test.html	unclassified-keep		
+collections-remove-fix-v6-95-2-test.html	unclassified-keep		
+collections-schema-aware-v6-95-1-test.html	unclassified-keep		
+continue-watching-core-saves-v6-75-4-test.html	unclassified-keep		
+continue-watching-global-helpers-v7-3-9-test.html	earlier-live-checklist	Footer,Header,SignIn	
+continue-watching-label-sync-v6-79-test.html	unclassified-keep		
+continue-watching-migration-v6-75-5-test.html	unclassified-keep		
+continue-watching-watch-shell-v6-35-test.html	unclassified-keep		
+control-tower-footer-policy-previews-v7-12-4-test.html	unclassified-keep		
+control-tower-footer-policy-previews-v7-12-5-test.html	unclassified-keep		
+control-tower-footer-policy-previews-v7-12-6-test.html	unclassified-keep		
+control-tower-footer-policy-visual-brand-v7-12-7-test.html	unclassified-keep		
+control-tower-footer-policy-visual-brand-v7-12-8-test.html	unclassified-keep		
+control-tower-policy-global-theme-v7-11-8-test.html	unclassified-keep		
+control-tower-policy-routes-v7-11-7-test.html	unclassified-keep		
+core-saves-helper-v6-75-test.html	unclassified-keep		
+core-saves-menu-count-v6-72-2-test.html	unclassified-keep		
+core-saves-v6-72-test.html	unclassified-keep		
+details-artwork-16x9-v6-77-7-test.html	unclassified-keep		
+details-cast-polish-v6-77-6-test.html	unclassified-keep		
+details-clean-machine-v7-12-38-test.html	earlier-live-checklist	Footer,Header,SignIn	
+details-core-saves-v6-77-test.html	unclassified-keep		
+details-full-metadata-v6-77-1-test.html	unclassified-keep		
+details-full-metadata-v6-77-2-test.html	unclassified-keep		
+details-full-metadata-v6-77-3-test.html	unclassified-keep		
+details-full-metadata-v6-77-4-test.html	unclassified-keep		
+details-global-helpers-v7-3-0-test.html	unclassified-keep		
+details-global-helpers-v7-3-1-test.html	unclassified-keep		
+details-watch-shell-v6-33-test.html	unclassified-keep		
+favicon-app-icon-builder-v7-12-14-test.html	unclassified-keep		
+favicon-app-icon-builder-v7-12-15-test.html	earlier-live-checklist	Footer,Header	
+favicon-app-icon-builder-v7-12-20-test.html	unclassified-keep		
+favicon-tab-icon-proof-v7-12-16-test.html	unclassified-keep		
+favourites-clean-machine-v7-12-41-test.html	earlier-live-checklist	Footer,Header,SignIn	
+favourites-global-helpers-v7-3-6-test.html	unclassified-keep		
+final-run-through-registry-v7-6-0-test.html	unclassified-keep		
+final-shell-footer-policy-links-v7-12-3-test.html	unclassified-keep		
+final-shell-navigation-admin-shell-v6-59-test.html	unclassified-keep		
+final-shell-navigation-global-helpers-v7-2-0-test.html	unclassified-keep		
+final-shell-navigation-global-helpers-v7-5-9-test.html	unclassified-keep		
+final-shell-navigation-master-v6-59-2-test.html	unclassified-keep		
+final-shell-navigation-menu-upgrade-v6-23-test.html	unclassified-keep		
+final-shell-navigation-style-borrow-v6-59-3-test.html	unclassified-keep		
+focused-keep-scope-scanner-v7-12-49-test.html	unclassified-keep		
+focused-keep-scope-scanner-v7-12-53-test.html	unclassified-keep		
+form-ide-standalone-v7-7-0-test.html	unclassified-keep		
+friends-social-v7-13-001-test.html	earlier-live-checklist	Footer,Header,SignIn	
+genres-browse-shell-v6-44-test.html	unclassified-keep		
+genres-clean-machine-v7-12-45-test.html	earlier-live-checklist	Account,Footer,Header,SignIn	
+genres-create-remove-v6-90-9-test.html	unclassified-keep		
+genres-direct-canonical-v6-90-12-test.html	unclassified-keep		
+genres-global-helpers-v7-5-3-test.html	unclassified-keep		
+genres-global-helpers-v7-5-4-test.html	unclassified-keep		
+genres-player-2-cleanup-v6-90-8-1-test.html	unclassified-keep		
+genres-player-2-cleanup-v6-90-8-test.html	unclassified-keep		
+genres-player-2-label-authority-v6-90-6-test.html	unclassified-keep		
+genres-player-2-progress-helper-v6-90-11-test.html	unclassified-keep		
+genres-player-2-progress-v6-90-10-test.html	unclassified-keep		
+genres-player-2-route-polish-v6-90-5-test.html	unclassified-keep		
+genres-player-2-standalone-v6-90-7-test.html	unclassified-keep		
+genres-queue-chip-fix-v6-90-1-test.html	unclassified-keep		
+genres-queue-navigation-route-v6-90-3-test.html	unclassified-keep		
+genres-queue-reader-route-v6-90-2-test.html	unclassified-keep		
+genres-queue-stay-tab-route-v6-90-4-test.html	unclassified-keep		
+genres-real-controls-create-v6-90-test.html	unclassified-keep		
+global-brand-logo-proof-v7-12-10-test.html	unclassified-keep		
+global-brand-logo-proof-v7-12-11-test.html	unclassified-keep		
+global-helper-property-owner-scan-v7-12-66-test.html	unclassified-keep		
+global-helper-property-owner-scan-v7-12-67-test.html	unclassified-keep		
+global-search-admin-shell-v6-52-test.html	unclassified-keep		
+global-search-global-helpers-v7-4-9-test.html	earlier-live-checklist	Footer,Header,SignIn	
+global-search-menu-upgrade-v6-27-test.html	unclassified-keep		
+global-search-v5-90-test.html	unclassified-keep		
+global-studio-theme-owner-v7-9-9-test.html	unclassified-keep		
+groups-social-v7-13-001-test.html	earlier-live-checklist	Footer,Header	
+health-check-admin-shell-v6-64-test.html	unclassified-keep		
+health-check-global-helpers-v7-10-6-test.html	earlier-live-checklist	Footer,Header,Presenter	
+health-check-menu-upgrade-v6-16-test.html	unclassified-keep		
+health-check-style-borrow-v6-64-2-test.html	unclassified-keep		
+home-core-saves-v6-76-test.html	unclassified-keep		
+home-global-helpers-v7-2-6-test.html	unclassified-keep		
+home-global-helpers-v7-4-4-test.html	earlier-live-checklist	Footer,Header,SignIn	
+index-plan3-rc-test.html	unclassified-keep		
+index-v5-21-10-player-bar-test.html	unclassified-keep		
+index-v5-21-7-controls-test.html	unclassified-keep		
+index-v5-22-10-details-clean-cards-test.html	unclassified-keep		
+index-v5-22-12-details-restore-test.html	unclassified-keep		
+index-v5-22-13-details-buttons-test.html	unclassified-keep		
+index-v5-22-4-details-compact-test.html	unclassified-keep		
+index-v5-22-6-details-info-row-test.html	unclassified-keep		
+index-v5-22-8-details-row-polish-test.html	unclassified-keep		
+index-v5-23-2-accessibility-details-style-test.html	unclassified-keep		
+index-v5-41-1-menu-focus-test.html	unclassified-keep		
+index-v5-41-2-sidebar-preserve-test.html	unclassified-keep		
+index-v5-41-3-sidebar-preserve-clean-test.html	unclassified-keep		
+index-v5-41-4-sidebar-preserve-clean-strong-test.html	unclassified-keep		
+index-v5-41-5-sidebar-live-promotion-test.html	unclassified-keep		
+index-v5-42-2-plan2-mini-launcher-test.html	unclassified-keep		
+index-v6-72-3-live-menu-counts-backup.html	unclassified-keep		
+index.html	earlier-live-checklist	Footer,Header,SignIn	
+library-browse-global-helpers-v7-2-9-test.html	unclassified-keep		
+library-browse-real-route-sync-v6-87-test.html	unclassified-keep		
+library-browse-shell-v6-41-test.html	unclassified-keep		
+library-global-helpers-v7-4-8-test.html	earlier-live-checklist	Footer,Header,SignIn	
+likes-clean-machine-v7-12-42-test.html	earlier-live-checklist	Footer,Header,SignIn	
+likes-global-helpers-v7-3-7-test.html	unclassified-keep		
+live-readiness-admin-shell-v6-60-test.html	unclassified-keep		
+live-readiness-global-helpers-v7-10-2-test.html	earlier-live-checklist	Footer,Header,Presenter	
+live-readiness-global-helpers-v7-12-129-test.html	unclassified-keep		
+live-readiness-menu-upgrade-v6-05-1-test.html	unclassified-keep		
+live-readiness-menu-upgrade-v6-05-test.html	unclassified-keep		
+live-readiness-menu-upgrade-v6-28-test.html	unclassified-keep		
+live-readiness-style-borrow-v6-60-5-test.html	unclassified-keep		
+local-storage-menu-upgrade-v6-09-test.html	unclassified-keep		
+manic-dj.html	unclassified-keep	Footer,Header	
+manic-records.html	earlier-live-checklist	Footer,Header	
+manic-studio.html	earlier-live-checklist	Footer,Header	
+menu-groups-global-map-v7-3-8-test.html	unclassified-keep		
+menu-saves-count-v6-72-1-test.html	unclassified-keep		
+mux-manager-admin-shell-v6-65-test.html	unclassified-keep		
+mux-manager-global-helpers-v7-10-7-test.html	earlier-live-checklist	Footer,Header,Presenter	
+mux-manager-menu-upgrade-v6-07-test.html	unclassified-keep		
+mux-manager-style-borrow-v6-65-1-test.html	unclassified-keep		
+my-channel-clean-machine-v7-12-47-test.html	earlier-live-checklist	Footer,Header,SignIn,Tier	
+my-channel-creator-shell-v6-48-test.html	unclassified-keep		
+my-channel-global-helpers-v7-5-0-test.html	unclassified-keep		
+my-channel-menu-upgrade-v6-02-test.html	unclassified-keep		
+my-channel-studio-v7-1-0-test.html	unclassified-keep		
+my-channel-studio-v7-1-1-test.html	unclassified-keep		
+news-feed-social-v7-13-001-test.html	earlier-live-checklist	Footer,Header,SignIn	
+news-feed-social-v7-13-003-test.html	unclassified-keep	Footer,Header	
+old-final-shell-menu-upgrade-v6-26-test.html	unclassified-keep		
+old-nav-shell-menu-upgrade-v6-26-test.html	unclassified-keep		
+overlay-route-truth-machine-v7-12-66-test.html	earlier-live-checklist	Builder,Footer	
+permissions-matrix-user-management-v7-11-4-test.html	earlier-live-checklist	Footer,Header,Presenter	
+permissions-matrix-v6-70-test.html	unclassified-keep		
+plan4-locked-page-ledger-v5-84-test.html	unclassified-keep		
+plans-pricing-feature-shop-v7-11-3-test.html	earlier-live-checklist	Footer,Header,SignIn	
+plans-pricing-matrix-v6-69-test.html	unclassified-keep		
+platform-builder-admin-shell-v6-58-test.html	unclassified-keep		
+platform-builder-control-tower-v7-6-0-test.html	unclassified-keep		
+platform-builder-control-tower-v7-6-1-test.html	unclassified-keep		
+platform-builder-control-tower-v7-6-2-test.html	unclassified-keep		
+platform-builder-menu-upgrade-v6-22-test.html	unclassified-keep		
+platform-builder-settings-borrow-v6-58-2-test.html	unclassified-keep		
+platform-builder-standalone-v5-80-test.html	unclassified-keep		
+platform-control-centre-admin-v7-12-58-test.html	unclassified-keep		
+platform-control-centre-admin-v7-12-59-test.html	unclassified-keep		
+platform-control-centre-combined-v7-12-61-test.html	unclassified-keep		
+platform-control-centre-user-restrictions-v7-12-60-test.html	unclassified-keep		
+platform-control-tower-full-routes-v7-11-9-test.html	unclassified-keep		
+platform-control-tower-machine-gated-route-doctor-v7-12-31-test.html	unclassified-keep		
+platform-control-tower-route-doctor-v7-12-29-test.html	unclassified-keep		
+platform-control-tower-route-doctor-v7-12-30-test.html	unclassified-keep		
+platform-control-tower-route-guard-proof-v7-12-63-test.html	unclassified-keep		
+platform-control-tower-route-targets-v7-12-0-test.html	unclassified-keep		
+platform-control-tower-strict-targets-v7-12-1-test.html	unclassified-keep		
+player-2-clean-machine-v7-12-57-test.html	unclassified-keep		
+player-2-clean-machine-v7-12-58-test.html	earlier-live-checklist	Footer,Header,SignIn	
+player-2-global-carry-v6-78-9-4-test.html	unclassified-keep		
+player-2-progress-helper-v6-78-9-3-test.html	unclassified-keep		
+player-2-progress-helper-v6-78-9-4-test.html	unclassified-keep		
+player-2-queue-watch-shell-v6-78-8-1-test.html	unclassified-keep		
+player-2-queue-watch-shell-v6-78-8-test.html	unclassified-keep		
+player-2-standalone-queue-v6-78-9-1-test.html	unclassified-keep		
+player-2-standalone-queue-v6-78-9-2-test.html	unclassified-keep		
+player-2-standalone-queue-v6-78-9-test.html	unclassified-keep		
+player-core-saves-v6-78-1-test.html	unclassified-keep		
+player-core-saves-v6-78-2-test.html	unclassified-keep		
+player-core-saves-v6-78-3-test.html	unclassified-keep		
+player-core-saves-v6-78-test.html	unclassified-keep		
+player-one-global-helpers-v7-3-2-test.html	unclassified-keep		
+player-one-global-helpers-v7-3-3-test.html	earlier-live-checklist	Footer,Header,SignIn	
+player-one-provider-test-v7-12-265-test.html	unclassified-keep	Footer,Header	
+player-queue-navigation-v6-78-6-test.html	unclassified-keep		
+player-queue-reader-v6-78-5-test.html	unclassified-keep		
+player-queue-stay-tab-v6-78-7-test.html	unclassified-keep		
+player-two-clean-machine-v7-12-56-test.html	unclassified-keep		
+player-two-global-helpers-v7-3-4-test.html	unclassified-keep		
+player-watch-shell-v6-34-test.html	unclassified-keep		
+playlists-browse-shell-v6-47-test.html	unclassified-keep		
+playlists-feed-canonical-v6-96-0-test.html	unclassified-keep		
+playlists-global-helpers-v7-5-2-test.html	earlier-live-checklist	Footer,Header,SignIn,Tier	
+playlists-menu-upgrade-v6-01-test.html	unclassified-keep		
+policy-admin-documents-v7-12-118-test.html	unclassified-keep		
+policy-admin-documents-v7-12-119-test.html	unclassified-keep		
+policy-admin-documents-v7-12-120-test.html	earlier-live-checklist	Footer,Header	
+policy-admin-save-diagnostic-v7-12-24-test.html	unclassified-keep		
+policy-admin-save-editor-v7-12-25-test.html	unclassified-keep		
+policy-admin-save-proof-v7-12-23-test.html	unclassified-keep		
+policy-agreements-centre-v7-11-5-test.html	unclassified-keep		
+policy-agreements-centre-v7-11-6-test.html	unclassified-keep		
+policy-documents-centre-v7-12-118-test.html	unclassified-keep		
+policy-documents-centre-v7-12-119-test.html	earlier-live-checklist	Footer,Header	
+policy-faq-centre-v6-71-test.html	unclassified-keep		
+policy-preview-accessibility-v7-12-22-test.html	unclassified-keep		
+policy-preview-cancellation-v7-12-22-test.html	unclassified-keep		
+policy-preview-cookies-v7-12-22-test.html	unclassified-keep		
+policy-preview-creator-content-v7-12-22-test.html	unclassified-keep		
+policy-preview-family-watch-v7-12-22-test.html	unclassified-keep		
+policy-preview-privacy-v7-12-2-test.html	unclassified-keep		
+policy-preview-privacy-v7-12-22-test.html	unclassified-keep		
+policy-preview-terms-v7-12-2-test.html	unclassified-keep		
+policy-preview-terms-v7-12-22-test.html	unclassified-keep		
+policy-public-reader-proof-v7-12-26-test.html	unclassified-keep		
+policy-reader-published-row-v7-12-27-test.html	unclassified-keep		
+policy-reader-v7-12-118-test.html	unclassified-keep		
+policy-reader-v7-12-119-test.html	earlier-live-checklist	Footer,Header	
+profile-assets-proof-v7-12-9-test.html	unclassified-keep		
+profile-settings-admin-shell-v6-56-test.html	unclassified-keep		
+profile-settings-complete-v7-0-3-test.html	unclassified-keep		
+profile-settings-complete-v7-0-4-test.html	unclassified-keep	Footer,Header	
+profile-settings-functional-v7-0-0-test.html	unclassified-keep		
+profile-settings-functional-v7-0-1-test.html	unclassified-keep		
+profile-settings-global-helpers-v7-5-8-test.html	unclassified-keep		
+profile-settings-images-v7-0-2-test.html	unclassified-keep		
+profile-settings-live-ready-v7-12-90-test.html	earlier-live-checklist	SignIn	
+profile-settings-menu-upgrade-v6-20-test.html	unclassified-keep		
+profile-social-v7-13-001-test.html	earlier-live-checklist	Footer,Header,SignIn	
+profiles-auth-preview-v5-84-2-test.html	unclassified-keep		
+reconciliation-batch1-v6-24-test.html	unclassified-keep		
+release-candidate-standalone-v5-82-test.html	unclassified-keep		
+repository-deep-route-graph-v7-12-38-test.html	unclassified-keep		
+repository-global-dependency-graph-v7-12-39-test.html	unclassified-keep		
+repository-runtime-keep-board-v7-12-40-test.html	unclassified-keep		
+repository-runtime-keep-board-v7-12-41-test.html	unclassified-keep		
+review-queue-approved-to-movies-v7-0-0-test.html	unclassified-keep		
+review-queue-clean-machine-v7-12-55-test.html	unclassified-keep		
+review-queue-clean-machine-v7-12-80-publish-test.html	earlier-live-checklist	Footer,Header,SignIn	
+review-queue-creator-shell-v6-51-test.html	unclassified-keep		
+review-queue-global-helpers-v7-5-7-test.html	unclassified-keep		
+review-queue-menu-upgrade-v6-15-test.html	unclassified-keep		
+review-queue-status-delete-v6-99-0-test.html	unclassified-keep		
+rules-clean-machine-v7-12-82-test.html	earlier-live-checklist	Footer,Header,SignIn	
+rules-creator-rulebook-v7-2-0-test.html	unclassified-keep		
+rules-creator-rulebook-v7-2-1-test.html	unclassified-keep		
+rules-creator-shell-v6-50-test.html	unclassified-keep		
+rules-global-helpers-v7-5-5-test.html	unclassified-keep		
+runtime-fix-verification-v7-12-45-test.html	unclassified-keep		
+sb-policy-accessibility-v7-11-6-test.html	unclassified-keep		
+sb-policy-cancellation-refunds-v7-11-6-test.html	unclassified-keep		
+sb-policy-cookies-v7-11-6-test.html	unclassified-keep		
+sb-policy-creator-content-v7-11-6-test.html	unclassified-keep		
+sb-policy-family-watch-v7-11-6-test.html	unclassified-keep		
+sb-policy-privacy-v7-11-6-test.html	unclassified-keep		
+sb-policy-terms-eula-v7-11-6-test.html	unclassified-keep		
+sb-table-route-scanner-v7-12-300-test.html	unclassified-keep		Footer,Header
+settings-admin-shell-v6-54-test.html	unclassified-keep		
+settings-brand-icons-promoted-v7-12-21-test.html	earlier-live-checklist	Footer,Header	
+settings-control-hub-global-helpers-v7-6-4-test.html	unclassified-keep		
+settings-global-bridge-check-v7-1-8-1-test.html	unclassified-keep		
+settings-global-bridge-check-v7-1-8-2-test.html	unclassified-keep		
+settings-global-bridge-check-v7-1-8-test.html	unclassified-keep		
+settings-global-control-hub-v7-1-2-test.html	unclassified-keep		
+settings-global-control-hub-v7-1-3-test.html	unclassified-keep		
+settings-global-save-v7-1-0-test.html	unclassified-keep		
+settings-global-save-v7-1-1-test.html	unclassified-keep		
+settings-menu-upgrade-v6-19-test.html	unclassified-keep		
+settings-owner-brand-icons-v7-12-18-test.html	unclassified-keep		
+settings-platform-control-hub-v7-1-5-test.html	unclassified-keep		
+settings-platform-control-hub-v7-1-6-test.html	unclassified-keep		
+settings-platform-control-hub-v7-1-7-test.html	unclassified-keep		
+settings-platform-control-hub-v7-1-8-test.html	unclassified-keep		
+settings-platform-control-hub-v7-12-107-test.html	unclassified-keep		
+settings-platform-control-hub-v7-12-85-test.html	earlier-live-checklist	Footer,Header	
+settings-sources-owner-launcher-v7-6-6-test.html	unclassified-keep		
+settings-studio-admin-shell-v6-55-test.html	unclassified-keep		
+settings-studio-control-room-v7-4-0-test.html	unclassified-keep		
+settings-studio-custom-templates-v7-4-3-test.html	unclassified-keep		
+settings-studio-font-control-v7-4-2-test.html	unclassified-keep		
+settings-studio-live-ready-v7-12-87-test.html	unclassified-keep		
+settings-studio-menu-upgrade-v6-25-test.html	unclassified-keep		
+settings-studio-preview-global-helpers-v7-6-5-test.html	unclassified-keep		
+settings-studio-text-colour-v7-4-1-test.html	unclassified-keep		
+shell-route-repair-v7-12-124-test.html	unclassified-keep		
+storage-prep-admin-shell-v6-66-test.html	unclassified-keep		
+storage-prep-global-helpers-v7-10-8-test.html	earlier-live-checklist	Footer,Header,Presenter	
+storage-prep-menu-upgrade-v6-10-test.html	unclassified-keep		
+storage-prep-style-borrow-v6-66-1-test.html	unclassified-keep		
+stream-bandit-auth-gate-test-v7-13-001.html	unclassified-keep	SignIn	
+stream-bandit-clean-machine-launcher-v7-12-37-test.html	unclassified-keep		
+stream-bandit-clean-machine-launcher-v7-12-39-test.html	unclassified-keep		
+stream-bandit-code-fix-machine-v1.html	unclassified-keep		
+stream-bandit-contact-launch-status-v7-12-2-test.html	unclassified-keep		
+stream-bandit-global-helper-shell-v7-12-125-test.html	unclassified-keep		
+stream-bandit-global-helper-shell-v7-12-126-test.html	earlier-live-checklist	Footer,Header	
+stream-bandit-one-machine-v7-12-73-test.html	earlier-live-checklist	Footer,Header	
+stream-bandit-password-setup-test-v7-13-001.html	unclassified-keep		
+stream-bandit-rc-v6-30-test.html	unclassified-keep		
+stream-bandit-route-pointer-machine-v7-12-35-test.html	unclassified-keep		
+stream-bandit-route-pointer-machine-v7-12-36-test.html	unclassified-keep		
+stream-bandit-route-pointer-machine-v7-12-64-test.html	unclassified-keep		
+stream-bandit-social-media-upgrade-checklist-v7-13-001-test.html	unclassified-keep		
+submit-video-clean-machine-v7-12-50-test.html	unclassified-keep		
+submit-video-clean-machine-v7-12-51-test.html	unclassified-keep		
+submit-video-clean-machine-v7-12-52-test.html	unclassified-keep		
+submit-video-clean-machine-v7-12-53-test.html	unclassified-keep		
+submit-video-clean-machine-v7-12-61-test.html	unclassified-keep		
+submit-video-clean-machine-v7-12-62-test.html	unclassified-keep		
+submit-video-clean-machine-v7-12-63-test.html	unclassified-keep		
+submit-video-clean-machine-v7-12-69-test.html	unclassified-keep		
+submit-video-clean-machine-v7-12-70-test.html	unclassified-keep		
+submit-video-clean-machine-v7-12-78-test.html	unclassified-keep		
+submit-video-clean-machine-v7-12-79-test.html	earlier-live-checklist	Footer,Header,SignIn	
+submit-video-creator-shell-v6-49-test.html	unclassified-keep		
+submit-video-diagnostic-v7-12-64-test.html	unclassified-keep		
+submit-video-global-helpers-v7-5-6-test.html	unclassified-keep		
+submit-video-intake-v6-98-0-test.html	unclassified-keep		
+submit-video-menu-upgrade-v6-13-test.html	unclassified-keep		
+submit-video-overlay-v6-98-1-test.html	unclassified-keep		
+submit-video-poster-url-fix-v6-98-2-test.html	unclassified-keep		
+supabase-library-abort-safe-save-v6-92-6-test.html	unclassified-keep		
+supabase-library-add-fix-v6-91-3-test.html	unclassified-keep		
+supabase-library-browse-shell-v6-43-test.html	unclassified-keep		
+supabase-library-changed-only-save-v6-92-5-test.html	unclassified-keep		
+supabase-library-chunked-save-v6-92-3-test.html	unclassified-keep		
+supabase-library-clean-editor-v6-93-0-test.html	unclassified-keep		
+supabase-library-clean-editor-v6-93-2-test.html	unclassified-keep		
+supabase-library-clean-editor-v6-93-3-test.html	unclassified-keep		
+supabase-library-description-save-v6-92-1-test.html	unclassified-keep		
+supabase-library-direct-form-fix-v6-91-4-test.html	unclassified-keep		
+supabase-library-direct-save-verify-v6-92-2-test.html	unclassified-keep		
+supabase-library-direct-v7-4-6-test.html	unclassified-keep		
+supabase-library-editor-clean-nav-v7-12-277-test.html	unclassified-keep	Footer,Header,MediaMap,Presenter	
+supabase-library-field-polish-v6-91-1-test.html	unclassified-keep		
+supabase-library-field-save-probe-v6-92-4-test.html	unclassified-keep		
+supabase-library-global-helpers-v6-93-1-test.html	unclassified-keep		
+supabase-library-global-helpers-v7-4-5-test.html	unclassified-keep		
+supabase-library-home-header-form-fix-v7-12-34-test.html	earlier-live-checklist	Footer,Header,MediaMap,Presenter,SignIn	
+supabase-library-overlay-manager-v6-91-0-test.html	unclassified-keep		
+supabase-library-real-controls-v6-89-test.html	unclassified-keep		
+supabase-library-rpc-manager-v6-91-9-test.html	unclassified-keep		
+supabase-library-rpc-manager-v6-92-0-uuid-save-fix-test.html	unclassified-keep		
+supabase-library-safe-fields-v6-92-7-test.html	unclassified-keep		
+supabase-library-upload-save-fix-v6-91-2-test.html	unclassified-keep		
+supabase-library-write-confirm-v6-91-5-test.html	unclassified-keep		
+supabase-library-write-timeout-v6-91-6-test.html	unclassified-keep		
+supabase-manager-menu-upgrade-v6-03-1-test.html	unclassified-keep		
+supabase-manager-menu-upgrade-v6-03-2-test.html	unclassified-keep		
+supabase-manager-menu-upgrade-v6-03-test.html	unclassified-keep		
+supabase-migration-menu-upgrade-v6-06-test.html	unclassified-keep		
+supabase-test-menu-upgrade-v6-04-test.html	unclassified-keep		
+t.html	unclassified-keep	Footer,Header,SignIn	
+tcg-account-delete.html	unclassified-keep	SignIn	
+tcg-account-leave.html	unclassified-keep	SignIn	
+tcg-account-notifications.html	unclassified-keep	SignIn	
+tcg-account-preferences.html	unclassified-keep	SignIn	
+tcg-account-privacy.html	unclassified-keep	SignIn	
+tcg-account-profile.html	unclassified-keep	SignIn	
+tcg-account-security.html	unclassified-keep	SignIn	
+tcg-account.html	unclassified-keep	SignIn	
+tcg-battle-pass.html	unclassified-keep	SignIn	
+tcg-battle-v2.html	unclassified-keep	SignIn	
+tcg-blocked.html	unclassified-keep	SignIn	
+tcg-collection.html	unclassified-keep	SignIn	
+tcg-decks.html	unclassified-keep	SignIn	
+tcg-friend-requests.html	unclassified-keep	SignIn	
+tcg-friends.html	unclassified-keep	SignIn	
+tcg-game-home.html	unclassified-keep	SignIn	
+tcg-learn.html	unclassified-keep	SignIn	
+tcg-master-plan.html	unclassified-keep		
+tcg-packs.html	unclassified-keep	SignIn	
+tcg-play.html	unclassified-keep	SignIn	
+tcg-player-profile.html	unclassified-keep	SignIn	
+tcg-players.html	unclassified-keep	SignIn	
+tcg-progress.html	unclassified-keep	SignIn	
+tcg-settings.html	unclassified-keep	SignIn	
+tcg-shop.html	unclassified-keep	SignIn	
+test-checklist-admin-shell-v6-62-test.html	unclassified-keep		
+test-checklist-global-helpers-v7-10-5-test.html	earlier-live-checklist	Footer,Header,Presenter	
+test-checklist-global-helpers-v7-12-142-test.html	unclassified-keep		
+test.html	unclassified-keep		
+tools-page-admin-shell-v6-63-test.html	unclassified-keep		
+tools-page-global-helpers-v7-10-1-test.html	unclassified-keep		
+tools-page-global-helpers-v7-12-133-test.html	unclassified-keep		
+tools-page-global-helpers-v7-12-135-test.html	unclassified-keep		
+tools-page-menu-upgrade-v6-12-test.html	unclassified-keep		
+tools-page-original-global-pass-v7-12-136-test.html	earlier-live-checklist	Footer,Header,Presenter	
+tools-page-original-global-pass-v7-12-137-test.html	unclassified-keep		
+tools-page-original-global-pass-v7-12-140-test.html	unclassified-keep		
+tools-page-style-borrow-v6-63-2-test.html	unclassified-keep		
+upload-plan-menu-upgrade-v6-08-test.html	unclassified-keep		
+user-dashboard-concept-v6-68-test.html	unclassified-keep		
+user-management-admin-foundation-v7-2-5-test.html	unclassified-keep		
+user-management-dashboard-v7-11-0-test.html	unclassified-keep		
+user-management-dashboard-v7-11-1-test.html	unclassified-keep		
+user-management-dashboard-v7-11-2-test.html	earlier-live-checklist	Header,Presenter	
+user-management-delete-simple-v7-12-300-19-test.html	unclassified-keep	Presenter	
+watch-history-core-saves-v6-80-1-test.html	unclassified-keep		
+watch-history-core-saves-v6-80-2-test.html	unclassified-keep		
+watch-history-core-saves-v6-80-3-test.html	unclassified-keep		
+watch-history-core-saves-v6-80-4-test.html	unclassified-keep		
+watch-history-core-saves-v6-80-test.html	unclassified-keep		
+watch-history-full-rebuild-v6-80-5-test.html	unclassified-keep		
+watch-history-full-rebuild-v6-80-6-test.html	unclassified-keep		
+watch-history-full-rebuild-v6-81-test.html	unclassified-keep		
+watch-history-global-helpers-v7-4-0-test.html	earlier-live-checklist	Footer,Header,SignIn	
+watch-history-watch-shell-v6-36-test.html	unclassified-keep		
+watchlist-clean-machine-v7-12-43-test.html	earlier-live-checklist	Footer,Header,SignIn	
+watchlist-global-helpers-v7-3-5-test.html	unclassified-keep		
+web-builder-account-control-hub-v7-12-263-test.html	earlier-live-checklist	Entry	
+web-builder-action-preview-v7-7-3-test.html	unclassified-keep		
+web-builder-action-repair-v7-7-2-test.html	unclassified-keep		
+web-builder-actions-live-v7-6-3-test.html	unclassified-keep		
+web-builder-admin-shell-v6-57-test.html	unclassified-keep		
+web-builder-assets-projector-v7-12-263-test.html	unclassified-keep		
+web-builder-assets-v7-12-252-test.html	earlier-live-checklist		
+web-builder-auto-actions-v7-7-4-test.html	unclassified-keep		
+web-builder-block-options-v7-5-6-test.html	unclassified-keep		
+web-builder-block-pack-v7-5-5-test.html	unclassified-keep		
+web-builder-block-page-artwork-v7-8-2-test.html	unclassified-keep		
+web-builder-block-page-runner-v7-8-0-test.html	unclassified-keep		
+web-builder-colour-pickers-v7-7-6-test.html	unclassified-keep		
+web-builder-control-hub-polish-v7-6-8-test.html	unclassified-keep		
+web-builder-control-hub-v7-6-7-test.html	unclassified-keep		
+web-builder-control-map-v7-12-253-test.html	earlier-live-checklist		
+web-builder-current-links-v7-9-8-test.html	unclassified-keep		
+web-builder-draft-builder-v7-5-1-test.html	unclassified-keep		
+web-builder-edit-lock-v7-5-2-test.html	unclassified-keep		
+web-builder-form-designer-owned-v7-12-258-test.html	earlier-live-checklist		
+web-builder-form-flow-guard-v7-13-033-test.html	unclassified-keep		
+web-builder-form-flow-lab-v7-13-031-test.html	unclassified-keep		
+web-builder-form-inbox-owned-v7-12-258-test.html	earlier-live-checklist		
+web-builder-form-runner-v7-6-0-test.html	unclassified-keep		
+web-builder-form-save-v7-12-94-test.html	earlier-live-checklist		
+web-builder-form-save-v7-6-5-test.html	unclassified-keep		
+web-builder-form-save-v7-6-7-test.html	unclassified-keep		
+web-builder-form-submissions-v7-12-94-test.html	earlier-live-checklist		
+web-builder-form-submit-v7-6-4-test.html	unclassified-keep		
+web-builder-form-viewer-v7-6-6-test.html	unclassified-keep		
+web-builder-full-edit-lock-v7-8-5-test.html	unclassified-keep		
+web-builder-full-edit-lock-v7-8-6-test.html	unclassified-keep		
+web-builder-full-restore-library-fix-v7-8-4-test.html	unclassified-keep		
+web-builder-full-restore-v7-8-3-test.html	unclassified-keep		
+web-builder-global-helpers-v7-9-1-test.html	unclassified-keep		
+web-builder-global-helpers-v7-9-3-test.html	unclassified-keep		
+web-builder-header-footer-code-v7-12-254-test.html	earlier-live-checklist		
+web-builder-live-page-v7-5-8-test.html	unclassified-keep		
+web-builder-live-page-v7-5-9-test.html	unclassified-keep		
+web-builder-live-studio-v7-12-112-test.html	unclassified-keep		
+web-builder-live-studio-v7-12-113-test.html	unclassified-keep		
+web-builder-live-studio-v7-12-114-test.html	unclassified-keep		
+web-builder-live-studio-v7-12-115-test.html	unclassified-keep		
+web-builder-live-studio-v7-12-116-test.html	unclassified-keep		
+web-builder-live-studio-v7-12-92-test.html	unclassified-keep		
+web-builder-live-studio-v7-12-93-test.html	unclassified-keep		
+web-builder-live-studio-v7-12-97-test.html	unclassified-keep		
+web-builder-menu-builder-owned-v7-12-264-test.html	earlier-live-checklist		
+web-builder-menu-upgrade-v6-21-test.html	unclassified-keep		
+web-builder-page-actions-v7-6-2-test.html	unclassified-keep		
+web-builder-page-editor-native-v7-12-263-test.html	unclassified-keep		
+web-builder-page-manager-v7-5-4-test.html	unclassified-keep		
+web-builder-pages-manager-owned-v7-12-256-test.html	earlier-live-checklist	Entry	
+web-builder-pages-manager-projector-v7-12-263-test.html	unclassified-keep		
+web-builder-pages-manager-v7-12-107-test.html	unclassified-keep		
+web-builder-pages-manager-v7-12-108-test.html	unclassified-keep		
+web-builder-pages-manager-v7-12-109-test.html	unclassified-keep		
+web-builder-pages-manager-v7-12-110-test.html	unclassified-keep		
+web-builder-pages-manager-v7-12-111-test.html	earlier-live-checklist	Footer,Header	
+web-builder-pages-source-map-v7-12-255-test.html	earlier-live-checklist		
+web-builder-preview-block-focus-v7-7-1-test.html	unclassified-keep		
+web-builder-preview-block-pages-v7-8-1-test.html	unclassified-keep		
+web-builder-preview-native-v7-12-263-test.html	unclassified-keep		
+web-builder-preview-owned-v7-12-257-test.html	earlier-live-checklist		
+web-builder-published-renderer-v7-5-3-test.html	unclassified-keep		
+web-builder-registry-prep-v7-7-9-test.html	unclassified-keep		
+web-builder-renderer-v7-5-3-test.html	unclassified-keep		
+web-builder-repeater-canvas-v7-5-7-test.html	unclassified-keep		
+web-builder-route-map-v7-12-252-test.html	earlier-live-checklist		
+web-builder-route-resolver-v7-6-1-test.html	unclassified-keep		
+web-builder-shared-studio-style-v7-8-8-test.html	unclassified-keep		
+web-builder-shared-style-block-v7-9-0-test.html	unclassified-keep		
+web-builder-shared-style-block-v7-9-2-test.html	unclassified-keep		
+web-builder-shared-style-preview-v7-12-117-test.html	earlier-live-checklist		
+web-builder-shared-style-preview-v7-9-0-test.html	unclassified-keep		
+web-builder-shared-style-preview-v7-9-2-test.html	unclassified-keep		
+web-builder-shared-style-source-v7-8-8-test.html	unclassified-keep		
+web-builder-standalone-v5-79-test.html	unclassified-keep		
+web-builder-studio-style-sync-v7-8-7-test.html	unclassified-keep		
+web-builder-studio-v7-12-252-test.html	unclassified-keep		
+web-builder-style-preview-v7-7-7-test.html	unclassified-keep		
+web-builder-supabase-check-v7-5-0-test.html	unclassified-keep		
+web-builder-theme-studio-controls-v7-8-9-test.html	earlier-live-checklist	SignIn	
+web-builder-unified-shell-v7-7-5-test.html	unclassified-keep		
+web-builder-workflow-auth-shell-v7-9-6-test.html	unclassified-keep		
+web-builder-workflow-current-v7-8-6-test.html	unclassified-keep		
+web-builder-workflow-final-shell-v7-9-5-test.html	unclassified-keep		
+web-builder-workflow-global-shell-v7-9-4-test.html	unclassified-keep		
+web-builder-workflow-hub-v7-7-8-test.html	unclassified-keep		
+web-builder-workflow-shared-shell-v7-9-7-test.html	unclassified-keep		
+web-builder-workflow-shell-v7-9-2-test.html	unclassified-keep		
+web-builder-workflow-standard-shell-v7-9-3-test.html	unclassified-keep		
+web-builder-workflow-tabs-v7-6-9-test.html	unclassified-keep		
+web-builder-workflow-v7-9-1-test.html	unclassified-keep		
+writer-proof-test.html	unclassified-keep	Footer,Header

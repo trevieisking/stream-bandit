@@ -1,0 +1,5 @@
+waiting for server to start.... done
+server started
+PASS 320 actual owner shell, full overlay, invalid/rights, exact lost-save retry, duplicate reopen, edit/reload, cancel/denial/remove, signout, no provider request
+PASS 390 actual owner shell, full overlay, invalid/rights, exact lost-save retry, duplicate reopen, edit/reload, cancel/denial/remove, signout, no provider request
+PASS 1366 actual owner shell, full overlay, invalid/rights, exact lost-save retry, duplicate reopen, edit/reload, cancel/denial/remove, signout, no provider request

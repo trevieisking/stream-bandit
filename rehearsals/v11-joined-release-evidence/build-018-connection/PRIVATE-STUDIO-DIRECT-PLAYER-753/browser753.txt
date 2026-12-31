@@ -1,0 +1,6 @@
+waiting for server to start.... done
+server started
+REPRODUCED: existing Studio mixed release review unchanged/current after direct assignment, only original native entry shown.
+PASS exact saved visitor and bound native direct queue, second explicit synthetic playback, sandbox/no precontact, active block retirement denial, return saved page, foreign scope width 320
+PASS exact saved visitor and bound native direct queue, second explicit synthetic playback, sandbox/no precontact, active block retirement denial, return saved page, foreign scope width 390
+PASS exact saved visitor and bound native direct queue, second explicit synthetic playback, sandbox/no precontact, active block retirement denial, return saved page, foreign scope width 1366

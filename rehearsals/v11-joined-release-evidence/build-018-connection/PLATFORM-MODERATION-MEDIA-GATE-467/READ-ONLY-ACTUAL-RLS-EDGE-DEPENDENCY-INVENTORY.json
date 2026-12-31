@@ -1,0 +1,510 @@
+{
+  "scope": "Read-only actual shared database catalog, metadata only; no user rows or secret values. Existing V7 compatibility must remain.",
+  "edgeFunctions": [
+    {
+      "slug": "sb-v11-media-source-read",
+      "version": 1,
+      "status": "ACTIVE",
+      "verify_jwt": true,
+      "ezbr_sha256": "c5351899f37a9ac389246ca9bc83707a7cd2f8a886da562634fd54ee64e0232f"
+    },
+    {
+      "slug": "sb-v11-browse-read",
+      "version": 10,
+      "status": "ACTIVE",
+      "verify_jwt": true,
+      "ezbr_sha256": "4b131f689569bb4d79a0879d3dd33fc17592b1cef018457a9fc83b054dbcc24d"
+    },
+    {
+      "slug": "sb-v11-title-playback",
+      "version": 4,
+      "status": "ACTIVE",
+      "verify_jwt": false,
+      "ezbr_sha256": "a77ccace612e8813ceddca9dd6ea4483bbab1800f0fe327a86ff9552b09a4929"
+    },
+    {
+      "slug": "sb-v11-creator-pricing-draft",
+      "version": 1,
+      "status": "ACTIVE",
+      "verify_jwt": false,
+      "ezbr_sha256": "5c04b8065ded77e81393333cfabf67d058d642eea9eee5df57edcd9e425d7efa"
+    },
+    {
+      "slug": "sb-v11-storage-canary",
+      "version": 8,
+      "status": "ACTIVE",
+      "verify_jwt": true,
+      "ezbr_sha256": "20ecec21981c00b104451d10014bbf56ad6cd03d68d493c729c4776967a3752a"
+    },
+    {
+      "slug": "sb-v11-studio-account",
+      "version": 14,
+      "status": "ACTIVE",
+      "verify_jwt": false,
+      "ezbr_sha256": "6dfa346c98c3d0ffbf888dfe838065913c91a3fd3557b9d8c7ea71dd378a2be9"
+    },
+    {
+      "slug": "sb-v11-group-drafts",
+      "version": 1,
+      "status": "ACTIVE",
+      "verify_jwt": false,
+      "ezbr_sha256": "c63004a9064c61ce49f589e03a840d423efb2fd15843f82d0041397f36e92745"
+    },
+    {
+      "slug": "sb-v11-platform-offers",
+      "version": 1,
+      "status": "ACTIVE",
+      "verify_jwt": false,
+      "ezbr_sha256": "1035c3c8fbdbf2c151c88cfc4d4be3f52b10cc20cd65d606273f77d4ea53f767"
+    },
+    {
+      "slug": "sb-v11-saves",
+      "version": 9,
+      "status": "ACTIVE",
+      "verify_jwt": true,
+      "ezbr_sha256": "3811c5b0713142a701626f9a4b56511c1a560276712a63779793df57a2bcd685"
+    },
+    {
+      "slug": "sb-v11-long-renewal-test",
+      "version": 1,
+      "status": "ACTIVE",
+      "verify_jwt": false,
+      "ezbr_sha256": "1701db2fd29e7aef1d228bf5383ecc0fc33a978f62bf43f358ed6129523d3056"
+    },
+    {
+      "slug": "sb-v11-creator-account-contact",
+      "version": 1,
+      "status": "ACTIVE",
+      "verify_jwt": false,
+      "ezbr_sha256": "03ebb73c459b1d69fe213fd6b1602cf312d05810470d6845acd43df2515239ec"
+    },
+    {
+      "slug": "sb-v11-owner-upload",
+      "version": 6,
+      "status": "ACTIVE",
+      "verify_jwt": false,
+      "ezbr_sha256": "aea123e1b14b975a93c5f1da7f236b6c0bc157b696900dc286ffa342bfa9f4ae"
+    },
+    {
+      "slug": "sb-v11-private-creator-review",
+      "version": 8,
+      "status": "ACTIVE",
+      "verify_jwt": false,
+      "ezbr_sha256": "18e67d183d2eda471ce47546c2d63ef6f76f2a1ba88378fbbeb87b62a7848c17"
+    },
+    {
+      "slug": "sb-v11-creator-members-draft",
+      "version": 5,
+      "status": "ACTIVE",
+      "verify_jwt": false,
+      "ezbr_sha256": "6cec6debe825f1e593fa09a7f0a9a9bcba40ba4469ee49bfdbfc9a4d66176737"
+    },
+    {
+      "slug": "sb-v11-account-accessibility",
+      "version": 1,
+      "status": "ACTIVE",
+      "verify_jwt": false,
+      "ezbr_sha256": "b81a5cf348c278822db5a8a8eba30c8c8cab53a0f5d13102f498060582844824"
+    },
+    {
+      "slug": "sb-v11-watch-history-check",
+      "version": 6,
+      "status": "ACTIVE",
+      "verify_jwt": true,
+      "ezbr_sha256": "8c7c465b9e730ff14a9023eef2a085fcf71cd5c8ace626248f4616a5eee46d48"
+    },
+    {
+      "slug": "sb-v11-studio-release-candidates",
+      "version": 13,
+      "status": "ACTIVE",
+      "verify_jwt": false,
+      "ezbr_sha256": "ef080160fbe1828b8b0a7263bcbe9ecec506569e9a350eec5d3f2bd0ccfb35fb"
+    },
+    {
+      "slug": "sb-v11-account-privacy",
+      "version": 1,
+      "status": "ACTIVE",
+      "verify_jwt": false,
+      "ezbr_sha256": "5ad9e6a6fc4bfbcd7746263802d4736bb163fd4e2ab1198ab28d7965e7f39d2e"
+    },
+    {
+      "slug": "sb-v11-playback",
+      "version": 6,
+      "status": "ACTIVE",
+      "verify_jwt": false,
+      "ezbr_sha256": "6e97b9a97fadb38a4590c4423eebe124fee28100ffec0a8271fb7adb29fde5c6"
+    },
+    {
+      "slug": "sb-v11-creator-subscription-drafts",
+      "version": 1,
+      "status": "ACTIVE",
+      "verify_jwt": false,
+      "ezbr_sha256": "0eb3c8fe8a6549441ded389a7a5a08298e1cd49a1941dc78b0919b95e240e9b4"
+    },
+    {
+      "slug": "sb-v11-library-read",
+      "version": 9,
+      "status": "ACTIVE",
+      "verify_jwt": true,
+      "ezbr_sha256": "6a728281c1ed646d004c93126fe08f06def1f0a74b69a2cab2f03eafe47fa516"
+    }
+  ],
+  "policies": [
+    {
+      "schemaname": "public",
+      "tablename": "sb_channels",
+      "policyname": "admins manage channels",
+      "cmd": "ALL",
+      "roles": "{public}",
+      "checks_status": false,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_channels",
+      "policyname": "public can read channels",
+      "cmd": "SELECT",
+      "roles": "{public}",
+      "checks_status": false,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_channels",
+      "policyname": "users delete own channels",
+      "cmd": "DELETE",
+      "roles": "{authenticated}",
+      "checks_status": false,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_channels",
+      "policyname": "users insert own channels",
+      "cmd": "INSERT",
+      "roles": "{authenticated}",
+      "checks_status": false,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_channels",
+      "policyname": "users update own channels",
+      "cmd": "UPDATE",
+      "roles": "{authenticated}",
+      "checks_status": false,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_collections",
+      "policyname": "admins manage collections",
+      "cmd": "ALL",
+      "roles": "{public}",
+      "checks_status": false,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_collections",
+      "policyname": "public can read collections",
+      "cmd": "SELECT",
+      "roles": "{public}",
+      "checks_status": false,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_collections",
+      "policyname": "users delete own collections",
+      "cmd": "DELETE",
+      "roles": "{authenticated}",
+      "checks_status": false,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_collections",
+      "policyname": "users insert own collections",
+      "cmd": "INSERT",
+      "roles": "{authenticated}",
+      "checks_status": false,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_collections",
+      "policyname": "users update own collections",
+      "cmd": "UPDATE",
+      "roles": "{authenticated}",
+      "checks_status": false,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_likes",
+      "policyname": "users manage own likes",
+      "cmd": "ALL",
+      "roles": "{public}",
+      "checks_status": false,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_movies",
+      "policyname": "admins manage movies",
+      "cmd": "ALL",
+      "roles": "{public}",
+      "checks_status": false,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_movies",
+      "policyname": "public can read published movies",
+      "cmd": "SELECT",
+      "roles": "{public}",
+      "checks_status": false,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_playlists",
+      "policyname": "public can read public playlists",
+      "cmd": "SELECT",
+      "roles": "{public}",
+      "checks_status": false,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_playlists",
+      "policyname": "users manage own playlists",
+      "cmd": "ALL",
+      "roles": "{public}",
+      "checks_status": false,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_profiles",
+      "policyname": "profiles can read own profile",
+      "cmd": "SELECT",
+      "roles": "{public}",
+      "checks_status": false,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_profiles",
+      "policyname": "profiles can update own profile",
+      "cmd": "UPDATE",
+      "roles": "{public}",
+      "checks_status": false,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_profiles",
+      "policyname": "profiles owner admin manage profiles",
+      "cmd": "UPDATE",
+      "roles": "{authenticated}",
+      "checks_status": false,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_v11_account_appearance",
+      "policyname": "v11_appearance_insert",
+      "cmd": "INSERT",
+      "roles": "{authenticated}",
+      "checks_status": true,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_v11_account_appearance",
+      "policyname": "v11_appearance_select",
+      "cmd": "SELECT",
+      "roles": "{authenticated}",
+      "checks_status": true,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_v11_account_appearance",
+      "policyname": "v11_appearance_update",
+      "cmd": "UPDATE",
+      "roles": "{authenticated}",
+      "checks_status": true,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_v11_creator_genres",
+      "policyname": "sb_v11_creator_genres_create",
+      "cmd": "INSERT",
+      "roles": "{authenticated}",
+      "checks_status": true,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_v11_creator_genres",
+      "policyname": "sb_v11_creator_genres_delete",
+      "cmd": "DELETE",
+      "roles": "{authenticated}",
+      "checks_status": true,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_v11_creator_genres",
+      "policyname": "sb_v11_creator_genres_read",
+      "cmd": "SELECT",
+      "roles": "{authenticated}",
+      "checks_status": true,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_v11_creator_group_titles",
+      "policyname": "sb_v11_creator_group_titles_create",
+      "cmd": "INSERT",
+      "roles": "{authenticated}",
+      "checks_status": true,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_v11_creator_group_titles",
+      "policyname": "sb_v11_creator_group_titles_delete",
+      "cmd": "DELETE",
+      "roles": "{authenticated}",
+      "checks_status": true,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_v11_creator_group_titles",
+      "policyname": "sb_v11_creator_group_titles_read",
+      "cmd": "SELECT",
+      "roles": "{authenticated}",
+      "checks_status": true,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_v11_creator_groups",
+      "policyname": "sb_v11_creator_groups_create",
+      "cmd": "INSERT",
+      "roles": "{authenticated}",
+      "checks_status": true,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_v11_creator_groups",
+      "policyname": "sb_v11_creator_groups_delete",
+      "cmd": "DELETE",
+      "roles": "{authenticated}",
+      "checks_status": true,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_v11_creator_groups",
+      "policyname": "sb_v11_creator_groups_read",
+      "cmd": "SELECT",
+      "roles": "{authenticated}",
+      "checks_status": true,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_v11_genre_title_links",
+      "policyname": "sb_v11_genre_title_links_create",
+      "cmd": "INSERT",
+      "roles": "{authenticated}",
+      "checks_status": true,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_v11_genre_title_links",
+      "policyname": "sb_v11_genre_title_links_delete",
+      "cmd": "DELETE",
+      "roles": "{authenticated}",
+      "checks_status": true,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_v11_genre_title_links",
+      "policyname": "sb_v11_genre_title_links_read",
+      "cmd": "SELECT",
+      "roles": "{authenticated}",
+      "checks_status": true,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_v11_group_placements",
+      "policyname": "sb_v11_group_placements_read",
+      "cmd": "SELECT",
+      "roles": "{authenticated}",
+      "checks_status": true,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_v11_policy_drafts",
+      "policyname": "v11_policy_draft_insert",
+      "cmd": "INSERT",
+      "roles": "{authenticated}",
+      "checks_status": true,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_v11_policy_drafts",
+      "policyname": "v11_policy_draft_select",
+      "cmd": "SELECT",
+      "roles": "{authenticated}",
+      "checks_status": true,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_v11_policy_drafts",
+      "policyname": "v11_policy_draft_update",
+      "cmd": "UPDATE",
+      "roles": "{authenticated}",
+      "checks_status": true,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_watch_progress",
+      "policyname": "users manage own progress",
+      "cmd": "ALL",
+      "roles": "{public}",
+      "checks_status": false,
+      "new_gate": false
+    },
+    {
+      "schemaname": "public",
+      "tablename": "sb_watchlist",
+      "policyname": "users manage own watchlist",
+      "cmd": "ALL",
+      "roles": "{public}",
+      "checks_status": false,
+      "new_gate": false
+    }
+  ],
+  "notes": [
+    "39 relevant policies on 15 tables, 19 textual status checks, 0 new scoped predicate",
+    "Legacy shared-table PUBLIC role policies include published movies/channels/collections/public playlist reads; policy names or roles alone do not prove anonymous access, grants and expressions must be evaluated. Do not rewrite shared V7 RLS to enable V11 moderation.",
+    "V11 dedicated RPC/Edge authorization must be tested independently, no broad auth.users/IP banning or Chatternet membership changes. Explicit release cutover needed for remaining legacy public or externally accessible sources."
+  ]
+}

@@ -1,0 +1,70 @@
+diff --git a/dist/server/creator-site-activity018.mjs b/dist/server/creator-site-activity018.mjs
+--- a/dist/server/creator-site-activity018.mjs
++++ b/dist/server/creator-site-activity018.mjs
+@@ -19,3 +19,8 @@
+ }
+-function activityClient(validate){
++export function creatorActivityCsv(d){
++ if(!validCreatorActivity(d)||!d.siteExists)throw Error('Unverified website activity');
++ const header='date_uk,retained_form_responses,retained_contact_notes,retained_own_review_receipts,retained_new_membership_drafts,retained_saved_release_copies';
++ return {filename:'stream-bandit-website-activity-'+d.fromDate+'-to-'+d.throughDate+'.csv',contents:[header,...d.days.map(x=>[x.date,x.forms,x.contacts,x.reviews,x.members,x.releases].join(','))].join('\r\n')+'\r\n'};
++}
++function activityClient(validate,build){
+  const box=document.getElementById('v11-real-account-status'),actions=box?.querySelector('.actions');if(!actions||document.getElementById('v11CreatorActivity'))return;
+@@ -25,2 +30,4 @@
+  const status=el('p','');status.setAttribute('role','status');out.append(status);
++ const exportButton=el('button','Download activity CSV','button');exportButton.type='button';exportButton.id='v11CreatorActivityExport';exportButton.hidden=true;exportButton.disabled=true;out.append(exportButton);
++ const exportStatus=el('p','');exportStatus.setAttribute('role','status');out.append(exportStatus);
+  const details=el('details','');details.hidden=true;details.append(el('summary','Daily retained records'));out.append(details);
+@@ -28,4 +35,4 @@
+  const session=()=>{try{const s=JSON.parse(sessionStorage.getItem('sb-v11-build018-tab-session-v1')||'null');return typeof s?.token==='string'&&s.token.length<=8185&&/^[\w-]+\.[\w-]+\.[\w-]+$/.test(s.token)&&Number.isFinite(s.until)&&s.until>Date.now()?s:null;}catch{return null;}};
+- let seq=0,ctrl,timer;
+- const clear=()=>{seq++;ctrl?.abort();clearTimeout(timer);status.textContent='';details.hidden=true;details.open=false;lines.replaceChildren();out.hidden=true;b.disabled=false;};
++ let seq=0,ctrl,timer,record=null,exportBusy=false;
++ const clear=()=>{seq++;ctrl?.abort();clearTimeout(timer);status.textContent='';exportStatus.textContent='';exportButton.hidden=true;exportButton.disabled=true;record=null;exportBusy=false;details.hidden=true;details.open=false;lines.replaceChildren();out.hidden=true;b.disabled=false;};
+  const same=(s,n)=>{const a=session();return n===seq&&!document.hidden&&a?.token===s.token&&a.until===s.until;};
+@@ -38,4 +45,19 @@
+    status.textContent='Last 30 UK calendar days ('+date(v.fromDate)+' to '+date(v.throughDate)+'): '+fields.map(([k,label])=>{const n=v.days.reduce((n,x)=>n+x[k],0);return n+' '+(n===1?label.toLowerCase().replace(/s$/,''):label.toLowerCase());}).join(' · ')+'. Currently retained private records, not visits, play counts, Mux usage or billing.';
+-   for(const x of [...v.days].reverse()){const row=el('div','','v11-activity-day');row.append(el('strong',date(x.date)),el('span',fields.map(([k,label])=>label+': '+x[k]).join(' · ')));lines.append(row);}details.hidden=false;
++   for(const x of [...v.days].reverse()){const row=el('div','','v11-activity-day');row.append(el('strong',date(x.date)),el('span',fields.map(([k,label])=>label+': '+x[k]).join(' · ')));lines.append(row);}details.hidden=false;record={data:v,session:s,seq:n};exportButton.hidden=false;exportButton.disabled=false;
+   }catch{if(same(s,n))status.textContent='Website activity could not be verified. No figures assumed.';}finally{if(n===seq)b.disabled=false;}
++ };
++ exportButton.onclick=async()=>{
++  if(exportBusy||!record)return;const captured=record,{session:s,seq:n}=captured;
++  if(!same(s,n)){clear();return;}
++  exportBusy=true;exportButton.disabled=true;b.disabled=true;exportStatus.textContent='Rechecking the displayed activity before downloading…';
++  try{
++   const displayed=build(captured.data);
++   const r=await fetch('/v11/api/creator-site-activity',{method:'POST',headers:{authorization:'Bearer '+s.token,'content-type':'application/json'},body:'{"action":"read"}',credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([ctrl.signal,AbortSignal.timeout(15000)])});
++   if(!r.ok||!same(s,n)||record!==captured)throw Error('unverified');const d=await r.json();if(!same(s,n)||record!==captured||d?.ok!==true)throw Error('unverified');
++   const {ok,...v}=d;if(!validate(v)||!v.siteExists)throw Error('changed');const checked=build(v);
++   if(checked.filename!==displayed.filename||checked.contents!==displayed.contents)throw Error('changed');
++   const url=URL.createObjectURL(new Blob([checked.contents],{type:'text/csv;charset=utf-8'})),link=document.createElement('a');
++   try{link.href=url;link.download=checked.filename;link.click();exportStatus.textContent='Activity CSV prepared. It contains daily retained counts only; keep your copy private.';}finally{setTimeout(()=>URL.revokeObjectURL(url),1000);}
++  }catch{if(same(s,n)){record=null;exportButton.hidden=true;details.hidden=true;details.open=false;lines.replaceChildren();status.textContent='Activity may have changed. Check website activity again before downloading.';exportStatus.textContent='No file was prepared.';}}
++  finally{if(n===seq){exportBusy=false;b.disabled=false;exportButton.disabled=!record;}}
+  };
+@@ -43,4 +65,4 @@
+ }
+-export const creatorActivityScript='('+activityClient.toString()+')('+validCreatorActivity.toString()+');';
+-export const creatorActivityHash="'sha256-KU1PxE+LZUwbrGb4AlxPcxJ40ZmHx0Z3AXzs9one/lw='";
++export const creatorActivityScript=';(()=>{const validCreatorActivity='+validCreatorActivity.toString()+';('+activityClient.toString()+')(validCreatorActivity,'+creatorActivityCsv.toString()+');})();';
++export const creatorActivityHash="'sha256-rCFBXMtYcvNv5UqG15ziSZorBepe1hu1LdRWqvp+Ggw='";
+ export function mountCreatorActivity(worker){
+diff --git a/tests/creator-site-activity279.test.mjs b/tests/creator-site-activity279.test.mjs
+--- a/tests/creator-site-activity279.test.mjs
++++ b/tests/creator-site-activity279.test.mjs
+@@ -1,3 +1,3 @@
+ import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
+-import {creatorActivityPath,makeCreatorActivityHandler,creatorActivityScript,creatorActivityHash,validCreatorActivity} from '../dist/server/creator-site-activity018.mjs';
++import {creatorActivityPath,makeCreatorActivityHandler,creatorActivityScript,creatorActivityHash,validCreatorActivity,creatorActivityCsv} from '../dist/server/creator-site-activity018.mjs';
+ import worker,{beforeCreatorActivity as base} from '../dist/server/index.js';
+@@ -18 +18,8 @@
+ });
++test('CSV exports only exact validated daily aggregate and safe filename; no stale or unverified fields',()=>{
++ const csv=creatorActivityCsv(data);assert.equal(csv.filename,'stream-bandit-website-activity-2026-11-27-to-2026-12-26.csv');
++ const rows=csv.contents.trimEnd().split('\r\n');assert.equal(rows.length,31);assert.equal(rows[0],'date_uk,retained_form_responses,retained_contact_notes,retained_own_review_receipts,retained_new_membership_drafts,retained_saved_release_copies');assert.equal(rows[1],'2026-11-27,0,0,0,0,0');assert.equal(rows[30],'2026-12-26,2,0,0,0,0');
++ for(const bad of [{...data,siteExists:false,days:[]},{...data,owner:'a'},{...data,days:[{...data.days[0],forms:'=4+4'},...data.days.slice(1)]},{...data,fromDate:'=1+1'}])assert.throws(()=>creatorActivityCsv(bad));
++ const changed=structuredClone(data);changed.days[29].forms++;assert.notEqual(creatorActivityCsv(changed).contents,csv.contents);
++ assert.match(creatorActivityScript,/checked.contents!==displayed.contents/);assert.match(creatorActivityScript,/record!==captured/);assert.match(creatorActivityScript,/No file was prepared/);assert.match(creatorActivityScript,/URL.revokeObjectURL/);
++});

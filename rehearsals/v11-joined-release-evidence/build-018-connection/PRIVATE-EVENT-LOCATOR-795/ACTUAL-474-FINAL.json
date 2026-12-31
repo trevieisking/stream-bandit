@@ -1,0 +1,31 @@
+{
+  "status": "PRIVATE_PREVIEW_ACTUAL_PASS",
+  "snapshot": 474,
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_c2074be9676c8191ba1671887b86fe78",
+  "source": "8f32af9b4b247877d1b568cd905a31f21fdc3aa5",
+  "deployment": "appgdep_6b36637325c481918daac5e2942fcb99",
+  "archiveSha256": "46dc244e044b5dfc01a5548a415e6300ca43666a47ebdbe898d88a8b0b6a02cd",
+  "rollbackSnapshot": 473,
+  "rollbackSource": "7ab082e5a31194a919401cb2dc657e74353c5dcc",
+  "targetAndFull": "e20f52dbfad758f4905bf5e8bf25ee4bd282ce08",
+  "full": 721,
+  "failed": 0,
+  "scope": "Exact saved own event revision link; current owner recheck, stale/foreign/malformed denied. No access grant, mutation, existing calendar/CRUD/closure changes.",
+  "site": {
+    "version": 474,
+    "source": {
+      "commit_sha": "8f32af9b4b247877d1b568cd905a31f21fdc3aa5"
+    },
+    "deploy": "appgdep_6b36637325c481918daac5e2942fcb99",
+    "role": "owner",
+    "access": "custom",
+    "owners": 1,
+    "users": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0,
+    "latest": 474
+  },
+  "unsignedMyChannel": 401,
+  "noDbEdgeProviderDataPublicChanges": true
+}

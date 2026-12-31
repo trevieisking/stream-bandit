@@ -1,0 +1,12 @@
+{
+  "status": "LOCAL exact current browser and target checks passed; full regression in progress; no Site changes",
+  "base": "3cfdbe819909b6f365161e3330ef3e978f18f98e",
+  "source": "typed-queue-renewal-fence473 recovered restricted to studio-group/private-playlist-draft existing owner-only routes",
+  "module": "ab554f0fe400c95ff4ae7a03c17c94cd4383f04bc4c2fc60404f2f45daebb18e",
+  "index": "6a949b245cbe8a3ce1c970862f371db968df747414389225adc73ea9cd692a80",
+  "patch": "d9bdcf08fa7f4a2ba0616b4437c5639e0594da0125d59eb51994f1193c984778",
+  "browser": "12 isolated actual Chromium synthetic silent HLS cases group/private ×320/390/1366 ×403/503. Healthy same element/blob/clock; refusal remembers, stops/detaches/revokes, resets label; original title/order retained, explicit fresh authorized Play only",
+  "target": "exact changed script/CSP only; both scope denial anchors retain position; other modes byte identical; signed-out denied",
+  "noActualMedia": true,
+  "noDatabaseWrites": true
+}

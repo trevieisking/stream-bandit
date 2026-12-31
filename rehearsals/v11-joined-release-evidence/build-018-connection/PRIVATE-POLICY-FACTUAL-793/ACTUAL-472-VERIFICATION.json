@@ -1,0 +1,24 @@
+{
+  "step": "SB793",
+  "decision": "PROMOTE exact owner-only preview only, HOLD public activation",
+  "site": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+  "snapshot": 472,
+  "rollback": 471,
+  "source": "386f2f5231694817c1363d9428ba331f7fa1a57a",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_f77415e33ca481919ca553019abe43a1",
+  "deployment": "appgdep_6b364e32fa64819180556b7a96642f68",
+  "nativeArchive": "sha256:67d86ee85b87442ffc76ac9563aed1420570977e5690e22694948527643ee392",
+  "localArchive": "d4b348c58d885f7694d195ab09dd4e1b99bfa09a6cd892a081ee5f5a4b960112",
+  "status": "succeeded",
+  "audience": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "unsignedPolicy": 401,
+  "fullProof": "8e5a610018f8d9b6f53e6464a52fac5527486399",
+  "originalAndSavedDraftsPreserved": true,
+  "scope": "proposed factual wording and synchronized copy/download/load-only; no legal activation, no public release, no DB or provider changes",
+  "signedActualBrowser": "not independently exercised; real Chromium fixture and native deployment verified"
+}

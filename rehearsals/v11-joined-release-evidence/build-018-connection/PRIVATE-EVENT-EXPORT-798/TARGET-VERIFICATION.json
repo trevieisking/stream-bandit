@@ -1,0 +1,42 @@
+{
+  "step": "SB798",
+  "baseline": {
+    "snapshot": 476,
+    "source": "cdf09b3bd0bbf19da5eb8bca72ce0a205c5482e0"
+  },
+  "scope": "Settings My Privacy: explicit local JSON download of current private saved event schedule draft title/description/start/end only; exact bounded validated double read and same-session fences, no IDs/revisions/attendee/media fields, no calendar sync, remote write or publish. Existing viewing/saved-link export and locked closure unchanged.",
+  "target": {
+    "native": 3,
+    "passed": 3,
+    "sha256": "9be1b2719023b11ce3108bddb5d2c4c12b837fc728f2802808924e39f66d4984",
+    "browserWidths": [
+      320,
+      390,
+      1366
+    ],
+    "browserSha256": "e3a218dd28c3cef0b973c81c6c3cf0aa26e8cedaeb5faca44f6b9633201c6af0",
+    "proof": "Earlier/current exact JSON no mutation, denied/malformed/stale no file, account switch while pending, separate empty actor, signed out and prior exports intact."
+  },
+  "audit": {
+    "variants": 81,
+    "unchanged": 79,
+    "intended": 2,
+    "unsignedEndpoints": 105,
+    "unsignedRoutes": 81,
+    "cspIssues": 0,
+    "sha256": "1da459856fb1ad2925b024ad2fbab44d1e55311785c6de94b790bd881ad4afe4"
+  },
+  "full": {
+    "passed": 728,
+    "failed": 0,
+    "exit": 0,
+    "sha256": "049e0ccfc91c1cc261c735f1bfa523431b9ca869411165a6cd186e963939ff78",
+    "stderrBytes": 0
+  },
+  "files": {
+    "dist/server/index.js": "d592ebc71d8eaf4c485ebaf110c1b1863b5c2f1099fb5eb862ddc45b4d1fa282",
+    "dist/server/account-event-export798.mjs": "2a4f3cac2697902d881b93749a59ae8cc6b2e6b9a6239c523ab7a64324407c6b",
+    "tests/account-event-export798.test.mjs": "d64c4009133fff1f1620d37b2a34c26b199281c51cb9affce22fe10ce67d8e5d"
+  },
+  "status": "Exact local candidate passes; hosted deployment pending. No DB/Edge/provider/public/data changes."
+}

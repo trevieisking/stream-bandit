@@ -1,0 +1,5 @@
+waiting for server to start.... done
+server started
+REPRODUCED: existing Studio mixed release review unchanged/current after direct assignment, only original native entry shown.
+PASS direct-inclusive saved block bind and exact queue, distinct old review/binding, retry/concurrent CAS, foreign/invalid/unbound denial and metadata only
+PASS new capture/retirement fence independently blocks active direct binding, source and site changes deny old queue, exact detach restores capture, session revoke and raw role denial

@@ -1,0 +1,948 @@
+{
+  "status": "HELD_LOCAL_SOURCE_MANIFEST_NOT_DEPLOYMENT_PACKAGE_OR_APPROVAL",
+  "verified_live_site_source": "24aab3001e51d1513bed2a004b7a1abb7de0f030",
+  "verified_live_snapshot": 348,
+  "rollback_snapshot": 347,
+  "local_final_evidence": "3892467686c1c275c067eb2e6f42e476a48c3504",
+  "local_regressions": 501,
+  "all_3_viewports": true,
+  "source_delta_counts": {
+    "dist": {
+      "add": 59,
+      "modify": 6,
+      "delete": 0
+    },
+    "drizzle": {
+      "add": 0,
+      "modify": 0,
+      "delete": 0
+    },
+    "supabase-migrations": {
+      "add": 1,
+      "modify": 0,
+      "delete": 0
+    },
+    "tests": {
+      "add": 35,
+      "modify": 3,
+      "delete": 0
+    }
+  },
+  "source_delta": {
+    "dist": [
+      {
+        "path": "dist/server/account-closure-impact018.mjs",
+        "prior_sha256": "7b8fe4fe1ec505cda7836c0793500edf397aef1e46b8c2d41abac6d930a68df9",
+        "candidate_sha256": "a964b959c8c5f35af26972dd1bfba2da89ab3bb9bc9d26e2b2ac42820c2be70f",
+        "change": "modify"
+      },
+      {
+        "path": "dist/server/account-viewing-export018.mjs",
+        "prior_sha256": "9f2fc24bc4e1223c46fee6f521177a0c94e6c5207cf487b6494717d3920687bc",
+        "candidate_sha256": "1231de584c2258137d9eca500f95e1ce0f1c0f22fe365c5fe67f04b605c62135",
+        "change": "modify"
+      },
+      {
+        "path": "dist/server/artwork-project-ui397.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "90f744becdb862efefbacb95de8d3d652ae8cd6b19f01ef21d1c7d7e6c47447e",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/artwork-project397.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "4748be05eef1b656c92ddc68ba4181c48106c0462d31d3868cfe7195841ba751",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/artwork-relief396.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "12ec7af60a2bb5e94b68afd2dcc9ed7b10ea3f237463d1562df435199e5d5cb6",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/cleared-member-drafts458.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "bb759d29b64c2dc2397fe2ddb37463ed0101eaeec20cc423146ad345e211e224",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/compose-unsaved-edit388.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "6179a853d5e737a31e7dad4ccdb2356a02a237e3f3bd0e77a11db8f86943645a",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/connected018.mjs",
+        "prior_sha256": "6266d7805afb16572c6db51ff5effb41c5063d9e9ae40b95f8a15412060b8514",
+        "candidate_sha256": "ab6fdb47b3389ced64900dcd982d18024fabb651a1b21d9d89646261b1ebc3db",
+        "change": "modify"
+      },
+      {
+        "path": "dist/server/creator-activity-trends398.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "a396085809e04962efcb9d0544bd4e09d98941468d6dfc242763bf72fe6ec64c",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/event-drafts-switch404.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "5b9741414b6cd2594dbe327a13303aa15ad2553a553df1f65a560935bfa2e0ed",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/group-cover-navigation-ui394.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "f4b8cb260c628672ab846bef419b4342a9b894c855380ef6affeca5c7b4bffed",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/group-cover-navigation393.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "7ea25a2cd1ec8516ce2bfe6da42656c69013586f6d05d44e96b2c90c50e29dd4",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/index.js",
+        "prior_sha256": "837ea5aea3def82a82bff177e53de9463d143ac4f53027f0407920081961f331",
+        "candidate_sha256": "ff64b8860cc80df2fc16b1f73be4ce5968fb772680a40949b5ac7f9239beb71b",
+        "change": "modify"
+      },
+      {
+        "path": "dist/server/invitation-forget399.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "294ccf9d42d6e856f8ec998652432f2d9e1185edd626f6a6c72cf8326a9ce517",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/pending-membership-forget-ui403.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "e36a937cad4477db4169922f79b46e54d5749826d93b67aa9bb13b7e01dcf6f3",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/pending-membership-forget402.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "8488c57fbdcf744b1a86b3613e5e35c07d11575b6b419960aa7a73226b18fd55",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/policy-floor-rollback-index401.js",
+        "prior_sha256": null,
+        "candidate_sha256": "65395d41535a1d460dd1e96b5c1b8643f316040df1acedd4cd6d443784cb726d",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-cleared-member-drafts-ui459.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "fb3a7a76003ae38c346c2c8e3f3cffecc4f6a7951eb9f5e27e769c6b6b6f63c2",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-event-drafts018.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "65cdaaef474c73baee5d28ed6947a2de6852101abcca7cbb024b2d8908e1a2be",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-history-binding-disable-ui449.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "a406ac848cad5ddbb9313f7721f67aa245cadd6d403da444ef38bbddc413a044",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-history-binding-disable449.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "a9dc7d8dfcb4d1a9312141e28f8f319105ba2c65dd7d6e39d34c6b243e4c0e83",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-history-binding-list-ui447.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "1df34f414f293ca336970ba50f8c68ddb59ce63234f4be03241a1cc479ac83de",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-history-binding-list447.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "69ba00459c0dcd21ef47b964afc24e94be700ea3327afcad8933594a27dfa64e",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-history-binding-remove-ui450.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "20ab261b3dd7c2167c5faccded6685b79797d4d11775ae294a3835ed5938b4d3",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-history-binding-remove450.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "6cc8095e7a5bc98bdea0f61d5e42fe442882ea3cd8ea71aa0216e4135a62486e",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-history-details437.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "d10a7eff07fb9b90fbdc9754d13ea9916053b47122cfe44bf12488b2c18632d2",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-history-release-discard-ui441.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "c0a4432cbb942ff27ed6717d842e778a6014280540d4ef2b07858045113b7dda",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-history-release-discard441.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "2186a0dc3dbc430b4e6e90d13ad48b657e2f0a6fd4ba6634272e638cbeb09edb",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-history-remove438.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "b03c947b41d154f3c401327a7fa79fc0ef789a1c1bfcc390a7fded3d04735292",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-history-review-actions-ui440.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "79accf73ded2c58ddddd41d01799e226f73948967062cd2a38cd4baf6e51fcc4",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-history-review-actions440.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "2177b266b29e58ba4fbe2b3ecb25661d970310ebc3890c49ae8446f9158e9b5d",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-history-review-release-ui439.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "757f3f8c6ee93c09d575cd0909f5e8e7f3d03dbb4be39ff9fa9668ad86e37989",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-history-review-release439.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "61677ed1f7c6400186e45260141afbfa2031f27d6faed479a40bba72f15de813",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-history-route436.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "09d74f42ed969a5480f32642a60f44c83dd5808df56f3f0a8ab464166a3f089a",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-history-ui436.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "f7edcf8cce4b5e4231af58c935aba06693d7ea15ebd9030f9e659723cc422767",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-intake-route417.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "b0e4cd6aec138440e17896acdcedf44b5df699717d6d4a0e284bf3ee27054f64",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-intake-tools421.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "58f0543ba60950181cd0911d9b73d06840653364ee22a2df9c07c63acca1519a",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-intake-ui418.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "180eae16dc8e9f9fd7c620462b273cd0cac6d6d7da892dc70fec69267cb48eeb",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-intake-visitor423.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "85d7a18e3c13e5d8d7df2a617194c8e9b1265639498282fb0e9c046480b8dcbc",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-progress-player381.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "005cb1c7cc6db06ff0d0e58c07443726440e57fc499ceee91e50569ae7532167",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-progress-watch382.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "949127cba396129e7427f9ebe6fdca427078ea719de03c94d8243a5fa4e5206a",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-review018.mjs",
+        "prior_sha256": "77ff405dbf08c8ea12c0c76115a80814f864b846380488afed15dc895f12ed45",
+        "candidate_sha256": "75e5686b3e2cd9f83497d85474d2cf9d64ab0834215534916f2e63b178424809",
+        "change": "modify"
+      },
+      {
+        "path": "dist/server/private-site-cancel-readiness-ui442.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "15a0bf2ecc57b6daca797f254fbde93dda089cebcd476d6a13fbbb1bd535d39f",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-site-cancel-readiness442.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "ec93649ad9e3678f4aa106ca6103ba2ac2fe65855909ed6acca01b45b3beb4c9",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-site-retire-combined-ui452.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "c03097b665b095722cf11ab8b4a3e4dc5aa0426575964ba47c4a3e6938db3d54",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-site-retire-combined452.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "70722bf3dd7ab10f7c623942e70dcda5ae078b6f3e9d30b4429d722546ebe17d",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-site-retire-draft-ui443.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "c60b2c2eb6f0d74d38e28fc9d6964bc7a08eb9e75f0f6783c520489f9bcb5c5d",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-site-retire-draft443.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "d75453e524efe4ce1707a501646f2b848ef700e13dcd295093991cf13c83e79b",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-site-retire-placements-ui444.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "f2bec8a691a7371694595c93e9bfb2f1b5733f1697d02c5bfe0fcda74557889e",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-site-retire-placements444.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "3b166ae19ea861a7c019bf00e4f2ccf5bd00ede5c925800cc56d561cfa74fec0",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-site-retire-policy-floors-ui454.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "840b5ea52b036bb3d6dd7edb9e7893aa800af9ff2558bb622c3ba982961f137b",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-site-retire-policy-floors454.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "f751ba8cf3a65ac00ae8625acec9d19d69711a9e55c7f46cc3285ac1f6b92a1b",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-site-retire-with-history-ui445.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "1bbfea7f001deea21d31409403600dcf1250439b2205e6c002f2f5bdfd205b5f",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-site-retire-with-history445.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "1e2d99ca9a1398d94693af5de61ec59f097b90f28a6513a48eae6fb3403ac179",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-stopped-address-ui461.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "3c294a6411b4120da824a9c6d1b9f7ebb38e1fb22a1f4fab5df24b2ee58a13f3",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-stopped-address461.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "18a0611fc0be9b33b1b8e74d99adeea3a726c4281f88d45d18f65c153d4adbff",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-stopped-pricing-ui456.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "b50222a1bba8e6f3290428c7a70d8234fa1e64393021f380ebe230ba90132a3a",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-stopped-pricing456.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "3c293766ed8d96f20a345e2b63abdbd4318263d0b1fa79c00f35acf2892e9f3b",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/private-upload-progress380.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "42cd4fd5d545d42a0cdeacba58cea169971894050221d244a8901daff4b9feba",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/receipt-removal-recovery406.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "420d3d96e757615bf4abc48464ee50b55d1c9dc35714d0be79b7ab68341a6a92",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/site-policy-floor-bridge401.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "0a3847e0254c308908f08b5230ecc1a66aa629329afad31eb9be46d519d807ce",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/site-policy-forget400.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "6bda29aaeaf0aecf3be44b76fd081068ec3dad2209e424b2e7aea6f8e91ba015",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/studio-cover-episode392.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "d91fe363466dc7745fdd5c80bdb2509b923258685945649532e0409a34c29296",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/studio-cover-navigation-render395.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "98389eb704ed422b2a03545f5880ca7e8c6b0c3656ab2979521923731f9e285a",
+        "change": "add"
+      },
+      {
+        "path": "dist/server/supabase-private-review018.mjs",
+        "prior_sha256": "0842bc23a0a625c55bf3b474bcdf8ed60d8d263e97a60b8704281c27ed15ad0f",
+        "candidate_sha256": "22b42314f5a683f390bf5820b6f4c7836f562dd02e6fc1aa3b27799705cf1487",
+        "change": "modify"
+      }
+    ],
+    "drizzle": [],
+    "supabase-migrations": [
+      {
+        "path": "supabase-migrations/20261227050100_sb_v11_own_site_review_receipt_removal.sql",
+        "prior_sha256": null,
+        "candidate_sha256": "28a96c279d13159e456aa6e154ef053dea729f8b90461815b73001e5d8a4edb3",
+        "change": "add"
+      }
+    ],
+    "tests": [
+      {
+        "path": "tests/artwork-project397.test.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "7d2843c4ee92056b08b6870a283bd774afcd20ee28e896602e40869842567011",
+        "change": "add"
+      },
+      {
+        "path": "tests/artwork-redo346.test.mjs",
+        "prior_sha256": "6baae5fb5052c77ceb269ad927b0032bf9bea8acce3bb5bda904d5421406a27f",
+        "candidate_sha256": "7031c63eae9eec1bffdc2c635c1e8f1e9e30e5285cba1587eb83717f7d0f4db8",
+        "change": "modify"
+      },
+      {
+        "path": "tests/cover-navigation393.test.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "a0236956f7616ac709dad005b9aacb1ac5ee95a33c0458fa3a95bd2564f6fcc6",
+        "change": "add"
+      },
+      {
+        "path": "tests/creator-activity-trends398.test.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "f2a61df8ffb19fa25ae12f6205546c49e63871a4f3e0a6eda5b393e5de961c11",
+        "change": "add"
+      },
+      {
+        "path": "tests/event-drafts-switch404.test.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "b845ba1c0e98d7451cce3722ffbbd9989ff237ad8b36e729ea817ce0d85e8dfc",
+        "change": "add"
+      },
+      {
+        "path": "tests/group-cover-navigation-ui394.test.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "df5b43c6f5bfca8a6ba3b4459f7176da658d4dcad5c67c2c8c2b41621af8468b",
+        "change": "add"
+      },
+      {
+        "path": "tests/invitation-forget399.test.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "86949cf3f26ec95d45b2e4462f7abb3b85daf5483edaa004ce9232409ee02ae5",
+        "change": "add"
+      },
+      {
+        "path": "tests/own-site-review-removal372.test.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "f08b4082675877d73740ca4cab260828c23f1dd3ead97091f15b6aad7c34025d",
+        "change": "add"
+      },
+      {
+        "path": "tests/pending-membership-forget-ui403.test.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "dc3047a674239a9b4b0babfb01a108b97866f5dcf766b109a6020c17c5dd29bd",
+        "change": "add"
+      },
+      {
+        "path": "tests/private-cleared-member-drafts459.test.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "c5ca787d06f0e4639d713baf12673972e56b12849cbd582b8994ccd8978c2559",
+        "change": "add"
+      },
+      {
+        "path": "tests/private-event-drafts326.test.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "ed5ed59b495b042026e9d3231186ca00c0d2aa77b394dec2a3c09f9009bf5482",
+        "change": "add"
+      },
+      {
+        "path": "tests/private-history-binding-disable449.test.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "21828155720f64c9fd343a3dfe00bf9120405a99a4b66769deea28e13bd3d58a",
+        "change": "add"
+      },
+      {
+        "path": "tests/private-history-binding-list447.test.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "ed9c890f7def5333b5fba3aca3e6bf92b35ff00bd3f7c7e87ee165227cd673eb",
+        "change": "add"
+      },
+      {
+        "path": "tests/private-history-binding-remove450.test.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "4e412404fbbb663ede2bdc19c52385e6d23d6ec6ac06996519ad0f58d423078a",
+        "change": "add"
+      },
+      {
+        "path": "tests/private-history-detail437.test.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "355dc61426870fc10deaa98ae68d71ffa3bd9a48f6f75f0f8c0a6dd65f2e6bdd",
+        "change": "add"
+      },
+      {
+        "path": "tests/private-history-release-discard441.test.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "e198869a9f1508c440a94bda8cd5d67984fe4b2a645cc2aa7e7352b9e56f7456",
+        "change": "add"
+      },
+      {
+        "path": "tests/private-history-removal438.test.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "097531ad13715dc7e5acb7a473de85ad76ea978f627811f69612abeda67be354",
+        "change": "add"
+      },
+      {
+        "path": "tests/private-history-review-actions440.test.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "94552c4b37f948c2efd8dc440bcdb30255803e37515be418ee872919fa94db59",
+        "change": "add"
+      },
+      {
+        "path": "tests/private-history-review-release439.test.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "5bbc402bfa2a489e79054bdec81fafc639c239ecbdfa19fc76b896fba89bbb94",
+        "change": "add"
+      },
+      {
+        "path": "tests/private-progress-list-recovery405.test.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "2bb12c9cb366b29775cf9e05782caec5d6b137fa78c7c6ea6b3fcfa03e67865a",
+        "change": "add"
+      },
+      {
+        "path": "tests/private-progress-page-recovery405.test.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "03372b2d4d41451e7d1895f61b90ce89949946532ac445e37cbf25e20f420a5e",
+        "change": "add"
+      },
+      {
+        "path": "tests/private-progress-privacy-recovery405.test.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "8a33f4d5786af382f4f0904c9af86dd19b41477b817f03869e1ec34e56b5d189",
+        "change": "add"
+      },
+      {
+        "path": "tests/private-site-cancel-readiness442.test.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "779ac0cd6c175c8066882156b440328c84cb1eb0a079aa6fe74089388985f8b6",
+        "change": "add"
+      },
+      {
+        "path": "tests/private-site-history436.test.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "d1600013f1e6c18a09dc88ae0330f6e9c355cec2f6c515a84805f898ad6699f1",
+        "change": "add"
+      },
+      {
+        "path": "tests/private-site-retire-combined452.test.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "ba350816944f2c611fc4998d4d72d9c6017420c11f9b694b7bcc002c2389c7b3",
+        "change": "add"
+      },
+      {
+        "path": "tests/private-site-retire-draft443.test.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "5950c6f0855c68281bbf797bf087cdb3e30fadf9591b97cd75209c898928b9fa",
+        "change": "add"
+      },
+      {
+        "path": "tests/private-site-retire-placements444.test.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "e5735faf89d939e847b74672917831b0e581cabac5ea6e2bdfec1b575e185c00",
+        "change": "add"
+      },
+      {
+        "path": "tests/private-site-retire-policy-floors454.test.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "a41c724241239294fc5cf414b1d46aed6bad359a2888234dcc090d93b8e30586",
+        "change": "add"
+      },
+      {
+        "path": "tests/private-site-retire-with-history445.test.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "45834d565d326e04175084f5a6874ce735bccb8d3589eef2410231280319e75a",
+        "change": "add"
+      },
+      {
+        "path": "tests/private-stopped-address461.test.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "d3c81ae16c5091b64dae74ff906eee9095687fd6f932082179051c2f4c63bd10",
+        "change": "add"
+      },
+      {
+        "path": "tests/private-stopped-pricing456.test.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "d76124ba16f7966aacb021e04b27de8612ce3574c1d7138c37eb17fc5afd07b3",
+        "change": "add"
+      },
+      {
+        "path": "tests/private-studio-sites018.test.mjs",
+        "prior_sha256": "141c30b4b6f63ee0b5e0a76d8e928d6624f026d932c9de05314f920720e48f32",
+        "candidate_sha256": "95723332f6edfbdbb34c9eba3cbcb3503f700ebdfd58d97337a10dc600cc89df",
+        "change": "modify"
+      },
+      {
+        "path": "tests/receipt-removal-recovery406.test.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "f302790025cba38fe6cc0478190f7f5b41edf4d1ab21475e6f2fcbdb7b73cd45",
+        "change": "add"
+      },
+      {
+        "path": "tests/site-policy-floor-bridge401.test.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "9ce20af5d7e41fdf23a0756247b82d1bd36d305a8679601540a4dc3f55db7154",
+        "change": "add"
+      },
+      {
+        "path": "tests/site-policy-forget400.test.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "a35c3c94f7dbbdc69f96ec84305598b6752986f7202c83889636a057d0c10ea8",
+        "change": "add"
+      },
+      {
+        "path": "tests/studio-cover-episode392.test.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "ab99e2ec469d24bdd5a14f790bef376894008ec341ac7a3541debce256581ea7",
+        "change": "add"
+      },
+      {
+        "path": "tests/studio-cover-navigation-render395.test.mjs",
+        "prior_sha256": null,
+        "candidate_sha256": "b7b5dfcef5004c5110e1f8c6b7397dead0f16a0f341a00ba2a61c9df81cabe31",
+        "change": "add"
+      },
+      {
+        "path": "tests/studio-placed-cover354.test.mjs",
+        "prior_sha256": "e7c6ec7aabb073bec90de2c31100f7abf4f675dcbc648e13fc38b4a80151ef45",
+        "candidate_sha256": "b6160b9bac809f7f792e60650be51020c4e8fa542dfd2f0753efed95c9c9505e",
+        "change": "modify"
+      }
+    ]
+  },
+  "flags_detected_in_changed_source_not_an_enable_list": [
+    "V11_COVER_NAVIGATION_ENABLED",
+    "V11_INVITATION_FORGET_ENABLED",
+    "V11_PENDING_MEMBERSHIP_FORGET_ENABLED",
+    "V11_PRIVATE_EVENT_DRAFTS_ENABLED",
+    "V11_PRIVATE_HISTORY_BINDINGS_ENABLED",
+    "V11_PRIVATE_HISTORY_BINDING_DETAIL_ENABLED",
+    "V11_PRIVATE_HISTORY_BINDING_DISABLE_ENABLED",
+    "V11_PRIVATE_HISTORY_BINDING_REMOVE_ENABLED",
+    "V11_PRIVATE_HISTORY_DETAIL_ENABLED",
+    "V11_PRIVATE_HISTORY_ENABLED",
+    "V11_PRIVATE_HISTORY_RELEASE_DISCARD_ENABLED",
+    "V11_PRIVATE_HISTORY_REMOVE_ENABLED",
+    "V11_PRIVATE_HISTORY_REVIEW_ACTIONS_ENABLED",
+    "V11_PRIVATE_HISTORY_REVIEW_RELEASE_ENABLED",
+    "V11_PRIVATE_INTAKE_STOP_ENABLED",
+    "V11_PRIVATE_SITE_CANCEL_READINESS_ENABLED",
+    "V11_PRIVATE_SITE_CLEARED_MEMBER_DRAFTS_ENABLED",
+    "V11_PRIVATE_SITE_RETIRE_COMBINED_ENABLED",
+    "V11_PRIVATE_SITE_RETIRE_DRAFT_ENABLED",
+    "V11_PRIVATE_SITE_RETIRE_HISTORY_ENABLED",
+    "V11_PRIVATE_SITE_RETIRE_PLACEMENTS_ENABLED",
+    "V11_PRIVATE_SITE_RETIRE_POLICY_FLOORS_ENABLED",
+    "V11_PRIVATE_SITE_STOPPED_ADDRESS_ENABLED",
+    "V11_PRIVATE_SITE_STOPPED_PRICING_ENABLED",
+    "V11_REVIEW_RECEIPT_REMOVAL_ENABLED",
+    "V11_SITE_POLICY_FORGET_ENABLED",
+    "V11_SITE_POLICY_REVISION_FLOOR_ENABLED"
+  ],
+  "native_test_replay_order_not_a_migration_script": [
+    {
+      "label": "private-intake-review408/exact-baseline-functions.sql",
+      "sha256": "3f1c25246d2989b71b8a3c87a46a29a006b42c4bb13b42ce7ec184e9cc8f38d4",
+      "purpose": "baseline replay ONLY, verify actual function body/grants, never deploy this replay"
+    },
+    {
+      "label": "private-intake-stop407/exact-current-writers.sql",
+      "sha256": "a970b402fdbd535ed10879d89d1bd5bf03c801bb12cc5f38e49d55913f7f92ee",
+      "purpose": "baseline replay ONLY, verify actual function body/grants, never deploy this replay"
+    },
+    {
+      "label": "private-intake-review408/held-receipt-removal.sql",
+      "sha256": "28a96c279d13159e456aa6e154ef053dea729f8b90461815b73001e5d8a4edb3",
+      "purpose": "held prerequisite, must be rebased and separately verified against hosted"
+    },
+    {
+      "label": "private-intake-release410/exact-release-helpers.sql",
+      "sha256": "d6de52b55229825d4b0aa16da62011143e13c65e0c6d7a1d4ebb465807668a01",
+      "purpose": "baseline replay ONLY, verify actual function body/grants, never deploy this replay"
+    },
+    {
+      "label": "private-intake-release410/exact-release-functions.sql",
+      "sha256": "4bb0fb7663666b3fcbb009766844f3be9801293aa23e401d054ea1d15f46fe91",
+      "purpose": "baseline replay ONLY, verify actual function body/grants, never deploy this replay"
+    },
+    {
+      "label": "private-intake-invite-policy411/exact-functions.sql",
+      "sha256": "d292fd6b579b317da343572852578f385ba755d71a2e0654775b3b6ff07886bb",
+      "purpose": "baseline replay ONLY, verify actual function body/grants, never deploy this replay"
+    },
+    {
+      "label": "private-intake-pricing412/exact-pricing-functions.sql",
+      "sha256": "3b79291a0e080c9bb27cbe6f4c5c9eb4dbeafebc1dc27b1bd7f76013bfce1d15",
+      "purpose": "baseline replay ONLY, verify actual function body/grants, never deploy this replay"
+    },
+    {
+      "label": "private-intake-member-review413/exact-functions.sql",
+      "sha256": "8fb75206dc0919e0317e77156b41f8a83bca907dd392d362ff96d131c7315b51",
+      "purpose": "baseline replay ONLY, verify actual function body/grants, never deploy this replay"
+    },
+    {
+      "label": "private-intake-member-status414/exact-transition.sql",
+      "sha256": "6de612ae79bafc0cc109450f4b7ec673a53358cccb204d86d72d5881419a4974",
+      "purpose": "baseline replay ONLY, verify actual function body/grants, never deploy this replay"
+    },
+    {
+      "label": "private-intake-binding415/exact-review-binding.sql",
+      "sha256": "1d4f68c4a177aa6d3247abba78755b840352c981c2bc4cdadf5a5911618e2ed2",
+      "purpose": "baseline replay ONLY, verify actual function body/grants, never deploy this replay"
+    },
+    {
+      "label": "private-intake-review-readiness416/exact-readiness.sql",
+      "sha256": "d1a2d00881b244913c491c958127f599682c9c29a5ee542d39fe450332220a05",
+      "purpose": "baseline replay ONLY, verify actual function body/grants, never deploy this replay"
+    },
+    {
+      "label": "private-intake-invite-policy411/held-invitation-forget.sql",
+      "sha256": "bfa20496bf038127a1e671cc8227b504437ba9faac4af338ba6c3007a50d2dca",
+      "purpose": "held prerequisite, must be rebased and separately verified against hosted"
+    },
+    {
+      "label": "private-intake-invite-policy411/held-site-policy-forget.sql",
+      "sha256": "03f5ee2fe7337979dada80ae3ce6ae95a39a86827e8f090938897aaae44cf623",
+      "purpose": "held prerequisite, must be rebased and separately verified against hosted"
+    },
+    {
+      "label": "private-intake-stop407/held-private-intake-stop.sql",
+      "sha256": "905c804e293cc9dff997481d44af0e8095530300374fa3801cc1d642f4d71a0a",
+      "purpose": "held prerequisite, must be rebased and separately verified against hosted"
+    },
+    {
+      "label": "private-intake-review408/held-review-intake-guard.sql",
+      "sha256": "b8855dc86633919f7c78e94976d2398c3ad5fb7484e677f20216f8153743bb77",
+      "purpose": "held prerequisite, must be rebased and separately verified against hosted"
+    },
+    {
+      "label": "private-intake-release410/held-release-intake-guard.sql",
+      "sha256": "d092b239c37fd394ffd5b6f4a6a67f80d10137fa402e12422d0a49c6f7469cf8",
+      "purpose": "held prerequisite, must be rebased and separately verified against hosted"
+    },
+    {
+      "label": "private-intake-invite-policy411/held-intake-invite-policy-guard.sql",
+      "sha256": "1f84dea6dd6c5c68680daa76a87e0a1e6c7cc3b72a6444976dabfbafcf8875e4",
+      "purpose": "held prerequisite, must be rebased and separately verified against hosted"
+    },
+    {
+      "label": "private-intake-pricing412/held-pricing-intake-guard.sql",
+      "sha256": "e462f8259f1c19130021a4454fe04654ce15e177f5b825c20fa4eda996026782",
+      "purpose": "held prerequisite, must be rebased and separately verified against hosted"
+    },
+    {
+      "label": "private-intake-member-review413/held-member-review-intake-guard.sql",
+      "sha256": "5a2666048906d6a42900b6863d1d813937f0005f3099d6c05aa22cccd9ccfb7f",
+      "purpose": "held prerequisite, must be rebased and separately verified against hosted"
+    },
+    {
+      "label": "private-intake-member-status414/held-transition-intake-guard.sql",
+      "sha256": "ec1a000b72402ced7b1bb84790e0125d86e1fb764e3c3a64cc4ea6d1fbc456dd",
+      "purpose": "held prerequisite, must be rebased and separately verified against hosted"
+    },
+    {
+      "label": "private-intake-member-status414/held-pending-membership-forget.sql",
+      "sha256": "cc1d00206c491c7df3b8d5cb4ae6b2419ff2aa3a0fd527acf54c06d1f0a272a4",
+      "purpose": "held prerequisite, must be rebased and separately verified against hosted"
+    },
+    {
+      "label": "private-intake-binding415/held-review-binding-intake-guard.sql",
+      "sha256": "0945f40c7de0eb7497ac27e7b3fcf3bad51ec3865475ed64e6c06687b3923aea",
+      "purpose": "held prerequisite, must be rebased and separately verified against hosted"
+    },
+    {
+      "label": "private-intake-review-readiness416/held-readiness-guard.sql",
+      "sha256": "a28b012e05fc12c2214980247add81882f9dc21e9b39fe6194499496b3bd9af7",
+      "purpose": "held prerequisite, must be rebased and separately verified against hosted"
+    },
+    {
+      "label": "private-intake-route417/held-read-private-intake.sql",
+      "sha256": "edabe223232382e8019c922a17b8ec291927ea5fe0a060b1d45245973ecf4af1",
+      "purpose": "held prerequisite, must be rebased and separately verified against hosted"
+    },
+    {
+      "label": "exact-live-typed-triggers.sql",
+      "sha256": "7337f34cc097d81a5317b8002e284c8e8b2bd4767ebd507af31729e03be40818",
+      "purpose": "baseline replay ONLY, not migration"
+    },
+    {
+      "label": "exact-private-video-eligible.sql",
+      "sha256": "b43029bf7af13d196b9c7b9c49aa8220760abd1c8593710b13909f84f589605d",
+      "purpose": "baseline replay ONLY, not migration"
+    },
+    {
+      "label": "exact-live-release-triggers.sql",
+      "sha256": "276af8c32778d47862c8163aee9caa3d8c1690657649853b5a4f86293accae29",
+      "purpose": "baseline replay ONLY, not migration"
+    },
+    {
+      "label": "held-cancel-readiness.sql",
+      "sha256": "df5ad16db2bca454c905e4ab539b72fcab430c171f1bf5f7abe1514d7c4c17e9",
+      "purpose": "held prerequisite, not deployed"
+    },
+    {
+      "label": "held-empty-private-draft-retire.sql",
+      "sha256": "5c4c84a8903ceec7a4f5788632e188e8f45cc53be527c93a706ca6293a5b7e47",
+      "purpose": "held prerequisite, not deployed"
+    },
+    {
+      "label": "held-placement-private-draft-retire.sql",
+      "sha256": "d32984b85d9d539cf2f5023293790d46431558953548d892d6bf48855cc6df8e",
+      "purpose": "held prerequisite, not deployed"
+    },
+    {
+      "label": "held-site-history-read.sql",
+      "sha256": "326d71b73ffea1a7c9361c06e67520620573271b352b22a7b9e436499abff776",
+      "purpose": "held prerequisite, not deployed"
+    },
+    {
+      "label": "held-history-receipt-details.sql",
+      "sha256": "5f6e5944a50bf222efee44b8d0e6a4dabaad4c41688073248fc5d1aeaf00a248",
+      "purpose": "held prerequisite, not deployed"
+    },
+    {
+      "label": "held-history-review-release.sql",
+      "sha256": "6e5e3405476697bcc129c7386de68f229e91601bdcb64043f54af7d5ac94f7d6",
+      "purpose": "held prerequisite, not deployed"
+    },
+    {
+      "label": "held-history-retirement.sql",
+      "sha256": "90a600c39ce842f23ec4e6f7cde42b6908b97506d14b24c6b1df4188d99e91ce",
+      "purpose": "held prerequisite, not deployed"
+    },
+    {
+      "label": "held-history-review-binding.sql",
+      "sha256": "7ea7619e2e54f84ebb6d13c2de48a1b8e30b33caa1f3420485d4cb2f44365546",
+      "purpose": "held prerequisite, not deployed"
+    },
+    {
+      "label": "held-history-index.sql",
+      "sha256": "3133fae174d2f9982395842882abf60b621d7f8887478d00994f94bbe1b75145",
+      "purpose": "held prerequisite, not deployed"
+    },
+    {
+      "label": "held-history-binding-list.sql",
+      "sha256": "bc845b67b73393bac16d787cb874471cef3988bfa648fa1a75bb9cb199f70d97",
+      "purpose": "held prerequisite, not deployed"
+    },
+    {
+      "label": "held-history-binding-disable.sql",
+      "sha256": "becb3de179c4058683290cdc1de949c72da2bc3b94083f5273fc9c99232e5bf0",
+      "purpose": "held prerequisite, not deployed"
+    },
+    {
+      "label": "held-combined-private-draft-retire.sql",
+      "sha256": "4f405d26aba0ebb17650628442742097d2bfab6f9cd4167a2c0c47c0c6b2bdf8",
+      "purpose": "held prerequisite, not deployed"
+    },
+    {
+      "label": "held-policy-floor-retirement.sql",
+      "sha256": "39436c9f960cc1c296fab181528164c2b119a5f8a001ea1aea3b60c25281bf12",
+      "purpose": "held prerequisite, not deployed"
+    },
+    {
+      "label": "held-stopped-pricing-draft-removal.sql",
+      "sha256": "9df4e4305752967b2953ee952e92149daab767118685b9600f1990d59ae24599",
+      "purpose": "held prerequisite, not deployed"
+    },
+    {
+      "label": "held-cleared-member-draft-removal.sql",
+      "sha256": "33a1846a49d536176ec4c3e98f6e0091eaa8ed488313fcd6c9166de922634186",
+      "purpose": "held prerequisite, not deployed"
+    },
+    {
+      "label": "held-cleared-member-draft-list.sql",
+      "sha256": "0f36d1683617d18cf1f1b91ee7a32f6051a144ba5f4f4d57de0880d5d7b583f7",
+      "purpose": "held prerequisite, not deployed"
+    },
+    {
+      "label": "held-stopped-requested-address-clear.sql",
+      "sha256": "e4f8b3af014443dcb59827e4a828ba578ff4e0a3d026b548f4e2bca5f800641c",
+      "purpose": "held prerequisite, not deployed"
+    }
+  ],
+  "additional_held_prerequisites_not_in_joined_retirement_fixture": [
+    {
+      "label": "private-progress382/held-private-upload-progress.sql",
+      "sha256": "37c9cf5d27d7ef28ffd69094ca647dceb0634458bb6a769f307239ba6bd87014",
+      "purpose": "separate held functional migration, verify dependencies/order independently"
+    },
+    {
+      "label": "cover-nav393/held-cover-navigation.sql",
+      "sha256": "34a84c836e42df3ed27839d8f55bfd844985e14737f3faaf3f5d72459aa7eb99",
+      "purpose": "separate held functional migration, verify dependencies/order independently"
+    },
+    {
+      "label": "event-recovery404/held-event-drafts.sql",
+      "sha256": "3a293cc94bedcba53d9233fda145d0b2c9ab2f4937d48798bd30bbc6d035cc9c",
+      "purpose": "separate held functional migration, verify dependencies/order independently"
+    }
+  ],
+  "actual_readonly_hosted_gate": {
+    "migration_history_latest_returned": "20261226230513 ct_release_managed_group_announcement_pin",
+    "candidate_added_receipt_migration_version": "20261227050100",
+    "version_present": false,
+    "sample_public_functions_absent": [
+      "sb_v11_own_site_review_remove",
+      "sb_v11_private_site_cancel_readiness",
+      "sb_v11_stopped_pricing_review",
+      "sb_v11_stopped_requested_address_review",
+      "sb_v11_stop_private_intake",
+      "sb_v11_retire_empty_private_site",
+      "sb_v11_stopped_member_drafts_list",
+      "sb_v11_forget_pending_creator_membership"
+    ]
+  },
+  "release_gate": "Host prepare has been denied; no bypass. This is source identity and dependency map, not complete live migration order; verify each prerequisite/actual exact hashes/ACL, maintain rollback compatibility, disable all new feature flags until prerequisites and real owner/nonowner smoke pass. No live permissions, account, billing or provider changes. Never run native fixture/replay SQL against hosted."
+}

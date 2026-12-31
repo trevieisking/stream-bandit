@@ -1,0 +1,10 @@
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -168,4 +168,6 @@
+ export const beforeReleaseContactSeo=mountPrivateUploadFilter(beforePrivateUploadFilter);
+ import {mountProviderOriginalGuard} from './provider-original-guard364.mjs';
+ export const beforeProviderOriginalGuard=mountReleaseContactSeo(beforeReleaseContactSeo);
+-export default mountProviderOriginalGuard(beforeProviderOriginalGuard);
++import {mountMyChannelIdentity} from './my-channel-identity365.mjs';
++export const beforeMyChannelIdentity=mountProviderOriginalGuard(beforeProviderOriginalGuard);
++export default mountMyChannelIdentity(beforeMyChannelIdentity);

@@ -1,0 +1,12 @@
+✔ strict direct locator parameters and summary, no raw source or cross type (3.843385ms)
+✔ only Media Library script/hash expanded, old HLS child and private gate unchanged (2398.213475ms)
+✔ HLS child exact owner gate and narrow static sandbox headers (64.724312ms)
+✔ only saved direct source UI adds HLS child, earlier child unchanged (963.041351ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5784.275055

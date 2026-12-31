@@ -1,0 +1,13 @@
+SB781 corrected candidate uses exact existing group editor anchors (createFrozen lifecycle and titles/create visibility) from actual SB460. Initial target/audit/browser failed because current channel/collection wrapper had changed anchors; fixed without altering original create mode, group selection or existing save. Exact target1, audit56 (50 untouched, six intended, 103 unsigned), genuine Chromium local fixture 9 groups across 320/390/1366 using actual worker HTML and mocked existing private APIs. No writes before explicit Save; invalid bounds; identical saved order reopens; no provider. Not a new native DB proof. Full suite running session34161; existing Site460 remains unchanged.
+8ce84a937e9417794f1aef23b505a1b6e2ceb706863eb7b01deff5e644435aa0  dist/server/native-group-order-position781.mjs
+9073be84aa91e654152a6cbc29514f7b1d5a7d2ecd08a52afc1f2c14a81f2fd9  dist/server/index.js
+271a450c4eb9fd347a3e72b826db4dedeadfcbf3f5bd138903918c414bc66055  tests/native-group-order-position781.test.mjs
+86f3257dde1cbddc47adc1aa3a36715e632be8d0ec031685e7594e219ce670a5  browser781.py
+d51296227b22b9d438c38320aaeac7773def9c819ecaca2ab8ab0a06fea3d6af  target781-final.txt
+74852dab34e864e7698ac86c3daa418ec340c388167f4250bde32dcc36d35752  audit781-final.txt
+b093001a676abd74333e7e3604a016cd8488fb2efe6b9c9c3afc2c0c9ca7f04d  browser781-final.txt
+0 target781-final.err
+0 audit781-final.err
+0 browser781-final.err
+0 total
+{'routes': 56, 'unchanged': 50, 'changed': 6, 'fail': 0, 'hashIssues': 0, 'denials': 103}

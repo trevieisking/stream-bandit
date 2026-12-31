@@ -1,0 +1,37 @@
+import pg from '../../shared-group-native-races-20261226/node_modules/pg/lib/index.js';
+import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';
+const db=new pg.Client({host:'127.0.0.1',port:55441,user:'buddy_fixture',database:'postgres',password:(await readFile('fixture-pw','utf8')).trim()});await db.connect();
+const q=async(s,p=[])=> (await db.query(s,p)).rows,exec=s=>db.query(s),id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0'),a=id(1),b=id(2),c=id(3),d=id(4),s=id(10),t=id(11),old=id(12),page=id(13);
+try{
+ assert.match((await q('select version()'))[0].version,/PostgreSQL 16.16/);
+ await exec(`create role anon;create role authenticated;create role service_role;create schema auth;
+ create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('test.actor',true),'')::uuid$$;
+ create function auth.jwt() returns jsonb language sql stable as $$select case when current_setting('test.anonymous',true)='missing' then '{}'::jsonb else jsonb_build_object('is_anonymous',coalesce(nullif(current_setting('test.anonymous',true),''),'false')::boolean) end$$;
+ grant usage on schema auth to authenticated,anon,service_role;
+ create table public.sb_profiles(id uuid primary key,account_status text,owner boolean);
+ create function public.sb_is_owner() returns boolean language sql stable as $$select coalesce((select owner from public.sb_profiles where id=auth.uid()),false)$$;
+ create table public.sb_site_pages(id uuid primary key,owner_id uuid,page_type text,status text,slug text unique);
+ create unique index sb_site_pages_v11_owner_unique on public.sb_site_pages(owner_id) where page_type='v11_account_draft';
+ create table public.sb_form_submissions(id uuid primary key,status text,v11_recipient_id uuid,v11_site_id uuid,v11_page_id uuid,v11_request_id uuid,page_slug text,answers_json jsonb);
+ create table public.sb_v11_site_contact_receipts(id uuid primary key,owner_id uuid,site_id uuid,contact jsonb);
+ create table public.sb_v11_own_site_review_receipts(id uuid primary key,owner_id uuid,site_id uuid,status text,archived boolean);
+ alter table public.sb_site_pages enable row level security;alter table public.sb_form_submissions enable row level security;alter table public.sb_v11_site_contact_receipts enable row level security;alter table public.sb_v11_own_site_review_receipts enable row level security;
+ revoke all on public.sb_site_pages,public.sb_form_submissions,public.sb_v11_site_contact_receipts,public.sb_v11_own_site_review_receipts from public,anon,authenticated,service_role;
+ insert into sb_profiles values('${a}','active',true),('${b}','active',true),('${c}','active',false),('${d}','active',true);
+ insert into sb_site_pages values('${s}','${a}','v11_account_draft','draft','v11-account-draft-${a}'),('${t}','${b}','v11_account_draft','draft','v11-account-draft-${b}'),('${old}','${a}','legacy','published','old-site');
+ insert into sb_form_submissions select gen_random_uuid(),'v11_private_test','${a}','${s}','${page}',gen_random_uuid(),'v11-account-page-${page}','{"body":"fictional private"}'::jsonb from generate_series(1,43);
+ insert into sb_form_submissions values(gen_random_uuid(),'v11_private_test','${b}','${t}','${page}',gen_random_uuid(),'v11-account-page-${page}','{}'),(gen_random_uuid(),'other-status','${a}','${s}','${page}',gen_random_uuid(),'v11-account-page-${page}','{}'),(gen_random_uuid(),'v11_private_test','${a}','${old}','${page}',gen_random_uuid(),'v11-account-page-${page}','{}'),(gen_random_uuid(),'v11_private_test','${b}','${s}','${page}',gen_random_uuid(),'v11-account-page-${page}','{}'),(gen_random_uuid(),'v11_private_test',null,null,null,null,'legacy','{}');
+ insert into sb_v11_site_contact_receipts select gen_random_uuid(),'${a}','${s}','{"screenshot":"fictional"}'::jsonb from generate_series(1,23);
+ insert into sb_v11_site_contact_receipts values(gen_random_uuid(),'${b}','${t}','{}'),(gen_random_uuid(),'${a}','${old}','{}'),(gen_random_uuid(),'${b}','${s}','{}');
+ insert into sb_v11_own_site_review_receipts select gen_random_uuid(),'${a}','${s}','Pending',false from generate_series(1,52);
+ insert into sb_v11_own_site_review_receipts values(gen_random_uuid(),'${b}','${t}','Pending',false),(gen_random_uuid(),'${a}','${old}','Pending',false),(gen_random_uuid(),'${a}','${s}','Approved',false),(gen_random_uuid(),'${a}','${s}','Declined',true),(gen_random_uuid(),'${a}','${s}','Withdrawn',false);`);
+ await exec(await readFile('held-notification-count.sql','utf8'));
+ const read=async(actor,role='authenticated',anon='false')=>{await q("select set_config('test.actor',$1,false),set_config('test.anonymous',$2,false)",[actor??'',anon]);await exec('set role '+role);try{return (await q('select public.sb_v11_own_notification_counts() v'))[0].v;}finally{await exec('reset role');}};
+ let n=0;const test=async(label,fn)=>{await fn();n++;console.log('PASS '+label);};
+ await test('Exact true accumulated counts above display windows, private payloads absent, owner and exact site/status scoped',async()=>assert.deepEqual(await read(a),{formResponses:43,contactNotes:23,pendingWebsiteReview:53}));
+ await test('Second owner independent; site root absent gives real zero for its own forms/contacts',async()=>{assert.deepEqual(await read(b),{formResponses:1,contactNotes:1,pendingWebsiteReview:1});assert.deepEqual(await read(d),{formResponses:0,contactNotes:0,pendingWebsiteReview:0});});
+ await test('Anonymous, missing claim, signed-out, ordinary member and suspended owner denied, direct tables remain private',async()=>{assert.equal(await read(a,'authenticated','true'),null);assert.equal(await read(a,'authenticated','missing'),null);assert.equal(await read(null),null);assert.equal(await read(c),null);await q("update sb_profiles set account_status='suspended' where id=$1",[a]);assert.equal(await read(a),null);await q("update sb_profiles set account_status='active' where id=$1",[a]);await assert.rejects(read(a,'anon'),/permission denied/);await assert.rejects(read(a,'service_role'),/permission denied/);await exec('set role authenticated');await assert.rejects(q('select contact from sb_v11_site_contact_receipts'),/permission denied/);await exec('reset role');});
+ await test('Contact and form counts track actual retained removals; archive decisions change pending only',async()=>{await q("delete from sb_form_submissions where id=(select id from sb_form_submissions where v11_recipient_id=$1 and v11_site_id=$2 and status='v11_private_test' limit 1)",[a,s]);await q("delete from sb_v11_site_contact_receipts where id=(select id from sb_v11_site_contact_receipts where owner_id=$1 and site_id=$2 limit 1)",[a,s]);await q("update sb_v11_own_site_review_receipts set status='Approved' where id=(select id from sb_v11_own_site_review_receipts where owner_id=$1 and status='Pending' limit 1)",[a]);assert.deepEqual(await read(a),{formResponses:42,contactNotes:22,pendingWebsiteReview:52});});
+ await test('Exact role ACL, stable, empty search path and no changes to prior table read grants',async()=>{assert.deepEqual((await q("select prosecdef,provolatile,proconfig,has_function_privilege('authenticated',oid,'execute') auth,has_function_privilege('anon',oid,'execute') anon,has_function_privilege('service_role',oid,'execute') svc from pg_proc where proname='sb_v11_own_notification_counts'"))[0],{prosecdef:true,provolatile:'s',proconfig:['search_path=""'],auth:true,anon:false,svc:false});});
+ console.log(n+' native checks passed.');
+}finally{await db.end();}

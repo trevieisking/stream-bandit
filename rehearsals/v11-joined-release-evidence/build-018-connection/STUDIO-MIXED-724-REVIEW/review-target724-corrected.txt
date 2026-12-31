@@ -1,0 +1,18 @@
+✔ exact private variant response only, safe bytes and revision, no legacy URL or substituted kind (6.419734ms)
+✔ only owner private My Privacy gains image download controls, no new endpoint or change to closure, CSP exact (1252.418104ms)
+✔ strict owner metadata projection does not return media IDs, publication permissions or stale labels (25.030908ms)
+✔ only exact caller bearer and read scope, twice current actor checked, bounded no-store response (137.560243ms)
+✔ new route only, no fallback or private DB binding bypass (27.666728ms)
+✔ exact main Studio patch preserves every approved control and CSP except the specific readiness script (7031.275686ms)
+✔ exact private account-pages retirement route only replaces one validated CSP script, existing overlay/API preserved (4571.711047ms)
+✔ no database binding preserves exact approved readable Studio and sample routes rather than returning 503 (5054.742626ms)
+✔ exact visitor and export guard routes preserve all existing markup and exact CSP except intended script (4955.784376ms)
+✔ portable mixed guard exact current owner, any active row holds, unavailable or malformed fails closed (88.861848ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15501.111678

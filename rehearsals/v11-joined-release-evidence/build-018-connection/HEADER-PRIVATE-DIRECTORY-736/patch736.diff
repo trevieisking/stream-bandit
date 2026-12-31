@@ -1,0 +1,79 @@
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -398,4 +398,6 @@
+ import {mountPricingCheckpoint735} from './pricing-checkpoint735.mjs';
+ export const beforeStudioMixedCandidateUI732 = mountPricingCheckpoint735(beforePricingCheckpoint735);
+ import {mountStudioMixedCandidateUI732} from "./studio-mixed-candidate-ui-732.mjs";
+-export default mountStudioMixedCandidateUI732(beforeStudioMixedCandidateUI732);
++export const beforeHeaderPrivateDirectory736 = mountStudioMixedCandidateUI732(beforeStudioMixedCandidateUI732);
++import {mountHeaderPrivateDirectory736} from "./header-private-directory736.mjs";
++export default mountHeaderPrivateDirectory736(beforeHeaderPrivateDirectory736);
+--- /dev/null
++++ b/dist/server/header-private-directory736.mjs
+@@ -0,0 +1,34 @@
++import {createHash} from 'node:crypto';
++import {headerExternalSearch,headerExternalSearchHash} from './header-external-search734.mjs';
++import {projectPrivateSearchRows} from './search-private-directory018.mjs';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',prefix='/v11/connected/',cutoff=Date.UTC(2027,0,24);
++const hash=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
++const once=(s,a,b)=>{if(s.split(a).length!==2)throw Error('Header private directory anchor changed: '+a.slice(0,70));return s.replace(a,()=>b);};
++export function projectQuickPrivateDirectory(kind,data){
++ const v=projectPrivateSearchRows(kind,data),label={genre:'Private genre',playlist:'Private playlist',channel:'Private channel',collection:'Private collection'}[kind];
++ if(!label)throw Error('Unknown directory');
++ return{rows:v.rows.map(row=>({privateDirectory:true,directoryLink:row.url,title:row.title,description:row.description,directoryLabel:label,year:'',rating:'',runtime:'',director:'',cast:'',genres:[],artwork:''})),atLimit:v.atLimit};
++}
++let s=headerExternalSearch;
++s=once(s,' function best(items,term){',projectPrivateSearchRows.toString()+'\n'+projectQuickPrivateDirectory.toString()+'\n function best(items,term){');
++s=once(s,'m.description,m.director,m.cast,m.rating,m.providerLabel]','m.description,m.director,m.cast,m.rating,m.providerLabel,m.directoryLabel]');
++s=once(s,"'Search Stream Bandit titles and saved video links'","'Search Stream Bandit titles, links and private groups'");
++s=once(s,"'Matching titles and saved video links'","'Matching titles, links, genres and private groups'");
++s=once(s,'a.href=m.privateExternal?m.externalLink:file(', 'a.href=m.privateDirectory?m.directoryLink:m.privateExternal?m.externalLink:file(');
++s=once(s,"const meta=[m.privateExternal?'Saved video link':m.privateUpload?'Private upload':'',m.providerLabel,m.year,m.rating,m.runtime]", "const meta=[m.privateDirectory?m.directoryLabel:m.privateExternal?'Saved video link':m.privateUpload?'Private upload':'',m.providerLabel,m.year,m.rating,m.runtime]");
++s=once(s,'Some private uploads or saved video links could not be checked.','Some private uploads, saved video links or groups could not be checked.');
++s=once(s,'     let items,partial;',String.raw`     // Directory metadata is private and always read fresh; never added to the base cache.
++     const sources=[['genre','/v11/api/private-creator-genres',{action:'read'}],['playlist','/v11/api/private-mixed-playlist-draft',{action:'choices'}],['channel','/v11/api/private-creator-groups',{action:'read',kind:'channel'}],['collection','/v11/api/private-creator-groups',{action:'read',kind:'collection'}]];
++     const directoryTask=Promise.all(sources.map(async ([kind,path,body])=>{try{const r=await fetch(path,{method:'POST',headers:{authorization:'Bearer '+s.token,'content-type':'application/json'},body:JSON.stringify(body),cache:'no-store',credentials:'same-origin',redirect:'error',signal});if(r.status===401||r.status===403)return {denied:true};if(!r.ok)throw Error('directory unavailable');return {kind,data:await r.json()};}catch{return{unavailable:true};}}));
++     let items,partial;`);
++s=once(s,'     draw(items,term,partial);',String.raw`     const directory=await directoryTask;if(g!==generation||!same(s))return;if(directory.some(x=>x.denied)){close();return;}
++     for(const entry of directory){try{if(entry.unavailable){partial=true;continue;}const {rows,atLimit}=projectQuickPrivateDirectory(entry.kind,entry.data);items.push(...rows);partial||=atLimit;}catch{partial=true;}}
++     draw(items,term,partial);`);
++export const headerPrivateDirectory736=s,headerPrivateDirectory736Hash=hash(s);
++export function mountHeaderPrivateDirectory736(inner){return{async fetch(req,env,ctx){
++ const r=await inner.fetch(req,env,ctx),u=new URL(req.url);
++ if(req.method!=='GET'||u.origin!==origin||!u.pathname.startsWith(prefix)||!u.pathname.endsWith('.html')||u.pathname.includes('site-preview')||u.pathname.includes('site-contact')||['sample','legacy','visitor'].includes(u.searchParams.get('mode'))||!env?.V11_PLAYLIST_DB||Date.now()>=cutoff||r.status!==200||!r.headers.get('content-type')?.includes('text/html'))return r;
++ const h=new Headers(r.headers),csp=h.get('content-security-policy')??'',html=await r.text(),old='<script>'+headerExternalSearch+'</script>';
++ if(html.split(old).length!==2||csp.split(headerExternalSearchHash).length!==2)return new Response(html,r);
++ h.set('content-security-policy',csp.replace(headerExternalSearchHash,headerPrivateDirectory736Hash));h.delete('content-length');h.delete('etag');return new Response(html.replace(old,()=>'<script>'+headerPrivateDirectory736+'</script>'),{status:r.status,headers:h});
++}};}
+--- /dev/null
++++ b/tests/header-private-directory736.test.mjs
+@@ -0,0 +1,21 @@
++import test from 'node:test';import assert from 'node:assert/strict';
++import worker,{beforeHeaderPrivateDirectory736 as previous} from '../dist/server/index.js';
++import {headerPrivateDirectory736,headerPrivateDirectory736Hash,projectQuickPrivateDirectory} from '../dist/server/header-private-directory736.mjs';
++import {headerExternalSearch,headerExternalSearchHash} from '../dist/server/header-external-search734.mjs';
++const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',scheme='stream-bandit-',suffix='-v11.0.001-build-018-test.html';
++test('private directory projection reuses owner scoped metadata, routes and bounded caps without source identifiers',()=>{
++ const g=projectQuickPrivateDirectory('genre',{ok:true,genres:[{id,name:'Rare genre',assignedCount:1}]});assert.equal(g.rows[0].directoryLink,scheme+'library'+suffix+'?genre=%40private-genre%3A'+id);assert.equal(g.rows[0].directoryLabel,'Private genre');assert.equal(g.rows[0].artwork,'');
++ const p=projectQuickPrivateDirectory('playlist',{ok:true,drafts:[{id,name:'Rare playlist',revision:1,legacyId:null,parentAvailable:true}]});assert.equal(p.rows[0].directoryLink,scheme+'playlists'+suffix+'?privateDraft='+id);assert.equal(p.rows[0].directoryLabel,'Private playlist');
++ assert.deepEqual(projectQuickPrivateDirectory('playlist',{ok:true,drafts:[{id,name:'Retired parent',revision:1,legacyId:null,parentAvailable:false}]}).rows,[]);
++ for(const kind of ['channel','collection']){const row={id,name:'Rare group',description:'Private description',kind,titleCount:1};const v=projectQuickPrivateDirectory(kind,{ok:true,groups:[row]});assert.equal(v.rows[0].directoryLink,scheme+kind+'s'+suffix+'?privateGroup='+id);assert.equal(v.rows[0].description,row.description);assert.throws(()=>projectQuickPrivateDirectory(kind,{ok:true,groups:[row,row]}));assert.throws(()=>projectQuickPrivateDirectory(kind,{ok:true,groups:[{...row,kind:'bad'}]}));}
++ assert.throws(()=>projectQuickPrivateDirectory('genre',{ok:true,genres:[{id:'https://evil.invalid',name:'Bad',assignedCount:1}]}));
++ assert.doesNotThrow(()=>new Function(headerPrivateDirectory736));
++});
++test('fresh scoped reads, identity loss clears suggestions and existing cached title rows unchanged',()=>{
++ for(const path of ['/v11/api/private-creator-genres','/v11/api/private-mixed-playlist-draft','/v11/api/private-creator-groups'])assert(headerPrivateDirectory736.includes(path));
++ assert.match(headerPrivateDirectory736,/if\(directory.some\(x=>x.denied\)\)\{close\(\);return;/);assert.match(headerPrivateDirectory736,/g!==generation\|\|!same\(s\)/);assert(headerPrivateDirectory736.indexOf('cache={items:[...items]')<headerPrivateDirectory736.indexOf('projectQuickPrivateDirectory(entry.kind,entry.data)'));assert.match(headerPrivateDirectory736,/m.privateDirectory\?m.directoryLink:m.privateExternal\?m.externalLink:file/);
++});
++test('only prior header script and CSP changed, unsigned route denied',async()=>{
++ const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',p=n=>o+'/v11/connected/'+scheme+n+suffix,env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},get=(u,a=true)=>new Request(u,{headers:a?{'oai-authenticated-user-id':'fixture'}:{}});
++ for(const n of ['library','watch','channels','collections','playlists','player','studio','saved','media-library']){const a=await worker.fetch(get(p(n)),env),b=await previous.fetch(get(p(n)),env);assert.equal(await a.text(),(await b.text()).replace('<script>'+headerExternalSearch+'</script>',()=>'<script>'+headerPrivateDirectory736+'</script>'));assert.equal(a.headers.get('content-security-policy'),b.headers.get('content-security-policy').replace(headerExternalSearchHash,headerPrivateDirectory736Hash));assert.equal((await worker.fetch(get(p(n),false),env)).status,401);}
++});
+--- a/tests/studio-mixed-candidate-ui-732.test.mjs
++++ b/tests/studio-mixed-candidate-ui-732.test.mjs
+@@ -1,4 +1,4 @@
+-import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import worker,{beforeStudioMixedCandidateUI732 as prior} from '../dist/server/index.js';import {patchStudioMixedCandidateUI732 as patchStudioMixedAccessibility726} from '../dist/server/studio-mixed-candidate-ui-732.mjs';
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import {beforeHeaderPrivateDirectory736 as worker,beforeStudioMixedCandidateUI732 as prior} from '../dist/server/index.js';import {patchStudioMixedCandidateUI732 as patchStudioMixedAccessibility726} from '../dist/server/studio-mixed-candidate-ui-732.mjs';
+ const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',studio='/v11/connected/stream-bandit-studio-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('No DB')}}},get=(path,yes=true)=>new Request(o+path,{headers:yes?{'oai-authenticated-user-id':'fixture'}:{}}),sha=x=>"'sha256-"+createHash('sha256').update(x).digest('base64')+"'";
+ test('exact main Studio candidate patch preserves previous readiness and other routes and updates only one script/CSP',async()=>{
+  const b=await prior.fetch(get(studio),env),a=await worker.fetch(get(studio),env),bh=await b.text(),ah=await a.text();assert.equal(b.status,200);assert.equal(a.status,200);

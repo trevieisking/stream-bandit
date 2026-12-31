@@ -1,0 +1,117 @@
+diff --git a/dist/server/group-cover-share018.mjs b/dist/server/group-cover-share018.mjs
+new file mode 100644
+index 0000000..4db0648
+--- /dev/null
++++ b/dist/server/group-cover-share018.mjs
+@@ -0,0 +1,62 @@
++import {createHash} from 'node:crypto';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',cutoff=Date.UTC(2027,0,24);
++const routes=new Map(['playlists','channels','collections'].map(k=>['/v11/connected/stream-bandit-'+k+'-v11.0.001-build-018-test.html',k]));
++const exact={cover:'87a475f8d67536b630acace6662403bbe4b523b13d8eaec3824e6cd9e3406d06',legacy:'2af7bb2022c93977a2bbe8602f1175f97a077ecd083093be15a68c19c120c451',mixed:'794c9d08f92cf2f1278b4c3c1fd8f36ed4e80d3d360ab835b57fe528f671ba47',group:'522a025713cc9f9847ab6568a6d25085ece04d7cc727e5492225e2abc247eece'};
++const digest=s=>createHash('sha256').update(s).digest('hex'),hash=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
++function once(s,a,b){if(s.split(a).length!==2)throw Error('Private cover share anchor changed: '+a.slice(0,100));return s.replace(a,()=>b);}
++const coverHelpers=String.raw`
++ async function shareRead(kind,id,guard,expected=null){
++  const session=readSession();if(!kinds.includes(kind)||!uuid(id)||typeof guard!=='function'||!guard()||!same(session))throw Error('Private cover unavailable.');
++  const abort=new AbortController(),d=await call(session,kind,id,{action:'read'},abort.signal);
++  if(!guard()||!same(session))throw Error('Private cover unavailable.');
++  if(expected&&(d.revision!==expected.revision||d.webp!==expected.webp))throw Error('The private cover changed. Reopen the share preview.');
++  return Object.freeze({revision:d.revision,webp:d.webp});
++ }
++ function shareImage(preview,value,empty){
++  if(!value?.webp){preview.append(make('p',empty));return;}
++  if(!validCoverWebp(value.webp))throw Error('Private cover unavailable.');
++  const image=make('img',undefined,'v11-share-image');image.alt='Saved private cover';image.referrerPolicy='no-referrer';image.src=url(value.webp);preview.append(image);
++ }
++`;
++export function patchShare(s,key){
++ if(key==='cover'){
++  s=once(s,"button.setAttribute('aria-label','Edit cover of '+name);","button.setAttribute('aria-label','Edit cover of '+name);button.dataset.privateCoverKind=kind;button.dataset.privateCoverId=id;");
++  return once(s,"Object.defineProperty(window,'sbV11GroupCover',{value:Object.freeze({mount}),configurable:false});",coverHelpers+"Object.defineProperty(window,'sbV11GroupCover',{value:Object.freeze({mount,shareRead,shareImage}),configurable:false});");
++ }
++ if(key==='legacy'){
++  s=once(s,"let openingSession=null,sourceNode=null,expiryTimer=null,","let coverScope=null,coverRecord=null,coverGeneration=0,openingSession=null,sourceNode=null,expiryTimer=null,");
++  s=once(s,"clearTimeout(expiryTimer);openingSession=null;sourceNode=null;","clearTimeout(expiryTimer);openingSession=null;sourceNode=null;coverScope=null;coverRecord=null;coverGeneration++;q('v11ShareCopy').disabled=false;");
++  s=once(s,"const logo=src(hero.querySelector('.v11-channels-avatar img')),art=src([...hero.querySelectorAll('.v11-playlist-cover img')].find(img=>!img.closest('.v11-channels-avatar')));","const logo=src(hero.querySelector('.v11-channels-avatar img')),art=src([...hero.querySelectorAll('.v11-playlist-cover img')].find(img=>!img.closest('.v11-channels-avatar')&&!img.classList.contains('v11-private-cover-hero')));\n  const owned=[...copy.querySelectorAll('[data-private-cover-kind][data-private-cover-id]')].find(b=>b.dataset.privateCoverId===id&&b.dataset.privateCoverKind===({playlists:'playlist',channels:'channel',collections:'collection'}[kind]));");
++  s=once(s,"description:desc,artwork:art,logo,brand:'Stream Bandit'},hero)));","description:desc,artwork:art,logo,brand:'Stream Bandit',coverScope:owned?{kind:owned.dataset.privateCoverKind,id}:null},hero)));");
++  s=once(s,"q('v11ShareUrl').value=url;dlg.showModal();expiryTimer=","q('v11ShareUrl').value=url;dlg.showModal();if(card.coverScope){coverScope=card.coverScope;const generation=++coverGeneration,guard=()=>still()&&generation===coverGeneration;const copy=q('v11ShareCopy');copy.disabled=true;q('v11ShareFeedback').textContent='Checking your saved private cover…';void window.sbV11GroupCover.shareRead(coverScope.kind,coverScope.id,guard).then(record=>{if(!guard())return;coverRecord=record;if(record.webp){const image=q('v11ShareImage');image.src='data:image/webp;base64,'+record.webp;image.hidden=false;}q('v11ShareFeedback').textContent='';copy.disabled=false;}).catch(()=>{if(guard()){coverRecord=null;q('v11ShareFeedback').textContent='Could not verify the private cover. Close and reopen before copying.';}});}expiryTimer=");
++  s=once(s,"q('v11ShareCopy').onclick=async()=>{if(!still())return;const value=q('v11ShareUrl').value;try{","q('v11ShareCopy').onclick=async()=>{if(!still())return;const generation=coverGeneration,guard=()=>still()&&generation===coverGeneration;const value=q('v11ShareUrl').value;if(coverScope){if(!coverRecord)return;const copy=q('v11ShareCopy');copy.disabled=true;try{await window.sbV11GroupCover.shareRead(coverScope.kind,coverScope.id,guard,coverRecord);if(!guard())return;}catch{if(guard()){coverRecord=null;q('v11ShareImage').removeAttribute('src');q('v11ShareImage').hidden=true;q('v11ShareFeedback').textContent='The private cover changed or could not be verified. Close and reopen before copying.';}return;}}try{");
++  // In all cases, only the canonical URL is copied. Re-enable only after a current verified match.
++  s=once(s,"q('v11ShareFeedback').textContent='Select and copy the private link above.';}}};","q('v11ShareFeedback').textContent='Select and copy the private link above.';}}finally{if(guard()&&coverRecord)q('v11ShareCopy').disabled=false;}};");
++  return s;
++ }
++ if(key==='group'){
++  s=once(s,"const url=privateCreatorGroupShareUrl(kind,r.id);if(!url)throw Error('unverified');","const url=privateCreatorGroupShareUrl(kind,r.id);if(!url)throw Error('unverified');const cover=await window.sbV11GroupCover.shareRead('private-'+kind,r.id,valid);if(!valid())return;");
++  s=once(s,",make('p','No separate artwork has been assigned.'));",");window.sbV11GroupCover.shareImage(preview,cover,'No separate artwork has been assigned.');");
++  s=once(s,"privateCreatorGroupShareUrl(kind,fresh.id)!==url)throw Error('changed');","privateCreatorGroupShareUrl(kind,fresh.id)!==url)throw Error('changed');await window.sbV11GroupCover.shareRead('private-'+kind,r.id,valid,cover);if(!valid())return;");
++  return s;
++ }
++ if(key==='mixed'){
++  s=once(s,"const showShare=r=>{","const showShare=(r,cover)=>{");
++  s=once(s,",make('p','No separate playlist artwork has been assigned.'));",");window.sbV11GroupCover.shareImage(preview,cover,'No separate playlist artwork has been assigned.');");
++  s=once(s,"if(!descValid(fresh,v)||fresh.description!==r.description)throw Error('Share draft changed');","if(!descValid(fresh,v)||fresh.description!==r.description)throw Error('Share draft changed');const currentCover=await window.sbV11GroupCover.shareRead('private-playlist',fresh.draftId,()=>same(n),cover);if(!same(n))return;");
++  if(s.split('showShare(fresh);').length!==3)throw Error('Share copy anchor changed');
++  s=s.replaceAll('showShare(fresh);','showShare(fresh,currentCover);');
++  s=once(s,"if(!descValid(r,v))throw Error('Unverified share preview');showShare(r);","if(!descValid(r,v))throw Error('Unverified share preview');const cover=await window.sbV11GroupCover.shareRead('private-playlist',r.draftId,()=>same(n));if(!same(n))return;showShare(r,cover);");
++  return s;
++ }
++ throw Error('Unknown share integration scope');
++}
++export function mountGroupCoverShare(worker){return{async fetch(req,env,ctx){
++ const u=new URL(req.url),r=await worker.fetch(req,env,ctx),kind=routes.get(u.pathname);
++ if(!kind||req.method!=='GET'||u.origin!==origin||u.searchParams.has('mode')||r.status!==200||!env?.V11_PLAYLIST_DB||Date.now()>=cutoff||!r.headers.get('content-type')?.includes('text/html'))return r;
++ const h=new Headers(r.headers),html=await r.text();let csp=h.get('content-security-policy')??'',found=0;
++ const keys=['cover','legacy',kind==='playlists'?'mixed':'group'];
++ const output=html.replace(/<script>([\s\S]*?)<\/script>/g,(all,body)=>{const key=keys.find(k=>exact[k]===digest(body));if(!key||!csp.includes(hash(body)))return all;const next=patchShare(body,key);csp=csp.replace(hash(body),hash(next));found++;return '<script>'+next+'</script>';});
++ if(found!==3)return new Response(html,r);
++ h.delete('content-length');h.delete('etag');h.set('content-security-policy',csp);return new Response(output,{status:r.status,headers:h});
++}};}
+diff --git a/dist/server/index.js b/dist/server/index.js
+index 0355658..2bdbf95 100644
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -86,4 +86,6 @@ import {mountPlaylistDraftImpact} from './playlist-draft-impact018.mjs';
+ export const beforePlaylistDraftImpact=mountGroupImpact(beforeGroupImpact);
+ import {mountGroupCovers} from './group-cover-ui018.mjs';
+ export const beforeGroupCovers=mountPlaylistDraftImpact(beforePlaylistDraftImpact);
+-export default mountGroupCovers(beforeGroupCovers);
++import {mountGroupCoverShare} from './group-cover-share018.mjs';
++export const beforeGroupCoverShare=mountGroupCovers(beforeGroupCovers);
++export default mountGroupCoverShare(beforeGroupCoverShare);
+diff --git a/tests/group-cover-share018.test.mjs b/tests/group-cover-share018.test.mjs
+new file mode 100644
+index 0000000..7d4c980
+--- /dev/null
++++ b/tests/group-cover-share018.test.mjs
+@@ -0,0 +1,20 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
++import worker,{beforeGroupCoverShare as base} from '../dist/server/index.js';
++import {patchShare} from '../dist/server/group-cover-share018.mjs';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},path=k=>'/v11/connected/stream-bandit-'+k+'-v11.0.001-build-018-test.html',get=(p,signed=true)=>new Request(origin+p,{headers:signed?{'oai-authenticated-user-id':'fictional'}:{}});
++const scriptRE=/<script>([\s\S]*?)<\/script>/g,hash=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
++test('exact existing share wrappers only on three owned group routes, no new public sharing or other route changes',async()=>{
++ for(const k of ['playlists','channels','collections']){
++  const r=await worker.fetch(get(path(k)),env),b=await base.fetch(get(path(k)),env),a=await r.text(),old=await b.text();
++  const scripts=[...a.matchAll(scriptRE)].map(m=>m[1]),prior=[...old.matchAll(scriptRE)].map(m=>m[1]);assert.equal(scripts.length,prior.length);
++  let changed=0,restored=a,csp=r.headers.get('content-security-policy');
++  for(let i=0;i<prior.length;i++){assert.ok(csp.includes(hash(scripts[i])));if(prior[i]===scripts[i])continue;
++   const key=prior[i].includes('function coverClient')?'cover':prior[i].includes('function shareClient')?'legacy':k==='playlists'?'mixed':'group';
++   assert.equal(scripts[i],patchShare(prior[i],key));assert.doesNotThrow(()=>new Function(scripts[i]));restored=restored.replace(scripts[i],()=>prior[i]);csp=csp.replace(hash(scripts[i]),hash(prior[i]));changed++;
++  }
++  assert.equal(changed,3);assert.equal(restored,old);assert.equal(csp,b.headers.get('content-security-policy'));
++  assert.equal((await worker.fetch(get(path(k),false),env)).status,401);
++  assert.equal(await(await worker.fetch(get(path(k)+'?mode=sample'),env)).text(),await(await base.fetch(get(path(k)+'?mode=sample'),env)).text());
++ }
++ for(const k of ['library','studio','player','my-channel','watch','details','site-preview'])assert.equal(await(await worker.fetch(get(path(k)),env)).text(),await(await base.fetch(get(path(k)),env)).text());
++});
+diff --git a/tests/group-cover-ui018.test.mjs b/tests/group-cover-ui018.test.mjs
+index 9a4fc8a..bf6429c 100644
+--- a/tests/group-cover-ui018.test.mjs
++++ b/tests/group-cover-ui018.test.mjs
+@@ -1,5 +1,5 @@
+ import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
+-import worker,{beforeGroupCovers as base} from '../dist/server/index.js';
++import {beforeGroupCoverShare as worker,beforeGroupCovers as base} from '../dist/server/index.js';
+ import {patchCoverScripts} from '../dist/server/group-cover-ui018.mjs';
+ const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},path=k=>'/v11/connected/stream-bandit-'+k+'-v11.0.001-build-018-test.html';
+ const get=(p,signed=true)=>new Request(origin+p,{headers:signed?{'oai-authenticated-user-id':'fictional'}:{}});

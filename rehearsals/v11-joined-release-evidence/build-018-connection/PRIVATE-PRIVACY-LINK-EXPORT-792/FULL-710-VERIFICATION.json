@@ -1,0 +1,35 @@
+{
+  "stage": "SB792",
+  "base_snapshot": 470,
+  "base_commit": "d60aa4355ec785f06bdafa8687f3812e6484db5b",
+  "full": {
+    "passed": 710,
+    "failed": 0,
+    "skipped": 0,
+    "stderr_bytes": 0,
+    "sha256": "095b50cabe2f3072ce5e1470d79db74a957c414f1242f4b421b3d1308235d87d"
+  },
+  "target": 4,
+  "browser_widths": [
+    320,
+    390,
+    1366
+  ],
+  "routes": {
+    "tested": 65,
+    "unchanged": 64,
+    "changed": [
+      "settings?tab=privacy"
+    ],
+    "csp_errors": 0,
+    "unsigned_api": 104
+  },
+  "source": {
+    "module": "ab27e861190ead34c93297ed16d6187fb3bcb62e946cd9ea61b8c76f2cbd3093",
+    "index": "79a6fcac8a52aacb28a28742df6d5c81e68e8799312404ebe45114ac02f0c12b",
+    "test": "288d88ce031a37ce2b721518836c828e0faa21ce5da5934130817d7d20e21175",
+    "historical_test": "518ea8c6d146f6d58cc37f13923ad208e79322690e6858e77c96db79c9bd16fa"
+  },
+  "historical_test_note": "Only SB791 worker import pinned to exact stage; all assertions unchanged.",
+  "scope": "owner-only private My Privacy metadata export; no actual accounts, DB mutation, external provider or permissions"
+}

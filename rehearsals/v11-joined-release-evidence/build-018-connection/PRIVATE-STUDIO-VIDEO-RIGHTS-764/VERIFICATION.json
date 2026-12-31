@@ -1,0 +1,28 @@
+{
+  "status": "local-only",
+  "actualPreview": {
+    "snapshot": 455,
+    "source": "ba5ef4e3d1efdce7cc53e0e77db62dfd149dddef",
+    "audience": "owner1/groups0/editors0/external0"
+  },
+  "actualInstalledMetadata": {
+    "private_video_eligible": "ecc64a812fccd6c0bbdf60870c5a7503",
+    "video_rights_draft": "dc55cdeeedb11202d6e2c695c5df1960",
+    "private_video_studio_metadata": "5092c1dd6cbd6e44b0166f14efef46af",
+    "hold_private_video_release": "d211d7f6125efb4d320a18423f5a2de7"
+  },
+  "candidateSQL": "f09211c3e1934a6dbed28cd9b30c5b6206eec8deb15439b4bce8e145491185fc",
+  "exactFixtureSQL": "ebd1eaedbf57ba5d4e982a5cc0c4f6e78fb2c131d67a17d474d5fa10cd024c91",
+  "native": {
+    "session": 29653,
+    "exit": 0,
+    "sha": "ae0463428f26ad654986fb1bf9a983cbe9a9a6e89b68056c46b9f010f16703c9"
+  },
+  "retained": {
+    "session": 61930,
+    "exit": 0,
+    "passed": 20,
+    "sha": "fb8ff8ea9ef89017f3a44a51984db4936f6231395fb0e2402c18b82f5c9fdb86"
+  },
+  "note": "Actual old rights command on fictional account only; simulated existing removal tag in native fixture, no actual removal route/provider/signing tested. Exact current private queue selection and metadata unavailable after tag; historical labels unchanged; no entitlement or locator. New internal function ungranted; no hosted install."
+}

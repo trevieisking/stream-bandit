@@ -1,0 +1,115 @@
+diff --git a/dist/server/creator-members-connected018.mjs b/dist/server/creator-members-connected018.mjs
+--- a/dist/server/creator-members-connected018.mjs
++++ b/dist/server/creator-members-connected018.mjs
+@@ -3,3 +3,3 @@
+ import {parseGroupRequest,GroupError,groupFailure,isUuid,jsonResponse,revisionOk} from './group-membership018.mjs';
+-import {memberPlanAction,validMemberPlan,matchesMemberPlanWrite} from './member-plan-contract018.mjs';
++import {memberPlanAction,validMemberPlan,matchesMemberPlanWrite,validMemberPlanSummary} from './member-plan-contract018.mjs';
+ import {actorFor} from './private-accessibility018.mjs';
+@@ -56,3 +56,6 @@
+    const labels=new Map(profiles.map(p=>[p.id,text(p.display_name,100)?p.display_name.trim():text(p.username,100)?p.username.trim():'Member']));
+-   const members=chosen.map(r=>({id:r.id,name:labels.get(r.member_id)??'Member',status:r.draft_status,revision:r.revision,joinedAt:r.created_at}));
++   const summaries=chosen.length?await rest('rpc/sb_v11_read_member_plan_summaries','POST',null,{p_owner:actor,p_site:s.id,p_memberships:chosen.map(r=>r.id)}):[];
++   if(!Array.isArray(summaries)||summaries.length!==chosen.length||new Set(summaries.map(x=>x?.membershipId)).size!==chosen.length)throw new GroupError(409);
++   const plans=new Map(summaries.map(x=>[x.membershipId,x]));
++   const members=chosen.map(r=>{const plan=plans.get(r.id);if(!validMemberPlanSummary(plan,r))throw new GroupError(409);return {id:r.id,name:labels.get(r.member_id)??'Member',status:r.draft_status,revision:r.revision,joinedAt:r.created_at,plan};});
+    await verify();if((await site())?.id!==s.id)throw new GroupError(409);
+@@ -70,4 +73,4 @@
+   if(value.action==='read'){
+-   if(!(d.site===null||d.site&&isUuid(d.site.id)&&text(d.site.title,80))||!Number.isSafeInteger(d.offset)||d.offset<0||typeof d.hasMore!=='boolean'||!Array.isArray(d.members)||d.members.length>25||d.members.some(x=>!isUuid(x.id)||!text(x.name,100)||!states.includes(x.status)||!revisionOk(x.revision)||!Number.isFinite(Date.parse(x.joinedAt))))throw new GroupError(503);
+-   return jsonResponse(200,{ok:true,site:d.site?{id:d.site.id,title:d.site.title}:null,offset:d.offset,hasMore:d.hasMore,members:d.members.map(x=>({id:x.id,name:x.name,status:x.status,revision:x.revision,joinedAt:x.joinedAt}))});
++   if(!(d.site===null||d.site&&isUuid(d.site.id)&&text(d.site.title,80))||!Number.isSafeInteger(d.offset)||d.offset<0||typeof d.hasMore!=='boolean'||!Array.isArray(d.members)||d.members.length>25||d.members.some(x=>!isUuid(x.id)||!text(x.name,100)||!states.includes(x.status)||!revisionOk(x.revision)||!Number.isFinite(Date.parse(x.joinedAt))||!validMemberPlanSummary(x.plan,x)))throw new GroupError(503);
++   return jsonResponse(200,{ok:true,site:d.site?{id:d.site.id,title:d.site.title}:null,offset:d.offset,hasMore:d.hasMore,members:d.members.map(x=>({id:x.id,name:x.name,status:x.status,revision:x.revision,joinedAt:x.joinedAt,plan:x.plan}))});
+   }
+diff --git a/dist/server/creator-members-page018.mjs b/dist/server/creator-members-page018.mjs
+--- a/dist/server/creator-members-page018.mjs
++++ b/dist/server/creator-members-page018.mjs
+@@ -21,2 +21,3 @@
+  function updatePlanChoices(selectedDeal=null){const ch=selection();deal.replaceChildren(new Option('No introductory offer',''));if(ch)for(const d of planBase.catalogue.deals.filter(d=>d.tierId===ch.t.id&&d.cycle===ch.cycle&&d.end>=ukDate()))deal.append(new Option(d.name+' · '+money(d.price)+' / '+cycleLabel(d.cycle)+' for '+d.cycles+' period(s) · '+d.start+' to '+d.end,d.id));if(selectedDeal&&Array.from(deal.options).some(o=>o.value===selectedDeal))deal.value=selectedDeal;deal.disabled=!ch||planBusy;savePlan.disabled=!ch||planBusy;clearPlanButton.disabled=!planBase?.quote||planBusy;}
++ function cardPlan(d){const q=d?.quote;if(!q)return 'No planned tier';return 'Planned tier: '+q.name+' · '+money(q.regularPrice)+' / '+cycleLabel(q.cycle)+(q.offer?' · '+q.offer.name+' '+money(q.offer.price)+' for '+q.offer.cycles+' period(s)':'')+(d.stale?' · Needs review (saved quote)':' · Not a paid subscription');}
+  function showPlan(d){planBase=d;const q=d.quote;planOut.textContent=q?'Saved plan draft: '+q.name+' · '+money(q.regularPrice)+' / '+cycleLabel(q.cycle)+(q.offer?' · '+q.offer.name+' '+money(q.offer.price)+' for '+q.offer.cycles+' period(s), '+q.offer.start+' to '+q.offer.end:'')+(d.stale?' · Needs review: membership, prices or offer window changed.':' · Not a paid subscription.'):'No planned tier saved.';
+@@ -34,2 +35,3 @@
+    planBusy=false;planNote.textContent=action==='plan-read'?'Private plan proposal only. No billing, payment, start date or live permissions.':'Plan draft saved and reopened. No payment or live access changed.';showPlan(d);
++   const current=base.members.find(x=>x.id===row.id);if(current&&current.revision===d.membershipRevision){current.plan={membershipId:d.membershipId,membershipRevision:d.membershipRevision,catalogueRevision:d.catalogueRevision,planRevision:d.planRevision,quote:d.quote,stale:d.stale};fmt();}
+   }catch{if(planScope(row,a,n)){planBase=null;planOut.textContent='Plan not confirmed.';planNote.textContent='Prices or membership may have changed. Close Actions and reopen the member to check before retrying.';}}
+@@ -45,3 +47,3 @@
+   const shown=rows.filter(x=>x.name.toLowerCase().includes(t)&&(state==='All statuses'||state===x.status));
+-  for(const x of shown){const li=make('li','','member-card'),member=make('div','','member'),initial=make('span',x.name.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase(),'initial'),name=make('div',''),strong=make('strong',x.name),date=make('span','Recorded '+day(x.joinedAt)),badge=make('span',x.status,'status '+x.status.toLowerCase()),btn=make('button','Actions','icon-tool');initial.setAttribute('aria-hidden','true');name.append(strong,date);member.append(initial,name);btn.type='button';btn.setAttribute('aria-label','Actions for '+x.name);btn.onclick=()=>open(x);li.append(member,badge,btn);list.append(li);}
++  for(const x of shown){const li=make('li','','member-card'),member=make('div','','member'),initial=make('span',x.name.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase(),'initial'),name=make('div',''),strong=make('strong',x.name),date=make('span','Recorded '+day(x.joinedAt)),badge=make('span',x.status,'status '+x.status.toLowerCase()),btn=make('button','Actions','icon-tool');initial.setAttribute('aria-hidden','true');name.append(strong,date,make('span',cardPlan(x.plan),'member-plan-summary'));member.append(initial,name);btn.type='button';btn.setAttribute('aria-label','Actions for '+x.name);btn.onclick=()=>open(x);li.append(member,badge,btn);list.append(li);}
+   by('results-count').textContent=shown.length+' of '+rows.length+' on this page';for(const el of document.querySelectorAll('[data-count]'))el.textContent=rows.filter(x=>x.status===el.dataset.count).length;
+@@ -53,3 +55,3 @@
+  async function load(page=0){const a=session();if(!same(a))return clear('Sign in through Library to load your own site members.');active=a;close();const n=++seq;ctrl?.abort();ctrl=new AbortController();list.replaceChildren();base=null;lock(true);status.textContent='Reading your scoped membership directory…';
+-  try{const d=await call({action:'read',offset:page},a,n);if(n!==seq||!same(a))return;if(d?.ok!==true||!Array.isArray(d.members)||d.members.length>25||typeof d.hasMore!=='boolean'||!(d.site===null||typeof d.site?.title==='string'&&typeof d.site?.id==='string')||d.members.some(x=>!Object.hasOwn(states,x.status)||typeof x.name!=='string'||!Number.isSafeInteger(x.revision)))throw Error('invalid');
++  try{const d=await call({action:'read',offset:page},a,n);if(n!==seq||!same(a))return;if(d?.ok!==true||!Array.isArray(d.members)||d.members.length>25||typeof d.hasMore!=='boolean'||!(d.site===null||typeof d.site?.title==='string'&&typeof d.site?.id==='string')||d.members.some(x=>!Object.hasOwn(states,x.status)||typeof x.name!=='string'||!Number.isSafeInteger(x.revision)||!x.plan||x.plan.membershipId!==x.id||x.plan.membershipRevision!==x.revision))throw Error('invalid');
+    base=d;offset=d.offset;by('actualSiteTitle').textContent=d.site?.title??'No saved website draft yet';by('siteDialogTitle').textContent=by('actualSiteTitle').textContent;fmt();status.textContent=d.site?'Connected membership directory. Draft statuses only; signup, live access and billing are not enabled.':'Save a website draft in Creator Studio first. Nothing was created here.';
+@@ -67,6 +69,6 @@
+ })();`;
+-export const memberDirectoryHash="'sha256-qzrECqkJv+vqIP3/Sxx4zHBTK+moh1k5fo8QUc1+8lA='";
++export const memberDirectoryHash="'sha256-Q8XCRm97+5TOhRtRPrwJMrZmUbKeiE5zmxgE304kgIE='";
+ export const memberDirectoryCsp="default-src 'none'; script-src "+memberDirectoryHash+"; style-src 'unsafe-inline'; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'";
+ export function renderConnectedCreatorMembers(){
+- const old=renderCreatorAdmin(new URLSearchParams());return old.slice(0,old.indexOf('</head>'))+`</head><body><header><a href="stream-bandit-studio-v11.0.001-build-018-test.html">← Creator Studio</a><strong>Stream Bandit · Creator tools</strong></header><main class="wrap"><section class="card intro"><p class="eyebrow">For creators · Private preview</p><h1>Creator Admin Centre</h1><p>See account-backed members of your own saved streaming website. Platform-wide accounts are separate.</p><p class="muted">Private membership drafts only. No public signup, invitations, payment or actual access changes are connected yet. <a href="?mode=sample">Fictional practice</a>.</p></section>
++ const old=renderCreatorAdmin(new URLSearchParams());return old.slice(0,old.indexOf('</head>'))+`<style>.member-plan-summary{display:block;overflow-wrap:anywhere;white-space:normal;font-size:.85rem;line-height:1.35}.member-card .member{min-width:0}.member-card .member>div{min-width:0}</style></head><body><header><a href="stream-bandit-studio-v11.0.001-build-018-test.html">← Creator Studio</a><strong>Stream Bandit · Creator tools</strong></header><main class="wrap"><section class="card intro"><p class="eyebrow">For creators · Private preview</p><h1>Creator Admin Centre</h1><p>See account-backed members of your own saved streaming website. Platform-wide accounts are separate.</p><p class="muted">Private membership drafts only. No public signup, invitations, payment or actual access changes are connected yet. <a href="?mode=sample">Fictional practice</a>.</p></section>
+  <section class="card" aria-label="Selected website"><p class="eyebrow">Working on</p><h2 id="actualSiteTitle">Not loaded</h2><p class="muted">Counts on this page</p><div class="counts" aria-label="Membership counts"><div><strong data-count="Active">0</strong><span>Active</span></div><div><strong data-count="Pending">0</strong><span>Pending</span></div><div><strong data-count="Suspended">0</strong><span>Suspended</span></div></div></section>
+diff --git a/dist/server/member-plan-contract018.mjs b/dist/server/member-plan-contract018.mjs
+--- a/dist/server/member-plan-contract018.mjs
++++ b/dist/server/member-plan-contract018.mjs
+@@ -15,2 +15,9 @@
+  if(!keys(d,'accessEnabled,billingEnabled,catalogue,catalogueRevision,membershipId,membershipRevision,planRevision,quote,siteId,stale')||d.billingEnabled!==false||d.accessEnabled!==false||d.siteId!==scope.siteId||d.membershipId!==scope.membershipId||!revisionOk(d.membershipRevision)||d.membershipRevision<1||!revisionOk(d.catalogueRevision)||!revisionOk(d.planRevision)||typeof d.stale!=='boolean'||!validCatalogue(d.catalogue)||d.catalogueRevision===0&&(d.catalogue.tiers.length||d.catalogue.deals.length))return false;
++ if(!validPlanQuote(d))return false;
++ const q=d.quote;if(q===null)return true;
++ const o=q.offer;
++ if(!d.stale){const t=d.catalogue.tiers.find(x=>x.id===q.tierId),f=o&&d.catalogue.deals.find(x=>x.id===o.id);if(!t||t.name!==q.name||t[q.cycle]!==q.regularPrice||o&&(!f||f.tierId!==q.tierId||f.cycle!==q.cycle||['name','price','cycles','start','end'].some(k=>o[k]!==f[k])))return false;}
++ return true;
++}
++function validPlanQuote(d){
+  const q=d.quote;
+@@ -20,3 +27,3 @@
+  if(o!==null&&(!keys(o,'cycles,end,id,name,price,start')||!isUuid(o.id)||!name(o.name)||!price(o.price)||o.price>=q.regularPrice||!Number.isSafeInteger(o.cycles)||o.cycles<1||o.cycles>(q.cycle==='month'?12:3)||!date(o.start)||!date(o.end)||o.start>o.end))return false;
+- if(!d.stale){if(q.catalogueRevision!==d.catalogueRevision||q.membershipRevision!==d.membershipRevision)return false;const t=d.catalogue.tiers.find(x=>x.id===q.tierId),f=o&&d.catalogue.deals.find(x=>x.id===o.id);if(!t||t.name!==q.name||t[q.cycle]!==q.regularPrice||o&&(!f||f.tierId!==q.tierId||f.cycle!==q.cycle||['name','price','cycles','start','end'].some(k=>o[k]!==f[k])))return false;}
++ if(!d.stale&&(q.catalogueRevision!==d.catalogueRevision||q.membershipRevision!==d.membershipRevision))return false;
+  return true;
+@@ -24 +31,5 @@
+ export function matchesMemberPlanWrite(d,v){return validMemberPlan(d,v)&&d.membershipRevision===v.membershipRevision&&d.catalogueRevision===v.catalogueRevision&&d.planRevision===v.planRevision+1&&!d.stale&&(v.action==='plan-clear'?d.quote===null:d.quote?.tierId===v.tierId&&d.quote.cycle===v.cycle&&(d.quote.offer?.id??null)===v.dealId);}
++
++export function validMemberPlanSummary(d,row){
++ return keys(d,'catalogueRevision,membershipId,membershipRevision,planRevision,quote,stale')&&d.membershipId===row.id&&isUuid(d.membershipId)&&d.membershipRevision===row.revision&&revisionOk(d.membershipRevision)&&d.membershipRevision>0&&revisionOk(d.catalogueRevision)&&revisionOk(d.planRevision)&&typeof d.stale==='boolean'&&validPlanQuote(d);
++}
+diff --git a/tests/creator-members-connected018.test.mjs b/tests/creator-members-connected018.test.mjs
+--- a/tests/creator-members-connected018.test.mjs
++++ b/tests/creator-members-connected018.test.mjs
+@@ -13,2 +13,3 @@
+  if(p.endsWith('/sb_profiles')){assert.equal(u.searchParams.get('id'),'in.('+b+')');assert.equal(u.searchParams.get('select'),'id,display_name,username');return Response.json([{id:b,display_name:'Fictional member',username:'fictional'}]);}
++ if(p.endsWith('/sb_v11_read_member_plan_summaries')){const x=JSON.parse(o.body);assert.deepEqual(x,{p_owner:a,p_site:s,p_memberships:[m]});return Response.json([{membershipId:m,membershipRevision:row.revision,catalogueRevision:0,planRevision:0,quote:null,stale:false}]);}
+  if(p.endsWith('/sb_v11_transition_creator_membership')){const x=JSON.parse(o.body);assert.equal(x.p_owner,a);assert.equal(x.p_site,s);assert.equal(x.p_membership,m);if(x.p_expected!==row.revision)return Response.json(0);row={...row,revision:row.revision+1,draft_status:x.p_action==='suspend'?'Suspended':'Active'};return Response.json(1);}
+@@ -22,3 +23,3 @@
+  const {send,calls,remove,deny}=fixture(),read={action:'read',offset:0};
+- const one=await ok(await send(read));assert.equal(one.site.id,s);assert.deepEqual(one.members,[{id:m,name:'Fictional member',status:'Pending',revision:1,joinedAt:'2026-12-23T00:00:00Z'}]);
++ const one=await ok(await send(read));assert.equal(one.site.id,s);assert.deepEqual(one.members,[{id:m,name:'Fictional member',status:'Pending',revision:1,joinedAt:'2026-12-23T00:00:00Z',plan:{membershipId:m,membershipRevision:1,catalogueRevision:0,planRevision:0,quote:null,stale:false}}]);
+  assert.deepEqual((await ok(await send(read,'Bearer d.e.f'))).members,[]);assert.deepEqual((await ok(await send({action:'read',offset:25}))).members,[]);
+@@ -28,3 +29,3 @@
+  remove();assert.equal((await ok(await send(read))).site,null);assert.equal((await send({...x,expectedRevision:4})).status,404);deny();assert.equal((await send(read)).status,403);
+- assert.ok(calls.filter(x=>x[1]==='POST').every(([p])=>p.endsWith('sb_is_owner')||p.endsWith('sb_v11_transition_creator_membership')));
++ assert.ok(calls.filter(x=>x[1]==='POST').every(([p])=>p.endsWith('sb_is_owner')||p.endsWith('sb_v11_transition_creator_membership')||p.endsWith('sb_v11_read_member_plan_summaries')));
+ });
+diff --git a/tests/member-plan-draft275.test.mjs b/tests/member-plan-draft275.test.mjs
+--- a/tests/member-plan-draft275.test.mjs
++++ b/tests/member-plan-draft275.test.mjs
+@@ -1,3 +1,3 @@
+ import test from 'node:test';import assert from 'node:assert/strict';
+-import {memberPlanAction,validMemberPlan,matchesMemberPlanWrite} from '../dist/server/member-plan-contract018.mjs';
++import {memberPlanAction,validMemberPlan,matchesMemberPlanWrite,validMemberPlanSummary} from '../dist/server/member-plan-contract018.mjs';
+ import {makeCreatorMembersHandler,creatorMembersPath,creatorMembersEdge,creatorMembersProxy} from '../dist/server/creator-members-connected018.mjs';
+@@ -32 +32,12 @@
+ });
++
++test('directory projection validates exact owned revision and quote without catalogue or live entitlement',async()=>{
++ const row={id:m,name:'Fictional member',status:'Pending',revision:2,joinedAt:'2026-12-23T00:00:00Z'},plan={membershipId:m,membershipRevision:2,catalogueRevision:1,planRevision:1,quote,stale:false};
++ assert.equal(validMemberPlanSummary(plan,row),true);assert.equal(validMemberPlanSummary({...plan,catalogueRevision:2,stale:true},row),true);
++ for(const x of [null,{...plan,membershipId:foreign},{...plan,membershipRevision:3},{...plan,catalogueRevision:2},{...plan,quote:{...quote,offer:{...quote.offer,price:600}}},{...plan,planRevision:0},{...plan,memberId:b},{...plan,accessEnabled:true}])assert.equal(!!validMemberPlanSummary(x,row),false);
++ const read={action:'read',offset:0},proxy=async(reply)=>creatorMembersProxy(new Request(origin+creatorMembersPath,{method:'POST',headers:{origin,authorization:'Bearer a.b.c','content-type':'application/json'},body:JSON.stringify(read)}),{origin,projectUrl,publishableKey,isVisitor:()=>true,fetcher:async()=>Response.json(reply)});
++ const res={ok:true,site:{id:s,title:'Fictional site'},offset:0,hasMore:false,members:[{...row,plan}]};
++ assert.deepEqual(await(await proxy(res)).json(),res);
++ assert.equal((await proxy({...res,members:[{...row,plan:{...plan,membershipId:foreign}}]})).status,503);
++ assert.match(memberDirectoryScript,/Planned tier:/);assert.match(memberDirectoryScript,/Not a paid subscription/);assert.match(memberDirectoryScript,/current.plan=/);
++});

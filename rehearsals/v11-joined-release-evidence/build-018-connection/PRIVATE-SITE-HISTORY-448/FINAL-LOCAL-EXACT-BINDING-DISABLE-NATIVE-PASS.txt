@@ -1,0 +1,24 @@
+waiting for server to start.... done
+server started
+PASS exact eight current release triggers and four native body hashes, actual frozen mixed/group/direct release capture prior to stop
+PASS exact old-site review detail, decline/archive/restore/withdraw history without approval, terminal remove marker and exact retry; original private media untouched
+PASS exact saved history export/discard, same request retry, frozen links detached by actual triggers only, original draft and sources retained, other owner candidate retained, stopped capture and raw insert denied
+PASS stopped exact disable and forget only old site binding, raw reenable/reinsert denied, marker read/retry after retirement, old review decline/archive/remove and new site review remains pending; channel acceptance unchanged
+PASS concurrent stopped binding removal wins: original UPSERT cannot recreate a disabled route, no unreviewed retirement
+PASS dependency-free nonblank design, one custom page + unused form: no-confirm/stale/foreign preserved; confirmed exact native retirement scrubs only reviewed draft, committed lost reply same request, fresh root and blank comparison safe
+PASS actual native current owner cancellation readiness through exact Site/Edge: stopped blocked, open, dependency-free, stale/retired/foreign denied; no site changes
+PASS exact native placement registry review mismatch denial and atomic detachment/retirement with lost exact retry; source group/playlist/video and fresh draft preserved
+PASS actual retained-history Site/Edge retirement and exact lost-reply retry, form/contact/release/review retained, blocked binding explicitly disabled and removed before retirement, fresh root untouched
+PASS explicit single stopped binding disable with exact review key and CAS, same request replay, distinct concurrent request denied, channel acceptance and other binding retained, after remove replay cannot recreate, raw/foreign/stale/unconfirmed denied
+PASS historical review binding browse owner/exact stop, bounded 40+2 cursor, disabled and removed marker, retired scope, raw/foreign/stale/suspended denial, no review keys or intake
+(node:87) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+PASS actual terminal old form/contact removal through owner proxy, lost committed response exact retry, no duplicate tombstone/no resurrection, optional screenshot removed with contact, unrelated fresh site and review unaffected
+PASS actual historical review withdrawal, archive, restore receipt, terminal remove, owner/site/revision/key denial and lost committed response exact retry through Site/Edge; fresh review unchanged
+PASS actual native retained release discard through Site/Edge, exact lost-response retry, denied foreign/stale/unconfirmed, fresh release untouched
+PASS actual native historical review exact metadata and frozen private release explicit sanitized JSON export, stale/foreign/new root denied, no source or manifest, later discard only original
+PASS exact native historical form/contact receipt details via Site proxy, screenshot separately requested and validated JPEG, stale key/foreign/wrong-kind/new root denied
+PASS actual local PostgreSQL through exact owner Site proxy and Edge, retired contact metadata only before exact confirmed removal, new root/stale/foreign/disabled denial
+PASS owner-only stopped/retired history discovery across 40+2 cursor, original label retained, active root and foreign/disabled actors excluded, generic legacy fallback
+PASS history-retaining retirement exact reviewed row contents, cross-owner and unsupported dependencies denied, native concurrent mutation stale rejection and atomic rollback; old historical form/contact/release remain usable on retired ID, fresh site separate, explicit old form/release removal only
+Disposable database stopped; password marker removed.

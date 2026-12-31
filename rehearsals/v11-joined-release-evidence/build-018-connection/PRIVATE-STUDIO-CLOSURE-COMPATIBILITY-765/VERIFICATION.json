@@ -1,0 +1,23 @@
+{
+  "status": "local-only",
+  "actualSite": "SB455 owner-only",
+  "source": "ba5ef4e3d1efdce7cc53e0e77db62dfd149dddef",
+  "migration": "ae774673cc1691c6cd04605a1053bd67cf0fdfca7f239c2345483d19baf91081",
+  "fixture": "a7d39626ede3f0cdc5ec78468535422d6f9cb4e3530b59a8db0f68ce229fc8e9",
+  "native": {
+    "session": 96253,
+    "exit": 0,
+    "passes": 21,
+    "sha": "8ec0afbfcca94f72ace58df4a0f6102ed27f9063e677541d2c28837b448472c6"
+  },
+  "actualOld": {
+    "closureRequest": "d1ea56c34c7f6ecf9f8ccdf7bf6bb6f8",
+    "ownerStatus": "66bb3263080d9abd1bb966931bf2f7be",
+    "touch": "09eccc56c1f2dc260eb29c90c6d7edc4",
+    "admin": "1935c4bc2c59d2509b25ce737d78bff2",
+    "adminInternal": "458ebb367067f353541c5c25562bcd16",
+    "oldProfileFK": "auth.users(id) ON DELETE CASCADE",
+    "oldCopyFK": "sb_profiles(id) ON DELETE CASCADE"
+  },
+  "note": "Only fictional records, old request/approval/cancellation preserve V3, non-admin denied; rolled-back synthetic profile deletion cascades old and new copies/tombstone/registry, other account retained. No terminal account closure, no hosted changes. New FKs only local; need exact activation review."
+}

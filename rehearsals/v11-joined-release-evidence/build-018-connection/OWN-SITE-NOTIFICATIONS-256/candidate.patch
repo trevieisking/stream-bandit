@@ -1,0 +1,111 @@
+diff --git a/dist/server/private-review018.mjs b/dist/server/private-review018.mjs
+--- a/dist/server/private-review018.mjs
++++ b/dist/server/private-review018.mjs
+@@ -70,6 +70,14 @@
+    if(await actorFor(auth,opts)!==actor)throw new GroupError(403);
+    if(d?.ok!==true||!keys(d,'memberIntakeEnabled,ok,receipt')||d.memberIntakeEnabled!==false||!validNamedReceipt(d.receipt)||d.receipt.id!==v.receiptId||d.receipt.status==='Pending'||d.receipt.revision!==v.expectedRevision+1||d.receipt.archived!==(v.action==='own-site-review-archive'))throw new GroupError(503);
+    return jsonResponse(200,{ok:true,receipt:d.receipt,memberIntakeEnabled:false});
++  }
++  const namedCount=v.action==='own-site-review-count'&&keys(v,'action');
++  if(namedCount){
++   if(typeof db.ownSiteReviewCount!=='function')throw new GroupError(503);
++   const actor=await actorFor(auth,opts),d=await db.ownSiteReviewCount(actor);
++   if(await actorFor(auth,opts)!==actor)throw new GroupError(403);
++   if(d?.ok!==true||!keys(d,'memberIntakeEnabled,ok,pending')||d.memberIntakeEnabled!==false||!Number.isSafeInteger(d.pending)||d.pending<0||d.pending>50)throw new GroupError(503);
++   return jsonResponse(200,{ok:true,pending:d.pending,memberIntakeEnabled:false});
+   }
+   const readDestination=v.action==='destination-read'&&keys(v,'action,channelId')&&isUuid(v.channelId);
+   const saveDestination=v.action==='destination-save'&&keys(v,'acceptIntent,action,channelId,expectedRevision')&&isUuid(v.channelId)&&revisionOk(v.expectedRevision)&&typeof v.acceptIntent==='boolean';
+diff --git a/dist/server/supabase-private-review018.mjs b/dist/server/supabase-private-review018.mjs
+--- a/dist/server/supabase-private-review018.mjs
++++ b/dist/server/supabase-private-review018.mjs
+@@ -31,7 +31,8 @@
+  async function ownSiteReview(a,command){own(a);if(!['own-site-review-list','own-site-review-submit','own-site-review-withdraw'].includes(command?.action))fail();return rest('rpc/sb_v11_own_site_review','POST',null,{p_owner:actor,p_command:command},true);}
+  async function ownSiteDecision(a,command){own(a);if(!['own-site-review-decision-check','own-site-review-approve','own-site-review-decline'].includes(command?.action))fail();return rest('rpc/sb_v11_own_site_review_decision','POST',null,{p_owner:actor,p_command:command},true);}
+  async function ownSiteArchive(a,command){own(a);if(!['own-site-review-archive','own-site-review-restore'].includes(command?.action))fail();return rest('rpc/sb_v11_own_site_review_archive','POST',null,{p_owner:actor,p_command:command},true);}
+- return {destinationDraft,siteBinding,siteReadiness,ownSiteReview,ownSiteDecision,ownSiteArchive,prepare(q){return {bind(...args){return {
++ async function ownSiteReviewCount(a){own(a);return rest('rpc/sb_v11_own_site_review_pending_count','POST',null,{p_owner:actor},true);}
++ return {destinationDraft,siteBinding,siteReadiness,ownSiteReview,ownSiteDecision,ownSiteArchive,ownSiteReviewCount,prepare(q){return {bind(...args){return {
+   async first(){if(args.length!==2)fail();own(args[0]);const field=q===base+' AND submit_request=?'?'submit_request':q===base+' AND id=?'?'id':null;if(!field)fail();const rows=await read({[field]:'eq.'+uid(args[1]),limit:'2'},1);return rows[0]??null;},
+   async all(){if(q!==base+' ORDER BY id LIMIT 51'||args.length!==1)fail();own(args[0]);return {success:true,results:await read({order:'id.asc',limit:'51'},50)};},
+   async run(){
+diff --git a/dist/server/studio-notifications018.mjs b/dist/server/studio-notifications018.mjs
+--- a/dist/server/studio-notifications018.mjs
++++ b/dist/server/studio-notifications018.mjs
+@@ -17,19 +17,20 @@
+   };
+   // Existing endpoints independently validate the same current account and scope.
+   // Only aggregate counts leave this Worker; no titles, messages, names or screenshots.
+-  const [forms,contact,review]=await Promise.all([
+-   read(studioSitesPath,{action:'inbox'}),read(creatorContactPath,{action:'inbox',site:'account-contact'}),read(creatorReviewPath,{action:'overview'})
++  const [forms,contact,review,websiteReview]=await Promise.all([
++   read(studioSitesPath,{action:'inbox'}),read(creatorContactPath,{action:'inbox',site:'account-contact'}),read(creatorReviewPath,{action:'overview'}),read(creatorReviewPath,{action:'own-site-review-count'})
+   ]);
+   if(!Array.isArray(forms.receipts)||forms.receipts.length>40||!Array.isArray(contact.receipts)||contact.receipts.length>20||!Array.isArray(review.review)||review.review.length>200||review.review.some(r=>!r||typeof r.archived!=='boolean'||!['Pending','Approved','Declined','Published'].includes(r.status)))throw new GroupError(503);
+-  return jsonResponse(200,{ok:true,formResponses:forms.receipts.length,contactNotes:contact.receipts.length,pendingReview:review.review.filter(r=>!r.archived&&r.status==='Pending').length});
++  if(Object.keys(websiteReview).sort().join(',')!=='memberIntakeEnabled,ok,pending'||websiteReview.memberIntakeEnabled!==false||!Number.isSafeInteger(websiteReview.pending)||websiteReview.pending<0||websiteReview.pending>50)throw new GroupError(503);
++  return jsonResponse(200,{ok:true,formResponses:forms.receipts.length,contactNotes:contact.receipts.length,pendingReview:review.review.filter(r=>!r.archived&&r.status==='Pending').length,pendingWebsiteReview:websiteReview.pending});
+  }catch(e){return groupFailure(e);}
+ }
+ export const notificationButton='<button type="button" id="v11NotificationOpen" title="Notifications" aria-label="Notifications"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></svg><span class="shortcut-label" aria-hidden="true">Alerts</span></button>';
+ export const notificationCss='<style data-studio-notifications>.studio-shortcuts #v11NotificationOpen{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.14rem;box-sizing:border-box;min-width:44px;min-height:44px;padding:.35rem;border:1px solid var(--line);border-radius:11px;background:var(--paper);color:var(--ink)}.studio-shortcuts #v11NotificationOpen:hover{background:#e8efff;color:#17336e}.studio-shortcuts #v11NotificationOpen:focus-visible{outline:3px solid #bf5404;outline-offset:2px}#v11NotificationDialog{color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1rem}#v11NotificationDialog:modal{display:flex;flex-direction:column;overflow:hidden!important}#v11NotificationDialog .notice-scroll{flex:1;min-height:0;overflow:auto}#v11NotificationDialog .notice-footer{flex:none;display:flex;justify-content:flex-end;padding-top:.7rem;border-top:1px solid var(--line);gap:.5rem}#v11NotificationRows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.75rem}#v11NotificationRows article{display:grid;gap:.5rem;align-content:start}#v11NotificationRows strong{font-size:1.7rem}@media(max-width:720px){.studio-shortcuts #v11NotificationOpen{min-width:0;min-height:48px;padding-inline:.12rem}}</style>';
+-export const notificationDialog='<dialog id="v11NotificationDialog" aria-labelledby="v11NotificationHeading"><div class="notice-scroll"><h2 id="v11NotificationHeading">Notifications</h2><p class="muted">Your private creator activity. These are current totals, not unread-message counts.</p><p id="v11NotificationStatus" role="status">Check your account to view activity.</p><div id="v11NotificationRows" hidden><article class="panel"><strong id="v11FormCount"></strong><h3>Saved page form responses</h3><a class="button" href="stream-bandit-site-inbox-v11.0.001-build-018-test.html?mode=account-pages">Open creator inbox</a></article><article class="panel"><strong id="v11ContactCount"></strong><h3>Contact notes</h3><a class="button" href="stream-bandit-site-inbox-v11.0.001-build-018-test.html?mode=account-pages">Open contact inbox</a></article><article class="panel"><strong id="v11ReviewCount"></strong><h3>Pending creator reviews</h3><a class="button" href="stream-bandit-creator-review-11.002.002-test.html#review">Open review queue</a></article></div></div><div class="notice-footer"><button type="button" id="v11NotificationRefresh" class="action">Refresh</button><button type="button" id="v11NotificationDone" class="action primary">Done</button></div></dialog>';
++export const notificationDialog='<dialog id="v11NotificationDialog" aria-labelledby="v11NotificationHeading"><div class="notice-scroll"><h2 id="v11NotificationHeading">Notifications</h2><p class="muted">Your private creator activity. These are current totals, not unread-message counts.</p><p id="v11NotificationStatus" role="status">Check your account to view activity.</p><div id="v11NotificationRows" hidden><article class="panel"><strong id="v11FormCount"></strong><h3>Saved page form responses</h3><a class="button" href="stream-bandit-site-inbox-v11.0.001-build-018-test.html?mode=account-pages">Open creator inbox</a></article><article class="panel"><strong id="v11ContactCount"></strong><h3>Contact notes</h3><a class="button" href="stream-bandit-site-inbox-v11.0.001-build-018-test.html?mode=account-pages">Open contact inbox</a></article><article class="panel"><strong id="v11ReviewCount"></strong><h3>Pending creator reviews</h3><a class="button" href="stream-bandit-creator-review-11.002.002-test.html#review">Open review queue</a></article><article class="panel"><strong id="v11WebsiteReviewCount"></strong><h3>Pending own website reviews</h3><p>Private receipts for your own website and channel.</p><a class="button" href="stream-bandit-creator-review-11.002.002-test.html#review">Open website review receipts</a></article></div></div><div class="notice-footer"><button type="button" id="v11NotificationRefresh" class="action">Refresh</button><button type="button" id="v11NotificationDone" class="action primary">Done</button></div></dialog>';
+ function notifications(){
+  const $=id=>document.getElementById(id),dialog=$('v11NotificationDialog'),rows=$('v11NotificationRows'),status=$('v11NotificationStatus'),refresh=$('v11NotificationRefresh');
+- const ids=['v11FormCount','v11ContactCount','v11ReviewCount'];let generation=0,controller,timer;
++ const ids=['v11FormCount','v11ContactCount','v11ReviewCount','v11WebsiteReviewCount'];let generation=0,controller,timer;
+  function session(){try{const s=JSON.parse(sessionStorage.getItem('sb-v11-build018-tab-session-v1')||'null');return typeof s?.token==='string'&&s.token.length<=8185&&/^[\w-]+\.[\w-]+\.[\w-]+$/.test(s.token)&&Number.isFinite(s.until)&&s.until>Date.now()?s:null;}catch{return null;}}
+  function clear(message='Check your account to view activity.'){generation++;controller?.abort();clearTimeout(timer);rows.hidden=true;rows.style.display='none';ids.forEach(id=>$(id).textContent='');status.textContent=message;refresh.disabled=false;}
+  function current(s,n){const a=session();return dialog.open&&!document.hidden&&n===generation&&a?.token===s.token&&a.until===s.until;}
+@@ -38,7 +39,7 @@
+   const n=generation;controller=new AbortController();refresh.disabled=true;status.textContent='Checking current creator activity…';
+   try{const r=await fetch('/v11/api/studio-notifications',{method:'POST',headers:{authorization:'Bearer '+s.token,'content-type':'application/json'},body:JSON.stringify({action:'summary'}),credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([controller.signal,AbortSignal.timeout(30000)])});
+    if(!current(s,n)){if(n===generation)clear('Account changed. Refresh to check activity.');return;}if(!r.ok)throw Error('unconfirmed');const d=await r.json();if(!current(s,n)){if(n===generation)clear('Account changed. Refresh to check activity.');return;}
+-   const counts=[d.formResponses,d.contactNotes,d.pendingReview];if(d.ok!==true||counts.some((v,i)=>!Number.isSafeInteger(v)||v<0||v>[40,20,200][i]))throw Error('unconfirmed');
++   const counts=[d.formResponses,d.contactNotes,d.pendingReview,d.pendingWebsiteReview];if(d.ok!==true||counts.some((v,i)=>!Number.isSafeInteger(v)||v<0||v>[40,20,200,50][i]))throw Error('unconfirmed');
+    ids.forEach((id,i)=>$(id).textContent=String(counts[i]));rows.hidden=false;rows.style.display='';status.textContent='Current account activity loaded.';
+    timer=setTimeout(()=>clear('Refresh to check current activity.'),Math.max(0,Math.min(s.until-Date.now(),60000)));
+   }catch{if(n===generation)clear('Could not confirm account activity. Refresh or sign in through Library.');}finally{if(n===generation)refresh.disabled=false;}
+@@ -46,7 +47,7 @@
+  $('v11NotificationOpen').onclick=()=>{dialog.showModal();void load();};refresh.onclick=()=>void load();$('v11NotificationDone').onclick=()=>dialog.close();dialog.addEventListener('close',()=>clear());window.addEventListener('pagehide',()=>{clear();if(dialog.open)dialog.close();});document.addEventListener('visibilitychange',()=>{if(document.hidden){clear();if(dialog.open)dialog.close();}});window.addEventListener('storage',()=>{if(dialog.open)clear('Account changed. Refresh to check activity.');});
+ }
+ export const notificationScript='('+notifications.toString()+')();';
+-export const notificationHash="'sha256-hzguQrmQ1WwZWA/uvHNL2CL0O0Qy7Q8dPQSc4HLrcOM='";
++export const notificationHash="'sha256-5NZEmQ2Oz6zPKG0T+pPcJH5HCktgUW2few3JZ7a0vFc='";
+ export function mountStudioNotifications(worker){
+  return {async fetch(request,env,ctx){
+   const u=new URL(request.url);
+diff --git a/tests/studio-notifications018.test.mjs b/tests/studio-notifications018.test.mjs
+--- a/tests/studio-notifications018.test.mjs
++++ b/tests/studio-notifications018.test.mjs
+@@ -3,10 +3,10 @@
+ import {notificationSummary,notificationsPath,notificationScript,notificationHash,notificationButton,notificationCss,notificationDialog} from '../dist/server/studio-notifications018.mjs';
+ const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',root='/v11/connected/stream-bandit-',route=n=>root+n+'-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('no database calls during rendering')}}};
+ const req=(token='a.b.c',body={action:'summary'},headers={},method='POST')=>new Request(origin+notificationsPath,{method,headers:{origin,'oai-authenticated-user-id':'fixture',authorization:'Bearer '+token,'content-type':'application/json',...headers},...(method==='POST'?{body:JSON.stringify(body)}:{})});
+-test('notification summary only returns counts from three existing scoped reads; preserves same bearer, no writes or personal payload',async()=>{
+- const seen=[];const fake={async fetch(r){const path=new URL(r.url).pathname,b=await r.json();seen.push([path,b,r.headers.get('authorization')]);assert.equal(r.method,'POST');assert.equal(r.headers.get('origin'),origin);assert.equal(r.headers.get('oai-authenticated-user-id'),'fixture');return Response.json(r.headers.get('authorization')==='Bearer d.e.f'?{ok:true,receipts:[],review:[]}:path.endsWith('creator-review')?{ok:true,review:[{status:'Pending',archived:false,title:'sensitive'},{status:'Pending',archived:true},{status:'Approved',archived:false}]}:{ok:true,receipts:[{body:'private note',screenshot:'private'}]});}};
+- const a=await notificationSummary(req(),fake);assert.equal(a.status,200);assert.equal(a.headers.get('cache-control'),'private, no-store');assert.deepEqual(await a.json(),{ok:true,formResponses:1,contactNotes:1,pendingReview:1});assert.deepEqual(seen.map(s=>s[1]),[{action:'inbox'},{action:'inbox',site:'account-contact'},{action:'overview'}]);assert.ok(seen.every(s=>s[2]==='Bearer a.b.c'));
+- const b=await notificationSummary(req('d.e.f'),fake);assert.deepEqual(await b.json(),{ok:true,formResponses:0,contactNotes:0,pendingReview:0});
++test('notification summary only returns counts from four scoped reads; preserves same bearer, no writes or personal payload',async()=>{
++ const seen=[];const fake={async fetch(r){const path=new URL(r.url).pathname,b=await r.json();seen.push([path,b,r.headers.get('authorization')]);assert.equal(r.method,'POST');assert.equal(r.headers.get('origin'),origin);assert.equal(r.headers.get('oai-authenticated-user-id'),'fixture');return Response.json(b.action==='own-site-review-count'?{ok:true,pending:r.headers.get('authorization')==='Bearer d.e.f'?0:2,memberIntakeEnabled:false}:r.headers.get('authorization')==='Bearer d.e.f'?{ok:true,receipts:[],review:[]}:path.endsWith('creator-review')?{ok:true,review:[{status:'Pending',archived:false,title:'sensitive'},{status:'Pending',archived:true},{status:'Approved',archived:false}]}:{ok:true,receipts:[{body:'private note',screenshot:'private'}]});}};
++ const a=await notificationSummary(req(),fake);assert.equal(a.status,200);assert.equal(a.headers.get('cache-control'),'private, no-store');assert.deepEqual(await a.json(),{ok:true,formResponses:1,contactNotes:1,pendingReview:1,pendingWebsiteReview:2});assert.deepEqual(seen.map(s=>s[1]),[{action:'inbox'},{action:'inbox',site:'account-contact'},{action:'overview'},{action:'own-site-review-count'}]);assert.ok(seen.every(s=>s[2]==='Bearer a.b.c'));
++ const b=await notificationSummary(req('d.e.f'),fake);assert.deepEqual(await b.json(),{ok:true,formResponses:0,contactNotes:0,pendingReview:0,pendingWebsiteReview:0});
+ });
+ test('fails closed on missing sign-in, cross-origin, forged actor, expired or malformed upstreams; no partial totals',async()=>{
+  let calls=0;const fake={async fetch(r){calls++;return Response.json({ok:false},{status:new URL(r.url).pathname.endsWith('creator-review')?403:503});}};
+@@ -21,3 +21,5 @@
+  for(const p of [route('studio')+'?mode=sample',route('studio')+'?mode=account-tool&tool=pages',route('site-inbox')+'?mode=account-pages',route('library'),route('player')]){const a=await worker.fetch(get(p),env),b=await base.fetch(get(p),env);assert.equal(a.status,b.status);assert.equal(await a.text(),await b.text());assert.deepEqual([...a.headers],[...b.headers]);}
+  assert.equal((await worker.fetch(req('a.b.c',{action:'summary'},{'oai-authenticated-user-id':''}),env)).status,401);
+ });
++
++test('aggregate rejects forged intake permission, invalid counts and extra sensitive fields',async()=>{for(const count of [{ok:true,pending:2,memberIntakeEnabled:true},{ok:true,pending:51,memberIntakeEnabled:false},{ok:true,pending:2,memberIntakeEnabled:false,receiptId:'bad'}]){const fake={fetch:async r=>{const b=await r.json();return Response.json(b.action==='own-site-review-count'?count:{ok:true,receipts:[],review:[]});}};assert.equal((await notificationSummary(req(),fake)).status,503);}assert.match(notificationDialog,/Pending own website reviews/);});
+diff --git a/tests/own-site-review252.test.mjs b/tests/own-site-review252.test.mjs
+--- a/tests/own-site-review252.test.mjs
++++ b/tests/own-site-review252.test.mjs
+@@ -30,3 +30,5 @@
+  forged=true;assert.equal((await send(arc)).status,503);forged=false;let out=await(await send(arc)).json();assert.equal(out.receipt.archived,true);assert.equal(out.receipt.status,'Approved');assert.deepEqual(calls.at(-1),{p_owner:a,p_command:arc});
+  out=await(await send({...arc,action:'own-site-review-restore',requestId:u('8'),expectedRevision:3})).json();assert.equal(out.receipt.archived,false);assert.equal(out.receipt.reviewNote,'Reviewed privately');assert.match(privateReviewScript,/Show website receipts/);assert.match(privateReviewScript,/Permanent removal is not connected yet/);
+ });
++
++test('named notification count scopes exact active actor, never returns receipt detail',async()=>{let bad=false;const calls=[];const h=makePrivateReviewEdgeHandler({projectUrl,publishableKey,serviceKey,fetcher:async(raw,o)=>{const p=new URL(raw).pathname,actor=o.headers.authorization==='Bearer a.b.c'?a:b;if(p==='/auth/v1/user')return Response.json({id:actor,is_anonymous:false});if(p.endsWith('sb_is_owner'))return Response.json(true);if(p.endsWith('/sb_profiles'))return Response.json([{id:actor,account_status:'active'}]);assert.equal(o.headers.authorization,'Bearer '+serviceKey);assert.ok(p.endsWith('/sb_v11_own_site_review_pending_count'));const x=JSON.parse(o.body);calls.push(x);return Response.json(bad?{ok:true,pending:2,memberIntakeEnabled:false,title:'sensitive'}:{ok:true,pending:x.p_owner===a?2:0,memberIntakeEnabled:false});}});const send=(body,auth='Bearer a.b.c')=>h(new Request(projectUrl+'/functions/v1/'+privateReviewEdgeName,{method:'POST',headers:{origin,authorization:auth,'content-type':'application/json'},body:JSON.stringify(body)}));const cmd={action:'own-site-review-count'};assert.equal((await send(cmd,'')).status,401);assert.equal((await send({...cmd,ownerId:b})).status,400);assert.deepEqual(await(await send(cmd)).json(),{ok:true,pending:2,memberIntakeEnabled:false});assert.deepEqual(await(await send(cmd,'Bearer d.e.f')).json(),{ok:true,pending:0,memberIntakeEnabled:false});assert.deepEqual(calls,[{p_owner:a},{p_owner:b}]);bad=true;assert.equal((await send(cmd)).status,503);});

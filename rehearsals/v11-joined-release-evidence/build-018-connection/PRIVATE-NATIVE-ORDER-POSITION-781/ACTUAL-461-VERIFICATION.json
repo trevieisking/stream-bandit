@@ -1,0 +1,27 @@
+{
+  "version": 461,
+  "source": "568d247c8ad76ce4680e587846c2fd22bf1cae54",
+  "deployment": "appgdep_6b35f617cf508191895696b184bd0b0d",
+  "archive": "sha256:e84358cfd715ab3007142ba171dc0ba6d128a0237be49d71ef8f3a4e2e117a80",
+  "current": 461,
+  "mode": "custom",
+  "owner": "owner",
+  "users": 1,
+  "groups": 0,
+  "editors": 0,
+  "external": 0,
+  "native_version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_117892deb59c8191a45819747490fb91",
+  "status": "succeeded",
+  "rollback": 460,
+  "full": "692/692 zero fail skip stderr",
+  "full_sha": "ed723fb9e0b19de83e1cb818681ab57c5e366a3bce10a5f8026b72257ddfe06f",
+  "archive_sha": "34464143dd968a6d1061ae57531d03ee418fd50d9726fb9a57f068b08d955acc",
+  "ordinary_unsigned": {
+    "playlists": 401,
+    "channels": 401,
+    "collections": 401
+  },
+  "local_browser": "9 groups genuine Chromium with fictional records and mocked existing API; no actual data changed",
+  "route_audit": "56/50 identical/6 intended/103 denied",
+  "user_update": "Sentinel_04c1c46ae298819194027c3939bd20f1"
+}

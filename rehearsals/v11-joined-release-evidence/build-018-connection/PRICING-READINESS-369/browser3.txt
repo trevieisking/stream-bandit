@@ -1,0 +1,3 @@
+PASS 320 full-page filter, search/status, cancel, no match, clear, exact links, locked activation and no network
+PASS 390 full-page filter, search/status, cancel, no match, clear, exact links, locked activation and no network
+PASS 1366 full-page filter, search/status, cancel, no match, clear, exact links, locked activation and no network

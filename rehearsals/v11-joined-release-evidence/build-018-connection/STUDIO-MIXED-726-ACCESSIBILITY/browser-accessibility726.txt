@@ -1,0 +1,5 @@
+waiting for server to start.... done
+server started
+PASS 320 channel exact owner Studio readiness overlay, keyboard focus, concise polite status and heading-labelled non-live results, two current orders, existing declared/withdrawn rights state and private audience holds, detach and source stale scrub, explicit recheck, close scrub, foreign native denied, publish locked
+PASS 390 collection exact owner Studio readiness overlay, keyboard focus, concise polite status and heading-labelled non-live results, two current orders, existing declared/withdrawn rights state and private audience holds, detach and source stale scrub, explicit recheck, close scrub, foreign native denied, publish locked
+PASS 1366 playlist exact owner Studio readiness overlay, keyboard focus, concise polite status and heading-labelled non-live results, two current orders, existing declared/withdrawn rights state and private audience holds, detach and source stale scrub, explicit recheck, close scrub, foreign native denied, publish locked

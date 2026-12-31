@@ -1,0 +1,4 @@
+Browser 158.0.8127.0
+PASS 320 actual CSP current and hidden placement, literal text, unused, cancel, stale confirmation, denied read, one fictional scoped removal, other blocks survive, same-tab sign-out clears, no overflow
+PASS 390 actual CSP current and hidden placement, literal text, unused, cancel, stale confirmation, denied read, one fictional scoped removal, other blocks survive, same-tab sign-out clears, no overflow
+PASS 1366 actual CSP current and hidden placement, literal text, unused, cancel, stale confirmation, denied read, one fictional scoped removal, other blocks survive, same-tab sign-out clears, no overflow

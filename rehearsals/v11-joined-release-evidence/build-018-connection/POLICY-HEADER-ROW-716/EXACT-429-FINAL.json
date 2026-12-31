@@ -1,0 +1,82 @@
+{
+  "feature": "SB716 Policy Centre desktop header correction",
+  "userRequest": "Sentinel_8f17c4ca94608191a97cbcfab85ab7a6",
+  "deployed": {
+    "id": "appgdep_6b33919850ec8191800ad0a7124394bb",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_5d66114fd4a0819196a7866d1bfaab51",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2026-12-29T10:55:34.837798+00:00"
+  },
+  "verified": {
+    "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "status": "active",
+    "mode": "custom",
+    "role": "owner",
+    "num": 429,
+    "users": 1,
+    "groups": 0,
+    "extern": 0,
+    "versions": [
+      {
+        "number": 429,
+        "sha": "970e16b8a06b2669dfd07cc5dabc6885d4cc3437",
+        "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_5d66114fd4a0819196a7866d1bfaab51",
+        "deployment": "appgdep_6b33919850ec8191800ad0a7124394bb"
+      },
+      {
+        "number": 428,
+        "sha": "00a6eee2e2c612a8ceb36d8267363c2c03e2a2d2",
+        "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_65b3aea22e8c819199772e0b12635261",
+        "deployment": "appgdep_6b3387507714819194a535263bf31940"
+      }
+    ]
+  },
+  "archive_sha256": "12dde4a69d1ba436e918d813be29f33cba2b9871e95b35956107bba4a5bf9e19",
+  "regression": {
+    "tests": 604,
+    "pass": 604,
+    "fail": 0,
+    "exit": 0,
+    "sha256": "a8ec5c0f3b86d4a21e6f916d4605ec9d654fcb0f7c5e19fec6c18666f4fb0763"
+  },
+  "targeted": {
+    "pass": 3,
+    "sha256": "5a3928b3f22139bea8f609dff3d303c5e009a14b6f21c8aaa800ef59d9f51e61"
+  },
+  "browser": {
+    "widths": [
+      320,
+      390,
+      720,
+      721,
+      1366,
+      1526
+    ],
+    "phone": "57px unchanged dock",
+    "desktop": "263px to 77px four aligned shortcuts",
+    "sha256": "a3fbe4ea4a14e702c1ded9252f5d2c4b33cc79b98cd4206fd6027736e5790c39"
+  },
+  "audit": {
+    "routes": 45,
+    "unchanged": 44,
+    "changed": [
+      "Policy Centre"
+    ],
+    "cspIssues": 0,
+    "denials401": 87,
+    "existing404": 2,
+    "sha256": "ef265010a6cd24e4d2ef1c63d94b607679fa0fe57eaa80551f13336f43aa5886"
+  },
+  "normalHTTPS": "Policy unsigned 401\nawb.wasm unsigned 401\nsandbox.html unsigned 401\nCOPYING.txt unsigned 401\nNOTICES.txt unsigned 401\n",
+  "exactPatch": "bc7f82931a3c969f169483568654d69d9dd553d7",
+  "scope": "CSS only. No real policy/data edits, V7, Edge, domains or billing. Owner private only."
+}

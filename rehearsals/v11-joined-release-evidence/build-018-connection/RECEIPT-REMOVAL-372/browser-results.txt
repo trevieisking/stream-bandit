@@ -1,0 +1,3 @@
+PASS 320 archived terminal only, full overlay explicit confirmation/cancel, stale retry same request, exact removal/reload, other receipt retained
+PASS 390 archived terminal only, full overlay explicit confirmation/cancel, stale retry same request, exact removal/reload, other receipt retained
+PASS 1366 archived terminal only, full overlay explicit confirmation/cancel, stale retry same request, exact removal/reload, other receipt retained

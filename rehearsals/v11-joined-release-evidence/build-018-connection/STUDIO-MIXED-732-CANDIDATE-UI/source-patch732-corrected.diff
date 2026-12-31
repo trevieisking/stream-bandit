@@ -1,0 +1,327 @@
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -390,4 +390,6 @@
+ import {mountStudioMixedRightsReviewUI725} from "./studio-mixed-rights-review-ui-725.mjs";
+ export const beforeStudioMixedAccessibility726=mountStudioMixedRightsReviewUI725(beforeStudioMixedRightsReviewUI725);
+ import {mountStudioMixedAccessibility726} from "./studio-mixed-accessibility-726.mjs";
+-export default mountStudioMixedAccessibility726(beforeStudioMixedAccessibility726);
++export const beforeStudioMixedCandidateUI732=mountStudioMixedAccessibility726(beforeStudioMixedAccessibility726);
++import {mountStudioMixedCandidateUI732} from "./studio-mixed-candidate-ui-732.mjs";
++export default mountStudioMixedCandidateUI732(beforeStudioMixedCandidateUI732);
+--- a/dist/server/studio-release-candidate018.mjs
++++ b/dist/server/studio-release-candidate018.mjs
+@@ -1,6 +1,7 @@
+ import {studioDraftExport} from './studio-draft-export018.mjs';
+ import {parseGroupRequest,GroupError,groupFailure,isUuid,revisionOk,jsonResponse} from './group-membership018.mjs';
+ import {actorFor} from './private-accessibility018.mjs';
++import {parseMixedCandidateAction,validVersionedList,validMixedCapture,validMixedRead} from './studio-mixed-candidate-contract731.mjs';
+ export const releaseCandidatePath='/v11/api/studio-release-candidates',releaseCandidateEdge='sb-v11-studio-release-candidates';
+ const project='https://xzxqfrvqdgkzwujbkdbk.supabase.co',origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site';
+ const keys=x=>Object.keys(x).sort().join(',');
+@@ -29,11 +30,11 @@
+    if(projectUrl!==project||!/^sb_publishable_[\w-]+$/.test(publishableKey??'')||typeof serviceKey!=='string'||serviceKey.length<20||serviceKey.startsWith('sb_publishable_'))throw new GroupError(503);
+    const u=new URL(request.url);if(!['/functions/v1/'+releaseCandidateEdge,'/'+releaseCandidateEdge].includes(u.pathname)||u.search)throw new GroupError(404);
+    const {auth,value:v}=await parseGroupRequest(new Request(origin+releaseCandidatePath,request),{origin,path:releaseCandidatePath,isVisitor:()=>true});
+-   const read=v.action==='list'&&keys(v)==='action',capture=v.action==='capture'&&keys(v)==='action,revision,siteId'&&isUuid(v.siteId)&&revisionOk(v.revision)&&v.revision>0,discard=v.action==='discard'&&keys(v)==='action,id,siteId'&&isUuid(v.id)&&isUuid(v.siteId);
++   const mixedAction=parseMixedCandidateAction(v),versioned=v.action==='list-versioned'&&!!mixedAction,read=(v.action==='list'&&keys(v)==='action')||versioned,capture=v.action==='capture'&&keys(v)==='action,revision,siteId'&&isUuid(v.siteId)&&revisionOk(v.revision)&&v.revision>0,discard=v.action==='discard'&&keys(v)==='action,id,siteId'&&isUuid(v.id)&&isUuid(v.siteId);
+    const inspect=v.action==='inspect'&&keys(v)==='action,id,siteId'&&isUuid(v.id)&&isUuid(v.siteId);
+    const download=v.action==='download'&&keys(v)==='action,id,siteId'&&isUuid(v.id)&&isUuid(v.siteId);
+    const restorePreflight=v.action==='restore-preflight'&&keys(v)==='action,id,revision,siteId'&&isUuid(v.id)&&isUuid(v.siteId)&&revisionOk(v.revision)&&v.revision>0;
+-   if(!read&&!capture&&!discard&&!inspect&&!download&&!restorePreflight)throw new GroupError(400);
++   if(!read&&!capture&&!discard&&!inspect&&!download&&!restorePreflight&&!mixedAction)throw new GroupError(400);
+    const opts={projectUrl,publishableKey,fetcher},actor=await actorFor(auth,opts),verify=async()=>{if(await actorFor(auth,opts)!==actor)throw new GroupError(403);};
+    async function rest(path,method,params,body){
+     const r=await fetcher(project+'/rest/v1/'+path+(params?'?'+new URLSearchParams(params):''),{method,headers:{apikey:serviceKey,authorization:'Bearer '+serviceKey,accept:'application/json',...(body?{'content-type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(9000)});if(!r.ok)throw new GroupError(503);return r.json();
+@@ -42,8 +43,47 @@
+    const site=await findSite();if(!site){await verify();if(read)return jsonResponse(200,{ok:true,siteId:null,revision:0,candidates:[]});throw new GroupError(404);}
+    const scope=async()=>{await verify();const s=await findSite();if(s?.id!==site.id)throw new GroupError(409);return s;};
+    if(!read&&v.siteId!==site.id)throw new GroupError(404);
+-   const list=async()=>{const r=await rest('sb_v11_release_candidates','GET',{owner_id:'eq.'+actor,site_id:'eq.'+site.id,select:'id,owner_id,site_id,revision,created_at',order:'revision.desc',limit:'6'});if(!Array.isArray(r)||r.length>5||new Set(r.map(x=>x.id)).size!==r.length||r.some(x=>x.owner_id!==actor||x.site_id!==site.id||!isUuid(x.id)||!revisionOk(x.revision)||x.revision<1||!Number.isFinite(Date.parse(x.created_at))))throw new GroupError(503);return r.map(x=>({id:x.id,revision:x.revision,createdAt:x.created_at}));};
++    // Exact new caller-token RPCs only. Never authenticate them with the privileged service key.
++    async function callerRpc(name,body){
++     if(!['sb_v11_capture_studio_mixed_candidate','sb_v11_read_studio_mixed_candidate'].includes(name))throw new GroupError(503);
++     const response=await fetcher(project+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:publishableKey,authorization:auth,accept:'application/json','content-type':'application/json'},body:JSON.stringify(body),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(20000)});
++     if([401,403,404,409,429].includes(response.status))throw new GroupError(response.status);
++     if(response.status===400)throw new GroupError(409);
++     if(!response.ok||response.headers.get('content-type')?.split(';')[0]!=='application/json')throw new GroupError(503);
++     return response.json();
++    }
++    const versionedList=async()=>{
++     const d=await callerRpc('sb_v11_read_studio_mixed_candidate',{p_action:'list',p_site:site.id,p_candidate:null});
++     if(!validVersionedList(d,site.id))throw new GroupError(503);
++     return d;
++    };
++    const readVersioned=async()=>{const d=await versionedList(),after=await scope();if(after.v11_revision!==d.revision)throw new GroupError(409);return d;};
++   // Shared DB intentionally denies raw candidate-table SELECT even to service_role.
++   // Keep the legacy response shape, but use the same scoped caller-token list for all operations.
++   const list=async()=>{const d=await versionedList();return d.candidates.map(({id,revision,createdAt})=>({id,revision,createdAt}));};
+    const readCurrent=async()=>{const current=await rest('sb_site_pages','GET',{id:'eq.'+site.id,owner_id:'eq.'+actor,page_type:'eq.v11_account_draft',status:'eq.draft',slug:'eq.v11-account-draft-'+actor,v11_revision:'eq.'+v.revision,select:'settings_json',limit:'2'});if(!Array.isArray(current)||current.length!==1||!Array.isArray(current[0]?.settings_json?.pages)||current[0].settings_json.pages.length>12)throw new GroupError(409);return current[0].settings_json;};
++   if(mixedAction){
++    if(versioned)return jsonResponse(200,await readVersioned());
++    if(v.action==='capture-mixed'){
++     if((await scope()).v11_revision!==v.revision)throw new GroupError(409);
++     const receipt=await callerRpc('sb_v11_capture_studio_mixed_candidate',{p_site:site.id,p_revision:v.revision,p_review_stamp:v.reviewStamp,p_candidate:v.requestId,p_confirm:true});
++     if(!validMixedCapture(receipt,v.revision))throw new GroupError(503);
++     const d=await readVersioned();if(d.revision!==v.revision||!d.candidates.some(x=>x.id===receipt.id&&x.revision===receipt.revision&&x.version===2))throw new GroupError(409);
++     return jsonResponse(200,{...d,captureReceipt:receipt});
++    }
++    await scope();
++    const exporting=v.action==='download-mixed',item=await callerRpc('sb_v11_read_studio_mixed_candidate',{p_action:exporting?'export':'inspect',p_site:site.id,p_candidate:v.id});
++    if(!validMixedRead(item,v.id,exporting))throw new GroupError(409);
++    const d=await readVersioned(),row=d.candidates.find(x=>x.id===v.id&&x.version===2&&x.revision===item.revision&&Date.parse(x.createdAt)===Date.parse(item.createdAt));
++    if(!row||item.currentRevision!==d.revision)throw new GroupError(409);
++    if(!exporting)return jsonResponse(200,{...d,mixedCandidate:item});
++    const output=studioDraftExport({ok:true,siteId:site.id,revision:item.revision,state:item.snapshot});
++    if(!output)throw new GroupError(409);
++    // Portable owner-private design and complete historical display, never raw manifest, source fingerprints or provider IDs.
++    const backup={...JSON.parse(output),candidate:{id:row.id,createdAt:row.createdAt,mixedVersion:2,historical:item.historical}};
++    if(JSON.stringify(backup).length>700000)throw new GroupError(503);
++    return jsonResponse(200,{...d,backup});
++   }
+    if(restorePreflight){
+     if((await scope()).v11_revision!==v.revision)throw new GroupError(409);
+     await readCurrent(); // Native preflight now includes exact direct private video source eligibility.
+--- /dev/null
++++ b/dist/server/studio-mixed-candidate-ui-732.mjs
+@@ -0,0 +1,93 @@
++// One existing release-preparation flow: version-aware saved copies and deliberate mixed capture.
++import {createHash} from 'node:crypto';
++import {jsonResponse} from './group-membership018.mjs';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',route='/v11/connected/stream-bandit-studio-v11.0.001-build-018-test.html';
++const sha=x=>"'sha256-"+createHash('sha256').update(x).digest('base64')+"'",once=(s,a,b)=>{if(s.split(a).length!==2)throw Error('Exact candidate UI anchor changed');return s.replace(a,()=>b);};
++function mixedCandidateDisplay732(){
++ const keys=(x,k)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).sort().join(',')===k;
++ const id=x=>typeof x==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(x);
++ const revision=x=>Number.isSafeInteger(x)&&x>=1&&x<Number.MAX_SAFE_INTEGER;
++ const label=x=>typeof x==='string'&&x.length>0&&x.length<=480&&!/[\x00-\x1f\x7f]/.test(x);
++ const intents={private:'Private requested',public:'Public requested',unrecorded:'Visibility not recorded'};
++ const rights={'private-link-only':'Private external link only','not-eligible':'No eligible declaration record','not-recorded':'Declaration not recorded','withdrawn':'Declaration withdrawn','source-changed':'Source changed · declaration needs review','current-declaration':'Owner declaration recorded · not verified','not-captured':'Declaration not captured in this saved copy'};
++ const sources={'reference-match':'Stored link reference matches','assignment-changed':'Link assignment changed','source-changed':'Source metadata changed','withdrawn':'Link withdrawn','unavailable':'Current source unavailable','metadata-match':'Stored source metadata matches','unrecorded':'Source metadata not recorded'};
++ const holds={'private-external-link':'Private external link','private-native':'Private video','separate-public-proof-required':'Public intent · separate proof required','audience-unrecorded':'Audience not recorded · withheld'};
++ const kinds={playlist:'Playlist','private-playlist':'Private playlist draft',channel:'Private channel',collection:'Private collection','existing-channel':'Channel','existing-collection':'Collection',video:'Video','private-video':'Private video draft'};
++ const list=d=>!!(d?.ok===true&&Array.isArray(d.candidates)&&d.candidates.length<=5&&(d.siteId===null?d.revision===0&&d.candidates.length===0:id(d.siteId)&&revision(d.revision))&&new Set(d.candidates.map(x=>x?.id)).size===d.candidates.length&&d.candidates.every(x=>keys(x,'createdAt,id,revision,version')&&id(x.id)&&revision(x.revision)&&x.revision<=d.revision&&[1,2].includes(x.version)&&Number.isFinite(Date.parse(x.createdAt))));
++ const historical=h=>!!(keys(h,'audience,captured,groups,historicalOnly,publication,publishEnabled,version')&&h.audience==='owner-only'&&h.captured===true&&h.historicalOnly===true&&h.publication==='held'&&h.publishEnabled===false&&h.version===2&&Array.isArray(h.groups)&&h.groups.length>=1&&h.groups.length<=120&&h.groups.some(g=>g?.mixed===true)&&h.groups.every(g=>keys(g,'entries,kind,mixed,name')&&Object.hasOwn(kinds,g.kind)&&label(g.name)&&typeof g.mixed==='boolean'&&Array.isArray(g.entries)&&g.entries.length<=200&&g.entries.every((v,i)=>keys(v,'audience,historicalRightsState,hold,kind,position,requestedVisibility,title')&&v.audience==='owner-only'&&v.position===i&&label(v.title)&&Object.hasOwn(intents,v.requestedVisibility)&&Object.hasOwn(rights,v.historicalRightsState)&&Object.hasOwn(holds,v.hold)&&['video','external'].includes(v.kind)&&(v.kind!=='external'||g.mixed&&v.requestedVisibility==='private'&&v.historicalRightsState==='private-link-only'&&v.hold==='private-external-link'))));
++ const inspect=(x,item)=>!!(keys(x,'comparison,createdAt,current,currentRevision,historical,id,ok,publishEnabled,restoreEnabled,revision')&&x.ok===true&&x.id===item.id&&x.revision===item.revision&&Date.parse(x.createdAt)===Date.parse(item.createdAt)&&revision(x.currentRevision)&&x.currentRevision>=x.revision&&['matches','earlier','changed'].includes(x.comparison)&&(x.currentRevision>x.revision)===(x.comparison==='earlier')&&x.publishEnabled===false&&x.restoreEnabled===false&&historical(x.historical)&&keys(x.current,'groups,metadataOnly')&&x.current.metadataOnly===true&&Array.isArray(x.current.groups)&&x.current.groups.length===x.historical.groups.length&&x.current.groups.every((g,i)=>keys(g,'entries,kind')&&g.kind===x.historical.groups[i].kind&&Array.isArray(g.entries)&&g.entries.length===x.historical.groups[i].entries.length&&g.entries.every((v,j)=>keys(v,'position,requestedVisibility,rightsState,sourceState')&&v.position===j&&Object.hasOwn(intents,v.requestedVisibility)&&Object.hasOwn(rights,v.rightsState)&&Object.hasOwn(sources,v.sourceState))));
++ const receipt=(d,p)=>list(d)&&d.siteId===p.siteId&&d.revision===p.revision&&keys(d.captureReceipt,'changed,id,ok,publishEnabled,revision,version')&&d.captureReceipt.ok===true&&d.captureReceipt.publishEnabled===false&&d.captureReceipt.revision===p.revision&&d.captureReceipt.version===2&&typeof d.captureReceipt.changed==='boolean'&&d.candidates.some(x=>x.id===d.captureReceipt.id&&x.revision===p.revision&&x.version===2);
++ return {list,historical,inspect,receipt,intents,rights,sources,holds,kinds};
++}
++export function patchStudioMixedCandidateUI732(s){
++ try{
++  if(!s.includes('accountMixedReviewStatus726')||!s.includes('mixedReviewPrevious724')||!s.includes('mixedPortable722')||!s.includes('showCandidates(payload'))return null;
++  s=once(s,"mixedReviewPrevious724={siteId:before.siteId,siteRevision:before.revision,stamp:first.reviewStamp};","mixedReviewPrevious724={siteId:before.siteId,siteRevision:before.revision,stamp:first.reviewStamp,state:first.state};");
++  s=once(s," const candidateCall=async payload=>{",String.raw`
++ const candidateDisplay732=(`+mixedCandidateDisplay732.toString()+String.raw`)();
++ let mixedCapturePending732=null;
++ const candidateCall=async payload=>{
++`);
++  s=once(s,"  if(!designActive())return null;\n  try{const r=await fetch('/v11/api/studio-release-candidates'", "  if(!designActive())return null;const session=accountSession;const live=()=>designActive()&&accountSession?.token===session?.token&&accountSession?.until===session?.until;\n  try{const r=await fetch('/v11/api/studio-release-candidates'");
++  s=once(s,"if(!r.ok||!designActive())return null;const d=await r.json();return designActive()&&d?.ok===true&&Array.isArray(d.candidates)?d:null;", "if(!r.ok||!live())return null;const d=await r.json();if(!live()||d?.ok!==true||!Array.isArray(d.candidates))return null;if(payload.action==='list-versioned'||['capture-mixed','inspect-mixed','download-mixed'].includes(payload.action)){if(!candidateDisplay732.list(d))return null;}return d;");
++  s=once(s,"async function showCandidates(payload={action:'list'}){","async function showCandidates(payload={action:'list-versioned'}){");
++  s=once(s,"let unconfirmed=false;if(!r&&payload.action==='capture'){unconfirmed=true;r=await candidateCall({action:'list'});if(!candidateCurrent(n))return;if(r&&r.siteId!==payload.siteId)r=null;}",String.raw`
++  let unconfirmed=false,confirmed=null;
++  if(payload.action==='capture-mixed'){if(r&&candidateDisplay732.receipt(r,payload)){confirmed=r.captureReceipt;mixedCapturePending732=null;}else r=null;}
++  if(!r&&['capture','capture-mixed','discard'].includes(payload.action)){unconfirmed=true;r=await candidateCall({action:'list-versioned'});if(!candidateCurrent(n))return;if(r&&r.siteId!==payload.siteId)r=null;}
++  else if(r&&['capture','discard'].includes(payload.action)){r=await candidateCall({action:'list-versioned'});if(!candidateCurrent(n))return;if(r&&r.siteId!==payload.siteId)r=null;}
++`);
++  s=once(s,"  out.replaceChildren();\n  if(unconfirmed){const note=document.createElement('p');","  out.replaceChildren();\n  if(confirmed){const note=document.createElement('p');note.setAttribute('role','status');note.textContent=confirmed.changed?'Exact private mixed candidate saved. Nothing published.':'This exact private mixed copy is already saved. Nothing published.';out.append(note);}\n  if(unconfirmed){const note=document.createElement('p');");
++  s=once(s,"note.textContent='New copy not confirmed. The saved list below was refreshed; your website draft was not changed by this action.'+","note.textContent=(payload.action==='discard'?'Discard not confirmed.':'New copy not confirmed.')+' The saved list below was refreshed; your website draft was not changed by this action.'+");
++  s=once(s,"title.textContent='Revision '+item.revision+(item.revision===r.revision?' · same page revision':' · earlier draft');","title.textContent='Revision '+item.revision+(item.revision===r.revision?' · same page revision':' · earlier draft')+(item.version===2?' · Mixed private copy':'');");
++  s=once(s,"   const reviewRestore=document.createElement('button');",String.raw`
++   if(item.version===2){
++    const held=document.createElement('button');held.type='button';held.className='action';held.disabled=true;held.textContent='Restore locked';
++    const download=document.createElement('button');download.type='button';download.className='action';download.textContent='Download this saved copy';
++    const makeNode=(tag,word)=>{const el=document.createElement(tag);el.textContent=word;return el;};
++    inspect.onclick=async()=>{if(!candidateCurrent(n)||inspect.disabled)return;inspect.disabled=true;mediaSummary.replaceChildren();result.textContent='Checking exact saved mixed copy…';
++     try{const checked=await candidateCall({action:'inspect-mixed',id:item.id,siteId:r.siteId});if(!candidateCurrent(n))return;const x=checked?.mixedCandidate;
++      if(checked?.siteId!==r.siteId||!candidateDisplay732.inspect(x,item)||x.currentRevision!==checked.revision){result.textContent='Saved mixed copy could not be verified. Nothing changed.';return;}
++      result.textContent=(x.comparison==='matches'?'Matches the current saved draft and review.':x.comparison==='earlier'?'Earlier saved revision.':'Saved order, source or declaration changed.')+' Historical copy remains unchanged. No publication or restore performed.';
++      mediaSummary.append(makeNode('h3','Frozen media labels and title order'),makeNode('p','Historical labels are separate from current source and owner declaration checks. Stored metadata and recorded declarations do not verify provider playback or rights. All entries remain private.'));
++      for(const [i,g] of x.historical.groups.entries()){mediaSummary.append(makeNode('h4',candidateDisplay732.kinds[g.kind]+': '+g.name+(g.mixed?' · Mixed order':'')));const list=document.createElement('ol');
++       for(const [j,v] of g.entries.entries()){const now=x.current.groups[i].entries[j];const li=makeNode('li',v.title+' · '+candidateDisplay732.holds[v.hold]+' · Saved: '+candidateDisplay732.intents[v.requestedVisibility]+' · '+candidateDisplay732.rights[v.historicalRightsState]+' · Current: '+candidateDisplay732.sources[now.sourceState]+' · '+candidateDisplay732.intents[now.requestedVisibility]+' · '+candidateDisplay732.rights[now.rightsState]);list.append(li);}
++       if(g.entries.length)mediaSummary.append(list);else mediaSummary.append(makeNode('p','No recorded titles.'));
++      }
++     }finally{if(candidateCurrent(n))inspect.disabled=false;}
++    };
++    download.onclick=async()=>{if(!candidateCurrent(n)||download.disabled)return;download.disabled=true;result.textContent='Checking exact saved mixed copy…';try{
++     const response=await candidateCall({action:'download-mixed',id:item.id,siteId:r.siteId});if(!candidateCurrent(n))return;const backup=response?.backup;
++     if(response?.siteId!==r.siteId||backup?.format!=='stream-bandit-private-studio-draft'||backup.version!==1||backup.revision!==item.revision||backup.restore!=='not-enabled'||backup.media!=='references-only'||backup.candidate?.id!==item.id||Date.parse(backup.candidate.createdAt)!==Date.parse(item.createdAt)||backup.candidate.mixedVersion!==2||!candidateDisplay732.historical(backup.candidate.historical)||!Array.isArray(backup.pages)||!Array.isArray(backup.forms)){result.textContent='Saved mixed copy download not confirmed. Nothing changed.';return;}
++     const url=URL.createObjectURL(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='stream-bandit-mixed-candidate-r'+item.revision+'-'+item.id.slice(0,8)+'.json';a.hidden=true;document.body.append(a);try{a.click();}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
++     result.textContent='Saved mixed candidate downloaded with complete historical order. Keep it private. No website is published or restored.';
++    }finally{if(candidateCurrent(n))download.disabled=false;}};
++    card.append(title,note,inspect,download,held,remove,result,mediaSummary);out.append(card);continue;
++   }
++   const reviewRestore=document.createElement('button');
++`);
++  s=once(s,"     await showCandidates({action:'capture',siteId:before.siteId,revision:before.revision});",String.raw`
++     const scope=await mixedPortable722(before,current);if(!current())return;
++     if(scope==='empty'){await showCandidates({action:'capture',siteId:before.siteId,revision:before.revision});}
++     else if(scope==='active'){
++      const review=mixedReviewPrevious724,notice=candidatePanel();
++      if(!review||review.state!=='current'||review.siteId!==before.siteId||review.siteRevision!==before.revision){if(notice)notice.textContent='Review mixed playback readiness first. Save uses that exact current order and rights review.';}
++      else if(confirm('Save this exact private copy of the reviewed mixed and native order? Publishing and restore remain locked.')){
++       if(!current()||dirty()||designBusy)return;
++       const same=mixedCapturePending732&&mixedCapturePending732.siteId===before.siteId&&mixedCapturePending732.revision===before.revision&&mixedCapturePending732.reviewStamp===review.stamp&&mixedCapturePending732.token===accountSession?.token;
++       if(!same)mixedCapturePending732={siteId:before.siteId,revision:before.revision,reviewStamp:review.stamp,requestId:crypto.randomUUID(),token:accountSession.token};
++       const {token,...pending}=mixedCapturePending732;
++       await showCandidates({action:'capture-mixed',confirm:true,...pending});
++      }
++     }else{const notice=candidatePanel();if(notice)notice.textContent='Saved mixed placements could not be checked. Nothing captured. Refresh and retry.';}
++`);
++  s=once(s,"Save this revision and freeze eligible library videos, private playlists, channels and collections in their exact order.","Save this revision and freeze eligible library videos, private playlists, channels and collections in their exact order. Mixed placements require a current mixed readiness review and your confirmation.");
++  return s;
++ }catch{return null;}
++}
++export function mountStudioMixedCandidateUI732(inner){return{async fetch(req,env,ctx){
++ const r=await inner.fetch(req,env,ctx),u=new URL(req.url);if(req.method!=='GET'||u.origin!==origin||u.pathname!==route||u.searchParams.has('mode')||r.status!==200||!env?.V11_PLAYLIST_DB||Date.now()>=Date.UTC(2027,0,24))return r;
++ const html=await r.text(),h=new Headers(r.headers);let hit=null;for(const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){const p=patchStudioMixedCandidateUI732(m[2]);if(p){if(hit)return jsonResponse(503,{ok:false});hit={s:m[2],p};}}
++ const csp=h.get('content-security-policy')??'';if(!hit||csp.split(sha(hit.s)).length!==2||html.split(hit.s).length!==2)return jsonResponse(503,{ok:false});
++ h.set('content-security-policy',csp.replace(sha(hit.s),sha(hit.p)));h.delete('content-length');h.delete('etag');return new Response(html.replace(hit.s,()=>hit.p),{status:r.status,headers:h});
++}};}
+--- /dev/null
++++ b/dist/server/studio-mixed-candidate-contract731.mjs
+@@ -0,0 +1,47 @@
++// LOCAL ONLY — strict server contract for version-aware V2 candidate path.
++// No provider contact, token logging, public access, restore, or legacy fallback.
++const uuid=x=>typeof x==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(x);
++const rev=x=>Number.isSafeInteger(x)&&x>=1&&x<9007199254740991;
++const stamp=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
++const text=(x,n)=>typeof x==='string'&&x.length>0&&x.length<=n&&!/[\x00-\x1f\x7f]/.test(x);
++const keys=(x,k)=>!!x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).sort().join(',')===k;
++const when=x=>typeof x==='string'&&Number.isFinite(Date.parse(x));
++const intent=x=>['private','public','unrecorded'].includes(x);
++const kinds=['playlist','channel','collection','existing-channel','existing-collection','video','private-playlist','private-video'];
++const nativeRights=['not-recorded','current-declaration','withdrawn','source-changed','not-eligible'];
++const maxJSON=(x,n)=>{try{return JSON.stringify(x).length<=n;}catch{return false;}};
++export function parseMixedCandidateAction(x){
++ if(keys(x,'action')&&x.action==='list-versioned')return x;
++ if(keys(x,'action,confirm,requestId,reviewStamp,revision,siteId')&&x.action==='capture-mixed'&&x.confirm===true&&uuid(x.siteId)&&uuid(x.requestId)&&rev(x.revision)&&stamp(x.reviewStamp))return x;
++ if(keys(x,'action,id,siteId')&&['inspect-mixed','download-mixed'].includes(x.action)&&uuid(x.siteId)&&uuid(x.id))return x;
++ return null;
++}
++export function validVersionedList(x,siteId){
++ return keys(x,'candidates,ok,revision,siteId')&&x.ok===true&&x.siteId===siteId&&uuid(x.siteId)&&rev(x.revision)&&Array.isArray(x.candidates)&&x.candidates.length<=5&&new Set(x.candidates.map(v=>v?.id)).size===x.candidates.length&&x.candidates.every(v=>keys(v,'createdAt,id,revision,version')&&uuid(v.id)&&rev(v.revision)&&v.revision<=x.revision&&when(v.createdAt)&&[1,2].includes(v.version));
++}
++export function validMixedCapture(x,revision){
++ return keys(x,'changed,id,ok,publishEnabled,revision,version')&&x.ok===true&&x.publishEnabled===false&&x.version===2&&x.revision===revision&&uuid(x.id)&&typeof x.changed==='boolean';
++}
++export function validMixedRead(x,id,exporting=false){
++ if(!keys(x,exporting?'comparison,createdAt,current,currentRevision,historical,id,ok,publishEnabled,restoreEnabled,revision,snapshot':'comparison,createdAt,current,currentRevision,historical,id,ok,publishEnabled,restoreEnabled,revision')||x.ok!==true||x.id!==id||!uuid(id)||!when(x.createdAt)||!rev(x.revision)||!rev(x.currentRevision)||x.revision>x.currentRevision||!['earlier','changed','matches'].includes(x.comparison)||(x.revision<x.currentRevision)!==(x.comparison==='earlier')||x.publishEnabled!==false||x.restoreEnabled!==false||!maxJSON(x,700000))return false;
++ if(exporting&&(!x.snapshot||typeof x.snapshot!=='object'||Array.isArray(x.snapshot)||!Array.isArray(x.snapshot.pages)||x.snapshot.pages.length<1||x.snapshot.pages.length>12||!x.snapshot.design||typeof x.snapshot.design!=='object'||Array.isArray(x.snapshot.design)||!maxJSON(x.snapshot,512000)))return false;
++ const h=x.historical,c=x.current;
++ if(!keys(h,'audience,captured,groups,historicalOnly,publication,publishEnabled,version')||h.audience!=='owner-only'||h.captured!==true||h.historicalOnly!==true||h.publication!=='held'||h.publishEnabled!==false||h.version!==2||!Array.isArray(h.groups)||h.groups.length<1||h.groups.length>120||!keys(c,'groups,metadataOnly')||c.metadataOnly!==true||!Array.isArray(c.groups)||c.groups.length!==h.groups.length)return false;
++ let entries=0,mixedGroups=0;
++ for(let i=0;i<h.groups.length;i++){
++  const g=h.groups[i],now=c.groups[i];
++  if(!keys(g,'entries,kind,mixed,name')||!kinds.includes(g.kind)||!text(g.name,480)||typeof g.mixed!=='boolean'||g.mixed&&!['channel','collection','private-playlist'].includes(g.kind)||!Array.isArray(g.entries)||g.entries.length>200||g.mixed&&g.entries.length<1||!keys(now,'entries,kind')||now.kind!==g.kind||!Array.isArray(now.entries)||now.entries.length!==g.entries.length)return false;
++  entries+=g.entries.length;if(entries>800)return false;if(g.mixed)mixedGroups++;
++  for(let p=0;p<g.entries.length;p++){
++   const v=g.entries[p],n=now.entries[p];
++   if(!keys(v,'audience,historicalRightsState,hold,kind,position,requestedVisibility,title')||v.position!==p||v.audience!=='owner-only'||!text(v.title,480)||!intent(v.requestedVisibility)||!keys(n,'position,requestedVisibility,rightsState,sourceState')||n.position!==p||!intent(n.requestedVisibility))return false;
++   if(v.kind==='external'){
++    if(!g.mixed||v.requestedVisibility!=='private'||v.hold!=='private-external-link'||v.historicalRightsState!=='private-link-only'||n.requestedVisibility!=='private'||n.rightsState!=='private-link-only'||!['reference-match','assignment-changed','source-changed','withdrawn','unavailable'].includes(n.sourceState))return false;
++   }else if(v.kind==='video'){
++    if(g.mixed?(!nativeRights.includes(v.historicalRightsState)||!['private-native','separate-public-proof-required','audience-unrecorded'].includes(v.hold)):(v.historicalRightsState!=='not-captured'||v.hold!=='private-native'))return false;
++    if(!nativeRights.includes(n.rightsState)||!['metadata-match','source-changed','unrecorded','unavailable'].includes(n.sourceState))return false;
++   }else return false;
++  }
++ }
++ return mixedGroups>=1&&mixedGroups<=32;
++}
+--- a/tests/studio-release-candidate018.test.mjs
++++ b/tests/studio-release-candidate018.test.mjs
+@@ -4,9 +4,10 @@
+  let rev=1,records=[];const fetcher=async(raw,o)=>{
+   const u=new URL(raw),p=u.pathname,actor=o.headers.authorization==='Bearer a.b.c'?a:b;
+   if(p==='/auth/v1/user')return Response.json({id:actor,is_anonymous:false});if(p.endsWith('sb_is_owner'))return Response.json(true);if(p.endsWith('/sb_profiles'))return Response.json([{id:actor,account_status:'active'}]);
++  if(p.endsWith('/sb_v11_read_studio_mixed_candidate')){assert.equal(o.headers.apikey,publishableKey);assert.equal(o.headers.authorization,actor===a?'Bearer a.b.c':'Bearer d.e.f');const x=JSON.parse(o.body);assert.deepEqual(x,{p_action:'list',p_site:actor===a?s:t,p_candidate:null});return Response.json({ok:true,siteId:x.p_site,revision:rev,candidates:records.filter(r=>r.owner_id===actor&&r.site_id===x.p_site).map(r=>({id:r.id,revision:r.revision,createdAt:r.created_at,version:1}))});}
+   assert.equal(o.headers.authorization,'Bearer '+serviceKey);
+   if(p.endsWith('/sb_site_pages')){const owner=u.searchParams.get('owner_id').slice(3);if(u.searchParams.get('select')==='settings_json'){assert.equal(u.searchParams.get('v11_revision'),'eq.'+rev);return Response.json([{settings_json:{pages:[{mode:'video',blocks:[]}]}}]);}return Response.json([{id:owner===a?s:t,owner_id:owner,v11_revision:rev}]);}
+-  if(p.endsWith('/sb_v11_release_candidates')){assert.equal(u.searchParams.get('select'),'id,owner_id,site_id,revision,created_at');return Response.json(records.filter(r=>u.searchParams.get('owner_id')==='eq.'+r.owner_id&&u.searchParams.get('site_id')==='eq.'+r.site_id));}
++  if(p.endsWith('/sb_v11_release_candidates'))throw Error('Raw release candidate table reads are denied');
+   if(p.endsWith('/sb_v11_check_release_candidate')){const x=JSON.parse(o.body),row=records.find(r=>r.id===x.p_id&&r.owner_id===x.p_owner&&r.site_id===x.p_site);return Response.json(row?{revision:row.revision,currentRevision:rev,pageCount:2,formCount:1,hasDesign:true,comparison:row.revision===rev?'matches':'earlier'}:null);}
+   if(p.endsWith('/sb_v11_frozen_release_labels')){const x=JSON.parse(o.body),row=records.find(r=>r.id===x.p_id&&r.owner_id===x.p_owner&&r.site_id===x.p_site);return Response.json(row?{revision:row.revision,captured:true,groups:[{kind:'channel',name:'Friday films',titles:['A','B']}]}:null);}
+   if(p.endsWith('/sb_v11_frozen_release_audience')){const x=JSON.parse(o.body),row=records.find(r=>r.id===x.p_id&&r.owner_id===x.p_owner&&r.site_id===x.p_site);return Response.json(row?{revision:row.revision,captured:true,groups:[{kind:'channel',groupIntent:'unspecified',titles:['private','public']}]}:null);}
+--- a/tests/studio-mixed-accessibility-726.test.mjs
++++ b/tests/studio-mixed-accessibility-726.test.mjs
+@@ -1,4 +1,4 @@
+-import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import worker,{beforeStudioMixedAccessibility726 as prior} from '../dist/server/index.js';import {patchStudioMixedAccessibility726} from '../dist/server/studio-mixed-accessibility-726.mjs';
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import {beforeStudioMixedCandidateUI732 as worker,beforeStudioMixedAccessibility726 as prior} from '../dist/server/index.js';import {patchStudioMixedAccessibility726} from '../dist/server/studio-mixed-accessibility-726.mjs';
+ const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',studio='/v11/connected/stream-bandit-studio-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('No DB')}}},get=(path,yes=true)=>new Request(o+path,{headers:yes?{'oai-authenticated-user-id':'fixture'}:{}}),sha=x=>"'sha256-"+createHash('sha256').update(x).digest('base64')+"'";
+ test('exact main Studio patch preserves every approved control and CSP except the specific readiness script',async()=>{
+  const b=await prior.fetch(get(studio),env),a=await worker.fetch(get(studio),env),bh=await b.text(),ah=await a.text();assert.equal(b.status,200);assert.equal(a.status,200);
+--- /dev/null
++++ b/tests/studio-mixed-candidate-ui-732.test.mjs
+@@ -0,0 +1,10 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import worker,{beforeStudioMixedCandidateUI732 as prior} from '../dist/server/index.js';import {patchStudioMixedCandidateUI732 as patchStudioMixedAccessibility726} from '../dist/server/studio-mixed-candidate-ui-732.mjs';
++const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',studio='/v11/connected/stream-bandit-studio-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('No DB')}}},get=(path,yes=true)=>new Request(o+path,{headers:yes?{'oai-authenticated-user-id':'fixture'}:{}}),sha=x=>"'sha256-"+createHash('sha256').update(x).digest('base64')+"'";
++test('exact main Studio candidate patch preserves previous readiness and other routes and updates only one script/CSP',async()=>{
++ const b=await prior.fetch(get(studio),env),a=await worker.fetch(get(studio),env),bh=await b.text(),ah=await a.text();assert.equal(b.status,200);assert.equal(a.status,200);
++ const found=[...bh.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]).filter(x=>patchStudioMixedAccessibility726(x));assert.equal(found.length,1);
++ const s=found[0],p=patchStudioMixedAccessibility726(s);assert.equal(bh.replace(s,()=>p),ah);assert.equal(b.headers.get('content-security-policy').replace(sha(s),sha(p)),a.headers.get('content-security-policy'));assert.ok(ah.includes('Review mixed playback readiness'));assert.ok(ah.includes('Current owner declaration · not verified'));assert.ok(ah.includes('accountMixedReviewStatus726'));assert.ok(ah.includes('aria-atomic'));assert.ok(ah.includes('candidateDisplay732'));assert.ok(ah.includes('Save private candidate'));assert.ok(ah.includes('capture-mixed'));assert.ok(ah.includes('Restore locked'));assert.ok(ah.includes('Download this saved copy'));assert.ok(ah.includes('Checking saved placements…'));assert.ok(ah.includes('Nothing published.'));assert.ok(ah.includes('private-studio-mixed-rights-review'));assert.ok(ah.includes('Download unavailable: saved mixed playback placements'));assert.ok(ah.includes('Publish website'));
++ for(const path of [studio+'?mode=account-tool&tool=pages',studio+'?mode=account-tool&tool=forms','/v11/connected/stream-bandit-site-inbox-v11.0.001-build-018-test.html?mode=account-pages','/v11/connected/stream-bandit-site-preview-v11.0.001-build-018-test.html?mode=account-pages&page=00000000-0000-4000-8000-000000000901','/v11/connected/stream-bandit-library-v11.0.001-build-018-test.html','/v11/connected/stream-bandit-player-v11.0.001-build-018-test.html']){const a=await worker.fetch(get(path),env),b=await prior.fetch(get(path),env);assert.equal(a.status,b.status);assert.equal(await a.text(),await b.text());assert.equal(a.headers.get('content-security-policy'),b.headers.get('content-security-policy'));}
++ const n=await worker.fetch(get(studio,false),env);assert.equal(n.status,401);
++ const no=await worker.fetch(get(studio),{}),old=await prior.fetch(get(studio),{});assert.equal(no.status,old.status);assert.equal(await no.text(),await old.text());
++});
+--- a/tests/mixed-playlist-release249.test.mjs
++++ b/tests/mixed-playlist-release249.test.mjs
+@@ -6,10 +6,11 @@
+  let rev=5,calls=0,saved=false;const media={revision:5,captured:true,groups:[{kind:'private-playlist',name:'Fictional series',titles:['Episode one','Episode two']}]},audience={revision:5,captured:true,groups:[{kind:'private-playlist',groupIntent:'private',titles:['private','unspecified']}]};
+  const fetcher=async(raw,o)=>{const url=new URL(raw),p=url.pathname,actor=o.headers.authorization==='Bearer a.b.c'?a:b;
+  if(p==='/auth/v1/user')return Response.json({id:actor,is_anonymous:false});if(p.endsWith('sb_is_owner'))return Response.json(true);if(p.endsWith('sb_profiles'))return Response.json([{id:actor,account_status:'active'}]);
++ if(p.endsWith('/sb_v11_read_studio_mixed_candidate')){assert.equal(o.headers.apikey,publishableKey);assert.match(o.headers.authorization,/^Bearer (a\.b\.c|d\.e\.f)$/);const x=JSON.parse(o.body);assert.equal(x.p_action,'list');assert.equal(x.p_candidate,null);return Response.json({ok:true,siteId:x.p_site,revision:rev,candidates:saved?[{id:candidate,revision:5,createdAt:'2026-12-25T21:00:00Z',version:1}]:[]});}
+  assert.equal(o.headers.authorization,'Bearer '+serviceKey);
+  if(p.endsWith('/sb_site_pages')){if(url.searchParams.get('owner_id')!=='eq.'+a)return Response.json([]);if(url.searchParams.get('select')==='settings_json'){assert.equal(url.searchParams.get('id'),'eq.'+site);assert.equal(url.searchParams.get('v11_revision'),'eq.'+rev);return Response.json([{settings_json:{pages:[{id:page,mode:'video',blocks:[{id:block,type:'draft-playlist',sourceId:draft}]}]}}]);}return Response.json([{id:site,owner_id:a,v11_revision:rev}]);}
+  if(p.endsWith('/sb_v11_capture_release_candidate')){calls++;const v=JSON.parse(o.body);assert.equal(v.p_owner,a);assert.equal(v.p_site,site);assert.equal(v.p_revision,5);saved=true;return Response.json(1);}
+- if(p.endsWith('/sb_v11_release_candidates'))return Response.json(saved?[{id:candidate,owner_id:a,site_id:site,revision:5,created_at:'2026-12-25T21:00:00Z'}]:[]);
++ if(p.endsWith('/sb_v11_release_candidates'))throw Error('Raw release candidate table reads denied');
+  if(p.endsWith('/sb_v11_check_release_candidate'))return Response.json({revision:5,currentRevision:rev,pageCount:1,formCount:0,hasDesign:true,comparison:rev===5?'matches':'earlier'});
+  if(p.endsWith('/sb_v11_frozen_release_labels'))return Response.json(media);
+  if(p.endsWith('/sb_v11_frozen_release_audience'))return Response.json(audience);
+--- a/tests/studio-direct-release273.test.mjs
++++ b/tests/studio-direct-release273.test.mjs
+@@ -16,10 +16,11 @@
+  let records=[],currentRev=2,mode='good',calls=[];
+  const fetcher=async(raw,o)=>{const u=new URL(raw),p=u.pathname,actor=o.headers.authorization==='Bearer a.b.c'?A:B;calls.push(p);
+  if(p==='/auth/v1/user')return Response.json({id:actor,is_anonymous:false});if(p.endsWith('sb_is_owner'))return Response.json(true);if(p.endsWith('/sb_profiles'))return Response.json([{id:actor,account_status:'active'}]);
++ if(p.endsWith('/sb_v11_read_studio_mixed_candidate')){assert.equal(o.headers.apikey,publishableKey);assert.match(o.headers.authorization,/^Bearer (a\.b\.c|d\.e\.f)$/);const x=JSON.parse(o.body);assert.equal(x.p_action,'list');assert.equal(x.p_candidate,null);return Response.json({ok:true,siteId:x.p_site,revision:currentRev,candidates:records.filter(r=>r.owner_id===actor&&r.site_id===x.p_site).map(r=>({id:r.id,revision:r.revision,createdAt:r.created_at,version:1}))});}
+  assert.equal(o.headers.authorization,'Bearer '+serviceKey);
+  if(p.endsWith('/sb_site_pages')){if(u.searchParams.get('select')==='settings_json')return Response.json([{settings_json:state}]);const owner=u.searchParams.get('owner_id').slice(3);return Response.json([{id:owner===A?S:T,owner_id:owner,v11_revision:currentRev}]);}
+  if(p.endsWith('/sb_v11_capture_release_candidate')){const x=JSON.parse(o.body);assert.equal(x.p_owner,A);assert.equal(x.p_site,S);if(x.p_revision!==2)return Response.json(0);if(!records.length)records.push({id:x.p_id,owner_id:A,site_id:S,revision:2,created_at:'2026-12-26T00:00:00Z'});return Response.json(1);}
+- if(p.endsWith('/sb_v11_release_candidates'))return Response.json(records);
++ if(p.endsWith('/sb_v11_release_candidates'))throw Error('Raw release candidate table reads denied');
+  const x=JSON.parse(o.body);assert.equal(x.p_owner,A);assert.equal(x.p_site,S);if(p.endsWith('/sb_v11_restore_design_preflight')){assert.equal(x.p_candidate,records[0].id);assert.equal(x.p_expected,currentRev);return Response.json({revision:currentRev,savedRevision:2,slots:1,status:'media-unavailable',restoreEnabled:false});}if(x.p_id!==records[0]?.id)return Response.json(null);
+  if(p.endsWith('/sb_v11_saved_release_draft'))return Response.json({revision:2,snapshot:state});
+  if(p.endsWith('/sb_v11_frozen_release_labels'))return Response.json(mode==='omitted'?{...media,groups:[]}:mode==='wrong'?{...media,groups:[{...media.groups[0],kind:'video'}]}:media);
+--- a/tests/studio-frozen-export258.test.mjs
++++ b/tests/studio-frozen-export258.test.mjs
+@@ -9,11 +9,12 @@
+   if(p==='/auth/v1/user')return Response.json({id:actor,is_anonymous:false});
+   if(p.endsWith('sb_is_owner'))return Response.json(true);
+   if(p.endsWith('/sb_profiles'))return Response.json([{id:actor,account_status:'active'}]);
+-  assert.equal(o.headers.authorization,'Bearer '+serviceKey);
++  if(p.endsWith('/sb_v11_read_studio_mixed_candidate')){assert.equal(o.headers.apikey,publishableKey);assert.match(o.headers.authorization,/^Bearer (a\.b\.c|d\.e\.f)$/);const x=JSON.parse(o.body);assert.equal(x.p_action,'list');assert.equal(x.p_candidate,null);return Response.json({ok:true,siteId:x.p_site,revision:4,candidates:removed||actor!==A?[]:[{id:R,revision:2,createdAt:'2026-12-25T00:00:00Z',version:1}]});}
++ assert.equal(o.headers.authorization,'Bearer '+serviceKey);
+   if(p.endsWith('/sb_site_pages')){const owner=u.searchParams.get('owner_id').slice(3);return Response.json([{id:owner===A?S:T,owner_id:owner,v11_revision:4}]);}
+   if(p.endsWith('/sb_v11_saved_release_draft')){const a=JSON.parse(o.body);return Response.json(a.p_owner===A&&a.p_site===S&&a.p_id===R?{revision:2,snapshot:saved}:null);}
+   if(p.endsWith('/sb_v11_frozen_release_labels'))return Response.json({revision:2,captured:true,groups:[{kind:'video',name:'Saved title',titles:['First'],...(bad?{url:'EXCLUDE_SOURCE'}:{})}]});
+-  if(p.endsWith('/sb_v11_release_candidates'))return Response.json(removed?[]:[{id:R,owner_id:A,site_id:S,revision:2,created_at:'2026-12-25T00:00:00Z'}]);
++  if(p.endsWith('/sb_v11_release_candidates'))throw Error('Raw release candidate table reads denied');
+   throw Error('unexpected');
+  };
+  const handler=makeReleaseCandidateHandler({projectUrl,publishableKey,serviceKey,fetcher}),send=(v,auth='Bearer a.b.c')=>handler(new Request(projectUrl+'/functions/v1/'+releaseCandidateEdge,{method:'POST',headers:{origin,authorization:auth,'content-type':'application/json'},body:JSON.stringify(v)}));
+--- a/tests/studio-restore-preflight261.test.mjs
++++ b/tests/studio-restore-preflight261.test.mjs
+@@ -8,10 +8,11 @@
+   if(p==='/auth/v1/user')return Response.json({id:actor,is_anonymous:false});
+   if(p.endsWith('sb_is_owner'))return Response.json(true);
+   if(p.endsWith('/sb_profiles'))return Response.json([{id:actor,account_status:'active'}]);
+-  assert.equal(o.headers.authorization,'Bearer '+serviceKey);
++  if(p.endsWith('/sb_v11_read_studio_mixed_candidate')){assert.equal(o.headers.apikey,publishableKey);assert.match(o.headers.authorization,/^Bearer (a\.b\.c|d\.e\.f)$/);const x=JSON.parse(o.body);assert.equal(x.p_action,'list');assert.equal(x.p_candidate,null);return Response.json({ok:true,siteId:x.p_site,revision:rev,candidates:actor!==A?[]:Array.from({length:slots},(_,i)=>({id:i?id(i+20):R,revision:i?i+3:3,createdAt:'2026-12-25T00:00:00Z',version:1}))});}
++ assert.equal(o.headers.authorization,'Bearer '+serviceKey);
+   if(p.endsWith('/sb_site_pages')){const owner=u.searchParams.get('owner_id').slice(3);if(u.searchParams.get('select')==='settings_json')return Response.json([{settings_json:{pages:direct?[{blocks:[{type:'draft-video'}]}]:[]}}]);return Response.json([{id:owner===A?S:T,owner_id:owner,v11_revision:rev}]);}
+   if(p.endsWith('/sb_v11_restore_design_preflight')){const x=JSON.parse(o.body);return Response.json(x.p_owner===A&&x.p_site===S&&x.p_candidate===R&&x.p_expected===rev?{revision:rev,savedRevision:3,slots,status,restoreEnabled:wrong}:null);}
+-  if(p.endsWith('/sb_v11_release_candidates'))return Response.json(Array.from({length:slots},(_,i)=>({id:i?id(i+20):R,owner_id:A,site_id:S,revision:i?i+3:3,created_at:'2026-12-25T00:00:00Z'})));
++  if(p.endsWith('/sb_v11_release_candidates'))throw Error('Raw release candidate table reads denied');
+   throw Error('unexpected');
+  };
+  const handler=makeReleaseCandidateHandler({projectUrl,publishableKey,serviceKey,fetcher}),send=(v,auth='Bearer a.b.c')=>handler(new Request(projectUrl+'/functions/v1/'+releaseCandidateEdge,{method:'POST',headers:{origin,authorization:auth,'content-type':'application/json'},body:JSON.stringify(v)}));

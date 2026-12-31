@@ -1,0 +1,129 @@
+diff --git a/dist/server/private-playlist-editor018.mjs b/dist/server/private-playlist-editor018.mjs
+index 2d18ebe..3d110c8 100644
+--- a/dist/server/private-playlist-editor018.mjs
++++ b/dist/server/private-playlist-editor018.mjs
+@@ -12,12 +12,14 @@ export function makePrivatePlaylistEditor({fetcher=fetch,isVisitor=r=>!!r.header
+    const {auth,value:v}=await parseGroupRequest(request,{origin,path:playlistEditorPath,isVisitor});
+    const keys=Object.keys(v).sort().join(','),read=v.action==='read'&&keys==='action',create=v.action==='create'&&keys==='action,description,id,movieIds,name'&&isUuid(v.id)&&strings(v.name,120)&&v.name.trim()===v.name&&v.name.length>0&&strings(v.description,1000)&&ids(v.movieIds),append=v.action==='append'&&keys==='action,id,movieIds'&&isUuid(v.id)&&ids(v.movieIds)&&v.movieIds.length>0;
+    const reorder=v.action==='reorder'&&keys==='action,expectedIds,id,movieIds'&&isUuid(v.id)&&ids(v.expectedIds)&&ids(v.movieIds)&&v.movieIds.length>=2&&v.expectedIds.length===v.movieIds.length&&v.movieIds.every(id=>v.expectedIds.includes(id));
+-   if(!read&&!create&&!append&&!reorder)throw new GroupError(400);
++   const detach=v.action==='detach'&&keys==='action,confirmed,expectedIds,id,movieIds'&&v.confirmed===true&&isUuid(v.id)&&ids(v.expectedIds)&&ids(v.movieIds)&&v.movieIds.length>=1&&v.expectedIds.length>=v.movieIds.length&&v.movieIds.every(id=>v.expectedIds.includes(id));
++   if(!read&&!create&&!append&&!reorder&&!detach)throw new GroupError(400);
++   const desired=detach?v.expectedIds.filter(id=>!v.movieIds.includes(id)):v.movieIds;
+    const opts={projectUrl,publishableKey,fetcher},actor=await verifyActor(auth,opts);
+-   const response=await fetcher(projectUrl+'/rest/v1/rpc/'+(reorder?'sb_v11_private_playlist_reorder':'sb_v11_private_playlist_editor'),{method:'POST',headers:{authorization:auth,apikey:publishableKey,accept:'application/json','content-type':'application/json'},body:JSON.stringify(reorder?{p_id:v.id,p_expected:v.expectedIds,p_order:v.movieIds}:{p_action:v.action,p_id:read?null:v.id,p_name:create?v.name:null,p_description:create?v.description:null,p_movie_ids:read?null:v.movieIds}),signal:AbortSignal.timeout(12000),redirect:'error',cache:'no-store'});
++   const response=await fetcher(projectUrl+'/rest/v1/rpc/'+(reorder?'sb_v11_private_playlist_reorder':detach?'sb_v11_private_playlist_detach':'sb_v11_private_playlist_editor'),{method:'POST',headers:{authorization:auth,apikey:publishableKey,accept:'application/json','content-type':'application/json'},body:JSON.stringify(reorder?{p_id:v.id,p_expected:v.expectedIds,p_order:v.movieIds}:detach?{p_id:v.id,p_expected:v.expectedIds,p_remove:v.movieIds}:{p_action:v.action,p_id:read?null:v.id,p_name:create?v.name:null,p_description:create?v.description:null,p_movie_ids:read?null:v.movieIds}),signal:AbortSignal.timeout(12000),redirect:'error',cache:'no-store'});
+    if(!response.ok){const status=[400,401,403,409].includes(response.status)?response.status:503;throw new GroupError(status);}
+    const d=await response.json();
+-   if(read?!safeData(d):reorder?d?.ok!==true||d.id!==v.id||typeof d.reordered!=='boolean'||!ids(d.items)||d.items.length!==v.movieIds.length||!d.items.every((id,i)=>id===v.movieIds[i]):d?.ok!==true||d.id!==v.id||typeof d.created!=='boolean')throw new GroupError(503);
++   if(read?!safeData(d):(reorder||detach)?d?.ok!==true||d.id!==v.id||typeof d[reorder?'reordered':'detached']!=='boolean'||!ids(d.items)||d.items.length!==desired.length||!d.items.every((id,i)=>id===desired[i]):d?.ok!==true||d.id!==v.id||typeof d.created!=='boolean')throw new GroupError(503);
+    if(await verifyActor(auth,opts)!==actor)throw new GroupError(403);
+    return jsonResponse(200,d);
+   }catch(e){return groupFailure(e);}
+@@ -39,7 +41,7 @@ function playlistClient(){
+  let seq=0,active=null,data=null,studio=null,mode='create',selected=[],expected=[],requestId=null,busy=false,controller,expiryTimer;
+  const make=(tag,text,cls)=>{const x=document.createElement(tag);if(text)x.textContent=text;if(cls)x.className=cls;return x;};
+  const same=n=>!document.hidden&&n===seq&&dlg.open&&active&&session()?.token===active.token&&session()?.until===active.until;
+- function clear(){seq++;controller?.abort();clearTimeout(expiryTimer);active=null;selected=[];expected=[];requestId=null;data=null;studio=null;busy=false;form.hidden=true;q('v11PlaylistChoices').replaceChildren();q('v11PlaylistSelected').replaceChildren();q('v11PlaylistExisting').replaceChildren();q('v11PlaylistFeedback').textContent='';q('v11PlaylistRemovalOutput').replaceChildren();}
++ function clear(){seq++;controller?.abort();clearTimeout(expiryTimer);active=null;selected=[];expected=[];requestId=null;data=null;studio=null;busy=false;form.hidden=true;q('v11PlaylistChoices').replaceChildren();q('v11PlaylistSelected').replaceChildren();q('v11PlaylistExisting').replaceChildren();q('v11PlaylistFeedback').textContent='';q('v11PlaylistRemovalOutput').replaceChildren();q('v11PlaylistDetachConfirm').checked=false;q('v11PlaylistDetachCount').textContent='';}
+  async function call(v,n,path='/v11/api/private-playlist-editor'){const r=await fetch(path,{method:'POST',headers:{authorization:'Bearer '+active.token,'content-type':'application/json'},body:JSON.stringify(v),credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([controller.signal,AbortSignal.timeout(20000)])});if(!r.ok||!same(n))throw Error('unverified');const d=await r.json();if(!same(n)||d?.ok!==true)throw Error('unverified');return d;}
+  function redrawRemoval(){
+   const out=q('v11PlaylistRemovalOutput');out.replaceChildren();
+@@ -54,8 +56,29 @@ function playlistClient(){
+   }catch{out.append(make('p','Removal impact could not be verified. No records will be changed.'));}
+  }
+  const orderAllowed=()=>expected.length>=2&&expected.length<=50&&expected.every(id=>data?.titles?.some(t=>t.id===id));
++ const detachAllowed=()=>expected.length>0&&expected.length<=50&&selected.length>0&&selected.every(id=>expected.includes(id))&&q('v11PlaylistDetachConfirm').checked;
++ function redrawDetachSelection(){
++  const out=q('v11PlaylistSelected');out.replaceChildren();
++  const remaining=expected.filter(id=>!selected.includes(id));
++  for(const id of remaining){const label=data.titles.find(t=>t.id===id)?.title??'Unavailable title (original position '+(expected.indexOf(id)+1)+')';out.append(make('li',label));}
++  q('v11PlaylistDetachCount').textContent=selected.length+' selected title links will be removed; '+remaining.length+' will remain. Original videos are not deleted.';
++  q('v11PlaylistDetachConfirm').disabled=busy||expected.length>50||!selected.length;
++  q('v11PlaylistSave').disabled=busy||!detachAllowed();
++ }
+  function redraw(){
+   if(mode==='delete'){redrawRemoval();return;}
++  if(mode==='detach'){
++   const row=data.playlists.find(p=>p.id===q('v11PlaylistExisting').value);
++   expected=row?.items?.slice()??[];selected=[];q('v11PlaylistDetachConfirm').checked=false;
++   const choices=q('v11PlaylistChoices');choices.replaceChildren();
++   if(expected.length>50)choices.append(make('p','This playlist exceeds the current editor limit. No links can be removed.'));
++   else if(!expected.length)choices.append(make('p','This playlist has no title links to remove.'));
++   else for(const [i,id] of expected.entries()){
++    const t=data.titles.find(t=>t.id===id),label=make('label','','v11-playlist-choice'),box=make('input');box.type='checkbox';
++    box.onchange=()=>{selected=box.checked?[...selected,id]:selected.filter(x=>x!==id);q('v11PlaylistDetachConfirm').checked=false;redrawDetachSelection();};
++    label.append(box,make('span',t?t.title+(t.year?' · '+t.year:''):'Unavailable title (position '+(i+1)+')'));choices.append(label);
++   }redrawDetachSelection();return;
++  }
+   if(mode==='reorder'){
+    const row=data.playlists.find(p=>p.id===q('v11PlaylistExisting').value);
+    expected=row?.items?.slice()??[];selected=expected.slice();
+@@ -72,13 +95,13 @@ function playlistClient(){
+  function redrawOrder(){const out=q('v11PlaylistSelected');out.replaceChildren();selected.forEach((id,i)=>{const name=data.titles.find(x=>x.id===id)?.title??'Unavailable title',li=make('li',name),up=make('button','Up','action'),down=make('button','Down','action');for(const b of [up,down])b.type='button';up.disabled=!i||mode==='reorder'&&!orderAllowed();down.disabled=i===selected.length-1||mode==='reorder'&&!orderAllowed();up.setAttribute('aria-label','Move '+name+' earlier');down.setAttribute('aria-label','Move '+name+' later');up.onclick=()=>{[selected[i-1],selected[i]]=[selected[i],selected[i-1]];redrawOrder();};down.onclick=()=>{[selected[i+1],selected[i]]=[selected[i],selected[i+1]];redrawOrder();};li.append(up,down);out.append(li);});q('v11PlaylistSave').disabled=busy||mode==='append'&&(!selected.length||!q('v11PlaylistExisting').value)||mode==='reorder'&&(!orderAllowed()||selected.every((id,i)=>id===expected[i]));}
+  async function open(which){
+   clear();active=session();mode=which;if(!active){message.textContent='Sign in through Library to create or add to your own private playlists.';return;}
+-  const n=seq;controller=new AbortController();q('v11PlaylistDialogTitle').textContent=which==='create'?'Create private playlist':which==='delete'?'Review playlist removal':which==='reorder'?'Reorder private playlist':'Add titles to a private playlist';dlg.showModal();expiryTimer=setTimeout(()=>{if(same(n)||dlg.open){dlg.close();clear();message.textContent='Sign in again before managing playlists.';}},Math.max(0,Math.min(2147483647,active.until-Date.now())));q('v11PlaylistFeedback').textContent='Loading your own playlists and eligible titles…';
++  const n=seq;controller=new AbortController();q('v11PlaylistDialogTitle').textContent=which==='create'?'Create private playlist':which==='delete'?'Review playlist removal':which==='reorder'?'Reorder private playlist':which==='detach'?'Remove titles from a private playlist':'Add titles to a private playlist';dlg.showModal();expiryTimer=setTimeout(()=>{if(same(n)||dlg.open){dlg.close();clear();message.textContent='Sign in again before managing playlists.';}},Math.max(0,Math.min(2147483647,active.until-Date.now())));q('v11PlaylistFeedback').textContent='Loading your own playlists and eligible titles…';
+   try{const d=await call({action:'read'},n);if(!Array.isArray(d.playlists)||!Array.isArray(d.titles))throw Error('unverified');data=d;
+    q('v11PlaylistName').value='';q('v11PlaylistDescription').value='';q('v11PlaylistCreateFields').hidden=mode!=='create';q('v11PlaylistAppendFields').hidden=mode==='create';q('v11PlaylistTitleChooser').hidden=mode==='delete';q('v11PlaylistRemoval').hidden=mode!=='delete';q('v11PlaylistSave').hidden=mode==='delete';q('v11PlaylistName').required=mode==='create';
+    for(const p of data.playlists){const op=make('option',p.name);op.value=p.id;q('v11PlaylistExisting').append(op);}
+-   q('v11PlaylistChooseHeading').textContent=mode==='reorder'?'Existing titles':'Choose your existing titles';q('v11PlaylistOrderHeading').textContent=mode==='reorder'?'New playlist order':'Order of selected titles';q('v11PlaylistSave').textContent=mode==='reorder'?'Save playlist order':'Save private playlist';
+-   q('v11PlaylistPrivateNotice').hidden=mode==='reorder';q('v11PlaylistPrivateNotice').textContent=data.privateUploadCount+' private uploads are not selectable yet. Their owner-only group playback and Studio source checks must be connected first.';
+-   q('v11PlaylistFeedback').textContent=mode==='reorder'?'Changing order does not remove, add or publish any title. Previously saved release copies stay unchanged.':'Only your own available published titles can be added in this private rehearsal. No new upload or publication.';
++   q('v11PlaylistChooseHeading').textContent=mode==='reorder'?'Existing titles':mode==='detach'?'Select title links to remove':'Choose your existing titles';q('v11PlaylistOrderHeading').textContent=mode==='reorder'?'New playlist order':mode==='detach'?'Titles that will remain':'Order of selected titles';q('v11PlaylistSave').textContent=mode==='reorder'?'Save playlist order':mode==='detach'?'Remove selected title links':'Save private playlist';q('v11PlaylistDetachControls').hidden=mode!=='detach';
++   q('v11PlaylistPrivateNotice').hidden=mode==='reorder'||mode==='detach';q('v11PlaylistPrivateNotice').textContent=data.privateUploadCount+' private uploads are not selectable yet. Their owner-only group playback and Studio source checks must be connected first.';
++   q('v11PlaylistFeedback').textContent=mode==='reorder'?'Changing order does not remove, add or publish any title. Previously saved release copies stay unchanged.':mode==='detach'?'Remove only the selected links from this private playlist. Your original videos and saved release copies remain intact.':'Only your own available published titles can be added in this private rehearsal. No new upload or publication.';
+    form.hidden=false;requestId=crypto.randomUUID();
+    if(mode==='delete'){
+     q('v11PlaylistFeedback').textContent='Checking your saved Studio pages…';
+@@ -90,19 +113,19 @@ function playlistClient(){
+   }catch{if(same(n))q('v11PlaylistFeedback').textContent='Could not confirm the playlist editor. Close and retry.';}
+  }
+  q('v11PlaylistExisting').onchange=()=>{selected=[];redraw();};
+- q('v11CreatePlaylist').onclick=()=>void open('create');q('v11AppendPlaylist').onclick=()=>void open('append');q('v11ReviewPlaylistRemoval').onclick=()=>void open('delete');q('v11ReorderPlaylist').onclick=()=>void open('reorder');
++ q('v11CreatePlaylist').onclick=()=>void open('create');q('v11AppendPlaylist').onclick=()=>void open('append');q('v11ReviewPlaylistRemoval').onclick=()=>void open('delete');q('v11ReorderPlaylist').onclick=()=>void open('reorder');q('v11DetachPlaylistTitles').onclick=()=>void open('detach');q('v11PlaylistDetachConfirm').onchange=redrawDetachSelection;
+  q('v11PlaylistCancel').onclick=()=>dlg.close();
+- form.onsubmit=async e=>{e.preventDefault();const n=seq;if(busy||!same(n)||!data||mode==='delete')return;if(mode==='reorder'&&!orderAllowed())return;const payload=mode==='create'?{action:'create',id:requestId,name:q('v11PlaylistName').value.trim(),description:q('v11PlaylistDescription').value.trim(),movieIds:[...selected]}:mode==='reorder'?{action:'reorder',id:q('v11PlaylistExisting').value,expectedIds:[...expected],movieIds:[...selected]}:{action:'append',id:q('v11PlaylistExisting').value,movieIds:[...selected]};
++ form.onsubmit=async e=>{e.preventDefault();const n=seq;if(busy||!same(n)||!data||mode==='delete')return;if(mode==='reorder'&&!orderAllowed()||mode==='detach'&&!detachAllowed())return;const payload=mode==='create'?{action:'create',id:requestId,name:q('v11PlaylistName').value.trim(),description:q('v11PlaylistDescription').value.trim(),movieIds:[...selected]}:mode==='reorder'?{action:'reorder',id:q('v11PlaylistExisting').value,expectedIds:[...expected],movieIds:[...selected]}:mode==='detach'?{action:'detach',id:q('v11PlaylistExisting').value,expectedIds:[...expected],movieIds:[...selected],confirmed:true}:{action:'append',id:q('v11PlaylistExisting').value,movieIds:[...selected]};
+  busy=true;q('v11PlaylistSave').disabled=true;q('v11PlaylistFeedback').textContent='Saving privately…';
+- try{const d=await call(payload,n);if(d.id!==payload.id)throw Error('unverified');const fresh=await call({action:'read'},n);const row=fresh.playlists.find(x=>x.id===payload.id);if(!row||(mode==='reorder'?(row.items.length!==payload.movieIds.length||!row.items.every((id,i)=>id===payload.movieIds[i])):!payload.movieIds.every(id=>row.items.includes(id))))throw Error('unverified');message.textContent='Saved and verified: '+row.name+'. Refresh the playlist view or open Creator Studio to place the playlist. It is not public.';q('v11PlaylistReload').hidden=false;dlg.close();}catch{if(same(n)){busy=false;redrawOrder();q('v11PlaylistFeedback').textContent='Save could not be confirmed. Reopen the editor to check the saved list before trying again.';}}
++ try{const d=await call(payload,n);if(d.id!==payload.id)throw Error('unverified');const fresh=await call({action:'read'},n);const row=fresh.playlists.find(x=>x.id===payload.id),desired=mode==='detach'?payload.expectedIds.filter(id=>!payload.movieIds.includes(id)):payload.movieIds;if(!row||((mode==='reorder'||mode==='detach')?(row.items.length!==desired.length||!row.items.every((id,i)=>id===desired[i])):!payload.movieIds.every(id=>row.items.includes(id))))throw Error('unverified');message.textContent='Saved and verified: '+row.name+'. Refresh the playlist view or open Creator Studio to place the playlist. It is not public.';q('v11PlaylistReload').hidden=false;dlg.close();}catch{if(same(n)){busy=false;if(mode==='detach'){q('v11PlaylistDetachConfirm').checked=false;redrawDetachSelection();}else redrawOrder();q('v11PlaylistFeedback').textContent='Save could not be confirmed. Reopen the editor to check the saved list before trying again.';}}
+  };
+  q('v11PlaylistReload').onclick=()=>location.reload();
+  dlg.addEventListener('close',clear);document.addEventListener('visibilitychange',()=>{if(document.hidden){if(dlg.open)dlg.close();clear();message.textContent='';q('v11PlaylistReload').hidden=true;}});window.addEventListener('pagehide',clear);
+ }
+ export const playlistEditorScript='('+playlistClient.toString().replace('function playlistClient(){','function playlistClient(){'+playlistRemovalImpact.toString())+')();';
+-export const playlistEditorHash="'sha256-T8jZsfDs2GweR0ifmRj/ESitU8swDSZ+cUvXI4Y+V4w='";
+-export const playlistEditorToolbar='<section class="v11-playlist-editor-toolbar" aria-label="Creator playlist actions"><div class="actions"><button type="button" class="action primary" id="v11CreatePlaylist">+ Create playlist</button><button type="button" class="action" id="v11AppendPlaylist">Add titles to playlist</button><button type="button" class="action" id="v11ReorderPlaylist">Reorder playlist</button><button type="button" class="action" id="v11ReviewPlaylistRemoval">Review playlist removal</button><a class="button" href="stream-bandit-studio-v11.0.001-build-018-test.html">Creator Studio</a><button type="button" class="action" id="v11PlaylistReload" hidden>Refresh playlists</button></div><p role="status" id="v11PrivatePlaylistMessage" class="muted"></p></section>';
+-export const playlistEditorDialog='<dialog id="v11PrivatePlaylistDialog" aria-labelledby="v11PlaylistDialogTitle" class="panel"><h2 id="v11PlaylistDialogTitle">Create private playlist</h2><div id="v11PlaylistFeedback" role="status"></div><form id="v11PrivatePlaylistForm" hidden class="sidefield"><div id="v11PlaylistCreateFields" class="sidefield"><label>Name<input id="v11PlaylistName" maxlength="120"></label><label>Description<input id="v11PlaylistDescription" maxlength="1000"></label></div><div id="v11PlaylistAppendFields" hidden><label>Private playlist<select id="v11PlaylistExisting"></select></label></div><div id="v11PlaylistTitleChooser" class="sidefield"><p id="v11PlaylistPrivateNotice" class="muted"></p><h3 id="v11PlaylistChooseHeading">Choose your existing titles</h3><div id="v11PlaylistChoices" class="sidefield"></div><h3 id="v11PlaylistOrderHeading">Order of selected titles</h3><ol id="v11PlaylistSelected"></ol></div><section id="v11PlaylistRemoval" hidden><h3>Removal impact</h3><div id="v11PlaylistRemovalOutput" aria-live="polite"></div><div class="actions"><a class="button" href="stream-bandit-studio-v11.0.001-build-018-test.html?tool=pages">Open Studio pages</a><button type="button" class="action" disabled>Delete playlist</button></div></section><div class="actions"><button class="action primary" id="v11PlaylistSave">Save private playlist</button></div></form><button class="action" type="button" id="v11PlaylistCancel">Close</button></dialog>';
++export const playlistEditorHash="'sha256-7vnPd0g+oaDVVp53rTj1zR995XWey90ZQljkslUj4Ec='";
++export const playlistEditorToolbar='<section class="v11-playlist-editor-toolbar" aria-label="Creator playlist actions"><div class="actions"><button type="button" class="action primary" id="v11CreatePlaylist">+ Create playlist</button><button type="button" class="action" id="v11AppendPlaylist">Add titles to playlist</button><button type="button" class="action" id="v11ReorderPlaylist">Reorder playlist</button><button type="button" class="action" id="v11DetachPlaylistTitles">Remove titles from playlist</button><button type="button" class="action" id="v11ReviewPlaylistRemoval">Review playlist removal</button><a class="button" href="stream-bandit-studio-v11.0.001-build-018-test.html">Creator Studio</a><button type="button" class="action" id="v11PlaylistReload" hidden>Refresh playlists</button></div><p role="status" id="v11PrivatePlaylistMessage" class="muted"></p></section>';
++export const playlistEditorDialog='<dialog id="v11PrivatePlaylistDialog" aria-labelledby="v11PlaylistDialogTitle" class="panel"><h2 id="v11PlaylistDialogTitle">Create private playlist</h2><div id="v11PlaylistFeedback" role="status"></div><form id="v11PrivatePlaylistForm" hidden class="sidefield"><div id="v11PlaylistCreateFields" class="sidefield"><label>Name<input id="v11PlaylistName" maxlength="120"></label><label>Description<input id="v11PlaylistDescription" maxlength="1000"></label></div><div id="v11PlaylistAppendFields" hidden><label>Private playlist<select id="v11PlaylistExisting"></select></label></div><div id="v11PlaylistTitleChooser" class="sidefield"><p id="v11PlaylistPrivateNotice" class="muted"></p><h3 id="v11PlaylistChooseHeading">Choose your existing titles</h3><div id="v11PlaylistChoices" class="sidefield"></div><h3 id="v11PlaylistOrderHeading">Order of selected titles</h3><ol id="v11PlaylistSelected"></ol><div id="v11PlaylistDetachControls" hidden><p id="v11PlaylistDetachCount" role="status"></p><label class="v11-playlist-choice"><input type="checkbox" id="v11PlaylistDetachConfirm">I confirm removal of the selected playlist links only.</label></div></div><section id="v11PlaylistRemoval" hidden><h3>Removal impact</h3><div id="v11PlaylistRemovalOutput" aria-live="polite"></div><div class="actions"><a class="button" href="stream-bandit-studio-v11.0.001-build-018-test.html?tool=pages">Open Studio pages</a><button type="button" class="action" disabled>Delete playlist</button></div></section><div class="actions"><button class="action primary" id="v11PlaylistSave">Save private playlist</button></div></form><button class="action" type="button" id="v11PlaylistCancel">Close</button></dialog>';
+ export const playlistEditorStyle='<style data-v11-private-playlist-editor>.v11-playlist-editor-toolbar{max-width:1210px;margin:0 auto;padding:1rem clamp(1rem,4vw,2rem) 0}.v11-playlist-choice{display:flex;align-items:center;gap:.6rem;padding:.35rem 0}.v11-playlist-choice input{width:1.125rem!important;height:1.125rem!important;margin:0!important;flex:none}#v11PlaylistSelected li{margin-bottom:.45rem}#v11PlaylistSelected button{margin-left:.35rem}#v11PlaylistSelected li{overflow-wrap:anywhere}#v11PrivatePlaylistDialog{box-sizing:border-box;max-width:100%;min-width:0}</style>';
+ const held=(name,reason)=>'<div class="v11-playlist-editor-toolbar"><div class="actions"><button type="button" class="action primary" disabled>+ '+name+'</button></div><p class="muted">'+reason+'</p></div>';
+ export const heldGroupControls={
+diff --git a/tests/private-playlist-editor018.test.mjs b/tests/private-playlist-editor018.test.mjs
+index 46e97e4..a6958c7 100644
+--- a/tests/private-playlist-editor018.test.mjs
++++ b/tests/private-playlist-editor018.test.mjs
+@@ -51,3 +51,19 @@ test('reorder accepts only a complete same-membership order and verifies returne
+  fail=true;assert.equal((await h(req(order))).status,503);
+  assert.match(playlistEditorToolbar,/Reorder playlist/);assert.match(playlistEditorScript,/Changing order does not remove, add or publish any title/);
+ });
++
++test('detach requires explicit confirmation, exact selected subset and complete remaining ordered links',async()=>{
++ const v2='33333333-3333-4333-8333-333333333333',calls=[];let invalid=false;
++ const h=makePrivatePlaylistEditor({verifyActor:async()=>a,fetcher:async(url,opts)=>{
++  calls.push([url,JSON.parse(opts.body)]);assert.match(url,/sb_v11_private_playlist_detach$/);
++  return Response.json({ok:true,id:p,detached:true,items:invalid?[v2]:[v]});
++ }});
++ const payload={action:'detach',id:p,expectedIds:[v,v2],movieIds:[v2],confirmed:true};
++ for(const bad of [{...payload,confirmed:false},{...payload,movieIds:[b]},{...payload,movieIds:[]},{...payload,expectedIds:[v,v]},{...payload,unexpected:true}])assert.equal((await h(req(bad))).status,400);
++ assert.equal(calls.length,0);
++ assert.equal((await h(req(payload))).status,200);
++ assert.deepEqual(calls[0][1],{p_id:p,p_expected:[v,v2],p_remove:[v2]});
++ invalid=true;assert.equal((await h(req(payload))).status,503);
++ assert.match(playlistEditorDialog,/I confirm removal of the selected playlist links only/);
++ assert.match(playlistEditorToolbar,/Remove titles from playlist/);
++});

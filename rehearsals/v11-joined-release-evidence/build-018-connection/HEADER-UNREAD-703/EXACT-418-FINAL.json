@@ -1,0 +1,59 @@
+{
+  "id": "SB703",
+  "status": "ACTUAL owner-only private snapshot 418",
+  "source": "540d7eba129252253cd9cefd00e16dc1c0742340",
+  "rollback": {
+    "snapshot": 417,
+    "source": "6f236a8a57935ac93ee3197400c28d51f6efe5a6",
+    "edge": 21
+  },
+  "deploy": {
+    "id": "appgdep_6b33496aacd0819193ce7eb9c1a6bf09",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_dbcc15cd04288191a22427908ff81376",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2026-12-29T05:47:36.586341+00:00"
+  },
+  "verified_version": {
+    "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_dbcc15cd04288191a22427908ff81376",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "version_number": 418,
+    "source": {
+      "commit_sha": "540d7eba129252253cd9cefd00e16dc1c0742340"
+    },
+    "archive_storage": {
+      "archive_format": "tar",
+      "sediment_file_id": "file_00000000b5289210a000511f2328ce25",
+      "content_hash": "sha256:921b8a821c4912212e9a0d16612e12fd41fb6b1c800895142672704c6f61b063",
+      "size_bytes": 12072960,
+      "file_count": 334
+    },
+    "screenshot_url": null,
+    "deployment_id": "appgdep_6b33496aacd0819193ce7eb9c1a6bf09"
+  },
+  "audience": {
+    "owner": 1,
+    "groups": 0,
+    "external": 0
+  },
+  "exact_patch": "6b801ed72b87e2ede3ef2f6994e4df58e8f0ccdc",
+  "moduleHash": "0ef96748365f807ad7cf7e14e393b4bca20a8a4bd790154ef2b6b91bedf8b886",
+  "indexHash": "8b531290149ae1835529a621fdbf5343ee24bb9af80393766c0cac9c7919602b",
+  "testHash": "d9a642c305c311131a2f04cacfbc10cd7f7a55ad0ebe9bfb719b1f98ca231806",
+  "checks": {
+    "regression": "588/588",
+    "routes": "45; 23 exact unchanged, 22 exact append only existing verified notification dialog and CSP single hash. 11 exact historic tests pinned before new wrapper (assertions unchanged); 2 final composed checks.",
+    "unsigned": "86 API 401, 2 prior 404; all 45 page variants 401. Actual Library, Settings, Player and archive API 401.",
+    "browser": "Native existing RPC fixture, actual library Worker HTML and relay at 320/390/1366. 1 active unread form and contact; archive/read fictional changes reflected, stale mismatch unavailable, overlay close/signout clears, other owner zero. No automatic fetch on page load."
+  },
+  "scope": "Private scoped counts only, user explicitly selects breakdown in existing global notifications overlay. No automatic polling, no new data, no permissions, no V7, no public preview or site changes. Existing Studio panel unchanged. No mutation of real records.",
+  "verified_at": "2026-12-29T05:47:55Z"
+}

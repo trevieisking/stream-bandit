@@ -1,0 +1,18 @@
+{
+  "baseSnapshot": 438,
+  "baseCommit": "20a9dc4a292292d445adb26d8756dd041349af87",
+  "files": {
+    "dist/server/index.js": {
+      "before": "ab2b75e37cf7b81ea09d6f05d1ff3d6cb1c84a0c5a0bfad10e3b8905d5229367",
+      "after": "5716d51f1069e713c74b1dbeb4217d1c8cc83df11a13c68323ab627ce79fb428"
+    },
+    "dist/server/private-external-search733.mjs": {
+      "before": null,
+      "after": "16af36186ff2ae34dd1f307188c5484b8388a0628cdd80cd439770803acc4e8f"
+    },
+    "tests/private-external-search733.test.mjs": {
+      "before": null,
+      "after": "1b8da875fdff01784df2d4ffc771f5ea21423cd2f0e7d663d95a682d17ab5143"
+    }
+  }
+}

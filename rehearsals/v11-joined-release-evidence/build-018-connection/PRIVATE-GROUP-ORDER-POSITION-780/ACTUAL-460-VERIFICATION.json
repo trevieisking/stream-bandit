@@ -1,0 +1,37 @@
+{
+  "stage": "SB780",
+  "actual": {
+    "version": 460,
+    "source": "1687d38b8786b402a528493fce90faa4a8f98e0e",
+    "deployment": "appgdep_6b35f2a6026c819199373c0c1ee0491a",
+    "archiveHash": "sha256:1e2f36012021697493254a674c2c0d40559a35df7b2db9ef87b446c32b23d1c8",
+    "snapshot": 460,
+    "owner": "owner",
+    "users": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_3d6e0f7e0cfc819183e5bb1ef5af0d54",
+  "deploymentStatus": "succeeded",
+  "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+  "rollback": 459,
+  "archiveSHA": "1a6254d701b6d1416b754dfbc2b5aecba4c8e60b96e3a1415f5b44ce4984a0e7",
+  "full": 691,
+  "exit": 0,
+  "stdoutSHA": "b49d7d9f695534f254446cc9e76e7f43061bf58f8004db18cdda56704d493e86",
+  "stderrBytes": 0,
+  "audit": {
+    "routes": 56,
+    "unchanged": 50,
+    "expected": 6,
+    "unsigned": 103
+  },
+  "native": "three widths all three groups, mixed/direct-inclusive, invalid bounds/cancel/save/reopen/clear; no provider",
+  "normalUnsigned": {
+    "playlists": 401,
+    "channels": 401,
+    "collections": 401
+  },
+  "noChanges": "No DB/permission/provider/public or signup change"
+}

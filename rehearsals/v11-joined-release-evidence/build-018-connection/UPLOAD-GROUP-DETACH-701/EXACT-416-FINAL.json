@@ -1,0 +1,61 @@
+{
+  "task": "SB701",
+  "baseline": "927f5af4cb3e9584fe3f2609161f12c3e2c10b75",
+  "source": "7967dd5deca88cc068a451f685d72aa4e350601b",
+  "sql": "67cb6975ca1bd463e0d38018729bf4459b7dfa6aee74f1955bbb8c2e95b216b5",
+  "module": "4d9718f9421368994451beb7f1099a0a4d58d7f79c80f0b6769959c25601e9ab",
+  "deployment": {
+    "id": "appgdep_6b334477e348819195b255ba04ea67dd",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_50c55c9e505481918d14752d5e8c9e49",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2026-12-29T05:26:30.189696+00:00"
+  },
+  "readback": {
+    "version": {
+      "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_50c55c9e505481918d14752d5e8c9e49",
+      "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+      "version_number": 416,
+      "source": {
+        "commit_sha": "7967dd5deca88cc068a451f685d72aa4e350601b"
+      },
+      "archive_storage": {
+        "archive_format": "tar",
+        "sediment_file_id": "file_000000007c409210a0d5f0faa5ae455a",
+        "content_hash": "sha256:ea187d15a3b9afe0c9bcb9c33d133ae41346bee9699a48f4caa934f80f452b95",
+        "size_bytes": 12062720,
+        "file_count": 332
+      },
+      "screenshot_url": null,
+      "deployment_id": "appgdep_6b334477e348819195b255ba04ea67dd"
+    },
+    "latest": 416,
+    "audience": [
+      1,
+      0,
+      0
+    ],
+    "unsigned": "401\n401\n"
+  },
+  "tests": {
+    "full": "584/584",
+    "native": "exact group and genre original edit functions, current membership fingerprint including row versions, ABA and concurrent one winner, foreign/name/confirm/role denies, selected link only, remaining order unchanged",
+    "actualWorkerChromium": [
+      320,
+      390,
+      1366
+    ],
+    "flows": "full-page cancel/confirm, stale membership rejected, channel/collection/genre remove, add back, denies and other links preserved",
+    "routeAudit": "44/45 unchanged only media-library, exact CSP,86 unsigned401+2 prior404"
+  },
+  "actual": "auth-only scoped invoker empty search path, prior group/genre hashes unchanged, no actual videos/links/account changes",
+  "rollback": 415
+}

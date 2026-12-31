@@ -1,0 +1,28 @@
+{
+  "status": "FULL_LOCAL_PASS",
+  "source": "87788f89b2ebe764eae102323a3c57dfbf3a0deb",
+  "snapshot": 477,
+  "target": "3b607db7705b27214af1d703cc5e9b8980d94039",
+  "native": 8,
+  "chromiumWidths": [
+    320,
+    390,
+    1366
+  ],
+  "workerTests": 731,
+  "failed": 0,
+  "fullSha": "4b0d806f16aff32fc420a89dba17fdd6ebbe7945b8ba4c7c5944a8d4c26d1ca8",
+  "auditSha": "1677dc8bfb54afc4c848bf5a749e461e56656659ee60a74557509c3cae365d6e",
+  "routes": 81,
+  "unchanged": 79,
+  "changed": 2,
+  "unsignedEndpoints": 106,
+  "cspIssues": 0,
+  "stderr": 0,
+  "newSchemaAbsent": true,
+  "ownerGuard": "1c339730d3133f20f2444129b840a370",
+  "internalOwner": "a7b6308ce39992a61952c39488bee17b",
+  "movieTriggerDigest": "4353a8c99e302d9496b4895328991355",
+  "moviePolicyDigest": "bcf9c2a835fb8baddff8933b4b28e231",
+  "scope": "Only private requested settings; actual public sharing/comments/embeds disabled; no downloads or provider changes"
+}

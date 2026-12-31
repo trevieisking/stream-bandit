@@ -1,0 +1,1 @@
+PASS exact owned collection projection, case-insensitive duplicate denial, same name distinct IDs, malformed/foreign boundaries

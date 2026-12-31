@@ -1,0 +1,89 @@
+diff --git a/dist/server/index.js b/dist/server/index.js
+index 60ee5a7..f4fd8fa 100644
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -1,3 +1,4 @@
++import {mountUploadGroupAppend} from './upload-private-group-append018.mjs';
+ import {mountVideoRightsDraft} from './video-rights-draft018.mjs';
+ import {mountUploadVisibilityIntent} from './upload-visibility-intent018.mjs';
+ import {mountStudioPrivateGroupPicker} from './studio-private-group-picker018.mjs';
+@@ -45,4 +46,5 @@ export const beforePrivateShareCards=mountCreatorGroups(beforeCreatorGroups);
+ export const beforeStudioPrivateGroupPicker=mountPrivateShareCards(beforePrivateShareCards);
+ export const beforeUploadVisibilityIntent=mountStudioPrivateGroupPicker(beforeStudioPrivateGroupPicker);
+ export const beforeVideoRightsDraft=mountUploadVisibilityIntent(beforeUploadVisibilityIntent);
+-export default mountVideoRightsDraft(beforeVideoRightsDraft);
++export const beforeUploadGroupAppend=mountVideoRightsDraft(beforeVideoRightsDraft);
++export default mountUploadGroupAppend(beforeUploadGroupAppend);
+diff --git a/dist/server/upload-private-group-append018.mjs b/dist/server/upload-private-group-append018.mjs
+new file mode 100644
+index 0000000..916dcc7
+--- /dev/null
++++ b/dist/server/upload-private-group-append018.mjs
+@@ -0,0 +1,38 @@
++import {parseGroupRequest,GroupError,groupFailure,jsonResponse,isUuid} from './group-membership018.mjs';
++import {actorFor} from './private-accessibility018.mjs';
++import {uploadAudienceVariants,audienceHashes} from './upload-visibility-intent018.mjs';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',projectUrl='https://xzxqfrvqdgkzwujbkdbk.supabase.co',publishableKey='sb_publishable_1wHhSq2xo0XBwsKXO_64HQ_xyVY9xRN',keys=x=>Object.keys(x).sort().join(',');
++export const uploadGroupAppendPath='/v11/api/private-upload-group-append';
++const kind=x=>['channel','collection'].includes(x),name=x=>typeof x==='string'&&x===x.trim()&&x.length>=1&&x.length<=80&&!/[\x00-\x1f\x7f]/.test(x);
++const validRow=x=>x&&keys(x)==='canAdd,count,id,kind,linked,name'&&isUuid(x.id)&&kind(x.kind)&&name(x.name)&&Number.isInteger(x.count)&&x.count>=0&&x.count<=100&&typeof x.linked==='boolean'&&typeof x.canAdd==='boolean';
++export function makeUploadGroupAppend({fetcher=fetch,isVisitor=r=>!!r.headers.get('oai-authenticated-user-id'),verifyActor=actorFor}={}){
++ return async request=>{try{
++  const {auth,value:v}=await parseGroupRequest(request,{origin,path:uploadGroupAppendPath,isVisitor}),read=v.action==='read'&&keys(v)==='action,movieId'&&isUuid(v.movieId),add=v.action==='append'&&keys(v)==='action,expectedName,groupId,kind,movieId'&&isUuid(v.movieId)&&isUuid(v.groupId)&&kind(v.kind)&&name(v.expectedName);
++  if(!read&&!add)throw new GroupError(400);
++  const opts={projectUrl,publishableKey,fetcher},actor=await verifyActor(auth,opts);
++  const r=await fetcher(projectUrl+'/rest/v1/rpc/sb_v11_private_upload_group_append',{method:'POST',headers:{authorization:auth,apikey:publishableKey,accept:'application/json','content-type':'application/json'},body:JSON.stringify({p_action:v.action,p_movie:v.movieId,p_kind:read?null:v.kind,p_group:read?null:v.groupId,p_expected_name:read?null:v.expectedName}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)});
++  if(!r.ok)throw new GroupError([400,401,403,409].includes(r.status)?r.status:503);const d=await r.json();
++  if(d?.ok!==true||keys(d)!=='groups,movieId,ok'||d.movieId!==v.movieId||!Array.isArray(d.groups)||d.groups.length>200||!d.groups.every(validRow)||new Set(d.groups.map(x=>x.id)).size!==d.groups.length||add&&!d.groups.some(x=>x.id===v.groupId&&x.name===v.expectedName&&x.kind===v.kind&&x.linked))throw new GroupError(503);
++  if(await verifyActor(auth,opts)!==actor)throw new GroupError(403);return jsonResponse(200,d);
++ }catch(e){return groupFailure(e);}};
++}
++export function appendPrivateGroups({editor,videoId,token,active,signal}){
++ const make=(tag,text)=>{const el=document.createElement(tag);if(text)el.textContent=text;return el;},panel=make('section'),heading=make('h3','Add to private channels or collections'),intro=make('p','This adds the video to the end of your actual private group, ready for Creator Studio. No existing titles are moved or removed. Manage title order or remove links on Channels or Collections.'),status=make('p'),rows=make('div'),refresh=make('button','Check private groups');
++ panel.className='panel sidefield';panel.setAttribute('aria-label','Add to private groups');refresh.type='button';refresh.className='action';status.setAttribute('role','status');panel.append(heading,intro,refresh,status,rows);editor.querySelector('.v11-upload-body').append(panel);
++ const local=new AbortController();signal.addEventListener('abort',()=>local.abort(),{once:true});editor.addEventListener('close',()=>local.abort(),{once:true});let busy=false,serial=0;
++ const current=n=>active()&&editor.open&&panel.isConnected&&!local.signal.aborted&&n===serial;
++ async function call(v,n){const r=await fetch('/v11/api/private-upload-group-append',{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify({movieId:videoId,...v}),credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([local.signal,AbortSignal.timeout(20000)])});if(!r.ok||!current(n))throw Error(r.status);const d=await r.json();if(!current(n)||d?.ok!==true||d.movieId!==videoId||!Array.isArray(d.groups))throw Error('unverified');return d;}
++ function render(d,n){if(!current(n))return;rows.replaceChildren();for(const kind of ['channel','collection']){const section=make('section'),name=kind==='channel'?'Private channels':'Private collections';section.append(make('h4',name));for(const g of d.groups.filter(x=>x.kind===kind)){const row=make('div'),label=make('span',g.name+' · '+g.count+' titles'),add=make('button',g.linked?'Added':g.canAdd?'Add video':'Group full');row.className='actions';add.type='button';add.className='action';add.disabled=g.linked||!g.canAdd;add.setAttribute('aria-label',(g.linked?'Already added to ':g.canAdd?'Add video to ':'Group full: ')+g.name);add.onclick=()=>void run({action:'append',kind:g.kind,groupId:g.id,expectedName:g.name});row.append(label,add);section.append(row);}if(section.children.length===1)section.append(make('p','No private groups of this type yet.'));rows.append(section);}}
++ async function run(v={action:'read'}){if(busy||!active())return;busy=true;const n=++serial;refresh.disabled=true;for(const b of rows.querySelectorAll('button'))b.disabled=true;status.textContent=v.action==='read'?'Checking saved private groups…':'Adding this title privately…';try{const d=await call(v,n);if(v.action==='append'&&!d.groups.some(g=>g.id===v.groupId&&g.kind===v.kind&&g.name===v.expectedName&&g.linked))throw Error('unverified');render(d,n);status.textContent=v.action==='read'?'Current actual private group memberships.':'Added to '+v.expectedName+'. Existing title order and visibility unchanged.';}catch{if(current(n)){rows.replaceChildren();status.textContent='Could not confirm the change. Check private groups again before retrying.';}}finally{if(current(n)){busy=false;refresh.disabled=false;}}}
++ refresh.onclick=()=>void run();
++}
++const anchor="showEditor('Edit private upload',[grid,row(clearCover,saveChange),remove]);inputs[0][1].focus();";
++export const appendVariants=uploadAudienceVariants.map(({script},i)=>{if(script.split(anchor).length!==2)throw Error('Edit anchor changed');return {base:script,baseHash:audienceHashes[i],script:script.replace(anchor,()=>anchor+"\n if(m.state==='saved')("+appendPrivateGroups.toString()+")({editor,videoId:id,token:session.token,active,signal});")};});
++export const appendHashes=["'sha256-k43JNAXQQZjt/U5AFWPNoKCahizusfUSiDTNEi7vDZw='","'sha256-Hf3cMfgv+vggLQAycYE27pcqNddMMHruaQVoyzZZWAI='","'sha256-PvkoyABHeRsxIjiyhKkp9EIzfMwDweELEhJxODHknMg='","'sha256-LQZ6uRn7WUfVBuTE66ju8+iWZQKFW31LlYKe67nKq2o='"];
++export function mountUploadGroupAppend(worker,opts={}){
++ const handle=makeUploadGroupAppend(opts);return {async fetch(req,env,ctx){
++ const u=new URL(req.url);if(u.pathname===uploadGroupAppendPath)return handle(req);
++ const r=await worker.fetch(req,env,ctx);if(req.method!=='GET'||u.origin!==origin||u.pathname!=='/v11/connected/stream-bandit-media-library-v11.0.001-build-018-test.html'||u.searchParams.has('mode')||r.status!==200||!r.headers.get('content-type')?.includes('text/html'))return r;
++ const h=new Headers(r.headers),html=await r.text(),csp=h.get('content-security-policy')??'',i=appendVariants.findIndex(v=>html.includes('<script>'+v.base+'</script>')&&csp.includes(v.baseHash));if(i===-1)return new Response(html,r);const v=appendVariants[i];h.delete('content-length');h.delete('etag');h.set('content-security-policy',csp.replace(v.baseHash,appendHashes[i]));return new Response(html.replace('<script>'+v.base+'</script>',()=>'<script>'+v.script+'</script>'),{status:r.status,headers:h});
++ }};
++}
+diff --git a/tests/upload-private-group-append018.test.mjs b/tests/upload-private-group-append018.test.mjs
+new file mode 100644
+index 0000000..59898a9
+--- /dev/null
++++ b/tests/upload-private-group-append018.test.mjs
+@@ -0,0 +1,12 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
++import worker,{beforeUploadGroupAppend as base} from '../dist/server/index.js';
++import {uploadGroupAppendPath,makeUploadGroupAppend,appendVariants,appendHashes} from '../dist/server/upload-private-group-append018.mjs';
++const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',id='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222',g='33333333-3333-4333-8333-333333333333',req=(body,headers={})=>new Request(o+uploadGroupAppendPath,{method:'POST',headers:{origin:o,'oai-authenticated-user-id':'fixture',authorization:'Bearer a.b.c','content-type':'application/json',...headers},body:JSON.stringify(body)});
++test('add saved upload only to exact owned private group, idempotent and ordered',async()=>{
++ let calls=0,linked=false;const h=makeUploadGroupAppend({verifyActor:async()=>other,fetcher:async(url,opts)=>{calls++;assert.match(url,/rpc\/sb_v11_private_upload_group_append$/);const v=JSON.parse(opts.body);assert.equal(v.p_movie,id);if(v.p_action==='append'){assert.equal(v.p_group,g);assert.equal(v.p_kind,'channel');assert.equal(v.p_expected_name,'Fictional');linked=true;}return Response.json({ok:true,movieId:id,groups:[{id:g,name:'Fictional',kind:'channel',count:linked?2:1,linked,canAdd:true}]});}});
++ const add={action:'append',movieId:id,groupId:g,kind:'channel',expectedName:'Fictional'};assert.equal((await h(req({...add,owner_id:other}))).status,400);assert.equal((await h(req({...add,kind:'playlist'}))).status,400);assert.equal((await h(req({action:'delete',movieId:id}))).status,400);assert.equal((await h(req({action:'read',movieId:id},{authorization:''}))).status,401);assert.equal(calls,0);
++ assert.equal((await (await h(req({action:'read',movieId:id}))).json()).groups[0].linked,false);const result=await (await h(req(add))).json();assert.equal(result.groups[0].count,2);assert.deepEqual(await (await h(req(add))).json(),result);
++});
++test('only Edit private upload script gains an append panel with approved prior controls and CSP preserved',async()=>{
++ const r=new Request(o+'/v11/connected/stream-bandit-media-library-v11.0.001-build-018-test.html',{headers:{'oai-authenticated-user-id':'fixture'}}),env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}};const old=await base.fetch(r,env),next=await worker.fetch(r,env),a=await next.text(),b=await old.text(),i=appendVariants.findIndex(v=>b.includes('<script>'+v.base+'</script>'));assert.ok(i>=0);const v=appendVariants[i];assert.equal(a,b.replace('<script>'+v.base+'</script>',()=>'<script>'+v.script+'</script>'));assert.equal(next.headers.get('content-security-policy'),old.headers.get('content-security-policy').replace(v.baseHash,appendHashes[i]));for(const [j,x] of appendVariants.entries()){assert.doesNotThrow(()=>new Function(x.script));assert.equal(appendHashes[j],"'sha256-"+createHash('sha256').update(x.script).digest('base64')+"'");assert.match(x.script,/Add to private channels or collections/);}assert.equal((await worker.fetch(req({action:'read',movieId:id},{authorization:''}),env)).status,401);
++});
+diff --git a/tests/video-rights-draft018.test.mjs b/tests/video-rights-draft018.test.mjs
+index 0f11bb6..38acd8a 100644
+--- a/tests/video-rights-draft018.test.mjs
++++ b/tests/video-rights-draft018.test.mjs
+@@ -1,5 +1,5 @@
+ import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
+-import worker,{beforeVideoRightsDraft as base} from '../dist/server/index.js';
++import {beforeUploadGroupAppend as worker,beforeVideoRightsDraft as base} from '../dist/server/index.js';
+ import {rightsPath,makeRightsDraft,rightsCard,rightsScript,rightsHash,rightsDialog,rightsStyle} from '../dist/server/video-rights-draft018.mjs';import {uploadContentCard} from '../dist/server/content-wiring-placeholders018.mjs';
+ const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',id='11111111-1111-4111-8111-111111111111',actor='22222222-2222-4222-8222-222222222222',sourceVersion='a'.repeat(64),req=(body,headers={})=>new Request(o+rightsPath,{method:'POST',headers:{origin:o,'oai-authenticated-user-id':'fixture',authorization:'Bearer a.b.c','content-type':'application/json',...headers},body:JSON.stringify(body)});
+ test('private rights declaration uses strict owner verified RPC and explicit confirmation; no publish route or raw URL',async()=>{

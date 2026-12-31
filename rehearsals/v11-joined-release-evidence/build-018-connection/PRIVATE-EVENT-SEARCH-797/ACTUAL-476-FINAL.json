@@ -1,0 +1,78 @@
+{
+  "step": "SB797",
+  "version": {
+    "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_d9b148b96c1881919a02791e94fd5607",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "version_number": 476,
+    "source": {
+      "commit_sha": "cdf09b3bd0bbf19da5eb8bca72ce0a205c5482e0"
+    },
+    "archive_storage": {
+      "archive_format": "tar",
+      "sediment_file_id": "file_0000000076c49210bc726cb36a3081c8",
+      "content_hash": "sha256:40cbb53f83c0bcedc0839844c5df3deea4ca6e4b5a78cfcbeb40af6c743b8786",
+      "size_bytes": 17858560,
+      "file_count": 412
+    },
+    "screenshot_url": null,
+    "deployment_id": "appgdep_6b367385b970819192ca37d4c829e170"
+  },
+  "site": {
+    "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "version": 476,
+    "role": "owner",
+    "mode": "custom",
+    "owners": 1,
+    "users": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0,
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site"
+  },
+  "deployment": {
+    "id": "appgdep_6b367385b970819192ca37d4c829e170",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_d9b148b96c1881919a02791e94fd5607",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2026-12-31T15:24:04.233027+00:00"
+  },
+  "archiveLocalSha256": "62a8458ab4b68c057f98602c47adb5e63960b8eaf617fd69214889b80984fa1e",
+  "sourceFiles": {
+    "dist/server/private-event-search797.mjs": "ebcf42bccaaca55b5901d814280dfe9f1539b9eaeb2d31c57177df6cd6d96b74",
+    "dist/server/index.js": "515193c7af85727521b81d50b4a4c492ba44d5bd5ec1cde924acd05cd3cd7767",
+    "tests/private-event-search797.test.mjs": "fc7ac209ea55c580b7c416fc46a48bc7a1f21f1a5eda92eb3b9b2390cc15ba16",
+    "tests/event-calendar-copy-notice796.test.mjs": "738c0a5288cb65c42f0fa9be70115f82252974e7e69eceee995ff24d2fb32380",
+    "tests/media-saved-link-tracking790.test.mjs": "d01c05999aef2b5f1ae20fcea088acfd36ae85c8a3bec3ecadee4761f26665f4",
+    "tests/proposed-policy-factual793.test.mjs": "e405ebe8402be6898b5b11aa8f5feb056af86ea3ab849f29d99036e3f3a4e210"
+  },
+  "localTests": {
+    "native": 725,
+    "failed": 0,
+    "browserWidths": [
+      320,
+      390,
+      1366
+    ],
+    "routeVariants": 75,
+    "unsignedLocal": 105
+  },
+  "unsignedActual": {
+    "search": 401,
+    "myChannel": 401,
+    "library": 401
+  },
+  "targetEvidenceCommit": "7b5f03c059b7cb3c42ff3cb45ab6351d21b2df90",
+  "rollback": {
+    "snapshot": 475,
+    "source": "bbc62b16396380104a85dbee68237730d2b9872d"
+  },
+  "note": "The exact passed source was deployed to the existing owner-only private preview. No actual signed-in owner data was accessed or written; signed-in browser fixtures local. No database, provider, account, payment or public changes."
+}

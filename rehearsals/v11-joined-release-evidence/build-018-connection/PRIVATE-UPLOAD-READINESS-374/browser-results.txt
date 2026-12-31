@@ -1,0 +1,3 @@
+PASS 320 explicit current owner list + declaration double-read, unavailable/stale/duplicate denied, no source shown or playback, existing rights flow preserved
+PASS 390 explicit current owner list + declaration double-read, unavailable/stale/duplicate denied, no source shown or playback, existing rights flow preserved
+PASS 1366 explicit current owner list + declaration double-read, unavailable/stale/duplicate denied, no source shown or playback, existing rights flow preserved

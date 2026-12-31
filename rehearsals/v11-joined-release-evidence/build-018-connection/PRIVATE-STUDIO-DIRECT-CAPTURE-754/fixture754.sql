@@ -1,0 +1,2 @@
+alter table public.sb_movies add column if not exists source_type text, add column if not exists video_url text, add column if not exists mux_playback_url text, add column if not exists duration_seconds integer, add column if not exists tags text[], add column if not exists v11_visibility_intent text;
+create table if not exists public.sb_v11_video_rights_declarations(movie_id uuid primary key,owner_id uuid,source_version text,revision integer,state text,declaration_version integer);

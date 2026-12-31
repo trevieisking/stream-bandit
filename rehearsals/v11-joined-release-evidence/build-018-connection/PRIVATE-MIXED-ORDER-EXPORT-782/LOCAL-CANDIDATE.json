@@ -1,0 +1,9 @@
+{
+  "base": "SB461 568d247c8ad76ce4680e587846c2fd22bf1cae54",
+  "module": "260e8415abd16f291879317dd9016615c1e7618eb563ec2581fc8b2f95f85d1c",
+  "index": "2af8df530dbd5872c8300b521dbfc1f3ec872332bc18117262b8b87eda2c9216",
+  "test": "9caf91c1195ea90b374c21a30df601d3dd8021ae0552f693ba854e33e1d48e9e",
+  "browser": "6c721b005499c5527c659b6533968f66a04463d1f0c8739795d8203230534027",
+  "candidateCommit": "217bef24ee2a82c10ac140c4ad723d619f584731",
+  "scope": "Saved exact private mixed/direct-inclusive order metadata only; two fresh current authorized reads, no download on stale or denied, no URLs or IDs/credentials or media; existing no-provider share and queue remain. Not tested."
+}

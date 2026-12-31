@@ -1,0 +1,40 @@
+{
+  "status": "ACTUAL",
+  "snapshot": 421,
+  "source": "a45e7e64d339686d362985a105676b1ac036ea5e",
+  "version": "appgver_9b5f28a0d0b081919da8380c11b11806",
+  "deployment": "appgdep_6b335523ea888191af0f36944589e414",
+  "publishedAt": "2026-12-29T06:37:37.174568Z",
+  "audience": {
+    "owner": 1,
+    "groups": 0,
+    "external": 0
+  },
+  "rollback": 420,
+  "regression": {
+    "passed": 593,
+    "failed": 0
+  },
+  "browser": [
+    320,
+    390,
+    1366
+  ],
+  "routeAudit": {
+    "changedOnlyHeader": 14,
+    "unchanged": 31,
+    "csp": "exact",
+    "unsignedApi401": 86,
+    "prior404": 2
+  },
+  "hostUnsignedLibrary": 401,
+  "edge": {
+    "version": 7,
+    "sha": "15e4bff8862dc31727f655cc1c50877697abdb504ff1cc994f9e949d77599dcf",
+    "unchanged": true
+  },
+  "module": "503c9203a02068ac7a86f9b4e8f1b3d9684b6384b18dc91000839accd4c6dd42",
+  "index": "3aa788c276554313a5cd9c77ddc6319ec22d21eee2e301f6f76274dac3e80f84",
+  "patch": "26df8020f05319057c07bf2fa9983973f881aa6dc5431fbf49108d1e027c50a9",
+  "note": "Earlier full Search test pinned to its exact original composed version, assertions retained; current all 45 exact separate route proof. No media/provider traffic, actual user or database writes."
+}

@@ -1,0 +1,54 @@
+{
+  "scope": "SB710 exact owner-only published Details source diagnostic, no direct URL/playback ID or playback",
+  "actualSnapshot": 424,
+  "actualSource": "c349a379d090b7a7ce67f9d640a823cfdae95857",
+  "actualVersion": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_40c642a49a7c8191b08b02c48001ba59",
+  "actualDeployment": "appgdep_6b33601501e481918ad036ea29cbda26",
+  "deployedAt": "2026-12-29T07:24:18.086017+00:00",
+  "rollback": {
+    "snapshot": 423,
+    "source": "e7ca739eda6f7c7b30cc7a99dbb22487d807b992"
+  },
+  "ownerAudience": {
+    "users": 1,
+    "groups": 0,
+    "external": 0
+  },
+  "regression": {
+    "tests": 596,
+    "passed": 596,
+    "failed": 0,
+    "sha256": "0b9c49e98be7f9eea6fc77f15058e288487bb6f2e077a79e0d1ce2f81f2e6c17"
+  },
+  "browser": {
+    "widths": [
+      320,
+      390,
+      1366
+    ],
+    "pass": true,
+    "sha256": "28d257e175bb88df80eebf52d8f1d2b29deb31acedc68b133c86cc4f891c0a6c"
+  },
+  "routeAudit": {
+    "ordinaryUnchanged": 45,
+    "unsigned401": 86,
+    "prior404": 2,
+    "cspExact": true,
+    "sha256": "01f1c459b2472c603ebc25fd1f2c7b8bc3ae7debae0e1f79748d76089d7b34e7"
+  },
+  "normalHttpsUnsignedDetails": 401,
+  "indexSha256": "d9fd598d660985b77d435c6c5ba44c7cb568458a9a1d5fe74a485bb52e3291de",
+  "moduleSha256": "cd796ab4c375bd1c033d6e4ddef1b5cb0bfb46321904706855e1a5b38252f563",
+  "localEvidence": "193efc693dda3f5ccec3fb8fd35b070bfd1c5cbe",
+  "noChange": [
+    "DB",
+    "Edge",
+    "provider",
+    "real account data",
+    "playback media",
+    "V7",
+    "signup",
+    "public release",
+    "billing"
+  ]
+}

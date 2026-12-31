@@ -1,0 +1,9 @@
+waiting for server to start.... done
+server started
+PASS 32 stale quotes across exact two pages; current/null/other owner/other site/self excluded, deterministic ties
+PASS Current positive revisions and expired offer review; fresh draft save and cleared quote fall out without changing member
+PASS Exact different owner, no catalogue, no matches, invalid page or site rejected
+PASS Signed out, anonymous/missing claim, nonowner and suspended owner denied; direct quote table remains unreadable
+PASS Literal full-site name and status filters reach older pages, normal and stale modes independent; private labels excluded
+PASS Read-only stable security definer, empty search path and exactly authenticated grant
+6 native checks passed.

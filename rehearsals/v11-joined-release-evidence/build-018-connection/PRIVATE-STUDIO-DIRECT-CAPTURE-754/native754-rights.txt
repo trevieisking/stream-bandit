@@ -1,0 +1,9 @@
+waiting for server to start.... done
+server started
+REPRODUCED: existing Studio mixed release review unchanged/current after direct assignment, only original native entry shown.
+PASS exact Studio-bound direct queue/select/load, native position rejects provider load, foreign/forged/unsigned denied, metadata never returns source until deliberate load
+PASS direct-inclusive saved block bind and exact queue, distinct old review/binding, retry/concurrent CAS, foreign/invalid/unbound denial and metadata only
+PASS native rights declaration revision and withdrawal change capture review stamp without raw locator or access
+PASS exact direct-inclusive private capture projection, typed order, rights metadata only, public intent still owner-only, stale stamp and foreign/unsigned denied, internal helper ungranted
+PASS direct-only active binding summary returns exact current and removed saved block without source data; explicit stale detach, foreign/stale/unsigned denied
+PASS new capture/retirement fence independently blocks active direct binding, source and site changes deny old queue, exact detach restores capture, session revoke and raw role denial

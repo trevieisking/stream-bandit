@@ -1,0 +1,20 @@
+{
+  "step": "SB794",
+  "status": "exact full local PASS",
+  "baseline": "386f2f5231694817c1363d9428ba331f7fa1a57a",
+  "tests": 717,
+  "passed": 717,
+  "failed": 0,
+  "skipped": 0,
+  "stderrBytes": 0,
+  "fullSHA256": "58e5a28a2b35908dc499db4000d2214fed7ec1b8ac263a906b2ad1a55c39f3ac",
+  "targetCommit": "c439f2dea479fc35a55d1e00854ffaa2654ec5fd",
+  "paths": [
+    "dist/server/index.js",
+    "dist/server/closure-event-inventory794.mjs",
+    "tests/closure-event-inventory794.test.mjs",
+    "tests/account-saved-link-export792.test.mjs"
+  ],
+  "audit": "73 variants; 72 unchanged, 1 intended; 105 unsigned endpoints; historical SB792 pin exact former stage, no assertions altered; browser 3 widths",
+  "promotion": "owner-only preview eligible; not public activation, closure remains locked"
+}

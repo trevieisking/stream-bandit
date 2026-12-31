@@ -1,0 +1,96 @@
+diff --git a/dist/server/private-review018.mjs b/dist/server/private-review018.mjs
+--- a/dist/server/private-review018.mjs
++++ b/dist/server/private-review018.mjs
+@@ -31,6 +31,19 @@
+   const overview=v.action==='overview'&&keys(v,'action');
+   const submit=v.action==='submit'&&keys(v,'action,channelId,metadata,requestId,rights,videoId')&&[v.channelId,v.videoId,v.requestId].every(isUuid)&&v.rights===true&&validMetadata(v.metadata);
+   const transition=['approve','decline','archive'].includes(v.action)&&keys(v,'action,expectedRevision,note,requestId,submissionId')&&[v.submissionId,v.requestId].every(isUuid)&&revisionOk(v.expectedRevision)&&typeof v.note==='string'&&v.note.length<=300;
++  const namedList=v.action==='own-site-review-list'&&keys(v,'action');
++  const namedSubmit=v.action==='own-site-review-submit'&&keys(v,'action,channelId,channelRevision,channelTitle,confirm,requestId,siteId,siteRevision,siteTitle,videoId,videoTitle')&&[v.channelId,v.siteId,v.videoId,v.requestId].every(isUuid)&&[v.channelRevision,v.siteRevision].every(x=>revisionOk(x)&&x>0)&&[v.channelTitle,v.siteTitle,v.videoTitle].every(safeTitle)&&v.confirm===true;
++  const namedWithdraw=v.action==='own-site-review-withdraw'&&keys(v,'action,confirm,expectedRevision,receiptId,requestId')&&[v.receiptId,v.requestId].every(isUuid)&&revisionOk(v.expectedRevision)&&v.expectedRevision>0&&v.confirm===true;
++  if(namedList||namedSubmit||namedWithdraw){
++   if(typeof db.ownSiteReview!=='function')throw new GroupError(503);
++   const actor=await actorFor(auth,opts),d=await db.ownSiteReview(actor,v);
++   if(await actorFor(auth,opts)!==actor)throw new GroupError(403);
++   const valid=r=>r&&keys(r,'channelTitle,id,revision,siteTitle,status,videoTitle')&&isUuid(r.id)&&[r.channelTitle,r.siteTitle,r.videoTitle].every(safeTitle)&&['Pending','Withdrawn'].includes(r.status)&&revisionOk(r.revision)&&r.revision>0;
++   if(d?.ok!==true||d.memberIntakeEnabled!==false)throw new GroupError(503);
++   if(namedList){if(!Array.isArray(d.receipts)||d.receipts.length>50||d.receipts.some(r=>!valid(r))||new Set(d.receipts.map(r=>r.id)).size!==d.receipts.length)throw new GroupError(503);return jsonResponse(200,{ok:true,receipts:d.receipts,memberIntakeEnabled:false});}
++   if(!valid(d.receipt)||namedWithdraw&&(d.receipt.id!==v.receiptId||d.receipt.status!=='Withdrawn')||namedSubmit&&(d.receipt.siteTitle!==v.siteTitle||d.receipt.channelTitle!==v.channelTitle||d.receipt.videoTitle!==v.videoTitle))throw new GroupError(503);
++   return jsonResponse(200,{ok:true,receipt:d.receipt,memberIntakeEnabled:false});
++  }
+   const readDestination=v.action==='destination-read'&&keys(v,'action,channelId')&&isUuid(v.channelId);
+   const saveDestination=v.action==='destination-save'&&keys(v,'acceptIntent,action,channelId,expectedRevision')&&isUuid(v.channelId)&&revisionOk(v.expectedRevision)&&typeof v.acceptIntent==='boolean';
+   if(readDestination||saveDestination){
+diff --git a/dist/server/supabase-private-review018.mjs b/dist/server/supabase-private-review018.mjs
+--- a/dist/server/supabase-private-review018.mjs
++++ b/dist/server/supabase-private-review018.mjs
+@@ -28,7 +28,8 @@
+   return rest('rpc/sb_v11_review_site_binding','POST',null,{p_owner:actor,p_channel:uid(channel),p_site:site,p_action:action,p_expected:expected,p_bind:bind},true);
+  }
+  async function siteReadiness(a,channel,site){own(a);return rest('rpc/sb_v11_review_site_readiness','POST',null,{p_owner:actor,p_channel:uid(channel),p_site:uid(site)},true);}
+- return {destinationDraft,siteBinding,siteReadiness,prepare(q){return {bind(...args){return {
++ async function ownSiteReview(a,command){own(a);if(!['own-site-review-list','own-site-review-submit','own-site-review-withdraw'].includes(command?.action))fail();return rest('rpc/sb_v11_own_site_review','POST',null,{p_owner:actor,p_command:command},true);}
++ return {destinationDraft,siteBinding,siteReadiness,ownSiteReview,prepare(q){return {bind(...args){return {
+   async first(){if(args.length!==2)fail();own(args[0]);const field=q===base+' AND submit_request=?'?'submit_request':q===base+' AND id=?'?'id':null;if(!field)fail();const rows=await read({[field]:'eq.'+uid(args[1]),limit:'2'},1);return rows[0]??null;},
+   async all(){if(q!==base+' ORDER BY id LIMIT 51'||args.length!==1)fail();own(args[0]);return {success:true,results:await read({order:'id.asc',limit:'51'},50)};},
+   async run(){
+diff --git a/dist/server/creator-review-edit018.mjs b/dist/server/creator-review-edit018.mjs
+--- a/dist/server/creator-review-edit018.mjs
++++ b/dist/server/creator-review-edit018.mjs
+@@ -167,6 +167,36 @@
+   }
+   channelPicker.onchange=()=>void loadSites();sitePicker.onchange=()=>void loadSite();dlg.addEventListener('cancel',()=>{dlg.remove();if(destinationDialog===dlg)destinationDialog=null;});dlg.showModal();
+  }
++ function openReview(r){`)
++ .replace("cards(sec,data.mine,false);return;","cards(sec,data.mine,false);mountOwnSiteReceipts(host);return;")
++ .replace("sec.append(label,field,reset,count,rows);draw();","sec.append(label,field,reset,count,rows);draw();mountOwnSiteReceipts(host);")
++ .replace(" function openReview(r){",String.raw` function mountOwnSiteReceipts(host){
++  const panel=make('section');host.append(panel);panel.append(make('h3','Own website review receipts'),make('p','Send an owned private upload to your own prepared website and channel. Other members, other creators, delegated review and publication remain locked.'));
++  const list=make('div','','cards'),message=make('p');message.setAttribute('role','status');
++  const load=btn('Load website review receipts',read),add=btn('New website review',open,'primary');add.disabled=!data?.channels.length||!data?.videos.length;panel.append(load,add,message,list);
++  const attached=()=>panel.isConnected&&same(identity);
++  const receipt=r=>r&&uuid.test(r.id)&&['Pending','Withdrawn'].includes(r.status)&&Number.isSafeInteger(r.revision)&&r.revision>0&&['channelTitle','siteTitle','videoTitle'].every(k=>typeof r[k]==='string'&&r[k].length>0&&r[k].length<=240);
++  function close(dlg){if(dlg.open)dlg.close();dlg.remove();if(destinationDialog===dlg)destinationDialog=null;}
++  function dialog(title){if(destinationDialog)close(destinationDialog);const d=make('dialog');d.className='v11-destination-settings';destinationDialog=d;const h=make('h2',title);h.id='ownReviewTitle';d.setAttribute('aria-labelledby',h.id);d.append(h);document.body.append(d);d.addEventListener('cancel',()=>close(d));return d;}
++  async function read(){if(!attached()||busy)return;list.replaceChildren();message.textContent='Loading saved website review receipts…';const r=await call({action:'own-site-review-list'},identity);if(!attached())return;if(r?.memberIntakeEnabled!==false||!Array.isArray(r.receipts)||r.receipts.length>50||!r.receipts.every(receipt)){message.textContent='Could not verify website review receipts. Retry.';return;}
++   message.textContent=r.receipts.length+' saved private receipts.';if(!r.receipts.length)list.append(make('p','No website review receipts yet.'));
++   for(const row of r.receipts){const card=make('article');card.append(make('span',row.status,'pill'),make('h3',row.videoTitle),make('p',row.siteTitle+' · '+row.channelTitle),make('p','Owner-only receipt. No new playback or publication granted.'));if(row.status==='Pending')card.append(btn('Withdraw receipt',()=>withdraw(row)));list.append(card);}
++  }
++  function withdraw(row){if(!attached()||busy)return;const dlg=dialog('Withdraw website review receipt'),requestId=crypto.randomUUID();const note=make('p','Withdraw '+row.videoTitle+' from '+row.siteTitle+' · '+row.channelTitle+'? This keeps the historical receipt and does not remove your uploaded video.'),actions=make('div','','actions'),yes=btn('Confirm withdrawal',async()=>{if(!attached()||busy||destinationDialog!==dlg)return;yes.disabled=true;const r=await call({action:'own-site-review-withdraw',receiptId:row.id,expectedRevision:row.revision,requestId,confirm:true},identity);if(destinationDialog!==dlg||!attached())return;if(!receipt(r?.receipt)||r.receipt.status!=='Withdrawn'||r.memberIntakeEnabled!==false){yes.disabled=false;note.textContent='Withdrawal unconfirmed. Retry the same request or close and check saved receipts.';return;}close(dlg);await read();},'danger'),done=btn('Cancel',()=>close(dlg));actions.append(yes,done);dlg.append(note,actions);dlg.showModal();}
++  function open(){if(!attached()||busy)return;const dlg=dialog('New own website review');const note=make('p','Select your channel, its prepared website, and your private video. This does not share or publish the video.'),statusLine=make('p','Choose a channel.'),channel=make('select'),site=make('select'),video=make('select'),check=make('input'),label=make('label');check.type='checkbox';statusLine.setAttribute('role','status');label.append(check,make('span',' I confirm this is my own permitted video and I want to submit it privately to the named website and channel.'));
++   const populate=(el,values,hint)=>{el.replaceChildren();const blank=make('option',hint);blank.value='';el.append(blank);for(const x of values){const o=make('option',x.title);o.value=x.id;el.append(o);}el.value='';};
++   const field=(text,el)=>{const l=make('label',text);l.append(el);return l;};
++   populate(channel,data.channels,'Choose a channel');populate(site,[],'Choose a website');populate(video,data.videos,'Choose a private upload');site.disabled=check.disabled=true;
++   let dest=null,requestId=null;const actions=make('div','','actions'),send=btn('Submit privately to my website',submit,'primary'),done=btn('Cancel',()=>close(dlg));send.disabled=true;actions.append(send,done);dlg.append(note,field('Your channel',channel),field('Your saved website',site),field('Your private video',video),label,statusLine,actions);dlg.showModal();
++   const still=()=>destinationDialog===dlg&&dlg.open&&attached();
++   const ready=()=>{const chosen=data?.videos.find(x=>x.id===video.value);check.disabled=!dest||!chosen;send.disabled=!dest||!chosen||!check.checked;if(dest&&chosen)statusLine.textContent='Named destination: '+dest.siteTitle+' · '+dest.channelTitle+' · '+chosen.title+'.';};
++   const reset=()=>{dest=null;check.checked=false;check.disabled=true;send.disabled=true;};
++   channel.onchange=async()=>{reset();populate(site,[],'Choose a website');site.disabled=true;if(!uuid.test(channel.value))return;const ch=channel.value;channel.disabled=true;statusLine.textContent='Loading your saved websites…';const r=await call({action:'site-destination-list',channelId:ch},identity);if(!still())return;channel.disabled=false;if(r?.channelId!==ch||r.intakeEnabled!==false||!choices(r.sites)){statusLine.textContent='Could not verify websites. Select the channel again.';return;}populate(site,r.sites,'Choose a website');site.disabled=!r.sites.length;statusLine.textContent='Choose the prepared website.';};
++   site.onchange=async()=>{reset();if(!uuid.test(site.value)||!uuid.test(channel.value))return;const ch=channel.value,st=site.value;channel.disabled=site.disabled=true;statusLine.textContent='Checking both prepared destinations…';const c=await call({action:'destination-read',channelId:ch},identity);if(!still())return;const r=await call({action:'site-destination-read',channelId:ch,siteId:st},identity);if(!still())return;channel.disabled=site.disabled=false;if(c?.channelId!==ch||c.acceptIntent!==true||c.intakeEnabled!==false||!Number.isSafeInteger(c.revision)||c.revision<1||r?.siteId!==st||r.channelId!==ch||r.bindIntent!==true||r.channelIntent!==true||r.intakeEnabled!==false||!Number.isSafeInteger(r.revision)||r.revision<1||typeof r.siteTitle!=='string'||typeof c.channelTitle!=='string'){statusLine.textContent='Prepare this exact channel and website in Submission settings and Website destination first.';return;}dest={channelId:ch,siteId:st,channelTitle:c.channelTitle,siteTitle:r.siteTitle,channelRevision:c.revision,siteRevision:r.revision};ready();};
++   video.onchange=()=>{check.checked=false;ready();};check.onchange=ready;
++   async function submit(){if(!still()||busy||!dest||!check.checked)return;const chosen=data.videos.find(x=>x.id===video.value);if(!chosen)return;requestId=requestId||crypto.randomUUID();channel.disabled=site.disabled=video.disabled=check.disabled=send.disabled=true;statusLine.textContent='Saving your named private receipt…';const r=await call({action:'own-site-review-submit',requestId,...dest,videoId:chosen.id,videoTitle:chosen.title,confirm:true},identity);if(!still())return;if(!receipt(r?.receipt)||r.memberIntakeEnabled!==false||r.receipt.siteTitle!==dest.siteTitle||r.receipt.channelTitle!==dest.channelTitle||r.receipt.videoTitle!==chosen.title){send.disabled=false;statusLine.textContent='Save not confirmed. Retry this exact request or close and load saved receipts.';return;}close(dlg);await read();}
++  }
++ }
+  function openReview(r){`);
+ export const privateReviewHtml=isolatedReviewHtml.replace('<script>'+isolatedReviewScript+'</script>',()=>'<script>'+privateReviewScript+'</script>').replace('Isolated local candidate. No live publishing.','Private account test queue. No publishing or other creator access.').replace('</style>','dialog.v11-destination-settings{width:calc(100vw - 24px);max-width:none;height:calc(100dvh - 24px);max-height:none;background:#fff}dialog.v11-destination-settings::backdrop{background:#142d64}dialog.v11-destination-settings label{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}dialog.v11-destination-settings .actions{margin-top:2rem}</style>');
+-export const privateReviewCsp=isolatedReviewCsp.replace(/'sha256-[^']+'/, "'sha256-AzKMU2FXCdJhP8oyPhf6rGAXWu0XYNmprHrNkiee9i8='" );
++export const privateReviewCsp=isolatedReviewCsp.replace(/'sha256-[^']+'/, "'sha256-vEu8Mz4usiWUYDwuClojlY7rR1E5+LsZD50XtovE9QU='" );
+diff --git a/tests/own-site-review252.test.mjs b/tests/own-site-review252.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/tests/own-site-review252.test.mjs
+@@ -0,0 +1,14 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {makePrivateReviewEdgeHandler,privateReviewEdgeName} from '../dist/server/supabase-private-review018.mjs';import {privateReviewScript} from '../dist/server/creator-review-edit018.mjs';
++const u=n=>n.repeat(8)+'-'+n.repeat(4)+'-4111-8111-'+n.repeat(12),a=u('1'),b=u('2'),c=u('3'),s=u('4'),v=u('5'),req=u('6'),id=u('7');
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',projectUrl='https://xzxqfrvqdgkzwujbkdbk.supabase.co',serviceKey='fictional private credential for tests',publishableKey='sb_publishable_fixture';
++test('owner-only named review uses protected scoped RPC, exact consent, history and withdrawal; no media or publishing authority',async()=>{
++ let saved=null,malformed=false;const calls=[];
++ const handler=makePrivateReviewEdgeHandler({projectUrl,publishableKey,serviceKey,fetcher:async(raw,o)=>{const p=new URL(raw).pathname,actor=o.headers.authorization==='Bearer a.b.c'?a:b;if(p==='/auth/v1/user')return Response.json({id:actor,is_anonymous:false});if(p.endsWith('sb_is_owner'))return Response.json(true);if(p.endsWith('/sb_profiles'))return Response.json([{id:actor,account_status:'active'}]);assert.equal(o.headers.authorization,'Bearer '+serviceKey);assert.ok(p.endsWith('/sb_v11_own_site_review'));const x=JSON.parse(o.body);calls.push(x);if(x.p_command.action==='own-site-review-list')return Response.json({ok:true,memberIntakeEnabled:false,receipts:x.p_owner===a&&saved?[saved]:[]});if(x.p_owner!==a)return Response.json({}, {status:403});if(x.p_command.action==='own-site-review-submit'){saved={id,siteTitle:'Own website',channelTitle:'Own channel',videoTitle:'Own upload',status:'Pending',revision:1};}else if(x.p_command.action==='own-site-review-withdraw'){saved={...saved,status:'Withdrawn',revision:2};}return Response.json({ok:true,memberIntakeEnabled:false,receipt:malformed?{...saved,sourceUrl:'https://fixture.invalid'}:saved});}});
++ const send=(body,auth='Bearer a.b.c')=>handler(new Request(projectUrl+'/functions/v1/'+privateReviewEdgeName,{method:'POST',headers:{origin,authorization:auth,'content-type':'application/json'},body:JSON.stringify(body)}));
++ const submit={action:'own-site-review-submit',requestId:req,channelId:c,siteId:s,videoId:v,channelRevision:1,siteRevision:1,channelTitle:'Own channel',siteTitle:'Own website',videoTitle:'Own upload',confirm:true};
++ assert.equal((await send(submit,'')).status,401);assert.equal((await send({...submit,confirm:false})).status,400);assert.equal((await send({...submit,ownerId:b})).status,400);assert.equal((await send(submit,'Bearer d.e.f')).status,403);
++ assert.equal((await send(submit)).status,200);assert.deepEqual(calls.at(-1),{p_owner:a,p_command:submit});assert.deepEqual((await(await send({action:'own-site-review-list'},'Bearer d.e.f')).json()).receipts,[]);
++ malformed=true;assert.equal((await send(submit)).status,503);malformed=false;
++ const wd={action:'own-site-review-withdraw',receiptId:id,requestId:u('8'),expectedRevision:1,confirm:true};assert.equal((await send(wd)).status,200);assert.equal((await(await send({action:'own-site-review-list'})).json()).receipts[0].status,'Withdrawn');assert.equal((await send({...wd,action:'publish'})).status,400);
++ assert.match(privateReviewScript,/Submit privately to my website/);assert.match(privateReviewScript,/Owner-only receipt. No new playback or publication granted/);
++});

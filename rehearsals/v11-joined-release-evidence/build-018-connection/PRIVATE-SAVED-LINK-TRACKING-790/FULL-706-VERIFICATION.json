@@ -1,0 +1,37 @@
+{
+  "verified": "2026-12-31T11:04:52Z",
+  "actualBefore": {
+    "snapshot": 468,
+    "source": "7983b097521a0a3254956e95d1161859527c2aa7"
+  },
+  "candidateModuleSHA": "42ef34e42d15799e354c960dc39f686faf625338b1982645d90f36183882e2c7",
+  "testSHA": "1a016116d6f2f562ca987595255ed666f82226586badbe85ad1c38fd2abd2c64",
+  "full": {
+    "tests": 706,
+    "pass": 706,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "exit": 0,
+    "stderrBytes": 0,
+    "stdoutSHA": "e3c54ae518942b8603b49222f1498d68410fdd09de0e95956b97f79c2a4cee5d"
+  },
+  "target": 4,
+  "browserWidths": [
+    320,
+    390,
+    1366
+  ],
+  "route": {
+    "variants": 65,
+    "identical": 64,
+    "intended": 1,
+    "unsigned": 104,
+    "cspIssues": 0
+  },
+  "changedPaths": [
+    "dist/server/media-saved-link-filter789.mjs",
+    "tests/media-saved-link-tracking790.test.mjs"
+  ],
+  "scope": "Exact existing private Site, no DB/Edge/provider/data/billing/public settings."
+}

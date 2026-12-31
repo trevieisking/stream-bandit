@@ -1,0 +1,49 @@
+diff --git a/dist/server/index.js b/dist/server/index.js
+index 641a8a9..fdce9df 100644
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -344,4 +344,6 @@ export const beforePricingCheckpoint706=mountPrivateSearchCredits(beforePrivateS
+ import {mountPricingCheckpoint706} from "./pricing-checkpoint706.mjs";
+ export const beforeHeaderSearchCredits707=mountPricingCheckpoint706(beforePricingCheckpoint706);
+ import {mountHeaderSearchCredits} from "./header-search-credits707.mjs";
+-export default mountHeaderSearchCredits(beforeHeaderSearchCredits707);
++export const beforeRenewalFence708=mountHeaderSearchCredits(beforeHeaderSearchCredits707);
++import {mountSignedRenewalFence} from "./signed-renewal-fence708.mjs";
++export default mountSignedRenewalFence(beforeRenewalFence708);
+diff --git a/dist/server/signed-renewal-fence708.mjs b/dist/server/signed-renewal-fence708.mjs
+new file mode 100644
+index 0000000..cfda4b4
+--- /dev/null
++++ b/dist/server/signed-renewal-fence708.mjs
+@@ -0,0 +1,14 @@
++import {createHash} from 'node:crypto';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',path='/v11/connected/stream-bandit-player-v11.0.001-build-018-test.html';
++const hash=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
++const oldHalt="const halt=()=>{clearTimeout(renewTimer);signedSource=null;playerTokens.clear();loaded=false;tokenUntil=0;if(hls){hls.destroy();hls=null;}quality.hidden=true;levels.replaceChildren();media.pause();media.removeAttribute('src');media.load();};";
++const newHalt=oldHalt.replace("media.load();};","media.load();if(active())play.textContent='Play';};");
++const oldDeny="if(!rr.ok){halt();report(stageMessage(rr));return;}";
++const newDeny="if(!rr.ok){if(renewing)remember();halt();report(renewing&&rr.status>=500?'Playback authorization could not be checked. Press Play to retry. No public or sample video was used.':stageMessage(rr));return;}";
++const oldCatch="}catch{if(active()){halt();report('Signed playback is unavailable. No public or sample video was used.');}}finally{busy=false;if(active())play.disabled=false;}";
++const newCatch="}catch{if(active()){if(renewing)remember();halt();report(renewing?'Playback authorization could not be checked. Press Play to retry. No public or sample video was used.':'Signed playback is unavailable. No public or sample video was used.');}}finally{busy=false;if(active())play.disabled=false;}";
++export function patchSignedRenewal(s){if(![oldHalt,oldDeny,oldCatch].every(a=>s.split(a).length===2)||!s.includes('async function grant(shouldPlay,renewing=false)')||!s.includes('if(canMse&&hls){signedSource=url;'))return null;return s.replace(oldHalt,newHalt).replace(oldDeny,newDeny).replace(oldCatch,newCatch);}
++export function mountSignedRenewalFence(inner){return{async fetch(req,env,ctx){const r=await inner.fetch(req,env,ctx),u=new URL(req.url);if(!env?.V11_PLAYLIST_DB||Date.now()>=Date.UTC(2027,0,24)||req.method!=='GET'||u.origin!==origin||u.pathname!==path||u.searchParams.has('mode')||r.status!==200||!r.headers.get('content-type')?.includes('text/html'))return r;const headers=new Headers(r.headers),csp=headers.get('content-security-policy')??'',html=await r.text();let found=null;for(const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){const source=match[2],patched=patchSignedRenewal(source);if(patched){if(found)return new Response(html,r);found={source,patched};}}
++ if(!found||!csp.includes(hash(found.source))||html.split(found.source).length!==2)return new Response(html,r);headers.set('content-security-policy',csp.replace(hash(found.source),hash(found.patched)));headers.delete('content-length');headers.delete('etag');return new Response(html.replace(found.source,()=>found.patched),{status:r.status,headers});
++}};}
++
+diff --git a/tests/signed-renewal-fence708.test.mjs b/tests/signed-renewal-fence708.test.mjs
+new file mode 100644
+index 0000000..09b1620
+--- /dev/null
++++ b/tests/signed-renewal-fence708.test.mjs
+@@ -0,0 +1,11 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
++import worker,{beforeRenewalFence708 as base} from '../dist/server/index.js';import {patchSignedRenewal} from '../dist/server/signed-renewal-fence708.mjs';
++const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site/v11/connected/',p='stream-bandit-player-v11.0.001-build-018-test.html',a='11111111-1111-4111-8111-111111111111',b='22222222-2222-4222-8222-222222222222',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused fixture DB')}}},request=(path,auth=true)=>new Request(o+path,{headers:auth?{'oai-authenticated-user-id':'fixture'}:{}}),hash=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
++test('exact actual signed title and library queue reset label and preserve current position, healthy HLS renewal and source gating',async()=>{
++ for(const q of ['?id='+a,'?id='+a+'&source=library&list='+a+','+b]){
++ const x=await worker.fetch(request(p+q),env),y=await base.fetch(request(p+q),env);const old=await y.text(),now=await x.text(),matches=[...old.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m=>patchSignedRenewal(m[2]));assert.equal(matches.length,1);const src=matches[0][2],patched=patchSignedRenewal(src);assert.equal(now,old.replace(src,()=>patched));assert.match(patched,/if\(active\(\)\)play.textContent='Play'/);assert.match(patched,/if\(renewing\)remember\(\);halt\(\)/);assert.match(patched,/if\(canMse&&hls\)\{signedSource=url;/);assert.equal(x.headers.get('content-security-policy'),y.headers.get('content-security-policy').replace(hash(src),hash(patched)));assert.equal((await worker.fetch(request(p+q,false),env)).status,401);
++ }
++ assert.equal(patchSignedRenewal('foreign'),null);
++ for(const q of ['?id=pilot','?source=owner-upload&id='+a,'?source=private-playlist&id='+a,'?mode=sample']){const x=await worker.fetch(request(p+q),env),y=await base.fetch(request(p+q),env);assert.equal(await x.text(),await y.text(),q);}
++ const x=await worker.fetch(request(p+'?id='+a),{}),y=await base.fetch(request(p+'?id='+a),{});assert.equal(await x.text(),await y.text());
++});

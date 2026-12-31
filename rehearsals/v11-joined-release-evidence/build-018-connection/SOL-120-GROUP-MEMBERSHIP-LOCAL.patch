@@ -1,0 +1,324 @@
+diff --git a/dist/server/connected018.mjs b/dist/server/connected018.mjs
+index d24353f..6bcbec3 100644
+--- a/dist/server/connected018.mjs
++++ b/dist/server/connected018.mjs
+@@ -1,3 +1,5 @@
++import {membershipPath,makeMembershipHandler} from './group-membership018.mjs';
++import {membershipBrowseScript,membershipBrowseHash} from './group-membership-edit018.mjs';
+ import {accountStatusPath, makeAccountStatus, accountStatusMarkup, accountStatusScript, accountStatusHash} from './account-status018.mjs';
+ import {artworkPrepPage} from './artwork-prep018.mjs';
+ import {v11ToolsPage} from './tools018.mjs';
+@@ -56,12 +58,13 @@ const reject=(status)=>Response.json({ok:false},{status,headers:{
+  'cache-control':'private, no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer','x-robots-tag':'noindex, nofollow'
+ }});
+ const visitor=(request)=>!!request.headers.get('oai-authenticated-user-id')?.trim();
+-export function mountConnected018(existing,{accountScript,accountHash,sessionScript,sessionHash,browseScript,browseHash,fixtureMainHash,connectedMainHash,fetcher=fetch}={}){
++export function mountConnected018(existing,{accountScript,accountHash,sessionScript,sessionHash,browseScript,browseHash,fixtureMainHash,connectedMainHash,fetcher=fetch,isolatedGroups=null}={}){
+  const original=mount018(existing);
+  const catalogue=withCatalogueRead(existing,{origin,projectUrl,publishableKey,enabled:true,fetcher});
+  const libraryRead=makeLibraryRead({origin,projectUrl,publishableKey,fetcher});
+  const youtubeSource=makeYouTubeSource({origin,projectUrl,publishableKey,fetcher,isVisitor:visitor});
+  const accountStatus=makeAccountStatus({origin,projectUrl,publishableKey,fetcher,isVisitor:visitor});
++ const membership=makeMembershipHandler({origin,isVisitor:visitor,isolated:isolatedGroups});
+  if(typeof accountScript!=='string'||!/^'sha256-[A-Za-z0-9+/]+=*'$/.test(accountHash??'')||/<\/script/i.test(accountScript))throw Error('Invalid reviewed account script');
+  if(typeof sessionScript!=='string'||!/^'sha256-[A-Za-z0-9+/]+=*'$/.test(sessionHash??'')||/<\/script/i.test(sessionScript))throw Error('Invalid reviewed session script');
+  if(typeof browseScript!=='string'||/<\/script/i.test(browseScript)||![browseHash,fixtureMainHash,connectedMainHash].every(h=>/^'sha256-[A-Za-z0-9+/]+=*'$/.test(h??'')))throw Error('Invalid reviewed browse script');
+@@ -80,6 +83,7 @@ export function mountConnected018(existing,{accountScript,accountHash,sessionScr
+   if(u.pathname===libraryApiPath)return libraryRead(request);
+   if(u.pathname===youtubePath)return youtubeSource(request);
+   if(u.pathname===accountStatusPath)return accountStatus(request);
++  if(u.pathname===membershipPath)return membership?membership(request):reject(404);
+   if(u.pathname===cataloguePath){
+    if(!visitor(request))return reject(401);
+    return catalogue.fetch(request,env,ctx);
+@@ -100,7 +104,7 @@ export function mountConnected018(existing,{accountScript,accountHash,sessionScr
+   const browseScope=['details','genres','collections','saved','channels','my-channel','playlists','search','watch','queue','media-library'].find(scope=>name==='stream-bandit-'+scope+'-v11.0.001-build-018-test.html'&&(scope!=='media-library'||u.searchParams.get('mode')!=='sample'));
+   if(browseScope){
+    const privateParity=browseScope==='details'||browseScope==='saved';
+-   const activeBrowse=browseScope==='genres'?genresReturn:browseScope==='media-library'?uploadBrowseScript:browseScope==='watch'?watchPolish:browseScope==='details'?genreDetailsReturn:browseScope==='my-channel'?channelScript:browseScope==='playlists'?playlistFocus:browseScope==='channels'?channelsFocus:browseScope==='collections'?collectionsScript:browseScope==='saved'?savedBrowse:browseScope==='search'?searchBrowse:browseScope==='queue'?queueOverview:privateParity?privateParityBrowseScript:browseScript,activeHash=browseScope==='genres'?genresReturnHash:browseScope==='media-library'?uploadBrowseHash:browseScope==='watch'?watchPolishHash:browseScope==='details'?genreDetailsReturnHash:browseScope==='my-channel'?channelHash:browseScope==='playlists'?playlistFocusHash:browseScope==='channels'?channelsFocusHash:browseScope==='collections'?collectionsHash:browseScope==='saved'?savedBrowseHash:browseScope==='search'?searchBrowseHash:browseScope==='queue'?queueOverviewHash:privateParity?privateParityBrowseHash:browseHash;
++   const activeBrowse=browseScope==='genres'?genresReturn:browseScope==='media-library'?(membership?membershipBrowseScript:uploadBrowseScript):browseScope==='watch'?watchPolish:browseScope==='details'?genreDetailsReturn:browseScope==='my-channel'?channelScript:browseScope==='playlists'?playlistFocus:browseScope==='channels'?channelsFocus:browseScope==='collections'?collectionsScript:browseScope==='saved'?savedBrowse:browseScope==='search'?searchBrowse:browseScope==='queue'?queueOverview:privateParity?privateParityBrowseScript:browseScript,activeHash=browseScope==='genres'?genresReturnHash:browseScope==='media-library'?(membership?membershipBrowseHash:uploadBrowseHash):browseScope==='watch'?watchPolishHash:browseScope==='details'?genreDetailsReturnHash:browseScope==='my-channel'?channelHash:browseScope==='playlists'?playlistFocusHash:browseScope==='channels'?channelsFocusHash:browseScope==='collections'?collectionsHash:browseScope==='saved'?savedBrowseHash:browseScope==='search'?searchBrowseHash:browseScope==='queue'?queueOverviewHash:privateParity?privateParityBrowseHash:browseHash;
+    const browseConfig=config.replace('v11-library-config','v11-browse-config').replace('></div>',' data-scope="'+browseScope+'"></div>'); 
+    const realBadge=badge.replace('Sample page · connection pending','Private connected · Signed access check');
+    const browsePage=browseScope==='my-channel'?assets[name].replace('<h1>My Channel</h1>','<h1>My Channel</h1><a class="button" href="'+submissionName+'">Submit to a creator (sample)</a>'):assets[name];
+diff --git a/dist/server/group-membership-edit018.mjs b/dist/server/group-membership-edit018.mjs
+new file mode 100644
+index 0000000..7ca8659
+--- /dev/null
++++ b/dist/server/group-membership-edit018.mjs
+@@ -0,0 +1,47 @@
++import {uploadBrowseScript} from './owner-upload-browse.mjs';
++// Added inside the approved Edit private upload dialog only; no uploader/metadata change.
++export function mountMembershipEditor({editor,videoId,token,active,signal}){
++ const make=(tag,text='')=>{const x=document.createElement(tag);x.textContent=text;return x;};
++ const panel=make('section'),heading=make('h3','Group membership'),status=make('p','Checking owned groups…'),options=make('div'),save=make('button','Save grouping');
++ panel.className='panel sidefield';panel.setAttribute('aria-label','Group membership');status.setAttribute('role','status');save.type='button';save.className='button primary';save.disabled=true;
++ panel.append(heading,make('p','Choose your own playlists, collections and channels. This saves grouping only, never publishes or changes video visibility.'),options,save,status);
++ editor.querySelector('.v11-upload-body').append(panel);
++ const local=new AbortController();const abort=()=>local.abort();signal.addEventListener('abort',abort,{once:true});editor.addEventListener('close',abort,{once:true});
++ let revision=null,choices=[],pending=false;
++ const current=()=>active()&&editor.open&&panel.isConnected&&!local.signal.aborted;
++ function render(d){
++  if(!Number.isSafeInteger(d.revision)||d.revision<0||!Array.isArray(d.groups)||d.groups.length>100)throw Error('invalid response');
++  const used=new Set();for(const x of d.groups){if(!['playlist','collection','channel'].includes(x?.type)||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(x?.id??'')||typeof x.title!=='string'||x.title.length>200||typeof x.selected!=='boolean'||used.has(x.type+':'+x.id))throw Error('invalid group');used.add(x.type+':'+x.id);}
++  revision=d.revision;choices=[];options.replaceChildren();
++  for(const type of ['playlist','collection','channel']){
++   const group=make('fieldset'),legend=make('legend',type[0].toUpperCase()+type.slice(1)+'s');group.append(legend);
++   for(const x of d.groups.filter(x=>x.type===type)){const label=make('label'),input=make('input');input.type='checkbox';input.checked=x.selected;input.style.width='auto';label.append(input,document.createTextNode(' '+x.title));group.append(label);choices.push({type,id:x.id,input});}
++   if(group.children.length===1)group.append(make('p','No owned groups of this type.'));
++   options.append(group);
++  }
++  save.disabled=false;
++ }
++ async function call(body){
++  const r=await fetch('/v11/api/group-membership',{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify(body),credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([local.signal,AbortSignal.timeout(15000)])});
++  if(!current())return null;
++  if(r.status===409){revision=null;save.disabled=true;status.textContent='Grouping changed elsewhere. Close and reopen Edit before saving again.';return null;}
++  if(!r.ok)throw Error('denied');const data=await r.json();if(!current()||data?.ok!==true)return null;return data;
++ }
++ async function load(){
++  try{const d=await call({action:'read',videoId});if(!d)return;render(d);status.textContent='Current saved selections.';}
++  catch{if(current())status.textContent='Could not read your groups. Nothing changed.';}
++ }
++ save.addEventListener('click',async()=>{
++  if(!current()||pending||revision===null)return;pending=true;save.disabled=true;
++  const refs=choices.filter(x=>x.input.checked).map(({type,id})=>({type,id}));
++  for(const x of choices)x.input.disabled=true;status.textContent='Saving grouping…';
++  try{const d=await call({action:'save',videoId,expectedRevision:revision,groups:refs});if(!d)return;render(d);status.textContent='Grouping saved. Video visibility unchanged.';}
++  catch{if(current())status.textContent='Save not confirmed. Reopen Edit or retry the same selection.';}
++  finally{if(current()){pending=false;for(const x of choices)x.input.disabled=false;save.disabled=revision===null;}}
++ });
++ void load();
++}
++const from="showEditor('Edit private upload',[grid,row(clearCover,saveChange),remove]);inputs[0][1].focus();";
++if(uploadBrowseScript.split(from).length!==2)throw Error('Exact snapshot 120 edit anchor moved');
++export const membershipBrowseScript=uploadBrowseScript.replace(from,()=>from+"\n    if(m.state==='saved')("+mountMembershipEditor.toString()+")({editor,videoId:id,token:session.token,active,signal});");
++export const membershipBrowseHash="'sha256-/UM5ptSuVjycIOPNXE140TWERCQabBTAEs5tlapJLGA='";
+diff --git a/dist/server/group-membership018.mjs b/dist/server/group-membership018.mjs
+new file mode 100644
+index 0000000..c60b25a
+--- /dev/null
++++ b/dist/server/group-membership018.mjs
+@@ -0,0 +1,49 @@
++// Local candidate only. Must never be mounted without a separately approved isolated store.
++export const membershipPath='/v11/api/group-membership';
++export const groupTypes=Object.freeze(['playlist','collection','channel']);
++export const isUuid=x=>typeof x==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(x);
++export const refKey=x=>x.type+':'+x.id;
++export function validRefs(refs,limit=100){
++ if(!Array.isArray(refs)||refs.length>limit||refs.some(x=>!x||Object.keys(x).sort().join(',')!=='id,type'||!groupTypes.includes(x.type)||!isUuid(x.id)))return false;
++ return new Set(refs.map(refKey)).size===refs.length;
++}
++export const revisionOk=n=>Number.isSafeInteger(n)&&n>=0&&n<Number.MAX_SAFE_INTEGER;
++export class GroupError extends Error{constructor(status){super('Group operation rejected');this.status=status;}}
++export const jsonResponse=(status,body)=>Response.json(body,{status,headers:{'cache-control':'private, no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer','x-robots-tag':'noindex, nofollow'}});
++export async function authorizedRequest(request,{origin,path,isVisitor,verifyActor}){
++ const u=new URL(request.url);
++ if(u.origin!==origin||u.pathname!==path||u.search||!isVisitor(request))throw new GroupError(401);
++ if(request.method!=='POST')throw new GroupError(405);
++ if(request.headers.get('origin')!==origin)throw new GroupError(403);
++ const auth=request.headers.get('authorization')??'';
++ if(auth.length>8192||!/^Bearer [\w-]+\.[\w-]+\.[\w-]+$/.test(auth))throw new GroupError(401);
++ if(!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type')??''))throw new GroupError(415);
++ const reader=request.body?.getReader();if(!reader)throw new GroupError(400);
++ const decoder=new TextDecoder('utf-8',{fatal:true});let bytes=0,body='';
++ try{for(;;){const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;if(bytes>16384)throw new GroupError(413);body+=decoder.decode(value,{stream:true});}body+=decoder.decode();}
++ catch(e){await reader.cancel().catch(()=>{});throw e instanceof GroupError?e:new GroupError(400);}
++ finally{reader.releaseLock();}
++ let value;try{value=JSON.parse(body);}catch{throw new GroupError(400);}
++ if(!value||Array.isArray(value)||typeof value!=='object')throw new GroupError(400);
++ // Identity is supplied by the trusted server-side verifier, NEVER by JSON or a UI role.
++ const actor=await verifyActor(auth);
++ if(!actor||actor.active!==true||!isUuid(actor.id))throw new GroupError(403);
++ return {actor:actor.id,value};
++}
++export function groupFailure(error){return jsonResponse(error instanceof GroupError?error.status:503,{ok:false});}
++export function makeMembershipHandler({origin,isVisitor,isolated}){
++ if(isolated?.mode!=='disposable-local'||typeof isolated.verifyActor!=='function'||!isolated.store?.readMembership||!isolated.store?.replaceMembership)return null;
++ const {store,verifyActor}=isolated;
++ return async request=>{
++  try{
++   const {actor,value}=await authorizedRequest(request,{origin,path:membershipPath,isVisitor,verifyActor});
++   const keys=Object.keys(value).sort().join(',');
++   if(!isUuid(value.videoId))throw new GroupError(400);
++   let result;
++   if(value.action==='read'&&keys==='action,videoId')result=await store.readMembership(actor,value.videoId);
++   else if(value.action==='save'&&keys==='action,expectedRevision,groups,videoId'&&revisionOk(value.expectedRevision)&&validRefs(value.groups))result=await store.replaceMembership(actor,value.videoId,value.expectedRevision,value.groups);
++   else throw new GroupError(400);
++   return jsonResponse(200,{ok:true,...result});
++  }catch(e){return groupFailure(e);}
++ };
++}
+diff --git a/tests/group-membership018.test.mjs b/tests/group-membership018.test.mjs
+new file mode 100644
+index 0000000..a2235dd
+--- /dev/null
++++ b/tests/group-membership018.test.mjs
+@@ -0,0 +1,97 @@
++import {test} from 'node:test';
++import assert from 'node:assert/strict';
++import {mkdtempSync,rmSync} from 'node:fs';
++import {tmpdir} from 'node:os';
++import {join} from 'node:path';
++import {createHash} from 'node:crypto';
++import {makeMembershipHandler,membershipPath} from '../dist/server/group-membership018.mjs';
++import {membershipBrowseScript,membershipBrowseHash} from '../dist/server/group-membership-edit018.mjs';
++import {uploadBrowseScript} from '../dist/server/owner-upload-browse.mjs';
++import {openDisposableGroups,seed,fixtures as f,verifyFixtureActor} from './helpers/disposable-groups.mjs';
++import {mountConnected018} from '../dist/server/connected018.mjs';
++import {accountScript,accountHash,sessionScript,sessionHash,browseScript,browseHash,fixtureMainHash,connectedMainHash} from '../dist/server/account-script.mjs';
++import vm from 'node:vm';
++import {mountMembershipEditor} from '../dist/server/group-membership-edit018.mjs';
++import {Node,document,find,until} from './helpers/local-dom.mjs';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site';
++const refs=['playlist','collection','channel'].map(type=>({type,id:f[type]}));
++const request=(body,auth=f.tokenA,extra={})=>new Request(origin+membershipPath,{method:'POST',headers:{origin,'content-type':'application/json',authorization:auth,'oai-authenticated-user-id':'fictional-preview-owner',...extra},body:JSON.stringify(body)});
++const read={action:'read',videoId:f.video},save=(groups,expectedRevision)=>({action:'save',videoId:f.video,groups,expectedRevision});
++function sandbox(t){const dir=mkdtempSync(join(tmpdir(),'sb-v11-group-'));let store=openDisposableGroups(join(dir,'test.sqlite'));seed(store);t.after(()=>{store.close();rmSync(dir,{recursive:true,force:true});});return {get store(){return store;},reopen(){store.close();store=openDisposableGroups(join(dir,'test.sqlite'));},handler(){return makeMembershipHandler({origin,isVisitor:r=>Boolean(r.headers.get('oai-authenticated-user-id')),isolated:{mode:'disposable-local',store,verifyActor:verifyFixtureActor}});}};}
++const chosen=d=>d.groups.filter(x=>x.selected).map(x=>x.type+':'+x.id).sort();
++const wanted=refs.map(x=>x.type+':'+x.id).sort();
++const body=async(r,status=200)=>{assert.equal(r.status,status);return r.json();};
++test('owner assigns all types, persists across actual SQLite reopen, removes, retries without duplicate or revision change',async t=>{
++ const s=sandbox(t);let h=s.handler();assert.deepEqual(chosen(await body(await h(request(read)))),[]);
++ const first=await body(await h(request(save(refs,0))));assert.deepEqual(chosen(first),wanted);assert.equal(first.revision,1);
++ const replay=await body(await h(request(save(refs,0))));assert.deepEqual(replay,first);assert.equal(s.store.db.prepare('SELECT count(*) AS n FROM membership').get().n,3);
++ s.reopen();h=s.handler();assert.deepEqual(await body(await h(request(read))),first);
++ const removed=await body(await h(request(save([],1))));assert.deepEqual(chosen(removed),[]);assert.equal(removed.revision,2);
++ assert.deepEqual(await body(await h(request(save([],1)))),removed);
++ s.reopen();assert.deepEqual(await body(await s.handler()(request(read))),removed);
++ assert.equal(s.store.db.prepare('SELECT count(*) AS n FROM membership').get().n,0);
++ assert.deepEqual({...s.store.db.prepare('SELECT visibility,state FROM videos WHERE id=?').get(f.video)},{visibility:'private',state:'saved'});
++});
++test('different account cannot read or change video; foreign group rejected atomically, including a mixed batch',async t=>{
++ const s=sandbox(t),h=s.handler();
++ assert.equal((await h(request(read,f.tokenB))).status,404);assert.equal((await h(request(save(refs,0),f.tokenB))).status,404);
++ assert.equal((await h(request(save([...refs,{type:'playlist',id:f.otherGroup}],0)))).status,403);
++ assert.equal(s.store.db.prepare('SELECT count(*) AS n FROM membership').get().n,0);
++ assert.equal((await body(await h(request(read)))).groups.length,3);
++});
++test('stale different selection conflicts; duplicate refs, injected fields and invalid session fail closed',async t=>{
++ const s=sandbox(t),h=s.handler();
++ await body(await h(request(save(refs,0))));
++ assert.equal((await h(request(save([],0)))).status,409);
++ for(const bad of [save([refs[0],refs[0]],1),{...save([],1),visibility:'published'},{...save([],1),owner:f.b},{...save([],1),publish:true}])assert.equal((await h(request(bad))).status,400);
++ assert.equal((await h(request(read,f.suspended))).status,403);
++ assert.equal((await h(request(read,f.tokenA,{'oai-authenticated-user-id':''}))).status,401);
++ assert.equal((await h(request(read,f.tokenA,{origin:'https://other.invalid'}))).status,403);
++ assert.deepEqual(chosen(await body(await h(request(read)))),wanted);
++});
++test('existing private Edit anchor and exact matching CSP hash',()=>{
++ assert.ok(membershipBrowseScript.includes("showEditor('Edit private upload',[grid,row(clearCover,saveChange),remove]);"));assert.doesNotThrow(()=>new Function(membershipBrowseScript));
++ assert.equal(membershipBrowseHash,"'sha256-"+createHash('sha256').update(membershipBrowseScript).digest('base64')+"'");
++ assert.ok(!uploadBrowseScript.includes('Save grouping'));
++});
++const opts={accountScript,accountHash,sessionScript,sessionHash,browseScript,browseHash,fixtureMainHash,connectedMainHash,fetcher:()=>{throw Error('External provider forbidden in local tests');}};
++const dummy={fetch:()=>new Response('Not a connected page',{status:404})};
++const mediaPath='/v11/connected/stream-bandit-media-library-v11.0.001-build-018-test.html';
++const pageReq=path=>new Request(origin+path,{headers:{'oai-authenticated-user-id':'fake-preview'}});
++test('isolated mount disabled by default, media/sample routes preserved, CSP only changes on enabled media',async t=>{
++ const s=sandbox(t),off=mountConnected018(dummy,opts),on=mountConnected018(dummy,{...opts,isolatedGroups:{mode:'disposable-local',store:s.store,verifyActor:verifyFixtureActor}});
++ assert.equal((await off.fetch(request(read))).status,404);
++ const old=await off.fetch(pageReq(mediaPath)), enabled=await on.fetch(pageReq(mediaPath));
++ assert.ok(!(await old.text()).includes('Save grouping'));assert.ok((await enabled.text()).includes('Save grouping'));assert.ok(enabled.headers.get('content-security-policy').includes(membershipBrowseHash));
++ for(const page of ['studio','library','player','queue','settings','collections','channels','playlists','details','watch','saved']){
++  const path='/v11/connected/stream-bandit-'+page+'-v11.0.001-build-018-test.html';const a=await off.fetch(pageReq(path)),b=await on.fetch(pageReq(path));assert.equal(await a.text(),await b.text(),page);assert.equal(a.headers.get('content-security-policy'),b.headers.get('content-security-policy'),page);
++ }
++});
++
++test('exact injected Edit client DOM harness: assign, close/reopen, retry, remove, reopen, no external calls',async t=>{
++ const s=sandbox(t);
++ const worker=mountConnected018(dummy,{...opts,isolatedGroups:{mode:'disposable-local',store:s.store,verifyActor:verifyFixtureActor}});
++ const calls=[];
++ const fetcher=async(path,options)=>{assert.equal(path,membershipPath);calls.push(JSON.parse(options.body));return worker.fetch(new Request(origin+path,{...options,headers:{...options.headers,origin,'oai-authenticated-user-id':'fixture-preview-owner'}}));};
++ const mount=vm.runInNewContext('('+mountMembershipEditor.toString()+')',{document,fetch:fetcher,AbortController,AbortSignal,Number,Set,Error});
++ const editor=new Node('dialog');editor.connected=true;
++ const signal=new AbortController().signal;
++ const open=async()=>{
++  const body=new Node('div');body.className='v11-upload-body';editor.replaceChildren(body);editor.open=true;
++  mount({editor,videoId:f.video,token:f.tokenA.replace('Bearer ',''),active:()=>true,signal});
++  const panel=body.children[0],messages=()=>find(panel,x=>x.attributes.role==='status')[0].textContent;
++  await until(()=>messages()==='Current saved selections.');
++  return {panel,messages,boxes:()=>find(panel,x=>x.tagName==='input'&&x.type==='checkbox'),save:()=>find(panel,x=>x.tagName==='button'&&x.textContent==='Save grouping')[0]};
++ };
++ let ui=await open();assert.equal(ui.boxes().length,3);
++ for(const input of ui.boxes())input.checked=true;
++ await ui.save().fire('click');assert.equal(ui.messages(),'Grouping saved. Video visibility unchanged.');
++ editor.open=false;await editor.fire('close');ui=await open();assert.equal(ui.boxes().every(x=>x.checked),true);
++ await ui.save().fire('click');assert.equal(s.store.db.prepare('SELECT count(*) AS n FROM membership').get().n,3);
++ for(const input of ui.boxes())input.checked=false;
++ await ui.save().fire('click');assert.equal(ui.messages(),'Grouping saved. Video visibility unchanged.');
++ editor.open=false;await editor.fire('close');ui=await open();assert.equal(ui.boxes().every(x=>!x.checked),true);
++ assert.equal(s.store.db.prepare('SELECT count(*) AS n FROM membership').get().n,0);
++ assert.deepEqual(calls.map(x=>x.action),['read','save','read','save','save','read']);
++ assert.deepEqual({...s.store.db.prepare('SELECT visibility,state FROM videos WHERE id=?').get(f.video)},{visibility:'private',state:'saved'});
++});
+diff --git a/tests/helpers/disposable-groups.mjs b/tests/helpers/disposable-groups.mjs
+new file mode 100644
+index 0000000..3826437
+--- /dev/null
++++ b/tests/helpers/disposable-groups.mjs
+@@ -0,0 +1,45 @@
++// Test-only local backing store; NEVER connect to Supabase or deploy with the worker.
++import {DatabaseSync} from 'node:sqlite';
++import {GroupError,refKey} from '../../dist/server/group-membership018.mjs';
++export function openDisposableGroups(file){
++ const db=new DatabaseSync(file);
++ db.exec(`PRAGMA foreign_keys=ON; PRAGMA busy_timeout=1000;
++ CREATE TABLE IF NOT EXISTS videos(id TEXT PRIMARY KEY,owner TEXT NOT NULL,visibility TEXT NOT NULL,state TEXT NOT NULL);
++ CREATE TABLE IF NOT EXISTS groups(type TEXT NOT NULL CHECK(type IN ('playlist','collection','channel')),id TEXT NOT NULL,owner TEXT NOT NULL,title TEXT NOT NULL,PRIMARY KEY(type,id));
++ CREATE TABLE IF NOT EXISTS membership_revision(video TEXT PRIMARY KEY REFERENCES videos(id),revision INTEGER NOT NULL CHECK(revision>=0));
++ CREATE TABLE IF NOT EXISTS membership(video TEXT NOT NULL REFERENCES videos(id),type TEXT NOT NULL,group_id TEXT NOT NULL, PRIMARY KEY(video,type,group_id), FOREIGN KEY(type,group_id) REFERENCES groups(type,id));`);
++ const transaction=fn=>{db.exec('BEGIN IMMEDIATE');try{const value=fn();db.exec('COMMIT');return value;}catch(e){db.exec('ROLLBACK');throw e;}};
++ const video=(actor,id)=>{const row=db.prepare('SELECT * FROM videos WHERE id=? AND owner=? AND state IN (\'saved\',\'published\')').get(id,actor);if(!row)throw new GroupError(404);return row;};
++ const groups=(actor)=>db.prepare('SELECT type,id,title FROM groups WHERE owner=? ORDER BY type,title,id LIMIT 101').all(actor);
++ const assertGroups=(actor,refs)=>{for(const ref of refs){if(!db.prepare('SELECT 1 FROM groups WHERE owner=? AND type=? AND id=?').get(actor,ref.type,ref.id))throw new GroupError(403);}};
++ const read=(actor,id)=>{
++  video(actor,id);const choices=groups(actor);if(choices.length>100)throw new GroupError(413);
++  const refs=db.prepare('SELECT type, group_id AS id FROM membership WHERE video=? ORDER BY type,group_id').all(id);
++  assertGroups(actor,refs);const selected=new Set(refs.map(refKey));const rev=db.prepare('SELECT revision FROM membership_revision WHERE video=?').get(id)?.revision??0;
++  return {revision:rev,groups:choices.map(x=>({type:x.type,id:x.id,title:x.title,selected:selected.has(refKey(x))}))};
++ };
++ return {db,transaction,assertGroups,readMembership:(actor,id)=>transaction(()=>read(actor,id)),
++  replaceMembership:(actor,id,expectedRevision,refs)=>transaction(()=>{
++   const initial=read(actor,id);assertGroups(actor,refs);
++   const old=initial.groups.filter(x=>x.selected).map(refKey).sort(),next=refs.map(refKey).sort();
++   if(JSON.stringify(old)===JSON.stringify(next))return initial; // idempotent even for a lost response
++   if(initial.revision!==expectedRevision)throw new GroupError(409);
++   db.prepare('DELETE FROM membership WHERE video=?').run(id);
++   const insert=db.prepare('INSERT INTO membership(video,type,group_id) VALUES(?,?,?)');
++   for(const ref of refs)insert.run(id,ref.type,ref.id);
++   db.prepare('INSERT INTO membership_revision VALUES(?,?) ON CONFLICT(video) DO UPDATE SET revision=excluded.revision').run(id,expectedRevision+1);
++   return read(actor,id);
++  }),close:()=>db.close()};
++}
++export const fixtures=Object.freeze({
++ a:'10000000-0000-4000-8000-000000000001',b:'10000000-0000-4000-8000-000000000002',
++ video:'20000000-0000-4000-8000-000000000001',otherVideo:'20000000-0000-4000-8000-000000000002',
++ playlist:'30000000-0000-4000-8000-000000000001',collection:'30000000-0000-4000-8000-000000000002',channel:'30000000-0000-4000-8000-000000000003',otherGroup:'30000000-0000-4000-8000-000000000004',
++ tokenA:'Bearer fixture.owner.signature',tokenB:'Bearer fixture.other.signature',suspended:'Bearer fixture.suspended.signature'
++});
++export function seed(store){
++ const f=fixtures, v=store.db.prepare('INSERT INTO videos VALUES(?,?,?,?)'),g=store.db.prepare('INSERT INTO groups VALUES(?,?,?,?)');
++ v.run(f.video,f.a,'private','saved');v.run(f.otherVideo,f.b,'hidden','saved');
++ g.run('playlist',f.playlist,f.a,'Rehearsal playlist');g.run('collection',f.collection,f.a,'Rehearsal collection');g.run('channel',f.channel,f.a,'Rehearsal channel');g.run('playlist',f.otherGroup,f.b,'Other owner private playlist');
++}
++export const verifyFixtureActor=async token=>token===fixtures.tokenA?{id:fixtures.a,active:true}:token===fixtures.tokenB?{id:fixtures.b,active:true}:token===fixtures.suspended?{id:fixtures.a,active:false}:null;
+diff --git a/tests/helpers/local-dom.mjs b/tests/helpers/local-dom.mjs
+new file mode 100644
+index 0000000..62118e4
+--- /dev/null
++++ b/tests/helpers/local-dom.mjs
+@@ -0,0 +1,14 @@
++// Tiny deterministic DOM/event harness. This is NOT a browser; no markup/CSS rendering.
++export class Node {
++ constructor(tag,text=''){this.tagName=tag;this.textContent=text;this.children=[];this.events={};this.attributes={};this.style={};this.parent=null;this.connected=false;this.disabled=false;this.checked=false;this.open=false;}
++ get isConnected(){return this.connected||Boolean(this.parent?.isConnected);}
++ append(...nodes){for(const node of nodes){node.parent=this;this.children.push(node);}}
++ replaceChildren(...nodes){for(const node of this.children)node.parent=null;this.children=[];this.append(...nodes);}
++ setAttribute(k,v){this.attributes[k]=v;}
++ addEventListener(k,fn,{once=false}={}){(this.events[k]??=[]).push({fn,once});}
++ async fire(k){for(const item of [...(this.events[k]??[])]){if(item.once)this.events[k]=this.events[k].filter(x=>x!==item);await item.fn({target:this});}}
++ querySelector(css){return find(this,x=>css[0]==='.'&&x.className===css.slice(1))[0]??null;}
++}
++export const document={createElement:t=>new Node(t),createTextNode:t=>new Node('#text',t)};
++export function find(root,fn){return [root,...root.children.flatMap(x=>find(x,()=>true))].filter(fn);}
++export async function until(predicate){for(let i=0;i<100;i++){if(predicate())return;await new Promise(r=>setTimeout(r,5));}throw Error('DOM harness condition not reached');}

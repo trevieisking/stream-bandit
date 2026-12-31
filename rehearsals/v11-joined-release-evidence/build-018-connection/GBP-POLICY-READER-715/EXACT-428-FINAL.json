@@ -1,0 +1,40 @@
+{
+  "actual": 428,
+  "source": "00a6eee2e2c612a8ceb36d8267363c2c03e2a2d2",
+  "rollback": 427,
+  "rollbackSource": "5146adfc911dfbd2899831df8f2b11c2616f3ae6",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_65b3aea22e8c819199772e0b12635261",
+  "deployment": "appgdep_6b3387507714819194a535263bf31940",
+  "status": "succeeded 10:11:43",
+  "ownerAudience": [
+    1,
+    0,
+    0
+  ],
+  "archiveSha": "1c339b714356b737bc9ec994c6c599ab2e4c9ec11e75231e0fa71138f388dc25",
+  "localEvidence": "209ef3355bb4be32655ded9c8466850f28506815",
+  "regression": {
+    "passed": 603,
+    "failed": 0,
+    "sha": "2c6ddcb8868a0762e441edf8c67212237388b0c82d081b36bb63ace4932da411"
+  },
+  "audit": {
+    "routes": 45,
+    "unchanged": 44,
+    "changed": "policy-centre",
+    "cspErrors": 0,
+    "unsigned401": 87,
+    "existing404": 2,
+    "sha": "ef265010a6cd24e4d2ef1c63d94b607679fa0fe57eaa80551f13336f43aa5886"
+  },
+  "unsigned": {
+    "policy": 401,
+    "wasm": 401,
+    "sandbox": 401,
+    "copying": 401,
+    "notices": 401
+  },
+  "assets": "four exact prior bytes",
+  "scope": "only clear GBP amounts normalized in offline PCM, original stored and displayed wording/current authorization unchanged; USD unchanged",
+  "limitations": "no real policy edits or private text logged, no external speech, physical Android audible remains unverified"
+}

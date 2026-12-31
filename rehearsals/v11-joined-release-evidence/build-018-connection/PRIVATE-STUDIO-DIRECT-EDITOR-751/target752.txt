@@ -1,0 +1,10 @@
+✔ exact Studio direct play scope, validated selected position and deliberate load only (3.983126ms)
+✔ exact actor and source canonical check, no fallback and no provider contact (26.118293ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 239.222156

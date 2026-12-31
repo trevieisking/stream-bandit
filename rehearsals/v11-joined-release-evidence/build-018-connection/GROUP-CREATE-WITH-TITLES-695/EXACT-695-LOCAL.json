@@ -1,0 +1,445 @@
+{
+  "candidate": "SB695 atomic private group creation with initial title order",
+  "base": "fe0bce1ed7a50bfe65f0e7a847e0a5e13dc3bf33",
+  "source": {
+    "create-with-titles.sql": {
+      "sha256": "4fb753cfa9988aa0766af155dd264f1ee98eb0136707ea2611ddd2a1c0dfa558",
+      "content": "-- Local candidate: create channel or collection with initial order atomically.\ndo $guard$ begin\n if md5(pg_get_functiondef('public.sb_v11_creator_group_editor(text,text,uuid,text,text)'::regprocedure))<>'f8f07b58b36a5d0c8aee5b84c37930b6' or md5(pg_get_functiondef('public.sb_v11_creator_group_title_editor(text,text,uuid,uuid[],uuid[])'::regprocedure))<>'239f91754a838227bcb8b123990e8ffb' then raise exception 'group editor changed';end if;\nend $guard$;\ncreate function public.sb_v11_creator_group_creation_choices()\nreturns jsonb language plpgsql security invoker set search_path='' as $fn$\ndeclare a uuid:=auth.uid();\nbegin\n if a is null or (auth.jwt()->>'is_anonymous') is distinct from 'false' or public.sb_is_owner() is not true or not exists(select 1 from public.sb_profiles p where p.id=a and p.account_status='active') then raise exception 'Denied' using errcode='42501';end if;\n return jsonb_build_object('ok',true,'titles',coalesce((select jsonb_agg(jsonb_build_object('id',m.id,'title',m.title,'year',coalesce(m.year,''),'privateUpload',m.status='draft') order by m.title,m.id) from (select m.id,m.title,m.year,m.status from public.sb_movies m where m.owner_id=auth.uid() and m.id not in ('b9ba8709-0e35-41a4-85b8-9ac9bf7517fe'::uuid,'78bb561d-f07a-4aef-acf7-7a786c483e52'::uuid,'7e69d80f-3638-428c-a3af-300d93c3d830'::uuid,'aa8095a4-f7e0-44db-acf2-8a574bda121f'::uuid,'5012fffd-215c-4b2e-8f0b-415322a130cb'::uuid,'18e3e997-2b5a-44b9-8dba-73d8af60c22d'::uuid,'9b6b9247-30db-448c-94a6-8ffea47ba21b'::uuid,'547e7b4c-cc1e-418a-a54a-ffe496e8c342'::uuid,'96f0a890-6072-4b1e-89fc-bf04f062a425'::uuid,'73ae8ec7-063d-4d2e-9b75-cc572085310b'::uuid,'2cf89c8e-764e-4f59-90a3-47e0253da3ac'::uuid,'752b521d-1f3b-4952-a8d0-c4040704e525'::uuid,'6643a40f-139c-44cd-9bee-0b3796856ce3'::uuid,'f60673c0-731c-458f-8d05-e2398242b3c1'::uuid,'2ff7578c-68e9-4cf3-8b9d-29f8560053c2'::uuid,'2a51a07b-c48a-4994-82ad-f35b23722722'::uuid) and (m.status='published' or (m.status='draft' and m.source_type='mux' and '__sb_v11_owner_upload_v1'=any(m.tags) and not ('__sb_v11_private_removed_v1'=any(m.tags)))) order by m.title,m.id limit 201) m),'[]'::jsonb));\nend $fn$;\ncreate function public.sb_v11_creator_group_create_with_titles(p_kind text,p_id uuid,p_name text,p_description text,p_order uuid[])\nreturns jsonb language plpgsql security invoker set search_path='' as $fn$\ndeclare a uuid:=auth.uid();created jsonb;current_result jsonb;result jsonb;choice_rows jsonb;j uuid;locked_count integer;\nbegin\n if a is null or (auth.jwt()->>'is_anonymous') is distinct from 'false' or public.sb_is_owner() is not true or not exists(select 1 from public.sb_profiles p where p.id=a and p.account_status='active') then raise exception 'Denied' using errcode='42501';end if;\n if p_order is null or coalesce(array_ndims(p_order),1)<>1 or cardinality(p_order)>100 or array_position(p_order,null) is not null or cardinality(p_order)<>(select count(distinct x) from unnest(p_order) x) then raise exception 'Invalid title order' using errcode='22023';end if;\n perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(a::text,23));\n -- Lock this active owner, then eligible owned movie rows in deterministic order.\n perform 1 from public.sb_profiles p where p.id=a and p.account_status='active' and public.sb_is_owner() for share;\n if not found then raise exception 'Denied' using errcode='42501';end if;\n perform m.id from public.sb_movies m where m.id=any(p_order) and m.owner_id=a order by m.id for share;\n get diagnostics locked_count=row_count;\n if locked_count<>cardinality(p_order) then raise exception 'Ineligible title' using errcode='42501';end if;\n choice_rows:=public.sb_v11_creator_group_creation_choices()->'titles';\n foreach j in array p_order loop\n  if not exists(select 1 from jsonb_array_elements(choice_rows) t where t->>'id'=j::text) then raise exception 'Ineligible title' using errcode='42501';end if;\n end loop;\n created:=public.sb_v11_creator_group_editor('create',p_kind,p_id,p_name,p_description);\n if created->>'changed'='false' then\n  current_result:=public.sb_v11_creator_group_title_editor('read',p_kind,p_id,null,null);\n  if current_result->'ordered' is distinct from to_jsonb(p_order) then raise exception 'Group changed; reload' using errcode='23505';end if;\n  return jsonb_build_object('ok',true,'id',p_id,'kind',p_kind,'ordered',to_jsonb(p_order),'changed',false);\n end if;\n if created->>'changed' is distinct from 'true' then raise exception 'Creation failed' using errcode='22023';end if;\n result:=public.sb_v11_creator_group_title_editor('replace',p_kind,p_id,array[]::uuid[],p_order);\n if result->'ordered' is distinct from to_jsonb(p_order) then raise exception 'Creation order failed';end if;\n return jsonb_build_object('ok',true,'id',p_id,'kind',p_kind,'ordered',to_jsonb(p_order),'changed',true);\nend $fn$;\nrevoke execute on function public.sb_v11_creator_group_creation_choices(),public.sb_v11_creator_group_create_with_titles(text,uuid,text,text,uuid[]) from public,anon,service_role;\ngrant execute on function public.sb_v11_creator_group_creation_choices(),public.sb_v11_creator_group_create_with_titles(text,uuid,text,text,uuid[]) to authenticated;\n\n"
+    },
+    "fixture.sql": {
+      "sha256": "005fe94c2496228f3806bf02d90f0b28a9e06e6c34816bf51aab1f0daa24fded",
+      "content": "create role anon;create role authenticated;create role service_role;\ncreate schema auth;\ncreate function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('test.actor',true),'')::uuid$$;\ncreate function auth.jwt() returns jsonb language sql stable as $$select jsonb_build_object('is_anonymous',coalesce(nullif(current_setting('test.anonymous',true),''),'false'))$$;\ngrant usage on schema auth to authenticated,anon,service_role;\ncreate table public.sb_profiles(id uuid primary key,account_status text,owner boolean);\ncreate function public.sb_is_owner() returns boolean language sql stable security definer set search_path='' as $$select coalesce((select owner from public.sb_profiles where id=auth.uid()),false)$$;\ncreate function public.sb_is_admin() returns boolean language sql stable as $$select public.sb_is_owner()$$;\ncreate table public.sb_movies(id uuid primary key,owner_id uuid,status text,title text,year text,source_type text,tags text[]);\ngrant select,update on public.sb_profiles,public.sb_movies to authenticated;\nalter table public.sb_movies enable row level security;\ncreate policy \"admins manage movies\" on public.sb_movies for all using(public.sb_is_admin()) with check(public.sb_is_admin());\ncreate policy \"public can read published movies\" on public.sb_movies for select using(status='published');\n\nalter table public.sb_profiles enable row level security;\ncreate policy fixture_profile_read on public.sb_profiles for select using(id=auth.uid() or public.sb_is_admin());\ncreate policy fixture_profile_own_update on public.sb_profiles for update using(id=auth.uid()) with check(id=auth.uid());\ncreate policy fixture_profile_owner_update on public.sb_profiles for update using(public.sb_is_owner()) with check(public.sb_is_owner());\n"
+    },
+    "group.sql": {
+      "sha256": "dbdce5ea1d1b73e0146eeca125cd94a2ec9fad45c96d386c40a2bd3a60fcc2c3",
+      "content": "-- Private extra channels and collections, separate from legacy publicly readable group tables.\ncreate table public.sb_v11_creator_groups (\n id uuid primary key,\n owner_id uuid not null references public.sb_profiles(id) on delete cascade,\n kind text not null check(kind in ('channel','collection')),\n description text not null default '' check(char_length(description)<=800 and description !~ '[[:cntrl:]]'),\n name text not null check (name=btrim(name) and char_length(name) between 1 and 80 and name !~ '[[:cntrl:]]'),\n slot smallint not null check(slot between 1 and 100),\n created_at timestamptz not null default now(),\n unique(owner_id,kind,slot)\n);\ncreate unique index sb_v11_creator_groups_owner_name_unique on public.sb_v11_creator_groups(owner_id,kind,lower(name));\nalter table public.sb_v11_creator_groups enable row level security;\nrevoke all on public.sb_v11_creator_groups from public,anon,authenticated,service_role;\ngrant select,insert,delete on public.sb_v11_creator_groups to authenticated;\ncreate policy sb_v11_creator_groups_read on public.sb_v11_creator_groups for select to authenticated using (\n owner_id=(select auth.uid()) and (select auth.jwt()->>'is_anonymous')='false' and (select public.sb_is_owner()) is true and exists(select 1 from public.sb_profiles p where p.id=owner_id and p.account_status='active'));\ncreate policy sb_v11_creator_groups_create on public.sb_v11_creator_groups for insert to authenticated with check (\n owner_id=(select auth.uid()) and (select auth.jwt()->>'is_anonymous')='false' and (select public.sb_is_owner()) is true and exists(select 1 from public.sb_profiles p where p.id=owner_id and p.account_status='active'));\ncreate policy sb_v11_creator_groups_delete on public.sb_v11_creator_groups for delete to authenticated using (\n owner_id=(select auth.uid()) and (select auth.jwt()->>'is_anonymous')='false' and (select public.sb_is_owner()) is true and exists(select 1 from public.sb_profiles p where p.id=owner_id and p.account_status='active'));\n\ncreate function public.sb_v11_creator_group_editor(p_action text,p_kind text,p_id uuid,p_name text,p_description text)\nreturns jsonb language plpgsql security invoker set search_path='' as $$\ndeclare a uuid:=auth.uid(); existing record; available_slot smallint; affected int;\nbegin\n if a is null or (auth.jwt()->>'is_anonymous') is distinct from 'false' or public.sb_is_owner() is not true or not exists(select 1 from public.sb_profiles p where p.id=a and p.account_status='active') then raise exception 'Denied' using errcode='42501'; end if;\n if p_kind is null or p_kind not in ('channel','collection') then raise exception 'Invalid group kind' using errcode='22023'; end if;\n if p_action='read' then\n  if p_id is not null or p_name is not null or p_description is not null then raise exception 'Invalid request' using errcode='22023'; end if;\n  return jsonb_build_object('ok',true,'groups',coalesce((select jsonb_agg(jsonb_build_object('id',g.id,'name',g.name,'description',g.description,'kind',g.kind) order by lower(g.name),g.id) from public.sb_v11_creator_groups g where owner_id=a and kind=p_kind),'[]'::jsonb));\n end if;\n if p_action is null or p_action not in ('create','delete') or p_id is null or p_name is null or p_name<>btrim(p_name) or char_length(p_name) not between 1 and 80 or p_name~'[[:cntrl:]]' then raise exception 'Invalid request' using errcode='22023'; end if;\n perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(a::text,23));\n if p_action='create' then\n  if p_description is null or char_length(p_description)>800 or p_description~'[[:cntrl:]]' then raise exception 'Invalid description' using errcode='22023'; end if;\n  select * into existing from public.sb_v11_creator_groups where id=p_id and owner_id=a and kind=p_kind;\n  if found then\n   if existing.name<>p_name or existing.description<>p_description then raise exception 'Conflict' using errcode='23505'; end if;\n   return jsonb_build_object('ok',true,'id',p_id,'changed',false);\n  end if;\n  select n::smallint into available_slot from generate_series(1,100) n where not exists(select 1 from public.sb_v11_creator_groups g where g.owner_id=a and g.kind=p_kind and g.slot=n) order by n limit 1;\n  if available_slot is null then raise exception 'Private group limit' using errcode='22023'; end if;\n  insert into public.sb_v11_creator_groups(id,owner_id,kind,name,description,slot) values(p_id,a,p_kind,p_name,p_description,available_slot);\n  return jsonb_build_object('ok',true,'id',p_id,'changed',true);\n end if;\n -- No title or Studio use exists for these isolated drafts yet. Future associations must prevent unreviewed deletion.\n if p_description is not null then raise exception 'Invalid delete' using errcode='22023'; end if;\n delete from public.sb_v11_creator_groups where owner_id=a and kind=p_kind and id=p_id and name=p_name;\n get diagnostics affected=row_count;\n return jsonb_build_object('ok',true,'id',p_id,'changed',affected=1);\nend;\n$$;\nrevoke all on function public.sb_v11_creator_group_editor(text,text,uuid,text,text) from public,anon,authenticated,service_role;\ngrant execute on function public.sb_v11_creator_group_editor(text,text,uuid,text,text) to authenticated;\n"
+    },
+    "group-title.sql": {
+      "sha256": "72f61efbc78726a85ed7b8ee8cab3ed80f57e582d349a989156d3048806f8cec",
+      "content": "-- Ordered owner-only channel and collection links. Does not activate playback or publication.\nalter table public.sb_v11_creator_groups add constraint sb_v11_creator_groups_id_owner_unique unique(id,owner_id);\ncreate table public.sb_v11_creator_group_titles(\n group_id uuid not null,\n owner_id uuid not null,\n movie_id uuid not null references public.sb_movies(id) on delete cascade,\n sort_order smallint not null check(sort_order between 0 and 99),\n primary key(group_id,movie_id),\n unique(group_id,sort_order),\n foreign key(group_id,owner_id) references public.sb_v11_creator_groups(id,owner_id) on delete restrict\n);\ncreate index sb_v11_creator_group_titles_movie on public.sb_v11_creator_group_titles(movie_id);\ncreate index sb_v11_creator_group_titles_owner on public.sb_v11_creator_group_titles(owner_id);\nalter table public.sb_v11_creator_group_titles enable row level security;\nrevoke all on public.sb_v11_creator_group_titles from public,anon,authenticated,service_role;\ngrant select,insert,delete on public.sb_v11_creator_group_titles to authenticated;\ncreate policy sb_v11_creator_group_titles_read on public.sb_v11_creator_group_titles for select to authenticated using (owner_id=(select auth.uid()) and (select auth.jwt()->>'is_anonymous')='false' and (select public.sb_is_owner()) is true and exists(select 1 from public.sb_profiles p where p.id=owner_id and p.account_status='active'));\ncreate policy sb_v11_creator_group_titles_create on public.sb_v11_creator_group_titles for insert to authenticated with check (owner_id=(select auth.uid()) and (select auth.jwt()->>'is_anonymous')='false' and (select public.sb_is_owner()) is true and exists(select 1 from public.sb_profiles p where p.id=owner_id and p.account_status='active') and exists(select 1 from public.sb_movies m where m.id=movie_id and m.owner_id=auth.uid() and m.id not in ('b9ba8709-0e35-41a4-85b8-9ac9bf7517fe'::uuid,'78bb561d-f07a-4aef-acf7-7a786c483e52'::uuid,'7e69d80f-3638-428c-a3af-300d93c3d830'::uuid,'aa8095a4-f7e0-44db-acf2-8a574bda121f'::uuid,'5012fffd-215c-4b2e-8f0b-415322a130cb'::uuid,'18e3e997-2b5a-44b9-8dba-73d8af60c22d'::uuid,'9b6b9247-30db-448c-94a6-8ffea47ba21b'::uuid,'547e7b4c-cc1e-418a-a54a-ffe496e8c342'::uuid,'96f0a890-6072-4b1e-89fc-bf04f062a425'::uuid,'73ae8ec7-063d-4d2e-9b75-cc572085310b'::uuid,'2cf89c8e-764e-4f59-90a3-47e0253da3ac'::uuid,'752b521d-1f3b-4952-a8d0-c4040704e525'::uuid,'6643a40f-139c-44cd-9bee-0b3796856ce3'::uuid,'f60673c0-731c-458f-8d05-e2398242b3c1'::uuid,'2ff7578c-68e9-4cf3-8b9d-29f8560053c2'::uuid,'2a51a07b-c48a-4994-82ad-f35b23722722'::uuid) and (m.status='published' or (m.status='draft' and m.source_type='mux' and '__sb_v11_owner_upload_v1'=any(m.tags) and not ('__sb_v11_private_removed_v1'=any(m.tags))))));\ncreate policy sb_v11_creator_group_titles_delete on public.sb_v11_creator_group_titles for delete to authenticated using (owner_id=(select auth.uid()) and (select auth.jwt()->>'is_anonymous')='false' and (select public.sb_is_owner()) is true and exists(select 1 from public.sb_profiles p where p.id=owner_id and p.account_status='active'));\n\ncreate function public.sb_v11_creator_group_title_editor(p_action text,p_kind text,p_group_id uuid,p_expected uuid[],p_order uuid[])\nreturns jsonb language plpgsql security invoker set search_path='' as $$\ndeclare a uuid:=auth.uid(); label text; current_ids uuid[]; n integer;\nbegin\n if a is null or (auth.jwt()->>'is_anonymous') is distinct from 'false' or public.sb_is_owner() is not true or not exists(select 1 from public.sb_profiles p where p.id=a and p.account_status='active') then raise exception 'Denied' using errcode='42501'; end if;\n if p_group_id is null or p_kind is null or p_kind not in ('channel','collection') then raise exception 'Invalid group' using errcode='22023'; end if;\n perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(a::text,23));\n select name into label from public.sb_v11_creator_groups where id=p_group_id and owner_id=a and kind=p_kind;\n if not found then raise exception 'Denied' using errcode='42501'; end if;\n select coalesce(array_agg(movie_id order by sort_order),array[]::uuid[]) into current_ids from public.sb_v11_creator_group_titles where group_id=p_group_id and owner_id=a;\n if p_action='read' then\n  if p_expected is not null or p_order is not null then raise exception 'Invalid request' using errcode='22023'; end if;\n elsif p_action='replace' then\n  if p_expected is null or p_order is null or coalesce(array_ndims(p_expected),1)<>1 or coalesce(array_ndims(p_order),1)<>1 or cardinality(p_expected)>100 or cardinality(p_order)>100 or array_position(p_expected,null) is not null or array_position(p_order,null) is not null or cardinality(p_expected)<>(select count(distinct x) from unnest(p_expected) x) or cardinality(p_order)<>(select count(distinct x) from unnest(p_order) x) then raise exception 'Invalid request' using errcode='22023'; end if;\n  select count(*) into n from public.sb_movies m where m.id=any(p_order) and m.owner_id=auth.uid() and m.id not in ('b9ba8709-0e35-41a4-85b8-9ac9bf7517fe'::uuid,'78bb561d-f07a-4aef-acf7-7a786c483e52'::uuid,'7e69d80f-3638-428c-a3af-300d93c3d830'::uuid,'aa8095a4-f7e0-44db-acf2-8a574bda121f'::uuid,'5012fffd-215c-4b2e-8f0b-415322a130cb'::uuid,'18e3e997-2b5a-44b9-8dba-73d8af60c22d'::uuid,'9b6b9247-30db-448c-94a6-8ffea47ba21b'::uuid,'547e7b4c-cc1e-418a-a54a-ffe496e8c342'::uuid,'96f0a890-6072-4b1e-89fc-bf04f062a425'::uuid,'73ae8ec7-063d-4d2e-9b75-cc572085310b'::uuid,'2cf89c8e-764e-4f59-90a3-47e0253da3ac'::uuid,'752b521d-1f3b-4952-a8d0-c4040704e525'::uuid,'6643a40f-139c-44cd-9bee-0b3796856ce3'::uuid,'f60673c0-731c-458f-8d05-e2398242b3c1'::uuid,'2ff7578c-68e9-4cf3-8b9d-29f8560053c2'::uuid,'2a51a07b-c48a-4994-82ad-f35b23722722'::uuid) and (m.status='published' or (m.status='draft' and m.source_type='mux' and '__sb_v11_owner_upload_v1'=any(m.tags) and not ('__sb_v11_private_removed_v1'=any(m.tags))));\n  if n<>cardinality(p_order) then raise exception 'Ineligible title' using errcode='42501'; end if;\n  if current_ids<>p_order then\n   if current_ids<>p_expected then raise exception 'Group changed; reload' using errcode='23505'; end if;\n   delete from public.sb_v11_creator_group_titles where group_id=p_group_id and owner_id=a;\n   insert into public.sb_v11_creator_group_titles(group_id,owner_id,movie_id,sort_order) select p_group_id,a,x,(ord-1)::smallint from unnest(p_order) with ordinality t(x,ord);\n   current_ids:=p_order;\n  end if;\n else raise exception 'Invalid action' using errcode='22023'; end if;\n return jsonb_build_object('ok',true,'id',p_group_id,'name',label,'kind',p_kind,'ordered',to_jsonb(current_ids),\n 'titles',coalesce((select jsonb_agg(jsonb_build_object('id',m.id,'title',m.title,'year',coalesce(m.year,''),'privateUpload',m.status='draft') order by m.title,m.id) from (select m.id,m.title,m.year,m.status from public.sb_movies m where m.owner_id=auth.uid() and m.id not in ('b9ba8709-0e35-41a4-85b8-9ac9bf7517fe'::uuid,'78bb561d-f07a-4aef-acf7-7a786c483e52'::uuid,'7e69d80f-3638-428c-a3af-300d93c3d830'::uuid,'aa8095a4-f7e0-44db-acf2-8a574bda121f'::uuid,'5012fffd-215c-4b2e-8f0b-415322a130cb'::uuid,'18e3e997-2b5a-44b9-8dba-73d8af60c22d'::uuid,'9b6b9247-30db-448c-94a6-8ffea47ba21b'::uuid,'547e7b4c-cc1e-418a-a54a-ffe496e8c342'::uuid,'96f0a890-6072-4b1e-89fc-bf04f062a425'::uuid,'73ae8ec7-063d-4d2e-9b75-cc572085310b'::uuid,'2cf89c8e-764e-4f59-90a3-47e0253da3ac'::uuid,'752b521d-1f3b-4952-a8d0-c4040704e525'::uuid,'6643a40f-139c-44cd-9bee-0b3796856ce3'::uuid,'f60673c0-731c-458f-8d05-e2398242b3c1'::uuid,'2ff7578c-68e9-4cf3-8b9d-29f8560053c2'::uuid,'2a51a07b-c48a-4994-82ad-f35b23722722'::uuid) and (m.status='published' or (m.status='draft' and m.source_type='mux' and '__sb_v11_owner_upload_v1'=any(m.tags) and not ('__sb_v11_private_removed_v1'=any(m.tags)))) order by m.title,m.id limit 201) m),'[]'::jsonb));\nend;\n$$;\nrevoke all on function public.sb_v11_creator_group_title_editor(text,text,uuid,uuid[],uuid[]) from public,anon,authenticated,service_role;\ngrant execute on function public.sb_v11_creator_group_title_editor(text,text,uuid,uuid[],uuid[]) to authenticated;\ncreate or replace function public.sb_v11_creator_group_editor(p_action text,p_kind text,p_id uuid,p_name text,p_description text)\nreturns jsonb language plpgsql security invoker set search_path='' as $$\ndeclare a uuid:=auth.uid(); existing record; available_slot smallint; affected int;\nbegin\n if a is null or (auth.jwt()->>'is_anonymous') is distinct from 'false' or public.sb_is_owner() is not true or not exists(select 1 from public.sb_profiles p where p.id=a and p.account_status='active') then raise exception 'Denied' using errcode='42501'; end if;\n if p_kind is null or p_kind not in ('channel','collection') then raise exception 'Invalid group kind' using errcode='22023'; end if;\n if p_action='read' then\n  if p_id is not null or p_name is not null or p_description is not null then raise exception 'Invalid request' using errcode='22023'; end if;\n  return jsonb_build_object('ok',true,'groups',coalesce((select jsonb_agg(jsonb_build_object('id',g.id,'name',g.name,'description',g.description,'kind',g.kind,'titleCount',(select count(*) from public.sb_v11_creator_group_titles l where l.group_id=g.id and l.owner_id=a)) order by lower(g.name),g.id) from public.sb_v11_creator_groups g where owner_id=a and kind=p_kind),'[]'::jsonb));\n end if;\n if p_action is null or p_action not in ('create','delete') or p_id is null or p_name is null or p_name<>btrim(p_name) or char_length(p_name) not between 1 and 80 or p_name~'[[:cntrl:]]' then raise exception 'Invalid request' using errcode='22023'; end if;\n perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(a::text,23));\n if p_action='create' then\n  if p_description is null or char_length(p_description)>800 or p_description~'[[:cntrl:]]' then raise exception 'Invalid description' using errcode='22023'; end if;\n  select * into existing from public.sb_v11_creator_groups where id=p_id and owner_id=a and kind=p_kind;\n  if found then\n   if existing.name<>p_name or existing.description<>p_description then raise exception 'Conflict' using errcode='23505'; end if;\n   return jsonb_build_object('ok',true,'id',p_id,'changed',false);\n  end if;\n  select n::smallint into available_slot from generate_series(1,100) n where not exists(select 1 from public.sb_v11_creator_groups g where g.owner_id=a and g.kind=p_kind and g.slot=n) order by n limit 1;\n  if available_slot is null then raise exception 'Private group limit' using errcode='22023'; end if;\n  insert into public.sb_v11_creator_groups(id,owner_id,kind,name,description,slot) values(p_id,a,p_kind,p_name,p_description,available_slot);\n  return jsonb_build_object('ok',true,'id',p_id,'changed',true);\n end if;\n -- The new restrictive title FK prevents deleting a nonempty group. Studio placement must introduce additional dependency guards before enabling use.\n if p_description is not null then raise exception 'Invalid delete' using errcode='22023'; end if;\n delete from public.sb_v11_creator_groups where owner_id=a and kind=p_kind and id=p_id and name=p_name;\n get diagnostics affected=row_count;\n return jsonb_build_object('ok',true,'id',p_id,'changed',affected=1);\nend;\n$$;\nrevoke all on function public.sb_v11_creator_group_editor(text,text,uuid,text,text) from public,anon,authenticated,service_role;\ngrant execute on function public.sb_v11_creator_group_editor(text,text,uuid,text,text) to authenticated;\n"
+    },
+    "placement-only.sql": {
+      "sha256": "a0e9d3a86ca52724e35c9461ff9d0ee5fe933f54918876aecb082266b6590a52",
+      "content": "-- Dependency protection for future explicit private-group Studio block types.\n-- No existing V7 block types are changed. Current V11 editor does not yet emit the new types.\ncreate schema sb_v11_group_guard;\nrevoke all on schema sb_v11_group_guard from public,anon,authenticated,service_role;\nalter table public.sb_v11_creator_groups add constraint sb_v11_creator_groups_id_owner_kind_unique unique(id,owner_id,kind);\ncreate table public.sb_v11_group_placements(\n scope text not null check(scope in ('draft','release')),\n reference_id uuid not null,\n owner_id uuid not null,\n group_id uuid not null,\n kind text not null check(kind in ('channel','collection')),\n primary key(scope,reference_id,group_id),\n foreign key(group_id,owner_id,kind) references public.sb_v11_creator_groups(id,owner_id,kind) on delete restrict\n);\ncreate index sb_v11_group_placements_group on public.sb_v11_group_placements(group_id);\ncreate index sb_v11_group_placements_owner on public.sb_v11_group_placements(owner_id);\nalter table public.sb_v11_group_placements enable row level security;\nrevoke all on public.sb_v11_group_placements from public,anon,authenticated,service_role;\ngrant select on public.sb_v11_group_placements to authenticated;\ncreate policy sb_v11_group_placements_read on public.sb_v11_group_placements for select to authenticated using (\n owner_id=(select auth.uid()) and (select auth.jwt()->>'is_anonymous')='false' and (select public.sb_is_owner()) is true and exists(select 1 from public.sb_profiles p where p.id=owner_id and p.account_status='active'));\n"
+    },
+    "exact-group-functions.sql": {
+      "sha256": "b028cbda80ede65962f160ad1f3a82256f0c8a3fd74ad45729dcf23c2c31aff1",
+      "content": "CREATE OR REPLACE FUNCTION public.sb_v11_creator_group_editor(p_action text, p_kind text, p_id uuid, p_name text, p_description text)\n RETURNS jsonb\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\ndeclare a uuid:=auth.uid(); existing record; available_slot smallint; affected int;\nbegin\n if a is null or (auth.jwt()->>'is_anonymous') is distinct from 'false' or public.sb_is_owner() is not true or not exists(select 1 from public.sb_profiles p where p.id=a and p.account_status='active') then raise exception 'Denied' using errcode='42501'; end if;\n if p_kind is null or p_kind not in ('channel','collection') then raise exception 'Invalid group kind' using errcode='22023'; end if;\n if p_action='read' then\n  if p_id is not null or p_name is not null or p_description is not null then raise exception 'Invalid request' using errcode='22023'; end if;\n  return jsonb_build_object('ok',true,'groups',coalesce((select jsonb_agg(jsonb_build_object('id',g.id,'name',g.name,'description',g.description,'kind',g.kind,'titleCount',(select count(*) from public.sb_v11_creator_group_titles l where l.group_id=g.id and l.owner_id=a),'placementCount',(select count(*) from public.sb_v11_group_placements r where r.group_id=g.id and r.owner_id=a)) order by lower(g.name),g.id) from public.sb_v11_creator_groups g where owner_id=a and kind=p_kind),'[]'::jsonb));\n end if;\n if p_action is null or p_action not in ('create','delete') or p_id is null or p_name is null or p_name<>btrim(p_name) or char_length(p_name) not between 1 and 80 or p_name~'[[:cntrl:]]' then raise exception 'Invalid request' using errcode='22023'; end if;\n perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(a::text,23));\n if p_action='create' then\n  if p_description is null or char_length(p_description)>800 or p_description~'[[:cntrl:]]' then raise exception 'Invalid description' using errcode='22023'; end if;\n  select * into existing from public.sb_v11_creator_groups where id=p_id and owner_id=a and kind=p_kind;\n  if found then\n   if existing.name<>p_name or existing.description<>p_description then raise exception 'Conflict' using errcode='23505'; end if;\n   return jsonb_build_object('ok',true,'id',p_id,'changed',false);\n  end if;\n  select n::smallint into available_slot from generate_series(1,100) n where not exists(select 1 from public.sb_v11_creator_groups g where g.owner_id=a and g.kind=p_kind and g.slot=n) order by n limit 1;\n  if available_slot is null then raise exception 'Private group limit' using errcode='22023'; end if;\n  insert into public.sb_v11_creator_groups(id,owner_id,kind,name,description,slot) values(p_id,a,p_kind,p_name,p_description,available_slot);\n  return jsonb_build_object('ok',true,'id',p_id,'changed',true);\n end if;\n -- Restrictive foreign keys deny removal while title or saved Studio references exist.\n if p_description is not null then raise exception 'Invalid delete' using errcode='22023'; end if;\n delete from public.sb_v11_creator_groups where owner_id=a and kind=p_kind and id=p_id and name=p_name;\n get diagnostics affected=row_count;\n return jsonb_build_object('ok',true,'id',p_id,'changed',affected=1);\nend;\n$function$\n;\nCREATE OR REPLACE FUNCTION public.sb_v11_creator_group_title_editor(p_action text, p_kind text, p_group_id uuid, p_expected uuid[], p_order uuid[])\n RETURNS jsonb\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\ndeclare a uuid:=auth.uid(); label text; current_ids uuid[]; n integer;\nbegin\n if a is null or (auth.jwt()->>'is_anonymous') is distinct from 'false' or public.sb_is_owner() is not true or not exists(select 1 from public.sb_profiles p where p.id=a and p.account_status='active') then raise exception 'Denied' using errcode='42501'; end if;\n if p_group_id is null or p_kind is null or p_kind not in ('channel','collection') then raise exception 'Invalid group' using errcode='22023'; end if;\n perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(a::text,23));\n select name into label from public.sb_v11_creator_groups where id=p_group_id and owner_id=a and kind=p_kind;\n if not found then raise exception 'Denied' using errcode='42501'; end if;\n select coalesce(array_agg(movie_id order by sort_order),array[]::uuid[]) into current_ids from public.sb_v11_creator_group_titles where group_id=p_group_id and owner_id=a;\n if p_action='read' then\n  if p_expected is not null or p_order is not null then raise exception 'Invalid request' using errcode='22023'; end if;\n elsif p_action='replace' then\n  if p_expected is null or p_order is null or coalesce(array_ndims(p_expected),1)<>1 or coalesce(array_ndims(p_order),1)<>1 or cardinality(p_expected)>100 or cardinality(p_order)>100 or array_position(p_expected,null) is not null or array_position(p_order,null) is not null or cardinality(p_expected)<>(select count(distinct x) from unnest(p_expected) x) or cardinality(p_order)<>(select count(distinct x) from unnest(p_order) x) then raise exception 'Invalid request' using errcode='22023'; end if;\n  select count(*) into n from public.sb_movies m where m.id=any(p_order) and m.owner_id=auth.uid() and m.id not in ('b9ba8709-0e35-41a4-85b8-9ac9bf7517fe'::uuid,'78bb561d-f07a-4aef-acf7-7a786c483e52'::uuid,'7e69d80f-3638-428c-a3af-300d93c3d830'::uuid,'aa8095a4-f7e0-44db-acf2-8a574bda121f'::uuid,'5012fffd-215c-4b2e-8f0b-415322a130cb'::uuid,'18e3e997-2b5a-44b9-8dba-73d8af60c22d'::uuid,'9b6b9247-30db-448c-94a6-8ffea47ba21b'::uuid,'547e7b4c-cc1e-418a-a54a-ffe496e8c342'::uuid,'96f0a890-6072-4b1e-89fc-bf04f062a425'::uuid,'73ae8ec7-063d-4d2e-9b75-cc572085310b'::uuid,'2cf89c8e-764e-4f59-90a3-47e0253da3ac'::uuid,'752b521d-1f3b-4952-a8d0-c4040704e525'::uuid,'6643a40f-139c-44cd-9bee-0b3796856ce3'::uuid,'f60673c0-731c-458f-8d05-e2398242b3c1'::uuid,'2ff7578c-68e9-4cf3-8b9d-29f8560053c2'::uuid,'2a51a07b-c48a-4994-82ad-f35b23722722'::uuid) and (m.status='published' or (m.status='draft' and m.source_type='mux' and '__sb_v11_owner_upload_v1'=any(m.tags) and not ('__sb_v11_private_removed_v1'=any(m.tags))));\n  if n<>cardinality(p_order) then raise exception 'Ineligible title' using errcode='42501'; end if;\n  if current_ids<>p_order then\n   if current_ids<>p_expected then raise exception 'Group changed; reload' using errcode='23505'; end if;\n   delete from public.sb_v11_creator_group_titles where group_id=p_group_id and owner_id=a;\n   insert into public.sb_v11_creator_group_titles(group_id,owner_id,movie_id,sort_order) select p_group_id,a,x,(ord-1)::smallint from unnest(p_order) with ordinality t(x,ord);\n   current_ids:=p_order;\n  end if;\n else raise exception 'Invalid action' using errcode='22023'; end if;\n return jsonb_build_object('ok',true,'id',p_group_id,'name',label,'kind',p_kind,'ordered',to_jsonb(current_ids),\n 'titles',coalesce((select jsonb_agg(jsonb_build_object('id',m.id,'title',m.title,'year',coalesce(m.year,''),'privateUpload',m.status='draft') order by m.title,m.id) from (select m.id,m.title,m.year,m.status from public.sb_movies m where m.owner_id=auth.uid() and m.id not in ('b9ba8709-0e35-41a4-85b8-9ac9bf7517fe'::uuid,'78bb561d-f07a-4aef-acf7-7a786c483e52'::uuid,'7e69d80f-3638-428c-a3af-300d93c3d830'::uuid,'aa8095a4-f7e0-44db-acf2-8a574bda121f'::uuid,'5012fffd-215c-4b2e-8f0b-415322a130cb'::uuid,'18e3e997-2b5a-44b9-8dba-73d8af60c22d'::uuid,'9b6b9247-30db-448c-94a6-8ffea47ba21b'::uuid,'547e7b4c-cc1e-418a-a54a-ffe496e8c342'::uuid,'96f0a890-6072-4b1e-89fc-bf04f062a425'::uuid,'73ae8ec7-063d-4d2e-9b75-cc572085310b'::uuid,'2cf89c8e-764e-4f59-90a3-47e0253da3ac'::uuid,'752b521d-1f3b-4952-a8d0-c4040704e525'::uuid,'6643a40f-139c-44cd-9bee-0b3796856ce3'::uuid,'f60673c0-731c-458f-8d05-e2398242b3c1'::uuid,'2ff7578c-68e9-4cf3-8b9d-29f8560053c2'::uuid,'2a51a07b-c48a-4994-82ad-f35b23722722'::uuid) and (m.status='published' or (m.status='draft' and m.source_type='mux' and '__sb_v11_owner_upload_v1'=any(m.tags) and not ('__sb_v11_private_removed_v1'=any(m.tags)))) order by m.title,m.id limit 201) m),'[]'::jsonb));\nend;\n$function$\n;\n\n"
+    },
+    "native.mjs": {
+      "sha256": "0d69942955697c036be8a5ff2097f7db491595e4588fc6fc947e31d09df36a56",
+      "content": "import fs from 'node:fs/promises';import assert from 'node:assert/strict';import pg from '../../shared-group-native-races-20261226/node_modules/pg/lib/index.js';\nconst cfg={host:'127.0.0.1',port:55442,user:'buddy_fixture',database:'postgres',password:(await fs.readFile('fixture-pw','utf8')).trim()},[db,a,b,aa]=Array.from({length:4},()=>new pg.Client(cfg));await Promise.all([db,a,b,aa].map(x=>x.connect()));\nconst id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0'),A=id(1),B=id(2),C=id(3),V=id(11),P=id(12),F=id(13),R=id(14),T='b9ba8709-0e35-41a4-85b8-9ac9bf7517fe',G=id(21);\nconst q=(x,s,v=[])=>x.query(s,v),scalar=async(x,s,v=[])=>Object.values((await q(x,s,v)).rows[0])[0],claim=async(x,u,anon='false',role='authenticated')=>{await q(x,'reset role');await q(x,\"select set_config('test.actor',$1,false),set_config('test.anonymous',$2,false)\",[u,anon]);await q(x,'set role '+role);};\nconst choices=x=>scalar(x,'select public.sb_v11_creator_group_creation_choices()'),create=(x,g,name,order,kind='channel')=>scalar(x,'select public.sb_v11_creator_group_create_with_titles($1,$2,$3,$4,$5)',[kind,g,name,'Fixture description',order]),read=(x,g,kind='channel')=>scalar(x,\"select public.sb_v11_creator_group_title_editor('read',$1,$2,null,null)\",[kind,g]),replace=(x,g,expected,order)=>scalar(x,\"select public.sb_v11_creator_group_title_editor('replace','channel',$1,$2,$3)\",[g,expected,order]);\ntry{\n for(const f of ['fixture.sql','group.sql','group-title.sql','placement-only.sql','exact-group-functions.sql','create-with-titles.sql'])await q(db,await fs.readFile(f,'utf8'));\n for(const [u,owner] of [[A,true],[B,true],[C,false]])await q(db,'insert into sb_profiles values($1,$2,$3)',[u,'active',owner]);\n for(const [v,u,status,title,tags] of [[V,A,'published','One',[]],[P,A,'draft','Private',['__sb_v11_owner_upload_v1']],[F,B,'published','Foreign',[]],[R,A,'draft','Removed',['__sb_v11_owner_upload_v1','__sb_v11_private_removed_v1']],[T,A,'published','Retired',[]]])await q(db,'insert into sb_movies values($1,$2,$3,$4,$5,$6,$7)',[v,u,status,title,'2026','mux',tags]);\n await Promise.all([claim(a,A),claim(aa,A),claim(b,B)]);\n assert.deepEqual((await choices(a)).titles.map(x=>x.id),[V,P]);assert.deepEqual((await choices(b)).titles.map(x=>x.id),[F]);\n for(const invalid of [[F],[R],[T],[V,V],[null],Array(101).fill(V)])await assert.rejects(create(a,id(90),'Invalid',invalid));\n assert.equal(await scalar(db,'select count(*)::int from sb_v11_creator_groups'),0);\n const x=await create(a,G,'Garden',[P,V]);assert.equal(x.changed,true);assert.deepEqual((await read(a,G)).ordered,[P,V]);assert.equal((await create(a,G,'Garden',[P,V])).changed,false);\n await assert.rejects(create(a,G,'Garden',[V,P]));await assert.rejects(create(a,G,'Other',[P,V]));await assert.rejects(create(b,G,'Garden',[F]));await assert.rejects(create(a,id(91),'Garden',[V]));\n await replace(a,G,[P,V],[V]);await assert.rejects(create(a,G,'Garden',[P,V]));assert.deepEqual((await read(a,G)).ordered,[V]);\n const h=id(22),race=await Promise.allSettled([create(a,h,'Both',[V]),create(aa,h,'Both',[V])]);assert(race.every(x=>x.status==='fulfilled'));assert.deepEqual(race.map(x=>x.value.changed).sort(),[false,true]);\n const k=id(23),other=await create(a,k,'Collection',[P],'collection');assert.equal(other.changed,true);assert.deepEqual((await read(a,k,'collection')).ordered,[P]);\n // Deliberate native fixture failure inside title insert must roll back the newly created group.\n await q(db,\"create function fixture_fail_link() returns trigger language plpgsql as $$ begin if new.group_id='00000000-0000-4000-8000-000000000027' then raise exception 'fictional link failure';end if;return new;end $$;create trigger fixture_fail_link before insert on sb_v11_creator_group_titles for each row execute function fixture_fail_link()\");\n await assert.rejects(create(a,id(27),'Atomic rollback',[V]));assert.equal(await scalar(db,'select count(*)::int from sb_v11_creator_groups where id=$1',[id(27)]),0);\n // Hold the movie row while retirement commits; candidate must wait and reject.\n await q(db,'begin');await q(db,\"update sb_movies set tags=array['__sb_v11_owner_upload_v1','__sb_v11_private_removed_v1'] where id=$1\",[P]);let resolved=false;const attempt=create(a,id(24),'Late source',[P]).then(()=>{resolved=true;return true},()=>{resolved=true;return false});await new Promise(r=>setTimeout(r,150));assert.equal(resolved,false);await q(db,'commit');assert.equal(await attempt,false);assert.equal(await scalar(db,'select count(*)::int from sb_v11_creator_groups where id=$1',[id(24)]),0);\n // Group limit applies without creating any extra row. \n await q(db,\"insert into sb_v11_creator_groups(id,owner_id,kind,name,description,slot) select gen_random_uuid(),$1,'channel','Slot '||i,'',i from generate_series(3,100) i\",[A]);\n await assert.rejects(create(a,id(25),'Overflow',[V]));assert.equal(await scalar(db,\"select count(*)::int from sb_v11_creator_groups where owner_id=$1 and kind='channel'\",[A]),100);\n await claim(b,C);await assert.rejects(choices(b));await claim(b,B,'true');await assert.rejects(choices(b));await claim(b,B,'false','anon');await assert.rejects(choices(b));await assert.rejects(create(b,id(26),'Denied',[F]));await claim(b,B,'false','service_role');await assert.rejects(choices(b));await assert.rejects(create(b,id(26),'Denied',[F]));\n assert.equal(await scalar(db,'select count(*)::int from sb_movies'),5);console.log('PASS exact owner choice, atomic create and ordered links, idempotent concurrent create, stale changed retry denied, foreign/retired/removed/duplicate/cap/roles denied, retirement lock and no orphan');\n}finally{await Promise.all([db,a,b,aa].map(x=>x.end()));}\n"
+    },
+    "browser-worker.mjs": {
+      "sha256": "2cb29520f21ad9c8e30a5b5764cbf94b8f3d4127ffefeac4c95bc04e7895db53",
+      "content": "import fs from 'node:fs';import http from 'node:http';import {spawn} from 'node:child_process';import pg from '../../shared-group-native-races-20261226/node_modules/pg/lib/index.js';import assert from 'node:assert/strict';\nconst o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',path='/v11/connected/stream-bandit-channels-v11.0.001-build-018-test.html',api='/v11/api/private-creator-groups',newapi='/v11/api/private-creator-group-creation',id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0'),A=id(11),B=id(12),UA=id(1),UB=id(2),actor=t=>t==='Bearer a.b.c'?UA:t==='Bearer d.e.f'?UB:null;\nconst pool=new pg.Pool({host:'127.0.0.1',port:55442,user:'buddy_fixture',database:'postgres',password:fs.readFileSync('fixture-pw','utf8').trim()});\nfor(const f of ['fixture.sql','group.sql','group-title.sql','placement-only.sql','exact-group-functions.sql','create-with-titles.sql'])await pool.query(fs.readFileSync(f,'utf8'));\nfor(const u of [UA,UB])await pool.query(\"insert into sb_profiles values($1,'active',true)\",[u]);\nfor(const [v,u,status,title,tags] of [[A,UA,'draft','First fictional upload',['__sb_v11_owner_upload_v1']],[B,UA,'published','Second fictional library',[]],[id(31),UB,'published','Separate fictional title',[]]])await pool.query('insert into sb_movies values($1,$2,$3,$4,$5,$6,$7)',[v,u,status,title,'2026','mux',tags]);\nlet deny=false,lost=false;\nconst fields={sb_v11_creator_group_creation_choices:[],sb_v11_creator_group_create_with_titles:['p_kind','p_id','p_name','p_description','p_order'],sb_v11_creator_group_editor:['p_action','p_kind','p_id','p_name','p_description'],sb_v11_creator_group_title_editor:['p_action','p_kind','p_group_id','p_expected','p_order']};\nglobalThis.fetch=async(u,x)=>{const a=actor(x.headers.authorization);if(!a||deny)return new Response('',{status:403});const p=new URL(u).pathname;if(p==='/auth/v1/user')return Response.json({id:a,is_anonymous:false});if(p.endsWith('sb_is_owner'))return Response.json(true);if(p.endsWith('sb_profiles'))return Response.json([{id:a,account_status:'active'}]);const name=p.split('/').pop(),args=JSON.parse(x.body||'{}'),f=fields[name];assert(f&&f.length===Object.keys(args).length&&f.every(k=>Object.hasOwn(args,k)));const db=await pool.connect();try{await db.query('begin');await db.query(\"select set_config('test.actor',$1,true),set_config('test.anonymous','false',true)\",[a]);await db.query('set local role authenticated');const result=await db.query('select public.'+name+'('+f.map((_,i)=>'$'+(i+1)).join(',')+')',f.map(k=>args[k]));await db.query('commit');return Response.json(Object.values(result.rows[0])[0]);}catch(e){await db.query('rollback');return new Response('',{status:e.code==='42501'?403:e.code==='23505'?409:400});}finally{db.release();}};\nconst {default:worker}=await import('./candidate/dist/server/index.js');const env={V11_PLAYLIST_DB:{prepare(){throw Error('no DB')}}};for(const kind of ['channel','collection']){const r=await worker.fetch(new Request(o+path.replace('channels',kind+'s'),{headers:{'oai-authenticated-user-id':'fixture'}}),env);if(r.status!==200)throw Error('page not served');fs.writeFileSync(kind+'.html',await r.text());fs.writeFileSync(kind+'-headers.json',JSON.stringify(Object.fromEntries(r.headers)));}\nconst server=http.createServer(async(req,res)=>{try{if(req.url==='/deny'){deny=true;res.end('ok');return;}if(req.url==='/lost'){lost=true;res.end('ok');return;}if(req.url==='/reset'){deny=lost=false;await pool.query('delete from sb_v11_creator_group_titles;delete from sb_v11_creator_groups');await pool.query(\"update sb_movies set tags=array['__sb_v11_owner_upload_v1'] where id=$1\",[A]);res.end('ok');return;}if(req.url==='/retire'){await pool.query(\"update sb_movies set tags=array['__sb_v11_owner_upload_v1','__sb_v11_private_removed_v1'] where id=$1\",[A]);res.end('ok');return;}if(req.url==='/count'){const r=await pool.query(\"select (select count(*)::int from sb_v11_creator_groups) as groups,(select count(*)::int from sb_v11_creator_group_titles) as links\");res.end(JSON.stringify(r.rows[0]));return;}\n let body='';for await(const c of req)body+=c;const r=await worker.fetch(new Request(o+req.url,{method:'POST',headers:{origin:o,authorization:req.headers.authorization,'content-type':'application/json','oai-authenticated-user-id':'fixture'},body}),env);if(lost&&req.url===newapi&&JSON.parse(body).action==='create-with-titles'){lost=false;res.writeHead(503);res.end('{}');return;}res.writeHead(r.status,Object.fromEntries(r.headers));res.end(await r.text());}catch(e){console.error(e.message);res.writeHead(500);res.end();}});\nawait new Promise(r=>server.listen(0,'127.0.0.1',r));try{await new Promise((resolve,reject)=>{const c=spawn('python',['-u','browser.py',String(server.address().port)],{stdio:'inherit'});c.on('exit',x=>x===0?resolve():reject(Error('browser failed '+x)));c.on('error',reject);});}finally{await new Promise(r=>server.close(r));await pool.end();}\n"
+    },
+    "browser.py": {
+      "sha256": "6380c81434d5b5e781a568e223a546e1c45536c538eb71c52f45bfb4685609c2",
+      "content": "import re\nfrom pathlib import Path\nfrom playwright.sync_api import sync_playwright,expect\nfrom urllib.parse import urlsplit\nfrom urllib.request import Request,urlopen\nfrom urllib.error import HTTPError\nimport json,sys\np=Path(__file__).parent;o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site';path='/v11/connected/stream-bandit-channels-v11.0.001-build-018-test.html';relay='http://127.0.0.1:'+sys.argv[1]\nexpect.set_options(timeout=10000)\nwith sync_playwright() as pw:\n b=pw.chromium.launch(executable_path='/tmp/chromium',headless=True,args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu'])\n for w in [320,390,1366]:\n  errors=[]\n  def build(token,kind):\n   target=path.replace('channels',kind+'s')\n   ctx=b.new_context(viewport={'width':w,'height':900},service_workers='block',accept_downloads=True);ctx.add_init_script(\"sessionStorage.setItem('sb-v11-build018-tab-session-v1',JSON.stringify({token:\"+json.dumps(token)+\",until:Date.now()+600000}));\")\n   pg=ctx.new_page();pg.on('pageerror',lambda e:errors.append(str(e)))\n   def route(r):\n    q=r.request;u=urlsplit(q.url)\n    if f'{u.scheme}://{u.netloc}'==o and u.path==target:r.fulfill(status=200,headers=json.loads((p/(kind+'-headers.json')).read_text()),body=(p/(kind+'.html')).read_text());return\n    if u.path in ['/v11/api/private-creator-groups','/v11/api/private-creator-group-creation']:\n     req=Request(relay+u.path,data=q.post_data_buffer,headers={'Authorization':q.headers.get('authorization','')},method='POST')\n     try:\n      with urlopen(req,timeout=12) as x:r.fulfill(status=x.status,body=x.read(),content_type='application/json')\n     except HTTPError as x:r.fulfill(status=x.status,body=x.read(),content_type='application/json')\n     return\n    if u.path.endswith('/sb-v11-browse-read'):r.fulfill(status=200,json={'ok':True,'playlists':[],'movies':[]},headers={'access-control-allow-origin':o});return\n    r.fulfill(status=403,json={'ok':False},headers={'access-control-allow-origin':o})\n   ctx.route('**/*',route);pg.goto(o+target);pg.locator('#v11DraftGroupShow').click();d=pg.locator('#v11DraftGroupPanel');expect(d).to_be_visible();return ctx,pg,d\n\n  for kind in ['channel','collection']:\n   urlopen(relay+'/reset').close();ctx,pg,d=build('a.b.c',kind);dlg=pg.locator('#v11DraftGroupDialog')\n   d.locator('#v11DraftGroupAdd').click();expect(dlg.locator('#v11DraftGroupSearch')).to_be_enabled();expect(dlg.get_by_text('First fictional upload',exact=False).first).to_be_visible();assert dlg.bounding_box()['width']>=w-16\n   dlg.locator('#v11DraftGroupSearch').fill('Second');expect(dlg.get_by_text('First fictional upload',exact=False).first).not_to_be_visible();dlg.locator('#v11DraftGroupSearch').fill('');dlg.locator('#v11DraftGroupChoices label').first.locator('input').check();dlg.locator('#v11DraftGroupChoices label').last.locator('input').check()\n   dlg.locator('#v11DraftGroupSelection li').last.get_by_role('button',name=re.compile('Move .* earlier')).click();assert dlg.locator('#v11DraftGroupSelection li').first.inner_text().startswith('Second fictional library')\n   dlg.locator('#v11DraftGroupClose').click();guard=pg.get_by_role('dialog',name='Discard unsaved changes?');expect(guard).to_be_visible();guard.get_by_role('button',name='Keep editing').click();expect(guard).to_have_count(0);assert dlg.locator('#v11DraftGroupSelection li').first.inner_text().startswith('Second fictional library')\n   dlg.locator('#v11DraftGroupName').fill('Fictional new '+kind);dlg.locator('#v11DraftGroupDescription').fill('Fixture description')\n   urlopen(relay+'/lost').close();dlg.locator('#v11DraftGroupSubmit').click();expect(dlg.get_by_role('button',name='Retry same creation')).to_be_enabled();expect(dlg.locator('#v11DraftGroupName')).to_be_disabled();assert json.load(urlopen(relay+'/count'))=={'groups':1,'links':2}\n   dlg.get_by_role('button',name='Retry same creation').click();expect(dlg).not_to_be_visible();expect(d.get_by_text('Saved private '+kind+': Fictional new '+kind+' with 2 titles.',exact=True)).to_be_visible();assert json.load(urlopen(relay+'/count'))=={'groups':1,'links':2}\n   d.get_by_role('button',name='Manage titles in Fictional new '+kind).click();expect(dlg.get_by_role('button',name='Review saved order file')).to_be_enabled();assert dlg.locator('#v11DraftGroupSelection li').first.inner_text().startswith('Second fictional library');dlg.locator('#v11DraftGroupClose').click();expect(dlg).not_to_be_visible()\n   d.locator('#v11DraftGroupAdd').click();expect(dlg.locator('#v11DraftGroupSearch')).to_be_enabled();dlg.locator('#v11DraftGroupName').fill('Stale '+kind);dlg.locator('#v11DraftGroupChoices label').first.locator('input').check();urlopen(relay+'/retire').close();dlg.locator('#v11DraftGroupSubmit').click();expect(dlg.get_by_role('button',name='Retry same creation')).to_be_enabled();assert json.load(urlopen(relay+'/count'))=={'groups':1,'links':2};dlg.locator('#v11DraftGroupClose').click();guard.get_by_role('button',name='Discard unsaved changes').click();ctx.close()\n   bc,bp,bd=build('d.e.f',kind);expect(bd.get_by_text('Fictional new '+kind,exact=False)).to_have_count(0);bd.locator('#v11DraftGroupAdd').click();dl=bp.locator('#v11DraftGroupDialog');expect(dl.locator('#v11DraftGroupSearch')).to_be_enabled();expect(dl.get_by_text('Separate fictional title',exact=False)).to_be_visible();expect(dl.get_by_text('First fictional upload',exact=False)).to_have_count(0);urlopen(relay+'/deny').close();dl.locator('#v11DraftGroupName').fill('Denied');dl.locator('#v11DraftGroupSubmit').click();expect(dl.get_by_role('button',name='Retry same creation')).to_be_enabled();assert json.load(urlopen(relay+'/count'))=={'groups':1,'links':2};bc.close()\n  assert not errors,errors;print('PASS',w,'actual native group creation both kinds, search and reordering, discard guard, lost response exact retry, persistence, retired source no orphan, foreign/revoked denial',flush=True)\n b.close()\n"
+    },
+    "candidate/dist/server/group-create-with-titles695.mjs": {
+      "sha256": "649e11fd11cb485ce225c4237f179c0c36792416879276a300ec528c8e8fb985",
+      "content": "import {createHash} from 'node:crypto';\nimport {parseGroupRequest,GroupError,groupFailure,jsonResponse,isUuid} from './group-membership018.mjs';\nimport {actorFor} from './private-accessibility018.mjs';\nconst origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',path='/v11/api/private-creator-group-creation',projectUrl='https://xzxqfrvqdgkzwujbkdbk.supabase.co',publishableKey='sb_publishable_1wHhSq2xo0XBwsKXO_64HQ_xyVY9xRN',cutoff=Date.UTC(2027,0,24),routes=new Set(['channels','collections'].map(k=>'/v11/connected/stream-bandit-'+k+'-v11.0.001-build-018-test.html'));\nconst keys=v=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().join(','):'',validKind=k=>['channel','collection'].includes(k),text=(v,max)=>typeof v==='string'&&v.length<=max&&!/[\\x00-\\x1f\\x7f]/.test(v),ids=v=>Array.isArray(v)&&v.length<=100&&v.every(isUuid)&&new Set(v).size===v.length;\nconst validChoices=v=>keys(v)==='ok,titles'&&v.ok===true&&Array.isArray(v.titles)&&v.titles.length<=201&&v.titles.every(t=>keys(t)==='id,privateUpload,title,year'&&isUuid(t.id)&&text(t.title,240)&&t.title.trim().length>0&&text(t.year,24)&&typeof t.privateUpload==='boolean')&&new Set(v.titles.map(t=>t.id)).size===v.titles.length;\nexport function makeGroupCreation({fetcher=fetch,isVisitor=r=>!!r.headers.get('oai-authenticated-user-id'),verifyActor=actorFor}={}){return async req=>{try{\n const {auth,value:v}=await parseGroupRequest(req,{origin,path,isVisitor});\n const choices=keys(v)==='action,kind'&&v.action==='creation-choices'&&validKind(v.kind),create=keys(v)==='action,description,id,kind,name,order'&&v.action==='create-with-titles'&&validKind(v.kind)&&isUuid(v.id)&&text(v.name,80)&&v.name===v.name.trim()&&v.name.length>0&&text(v.description,800)&&ids(v.order);\n if(!choices&&!create)throw new GroupError(400);\n const opts={projectUrl,publishableKey,fetcher},actor=await verifyActor(auth,opts);\n const r=await fetcher(projectUrl+'/rest/v1/rpc/'+(choices?'sb_v11_creator_group_creation_choices':'sb_v11_creator_group_create_with_titles'),{method:'POST',headers:{authorization:auth,apikey:publishableKey,accept:'application/json','content-type':'application/json'},body:JSON.stringify(choices?{}:{p_kind:v.kind,p_id:v.id,p_name:v.name,p_description:v.description,p_order:v.order}),signal:AbortSignal.timeout(12000),redirect:'error',cache:'no-store'});\n if(!r.ok)throw new GroupError([400,401,403,409].includes(r.status)?r.status:503);\n const d=await r.json();if(choices?!validChoices(d):keys(d)!=='changed,id,kind,ok,ordered'||d.ok!==true||d.id!==v.id||d.kind!==v.kind||typeof d.changed!=='boolean'||!ids(d.ordered)||JSON.stringify(d.ordered)!==JSON.stringify(v.order))throw new GroupError(503);\n if(await verifyActor(auth,opts)!==actor)throw new GroupError(403);return jsonResponse(200,d);\n }catch(e){return groupFailure(e);}};}\nconst once=(s,a,b)=>{if(s.split(a).length!==2)throw Error('Group create anchor changed');return s.replace(a,()=>b);};\nconst hash=s=>\"'sha256-\"+createHash('sha256').update(s).digest('base64')+\"'\";\nexport function patchGroupCreation(s){\n if(!s.includes('Restore saved title order from a downloaded file')||!s.includes('Discard unsaved changes?'))throw Error('Earlier group controls missing');\n s=once(s,\"let active=null,seq=0,\",\"let createFrozen=null;let active=null,seq=0,\");\n s=once(s,\"function clear(){exitUI?.closeDiscard();\",\"function clear(){createFrozen=null;exitUI?.closeDiscard();\");\n s=once(s,\"fetch('/v11/api/private-creator-groups',{\",\"fetch(['creation-choices','create-with-titles'].includes(v.action)?'/v11/api/private-creator-group-creation':'/v11/api/private-creator-groups',{\");\n s=once(s,\"if(!assignment||mode!=='titles'||!dlg.open||!same(seq))\",\"if(!assignment||!['titles','create'].includes(mode)||!dlg.open||!same(seq))\");\n s=once(s,\"(function mountRecoveryInput(recover){\",\"if(mode==='titles')(function mountRecoveryInput(recover){\");\n s=once(s,\"mode=which;selected=row;requestId=crypto.randomUUID();\",\"mode=which;createFrozen=null;q('v11DraftGroupName').disabled=false;q('v11DraftGroupDescription').disabled=false;selected=row;requestId=crypto.randomUUID();\");\n s=once(s,\"q('v11DraftGroupAssignment').hidden=which!=='titles';\",\"q('v11DraftGroupAssignment').hidden=!['titles','create'].includes(which);\");\n s=once(s,\"q('v11DraftGroupSubmit').disabled=which==='titles'||which==='edit';\",\"q('v11DraftGroupSubmit').disabled=which==='create'||which==='titles'||which==='edit';\");\n s=once(s,\"if(which==='titles'){const n=seq;feedback.textContent='Loading your eligible existing titles\u2026';\",\"if(which==='create'){const n=seq,ticket=requestId;feedback.textContent='Loading your eligible existing titles\u2026';try{const d=await call({action:'creation-choices'},n);if(!dlg.open||mode!=='create'||requestId!==ticket||!same(n))return;assignmentFields({...d,ordered:[]});feedback.textContent='Choose and order any titles for this new private '+kind+', or leave it empty.';}catch{if(same(n)&&dlg.open&&mode==='create'&&requestId===ticket){q('v11DraftGroupSubmit').disabled=true;feedback.textContent='Could not verify eligible titles. Close and retry.';}}}if(which==='titles'){const n=seq;feedback.textContent='Loading your eligible existing titles\u2026';\");\n s=once(s,\"q('v11DraftGroupDescription').value!=='')\",\"q('v11DraftGroupDescription').value!==''||ordered.length>0||createFrozen!==null)\");\n s=once(s,\"dlg.addEventListener('close',()=>{resetChoiceFilter();\",\"dlg.addEventListener('close',()=>{createFrozen=null;resetChoiceFilter();\");\n s=once(s,\"busy||mode==='titles'&&!assignment\",\"busy||['titles','create'].includes(mode)&&!assignment\");\n s=once(s,\"const payload=mode==='create'?{action:'create',id:requestId,name:q('v11DraftGroupName').value.trim(),description:q('v11DraftGroupDescription').value.trim()}\",\"const payload=mode==='create'?(createFrozen??{action:'create-with-titles',id:requestId,name:q('v11DraftGroupName').value.trim(),description:q('v11DraftGroupDescription').value.trim(),order:[...ordered]})\");\n s=once(s,\"  busy=true;q('v11DraftGroupSubmit').disabled=true;\",\"  if(mode==='create'){createFrozen=payload;for(const el of [q('v11DraftGroupName'),q('v11DraftGroupDescription'),q('v11DraftGroupSearch'),...q('v11DraftGroupChoices').querySelectorAll('input'),...q('v11DraftGroupSelection').querySelectorAll('button')])el.disabled=true;}busy=true;q('v11DraftGroupSubmit').disabled=true;\");\n s=once(s,\"if(payload.action==='save-titles'){\",\"if(payload.action==='save-titles'||payload.action==='create-with-titles'){\");\n s=once(s,\"if(!row||JSON.stringify(confirmed.ordered)!==JSON.stringify(payload.order)||row.titleCount!==confirmed.ordered.length)\",\"if(!row||payload.action==='create-with-titles'&&(row.name!==payload.name||row.description!==payload.description)||JSON.stringify(confirmed.ordered)!==JSON.stringify(payload.order)||row.titleCount!==confirmed.ordered.length)\");\n s=once(s,\"status.textContent='Saved title order for '+row.name+'.';\",\"status.textContent=payload.action==='create-with-titles'?'Saved private '+kind+': '+row.name+' with '+row.titleCount+' titles.':'Saved title order for '+row.name+'.';\");\n s=once(s,\"}catch(err){if(same(n))feedback.textContent=err.message==='duplicate'?\", \"}catch(err){if(same(n))feedback.textContent=mode==='create'?'Creation not confirmed. Retry the same selection, or close and check your saved drafts before creating another.':err.message==='duplicate'?\");\n s=once(s,\"q('v11DraftGroupSubmit').disabled=false;q('v11DraftGroupClose').disabled=false;if(mode==='titles'\",\"q('v11DraftGroupSubmit').disabled=mode==='create'&&!assignment;q('v11DraftGroupClose').disabled=false;if(mode==='create'&&createFrozen&&dlg.open)q('v11DraftGroupSubmit').textContent='Retry same creation';if(mode==='titles'\");\n return s;\n}\nexport function mountGroupCreation(worker){const handler=makeGroupCreation();return{async fetch(req,env,ctx){const u=new URL(req.url);if(u.pathname===path)return env?.V11_PLAYLIST_DB&&Date.now()<cutoff?handler(req):jsonResponse(404,{ok:false});const r=await worker.fetch(req,env,ctx);if(req.method!=='GET'||u.origin!==origin||!routes.has(u.pathname)||u.searchParams.has('mode')||r.status!==200||!env?.V11_PLAYLIST_DB||Date.now()>=cutoff||!r.headers.get('content-type')?.includes('text/html'))return r;\n const h=new Headers(r.headers),html=await r.text();let csp=h.get('content-security-policy')??'',count=0,invalid=false;const out=html.replace(/<script>([\\s\\S]*?)<\\/script>/g,(all,s)=>{if(!s.includes('function assignmentFields(d)')||!csp.includes(hash(s)))return all;let n;try{n=patchGroupCreation(s);}catch{invalid=true;return all;}count++;csp=csp.replace(hash(s),hash(n));return '<script>'+n+'</script>';});if(invalid||count!==1)return new Response(html,r);h.set('content-security-policy',csp);h.delete('content-length');h.delete('etag');return new Response(out,{status:r.status,headers:h});}};}\n"
+    },
+    "candidate/tests/group-create-with-titles695.test.mjs": {
+      "sha256": "c4b7a174196cbf59126bf7c47d47fe0c5d906c4ce461ca46ed2914351b10bbde",
+      "content": "import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import {makeGroupCreation,patchGroupCreation} from '../dist/server/group-create-with-titles695.mjs';import worker,{beforeReceiptCsv as older} from '../dist/server/index.js';import {GroupError} from '../dist/server/group-membership018.mjs';\nconst o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',path='/v11/api/private-creator-group-creation',a='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',g='11111111-1111-4111-8111-111111111111',v='33333333-3333-4333-8333-333333333333';\nconst req=(body,visitor=true,origin=o)=>new Request(o+path,{method:'POST',headers:{origin,authorization:'Bearer a.b.c','content-type':'application/json',...(visitor?{'oai-authenticated-user-id':'fixture'}:{})},body:JSON.stringify(body)});\ntest('creation endpoint exact choice and ordered request, double actor fence, malformed response and no widening',async()=>{\n let n=0,flip=false,bad=false,actorCalls=0;\n const h=makeGroupCreation({verifyActor:async()=>flip&&++actorCalls===2?g:a,fetcher:async(url,x)=>{n++;assert.equal(x.headers.authorization,'Bearer a.b.c');const args=JSON.parse(x.body);if(url.endsWith('creation_choices')){assert.deepEqual(args,{});return Response.json({ok:true,titles:[{id:v,title:'Fixture',year:'2026',privateUpload:true}]});}assert.match(url,/create_with_titles$/);assert.deepEqual(args,{p_kind:'channel',p_id:g,p_name:'New',p_description:'',p_order:[v]});return Response.json({ok:true,id:g,kind:'channel',changed:true,ordered:bad?[]:[v]});}});\n const choice={action:'creation-choices',kind:'collection'},create={action:'create-with-titles',kind:'channel',id:g,name:'New',description:'',order:[v]};\n assert.equal((await h(req(choice,false))).status,401);assert.equal((await h(req(choice,true,'https://wrong.example'))).status,403);\n for(const z of [{...choice,owner:a},{...choice,kind:'playlist'},{...create,order:[v,v]},{...create,id:'fake'},{...create,name:'  New'},{...create,public:true}])assert.equal((await h(req(z))).status,400);\n assert.equal(n,0);assert.equal((await h(req(choice))).status,200);assert.equal((await h(req(create))).status,200);bad=true;assert.equal((await h(req(create))).status,503);bad=false;flip=true;assert.equal((await h(req(create))).status,403);\n});\ntest('new wrapper preserves all earlier group recovery controls and hashes exact changed scripts',async()=>{\n const env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}};for(const kind of ['channels','collections']){\n const r=await worker.fetch(new Request(o+'/v11/connected/stream-bandit-'+kind+'-v11.0.001-build-018-test.html',{headers:{'oai-authenticated-user-id':'fixture'}}),env),html=await r.text();\n const s=[...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)].map(x=>x[1]).find(x=>x.includes('function assignmentFields(d)'));\n assert(s.includes('create-with-titles'));assert(s.includes('Restore saved title order from a downloaded file'));assert(s.includes('Discard unsaved changes?'));assert(s.includes('Retry same creation'));assert.doesNotThrow(()=>new Function(s));assert(r.headers.get('content-security-policy').includes(\"'sha256-\"+createHash('sha256').update(s).digest('base64')+\"'\"));\n }\n assert.equal((await worker.fetch(req({action:'creation-choices',kind:'channel'},false),env)).status,401);\n});\n"
+    },
+    "audit.mjs": {
+      "sha256": "bf0240a723f0763f3c6d2d2363cb36b319c9dc293a5cf0c9869d77f28d379341",
+      "content": "import base from '../host-recovery-20261228/.sites-checkout/dist/server/index.js';import worker from './candidate/dist/server/index.js';import assets from '../host-recovery-20261228/.sites-checkout/dist/server/preview018-assets.mjs';import {createHash} from 'node:crypto';import fs from 'node:fs';\nconst origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',prefix='/v11/connected/',p=x=>'stream-bandit-'+x+'-v11.0.001-build-018-test.html',id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';\nconst env={V11_PLAYLIST_DB:{prepare(){throw Error('No database access in audit')}}};globalThis.fetch=async()=>{throw Error('No network access in audit')};\nconst names=[...Object.keys(assets).filter(x=>x.endsWith('.html')),...['creator-pricing','creator-admin','platform-owner-admin','platform-moderation','policy-centre','future-pricing','tools','artwork-prep'].map(p),'stream-bandit-creator-review-11.002.002-test.html','stream-bandit-submit-video-11.002.001-test.html'];\nconst variants=[...names,...['privacy','accessibility'].map(t=>p('settings')+'?tab='+t),p('studio')+'?mode=legacy',p('studio')+'?mode=sample',p('studio')+'?mode=account-pages',...['pages','forms','groups','library'].map(t=>p('studio')+'?mode=account-tool&tool='+t),p('site-preview')+'?mode=account-pages&page='+id,p('site-contact')+'?mode=account-contact',p('site-inbox')+'?mode=account-pages',p('player')+'?id='+id+'&studioPage='+id+'&play=1'];\nlet unchanged=[],changed=[],fail=[],hashIssues=[];\nfor(const route of [...new Set(variants)]){\n const req=(signed=true)=>new Request(origin+prefix+route,{headers:signed?{'oai-authenticated-user-id':'fictional'}:{}});\n const a=await worker.fetch(req(),env),b=await base.fetch(req(),env);const x=await a.text(),y=await b.text(),csp=a.headers.get('content-security-policy')??'';\n if(a.status===200&&b.status===200)(x===y?unchanged:changed).push(route);else if(a.status===302&&b.status===302&&a.headers.get('location')===b.headers.get('location'))unchanged.push(route);else if(a.status!==b.status||a.status!==200)fail.push({route,current:a.status,baseline:b.status});\n if(a.status===200){const scripts=[...x.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)].filter(m=>!(/\\bsrc\\s*=/i.test(m[1])||/type\\s*=\\s*[\"'](?:application\\/json|application\\/ld\\+json)/i.test(m[1])));const bad=scripts.map(m=>\"'sha256-\"+createHash('sha256').update(m[2]).digest('base64')+\"'\").filter(h=>!csp.includes(h));if(bad.length)hashIssues.push({route,missing:bad.length});}\n if((await worker.fetch(req(false),env)).status!==401)fail.push({route,unsigned:true});\n}\nconst modules=fs.readdirSync('./candidate/dist/server').filter(n=>n.endsWith('.mjs'));const endpoints=[...new Set(modules.flatMap(n=>[...fs.readFileSync('./candidate/dist/server/'+n,'utf8').matchAll(/export const \\w+Path\\s*=\\s*['\"](\\/v11\\/api\\/[^'\"]+)['\"]/g)].map(x=>x[1])))].sort();\nendpoints.push('/v11/api/private-creator-group-creation');const denials=[];for(const path of endpoints){const r=await worker.fetch(new Request(origin+path,{method:path.endsWith('policy-original')?'GET':'POST',headers:{origin,'content-type':'application/json'},...(path.endsWith('policy-original')?{}:{body:'{\"action\":\"read\"}'})}),env);denials.push([path,r.status]);}\nconsole.log(JSON.stringify({routes:variants.length,unchanged,changed,fail,hashIssues,denials},null,2));\n"
+    }
+  },
+  "native": "waiting for server to start.... done\nserver started\nPASS exact owner choice, atomic create and ordered links, idempotent concurrent create, stale changed retry denied, foreign/retired/removed/duplicate/cap/roles denied, retirement lock and no orphan\n",
+  "browser": "waiting for server to start.... done\nserver started\nPASS 320 actual native group creation both kinds, search and reordering, discard guard, lost response exact retry, persistence, retired source no orphan, foreign/revoked denial\nPASS 390 actual native group creation both kinds, search and reordering, discard guard, lost response exact retry, persistence, retired source no orphan, foreign/revoked denial\nPASS 1366 actual native group creation both kinds, search and reordering, discard guard, lost response exact retry, persistence, retired source no orphan, foreign/revoked denial\n",
+  "audit": {
+    "routes": 45,
+    "unchanged": [
+      "stream-bandit-about-v11.0.001-build-018-test.html",
+      "stream-bandit-details-v11.0.001-build-018-test.html",
+      "stream-bandit-genres-v11.0.001-build-018-test.html",
+      "stream-bandit-library-v11.0.001-build-018-test.html",
+      "stream-bandit-media-library-v11.0.001-build-018-test.html",
+      "stream-bandit-my-channel-v11.0.001-build-018-test.html",
+      "stream-bandit-owner-v11.0.001-build-018-test.html",
+      "stream-bandit-player-v11.0.001-build-018-test.html",
+      "stream-bandit-playlists-v11.0.001-build-018-test.html",
+      "stream-bandit-queue-v11.0.001-build-018-test.html",
+      "stream-bandit-retired-v11.0.001-build-018-test.html",
+      "stream-bandit-review-queue-v11.0.001-build-018-test.html",
+      "stream-bandit-saved-v11.0.001-build-018-test.html",
+      "stream-bandit-search-v11.0.001-build-018-test.html",
+      "stream-bandit-settings-v11.0.001-build-018-test.html",
+      "stream-bandit-site-contact-v11.0.001-build-018-test.html",
+      "stream-bandit-site-inbox-v11.0.001-build-018-test.html",
+      "stream-bandit-site-preview-v11.0.001-build-018-test.html",
+      "stream-bandit-studio-v11.0.001-build-018-test.html",
+      "stream-bandit-watch-v11.0.001-build-018-test.html",
+      "stream-bandit-creator-pricing-v11.0.001-build-018-test.html",
+      "stream-bandit-creator-admin-v11.0.001-build-018-test.html",
+      "stream-bandit-platform-owner-admin-v11.0.001-build-018-test.html",
+      "stream-bandit-platform-moderation-v11.0.001-build-018-test.html",
+      "stream-bandit-policy-centre-v11.0.001-build-018-test.html",
+      "stream-bandit-future-pricing-v11.0.001-build-018-test.html",
+      "stream-bandit-tools-v11.0.001-build-018-test.html",
+      "stream-bandit-artwork-prep-v11.0.001-build-018-test.html",
+      "stream-bandit-creator-review-11.002.002-test.html",
+      "stream-bandit-submit-video-11.002.001-test.html",
+      "stream-bandit-settings-v11.0.001-build-018-test.html?tab=privacy",
+      "stream-bandit-settings-v11.0.001-build-018-test.html?tab=accessibility",
+      "stream-bandit-studio-v11.0.001-build-018-test.html?mode=legacy",
+      "stream-bandit-studio-v11.0.001-build-018-test.html?mode=sample",
+      "stream-bandit-studio-v11.0.001-build-018-test.html?mode=account-pages",
+      "stream-bandit-studio-v11.0.001-build-018-test.html?mode=account-tool&tool=pages",
+      "stream-bandit-studio-v11.0.001-build-018-test.html?mode=account-tool&tool=forms",
+      "stream-bandit-studio-v11.0.001-build-018-test.html?mode=account-tool&tool=groups",
+      "stream-bandit-studio-v11.0.001-build-018-test.html?mode=account-tool&tool=library",
+      "stream-bandit-site-preview-v11.0.001-build-018-test.html?mode=account-pages&page=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "stream-bandit-site-contact-v11.0.001-build-018-test.html?mode=account-contact",
+      "stream-bandit-site-inbox-v11.0.001-build-018-test.html?mode=account-pages",
+      "stream-bandit-player-v11.0.001-build-018-test.html?id=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa&studioPage=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa&play=1"
+    ],
+    "changed": [
+      "stream-bandit-channels-v11.0.001-build-018-test.html",
+      "stream-bandit-collections-v11.0.001-build-018-test.html"
+    ],
+    "fail": [],
+    "hashIssues": [],
+    "denials": [
+      [
+        "/v11/api/accessibility-preferences",
+        401
+      ],
+      [
+        "/v11/api/account-appearance",
+        401
+      ],
+      [
+        "/v11/api/account-artwork-usage",
+        401
+      ],
+      [
+        "/v11/api/account-catalogue-usage",
+        401
+      ],
+      [
+        "/v11/api/account-channel-image-usage",
+        401
+      ],
+      [
+        "/v11/api/account-closure-impact",
+        401
+      ],
+      [
+        "/v11/api/account-closure-impact-v3",
+        401
+      ],
+      [
+        "/v11/api/account-closure-impact-v4",
+        401
+      ],
+      [
+        "/v11/api/account-closure-impact-v5",
+        401
+      ],
+      [
+        "/v11/api/account-closure-impact-v6",
+        401
+      ],
+      [
+        "/v11/api/account-cover-usage",
+        401
+      ],
+      [
+        "/v11/api/account-form-image-usage",
+        401
+      ],
+      [
+        "/v11/api/account-plan-status",
+        401
+      ],
+      [
+        "/v11/api/account-private-preferences",
+        401
+      ],
+      [
+        "/v11/api/account-profile-export",
+        401
+      ],
+      [
+        "/v11/api/account-status",
+        401
+      ],
+      [
+        "/v11/api/account-viewing-export",
+        401
+      ],
+      [
+        "/v11/api/catalogue-quote-impact",
+        401
+      ],
+      [
+        "/v11/api/catalogue-read",
+        401
+      ],
+      [
+        "/v11/api/creator-account-contact",
+        401
+      ],
+      [
+        "/v11/api/creator-invitation-drafts",
+        401
+      ],
+      [
+        "/v11/api/creator-invitation-forget",
+        401
+      ],
+      [
+        "/v11/api/creator-invitation-preflight",
+        401
+      ],
+      [
+        "/v11/api/creator-member-directory-filter",
+        401
+      ],
+      [
+        "/v11/api/creator-member-quote-review",
+        401
+      ],
+      [
+        "/v11/api/creator-members-draft",
+        401
+      ],
+      [
+        "/v11/api/creator-membership-forget",
+        401
+      ],
+      [
+        "/v11/api/creator-owned-page-read",
+        401
+      ],
+      [
+        "/v11/api/creator-pricing-draft",
+        401
+      ],
+      [
+        "/v11/api/creator-review",
+        401
+      ],
+      [
+        "/v11/api/creator-review-receipt-removal",
+        401
+      ],
+      [
+        "/v11/api/creator-site-activity",
+        401
+      ],
+      [
+        "/v11/api/creator-site-policy-drafts",
+        401
+      ],
+      [
+        "/v11/api/creator-site-policy-lifecycle-v2",
+        401
+      ],
+      [
+        "/v11/api/creator-subscription-drafts",
+        401
+      ],
+      [
+        "/v11/api/group-membership",
+        401
+      ],
+      [
+        "/v11/api/group-placement",
+        404
+      ],
+      [
+        "/v11/api/library",
+        401
+      ],
+      [
+        "/v11/api/my-channel-identity",
+        401
+      ],
+      [
+        "/v11/api/platform-account-directory",
+        401
+      ],
+      [
+        "/v11/api/platform-account-search",
+        401
+      ],
+      [
+        "/v11/api/platform-moderation-drafts",
+        401
+      ],
+      [
+        "/v11/api/platform-offers",
+        401
+      ],
+      [
+        "/v11/api/policy-draft",
+        401
+      ],
+      [
+        "/v11/api/policy-original",
+        401
+      ],
+      [
+        "/v11/api/private-channel-image",
+        401
+      ],
+      [
+        "/v11/api/private-contact-reply-draft",
+        401
+      ],
+      [
+        "/v11/api/private-copied-playlist-details",
+        401
+      ],
+      [
+        "/v11/api/private-creator-genres",
+        401
+      ],
+      [
+        "/v11/api/private-creator-groups",
+        401
+      ],
+      [
+        "/v11/api/private-draft-contact",
+        401
+      ],
+      [
+        "/v11/api/private-event-drafts",
+        401
+      ],
+      [
+        "/v11/api/private-form-reply-draft",
+        401
+      ],
+      [
+        "/v11/api/private-group-cover",
+        401
+      ],
+      [
+        "/v11/api/private-group-cover-navigation",
+        401
+      ],
+      [
+        "/v11/api/private-group-drafts",
+        401
+      ],
+      [
+        "/v11/api/private-group-impact",
+        401
+      ],
+      [
+        "/v11/api/private-inbox-reply-status",
+        401
+      ],
+      [
+        "/v11/api/private-mixed-playlist-draft",
+        401
+      ],
+      [
+        "/v11/api/private-playlist-editor",
+        401
+      ],
+      [
+        "/v11/api/private-playlist-impact",
+        401
+      ],
+      [
+        "/v11/api/private-pristine-retirement-history",
+        401
+      ],
+      [
+        "/v11/api/private-pristine-site-retirement",
+        401
+      ],
+      [
+        "/v11/api/private-receipt-archive",
+        401
+      ],
+      [
+        "/v11/api/private-receipt-pause",
+        401
+      ],
+      [
+        "/v11/api/private-saved-forms",
+        401
+      ],
+      [
+        "/v11/api/private-site-draft-impact",
+        401
+      ],
+      [
+        "/v11/api/private-site-draft-impact-v2",
+        401
+      ],
+      [
+        "/v11/api/private-studio-genre",
+        401
+      ],
+      [
+        "/v11/api/private-studio-placement",
+        401
+      ],
+      [
+        "/v11/api/private-studio-sites",
+        401
+      ],
+      [
+        "/v11/api/private-upload-group-append",
+        401
+      ],
+      [
+        "/v11/api/private-upload-impact",
+        401
+      ],
+      [
+        "/v11/api/private-upload-playlist-append",
+        401
+      ],
+      [
+        "/v11/api/site-receipts",
+        404
+      ],
+      [
+        "/v11/api/studio-notification-archive",
+        401
+      ],
+      [
+        "/v11/api/studio-notifications",
+        401
+      ],
+      [
+        "/v11/api/studio-policy-readiness",
+        401
+      ],
+      [
+        "/v11/api/studio-release-candidates",
+        401
+      ],
+      [
+        "/v11/api/video-rights-draft",
+        401
+      ],
+      [
+        "/v11/api/watch-progress-remove",
+        401
+      ],
+      [
+        "/v11/api/youtube-source",
+        401
+      ],
+      [
+        "/v11/api/private-creator-group-creation",
+        401
+      ]
+    ]
+  },
+  "held": "Full regression first run missing local red.webp; corrected fixture copied; awaiting exact rerun before installation"
+}

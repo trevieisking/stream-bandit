@@ -1,0 +1,68 @@
+{
+  "task": "SB698",
+  "baseline": "7479f0d6a1180f49c573de4a668cf0b16e19eccf",
+  "module": "9728715585406469440d162c82a93a59bccabc4c148a30dd5e8c3d9f23994456",
+  "source": "abf1a5f6250c4ef55b943b3abf123979a15af5e3",
+  "deployment": {
+    "id": "appgdep_6b333a3a321c819195dd3b6cc6ae5df1",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_ef7f37daede48191a327e3834913066e",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2026-12-29T04:42:47.049038+00:00"
+  },
+  "verified": {
+    "v": {
+      "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_ef7f37daede48191a327e3834913066e",
+      "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+      "version_number": 413,
+      "source": {
+        "commit_sha": "abf1a5f6250c4ef55b943b3abf123979a15af5e3"
+      },
+      "archive_storage": {
+        "archive_format": "tar",
+        "sediment_file_id": "file_0000000056209210a7a3b764285f0322",
+        "content_hash": "sha256:d2d2494b015c0d0db54d0ab0705a2be01c1402d78c4c3a7518a6ce37a39d2029",
+        "size_bytes": 12042240,
+        "file_count": 329
+      },
+      "screenshot_url": null,
+      "deployment_id": "appgdep_6b333a3a321c819195dd3b6cc6ae5df1"
+    },
+    "version": 413,
+    "mode": "custom",
+    "audience": [
+      1,
+      0,
+      0
+    ],
+    "unsigned": "401\n401\n"
+  },
+  "tests": {
+    "full": "578/578",
+    "nativeActualWorkerChromium": [
+      320,
+      390,
+      1366
+    ],
+    "routeAudit": "44/45 unchanged, only Studio default, CSP exact, 83 unsigned401 and 2 prior404",
+    "checks": [
+      "exact current owner scope",
+      "native exact existing count and marker RPCs",
+      "archive excluded from unread; form mark read updates count",
+      "mismatched retained count denied",
+      "changed actor denied",
+      "foreign session isolation",
+      "close/signout clears"
+    ]
+  },
+  "rollback": 412,
+  "database": "no migration; existing read-only RPCs reused; no actual data touched"
+}

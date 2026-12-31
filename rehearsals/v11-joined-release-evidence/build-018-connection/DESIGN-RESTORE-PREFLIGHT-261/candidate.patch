@@ -1,0 +1,155 @@
+diff --git a/dist/server/studio-release-candidate018.mjs b/dist/server/studio-release-candidate018.mjs
+--- a/dist/server/studio-release-candidate018.mjs
++++ b/dist/server/studio-release-candidate018.mjs
+@@ -32,7 +32,8 @@
+    const read=v.action==='list'&&keys(v)==='action',capture=v.action==='capture'&&keys(v)==='action,revision,siteId'&&isUuid(v.siteId)&&revisionOk(v.revision)&&v.revision>0,discard=v.action==='discard'&&keys(v)==='action,id,siteId'&&isUuid(v.id)&&isUuid(v.siteId);
+    const inspect=v.action==='inspect'&&keys(v)==='action,id,siteId'&&isUuid(v.id)&&isUuid(v.siteId);
+    const download=v.action==='download'&&keys(v)==='action,id,siteId'&&isUuid(v.id)&&isUuid(v.siteId);
+-   if(!read&&!capture&&!discard&&!inspect&&!download)throw new GroupError(400);
++   const restorePreflight=v.action==='restore-preflight'&&keys(v)==='action,id,revision,siteId'&&isUuid(v.id)&&isUuid(v.siteId)&&revisionOk(v.revision)&&v.revision>0;
++   if(!read&&!capture&&!discard&&!inspect&&!download&&!restorePreflight)throw new GroupError(400);
+    const opts={projectUrl,publishableKey,fetcher},actor=await actorFor(auth,opts),verify=async()=>{if(await actorFor(auth,opts)!==actor)throw new GroupError(403);};
+    async function rest(path,method,params,body){
+     const r=await fetcher(project+'/rest/v1/'+path+(params?'?'+new URLSearchParams(params):''),{method,headers:{apikey:serviceKey,authorization:'Bearer '+serviceKey,accept:'application/json',...(body?{'content-type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(9000)});if(!r.ok)throw new GroupError(503);return r.json();
+@@ -42,6 +43,15 @@
+    const scope=async()=>{await verify();const s=await findSite();if(s?.id!==site.id)throw new GroupError(409);return s;};
+    if(!read&&v.siteId!==site.id)throw new GroupError(404);
+    const list=async()=>{const r=await rest('sb_v11_release_candidates','GET',{owner_id:'eq.'+actor,site_id:'eq.'+site.id,select:'id,owner_id,site_id,revision,created_at',order:'revision.desc',limit:'6'});if(!Array.isArray(r)||r.length>5||new Set(r.map(x=>x.id)).size!==r.length||r.some(x=>x.owner_id!==actor||x.site_id!==site.id||!isUuid(x.id)||!revisionOk(x.revision)||x.revision<1||!Number.isFinite(Date.parse(x.created_at))))throw new GroupError(503);return r.map(x=>({id:x.id,revision:x.revision,createdAt:x.created_at}));};
++   if(restorePreflight){
++    if((await scope()).v11_revision!==v.revision)throw new GroupError(409);
++    const result=await rest('rpc/sb_v11_restore_design_preflight','POST',null,{p_owner:actor,p_site:site.id,p_candidate:v.id,p_expected:v.revision});
++    if(result===null)throw new GroupError(404);
++    const candidates=await list(),after=await scope();
++    if(keys(result)!=='restoreEnabled,revision,savedRevision,slots,status'||result.restoreEnabled!==false||result.revision!==v.revision||after.v11_revision!==v.revision||!revisionOk(result.savedRevision)||!candidates.some(x=>x.id===v.id&&x.revision===result.savedRevision)||!Number.isSafeInteger(result.slots)||result.slots!==candidates.length||result.slots<1||result.slots>5||!['unchanged','draft-too-large','no-backup','media-unavailable','matching-backup','backup-conflict','slots-full','new-backup-slot'].includes(result.status))throw new GroupError(409);
++    if(result.status==='slots-full'&&result.slots!==5||result.status==='new-backup-slot'&&result.slots>=5)throw new GroupError(503);
++    return jsonResponse(200,{ok:true,siteId:site.id,revision:after.v11_revision,candidates,restorePreflight:result});
++   }
+    if(download){
+     await scope();const scopedArgs={p_owner:actor,p_site:site.id,p_id:v.id};
+     const saved=await rest('rpc/sb_v11_saved_release_draft','POST',null,scopedArgs);
+diff --git a/dist/server/studio-unified018.mjs b/dist/server/studio-unified018.mjs
+--- a/dist/server/studio-unified018.mjs
++++ b/dist/server/studio-unified018.mjs
+@@ -213,6 +213,7 @@
+      const before=await designCall({action:'read'});if(!live())return;
+      const data=exportRecord(before);if(!data){restoreSummary.textContent='Current saved draft unavailable.';return;}
+      const got=await candidateCall({action:'download',id:item.id,siteId:r.siteId});if(!live())return;
++     const eligibility=await candidateCall({action:'restore-preflight',id:item.id,siteId:r.siteId,revision:before.revision});if(!live())return;
+      const after=await designCall({action:'read'});if(!live())return;
+      const earlier=got?.backup;
+      if(before.siteId!==r.siteId||got?.siteId!==r.siteId||got.revision!==before.revision||earlier?.candidate?.id!==item.id||earlier.candidate.createdAt!==item.createdAt||earlier.revision!==item.revision||after?.siteId!==before.siteId||after.revision!==before.revision||data!==exportRecord(after)){restoreSummary.textContent='Saved revisions could not be confirmed. Refresh and compare again.';return;}
+@@ -223,6 +224,9 @@
+      const rows=(label,set)=>{restoreSummary.append(restoreNode('h4',label+' · '+set.unchanged+' unchanged'));if(!set.rows.length){restoreSummary.append(restoreNode('p','No differences.'));return;}const ol=document.createElement('ol');for(const row of set.rows){const item=document.createElement('li');item.textContent=row.status+': '+row.title+' (position '+row.position+')'+(row.earlierTitle&&row.earlierTitle!==row.title?' · earlier name: '+row.earlierTitle:'')+(row.earlierPosition&&row.position!==row.earlierPosition?' · earlier position '+row.earlierPosition:'')+(row.changes.length?' · '+row.changes.join(', '):'');ol.append(item);}restoreSummary.append(ol);};
+      rows('Pages',diff.pages);rows('Form definitions',diff.forms);
+      restoreSummary.append(restoreNode('p',diff.currentMedia+' current media references · '+diff.savedMedia+' saved references. '+(diff.frozenCaptured?diff.frozenGroups+' frozen media groups recorded.':'No frozen media manifest was captured.')+' Group membership, actual sources, visitor permissions and receipt dependencies still need independent checks before any restore.'));
++     const check=eligibility?.restorePreflight,labels={'unchanged':'Design already matches the saved copy.','draft-too-large':'Restored design would exceed the saved draft size limit.','no-backup':'Current draft cannot be captured as a rollback copy.','media-unavailable':'A current video or group cannot be verified for the rollback copy.','matching-backup':'An exact current rollback copy already exists.','backup-conflict':'The current saved backup cannot be confirmed.','slots-full':'All five backup slots are used and none matches the current draft.','new-backup-slot':'A free backup slot is available for the current draft.'};
++     const validCheck=eligibility?.siteId===r.siteId&&eligibility.revision===before.revision&&check?.revision===before.revision&&check.savedRevision===item.revision&&check.restoreEnabled===false&&Number.isSafeInteger(check.slots)&&check.slots>=1&&check.slots<=5&&check.slots===r.candidates.length&&check.slots===eligibility.candidates.length&&Object.hasOwn(labels,check.status);
++     restoreSummary.append(restoreNode('h4','Design-only restore safety'),restoreNode('p',validCheck?labels[check.status]+' '+check.slots+' of 5 saved copies. This is a read-only check, not permission to restore.':'Current rollback eligibility or saved copy list could not be confirmed. Refresh the candidates; restore remains locked.'));
+      const held=restoreNode('button','Restore saved copy','action');held.type='button';held.disabled=true;restoreSummary.append(held);
+     }catch{if(live())restoreSummary.textContent='Saved revisions could not be compared. Nothing changed.';}finally{if(candidateCurrent(n))reviewRestore.disabled=false;}
+    };
+@@ -402,7 +406,7 @@
+   const hostingDialog=dialog('hosting',[hosting,registration,host]);local.set('hosting',hostingDialog);m.append(hostingDialog);
+   for(const e of [...m.querySelectorAll(':scope > .detail')])`);
+ export const unifiedStudioScript=s;
+-export const unifiedStudioHash="'sha256-w9zNSHo74y1sdlESAro/QY3vbUq+3PGJNrDC2R7zQ8s='";
++export const unifiedStudioHash="'sha256-gOFdEEzcT5vJlqMmUYmcvS5nF/GZ2WPF27yTaqsBRdQ='";
+ export const unifiedStudioCss=String.raw`<style data-unified-studio>.studio-account-tool-frame{display:block;width:100%;height:min(65dvh,48rem);min-height:18rem;border:0;border-radius:12px;background:var(--paper)}.studio-tool-body>[hidden]{display:none!important}@media(max-width:440px){.studio-account-tool-frame{height:69dvh;min-height:0}}
+ #studio-tool-pages[open]{display:flex;flex-direction:column;width:calc(100vw - 1rem);max-width:none;height:calc(100dvh - 1rem);max-height:none;box-sizing:border-box;overflow:hidden}
+ #studio-tool-pages .studio-tool-head{flex:0 0 auto}
+diff --git a/tests/studio-restore-preflight261.test.mjs b/tests/studio-restore-preflight261.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/tests/studio-restore-preflight261.test.mjs
+@@ -0,0 +1,25 @@
++import test from 'node:test';import assert from 'node:assert/strict';
++import {makeReleaseCandidateHandler,releaseCandidateEdge} from '../dist/server/studio-release-candidate018.mjs';import {unifiedStudioScript,unifiedStudioHash} from '../dist/server/studio-unified018.mjs';import {createHash} from 'node:crypto';
++const id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0'),[A,B,S,T,R,F]=[1,2,3,4,5,6].map(id);
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',projectUrl='https://xzxqfrvqdgkzwujbkdbk.supabase.co',publishableKey='sb_publishable_fixture',serviceKey='fictional service secret for local only';
++test('preflight exact owner/candidate/current revision, safe status and slot count, only read paths invoked',async()=>{
++ let calls=[],status='new-backup-slot',slots=1,rev=7,wrong=false;
++ const fetcher=async(raw,o)=>{const u=new URL(raw),p=u.pathname,actor=o.headers.authorization==='Bearer a.b.c'?A:B;calls.push(p);
++  if(p==='/auth/v1/user')return Response.json({id:actor,is_anonymous:false});
++  if(p.endsWith('sb_is_owner'))return Response.json(true);
++  if(p.endsWith('/sb_profiles'))return Response.json([{id:actor,account_status:'active'}]);
++  assert.equal(o.headers.authorization,'Bearer '+serviceKey);
++  if(p.endsWith('/sb_site_pages')){const owner=u.searchParams.get('owner_id').slice(3);return Response.json([{id:owner===A?S:T,owner_id:owner,v11_revision:rev}]);}
++  if(p.endsWith('/sb_v11_restore_design_preflight')){const x=JSON.parse(o.body);return Response.json(x.p_owner===A&&x.p_site===S&&x.p_candidate===R&&x.p_expected===rev?{revision:rev,savedRevision:3,slots,status,restoreEnabled:wrong}:null);}
++  if(p.endsWith('/sb_v11_release_candidates'))return Response.json(Array.from({length:slots},(_,i)=>({id:i?id(i+20):R,owner_id:A,site_id:S,revision:i?i+3:3,created_at:'2026-12-25T00:00:00Z'})));
++  throw Error('unexpected');
++ };
++ const handler=makeReleaseCandidateHandler({projectUrl,publishableKey,serviceKey,fetcher}),send=(v,auth='Bearer a.b.c')=>handler(new Request(projectUrl+'/functions/v1/'+releaseCandidateEdge,{method:'POST',headers:{origin,authorization:auth,'content-type':'application/json'},body:JSON.stringify(v)}));
++ const req={action:'restore-preflight',siteId:S,id:R,revision:7};let x=await send(req);assert.equal(x.status,200);assert.deepEqual((await x.json()).restorePreflight,{revision:7,savedRevision:3,status:'new-backup-slot',slots:1,restoreEnabled:false});
++ assert.equal((await send(req,'Bearer d.e.f')).status,404);assert.equal((await send({...req,id:F})).status,404);assert.equal((await send({...req,revision:6})).status,409);assert.equal((await send({...req,ack:true})).status,400);
++ slots=5;status='slots-full';assert.equal((await(await send(req)).json()).restorePreflight.status,'slots-full');
++ status='matching-backup';assert.equal((await(await send(req)).json()).restorePreflight.status,'matching-backup');
++ status='new-backup-slot';assert.equal((await send(req)).status,503);wrong=true;assert.equal((await send(req)).status,409);
++ assert.ok(!calls.some(p=>/capture_release|discard_release|restore_saved_design/.test(p)));
++});
++test('preflight displayed only for matching candidate and current draft; restore still disabled',()=>{assert.match(unifiedStudioScript,/action:'restore-preflight',id:item.id,siteId:r.siteId,revision:before.revision/);assert.match(unifiedStudioScript,/check.restoreEnabled===false/);assert.match(unifiedStudioScript,/Restore saved copy','action'\);held.type='button';held.disabled=true/);assert.equal(unifiedStudioHash,"'sha256-"+createHash('sha256').update(unifiedStudioScript).digest('base64')+"'");});
+diff --git a/supabase-migrations/20261226000255_sb_v11_restore_design_preflight.sql b/supabase-migrations/20261226000255_sb_v11_restore_design_preflight.sql
+new file mode 100644
+--- /dev/null
++++ b/supabase-migrations/20261226000255_sb_v11_restore_design_preflight.sql
+@@ -0,0 +1,61 @@
++-- Read-only exact candidate preflight; never authorizes or performs restoration.
++create function public.sb_v11_restore_design_preflight(p_owner uuid,p_site uuid,p_candidate uuid,p_expected bigint)
++returns jsonb language plpgsql stable security definer set search_path='' as $$
++declare current_doc jsonb; saved_design jsonb; next_doc jsonb; actual bigint; target_rev bigint; current_manifest jsonb; current_key text; slots integer; existing record; result text;
++begin
++ if p_owner is null or p_site is null or p_candidate is null or p_expected is null or p_expected<1 or p_expected>=9007199254740990 then return null; end if;
++ select s.settings_json,s.v11_revision,c.snapshot->'design',c.revision into current_doc,actual,saved_design,target_rev
++ from public.sb_site_pages s join public.sb_v11_release_candidates c on c.site_id=s.id and c.owner_id=s.owner_id
++ join public.sb_profiles p on p.id=s.owner_id
++ where c.id=p_candidate and s.id=p_site and s.owner_id=p_owner and s.status='draft' and s.page_type='v11_account_draft' and s.slug='v11-account-draft-'||p_owner::text
++ and p.account_status='active' and (p.role='admin' or p.admin_level='owner');
++ if not found or actual is distinct from p_expected then return null; end if;
++ if pg_catalog.jsonb_typeof(current_doc->'design') is distinct from 'object' or pg_catalog.jsonb_typeof(saved_design) is distinct from 'object' then return null; end if;
++ if (select array_agg(k order by k) from pg_catalog.jsonb_object_keys(saved_design) k) is distinct from array['brand','description','nav','theme','title']::text[]
++ or pg_catalog.jsonb_typeof(saved_design->'theme') is distinct from 'object'
++ or pg_catalog.jsonb_typeof(saved_design->'brand') is distinct from 'object' then return null; end if;
++ if (select array_agg(k order by k) from pg_catalog.jsonb_object_keys(saved_design->'theme') k) is distinct from array['background','menu','menuText','text']::text[]
++ or (select array_agg(k order by k) from pg_catalog.jsonb_object_keys(saved_design->'brand') k) is distinct from array['footer','header','logo']::text[]
++ or pg_catalog.jsonb_typeof(saved_design->'title') is distinct from 'string'
++ or pg_catalog.jsonb_typeof(saved_design->'description') is distinct from 'string'
++ or pg_catalog.jsonb_typeof(saved_design->'nav') is distinct from 'string'
++ or saved_design->>'nav' not in ('top','top-center','top-right','left','right')
++ or pg_catalog.char_length(saved_design->>'title') not between 1 and 80
++ or pg_catalog.char_length(saved_design->>'description') not between 1 and 300
++ or pg_catalog.btrim(saved_design->>'title') is distinct from saved_design->>'title'
++ or pg_catalog.btrim(saved_design->>'description') is distinct from saved_design->>'description'
++ or saved_design->>'title' ~ '[[:cntrl:]]' or saved_design->>'description' ~ '[[:cntrl:]]'
++ or exists(select from pg_catalog.jsonb_each(saved_design->'theme') e where pg_catalog.jsonb_typeof(e.value) is distinct from 'string' or e.value#>>'{}' !~ '^#[0-9A-Fa-f]{6}$')
++ or exists(select from pg_catalog.jsonb_each(saved_design->'brand') e where pg_catalog.jsonb_typeof(e.value) is distinct from 'string')
++ or pg_catalog.char_length(saved_design->'brand'->>'header')>72 or pg_catalog.char_length(saved_design->'brand'->>'footer')>150
++ or pg_catalog.btrim(saved_design->'brand'->>'header') is distinct from saved_design->'brand'->>'header'
++ or pg_catalog.btrim(saved_design->'brand'->>'footer') is distinct from saved_design->'brand'->>'footer'
++ or saved_design->'brand'->>'header' ~ '[[:cntrl:]]' or saved_design->'brand'->>'footer' ~ '[[:cntrl:]]'
++ or pg_catalog.char_length(saved_design->'brand'->>'logo')>120000
++ or (saved_design->'brand'->>'logo'<>'' and saved_design->'brand'->>'logo' !~ '^data:image/png;base64,iVBORw0KGgo[A-Za-z0-9+/=]+$')
++ then return null; end if;
++ select pg_catalog.count(*) into slots from public.sb_v11_release_candidates where owner_id=p_owner and site_id=p_site;
++ if slots<1 or slots>5 then return null; end if;
++ if current_doc->'design'=saved_design then result:='unchanged';
++ else
++  next_doc:=pg_catalog.jsonb_set(current_doc,'{design}',saved_design,false);
++  if pg_catalog.octet_length(next_doc::text)>180000 then result:='draft-too-large';
++  elsif pg_catalog.jsonb_typeof(current_doc->'pages') is distinct from 'array' then result:='no-backup';
++  elsif pg_catalog.jsonb_array_length(current_doc->'pages')=0 or pg_catalog.octet_length(current_doc::text)>180000 then result:='no-backup';
++  else
++   current_manifest:=sb_v11_group_guard.build_release_manifest(p_owner,current_doc);
++   if current_manifest is null then result:='media-unavailable';
++   else
++    current_key:=sb_v11_group_guard.release_manifest_key(current_manifest);
++    select c.snapshot,c.group_manifest into existing from public.sb_v11_release_candidates c
++    where c.owner_id=p_owner and c.site_id=p_site and c.revision=actual and c.group_manifest_key=current_key;
++    if found then result:=case when existing.snapshot=current_doc and existing.group_manifest=current_manifest then 'matching-backup' else 'backup-conflict' end;
++    elsif slots=5 then result:='slots-full';
++    else result:='new-backup-slot'; end if;
++   end if;
++  end if;
++ end if;
++ return pg_catalog.jsonb_build_object('revision',actual,'savedRevision',target_rev,'slots',slots,'status',result,'restoreEnabled',false);
++end $$;
++revoke all on function public.sb_v11_restore_design_preflight(uuid,uuid,uuid,bigint) from public,anon,authenticated,service_role;
++grant execute on function public.sb_v11_restore_design_preflight(uuid,uuid,uuid,bigint) to service_role;

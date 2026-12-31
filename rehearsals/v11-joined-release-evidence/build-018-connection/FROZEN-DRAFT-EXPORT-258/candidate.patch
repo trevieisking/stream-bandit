@@ -1,0 +1,126 @@
+diff --git a/dist/server/studio-release-candidate018.mjs b/dist/server/studio-release-candidate018.mjs
+--- a/dist/server/studio-release-candidate018.mjs
++++ b/dist/server/studio-release-candidate018.mjs
+@@ -1,3 +1,4 @@
++import {studioDraftExport} from './studio-draft-export018.mjs';
+ import {parseGroupRequest,GroupError,groupFailure,isUuid,revisionOk,jsonResponse} from './group-membership018.mjs';
+ import {actorFor} from './private-accessibility018.mjs';
+ export const releaseCandidatePath='/v11/api/studio-release-candidates',releaseCandidateEdge='sb-v11-studio-release-candidates';
+@@ -30,7 +31,8 @@
+    const {auth,value:v}=await parseGroupRequest(new Request(origin+releaseCandidatePath,request),{origin,path:releaseCandidatePath,isVisitor:()=>true});
+    const read=v.action==='list'&&keys(v)==='action',capture=v.action==='capture'&&keys(v)==='action,revision,siteId'&&isUuid(v.siteId)&&revisionOk(v.revision)&&v.revision>0,discard=v.action==='discard'&&keys(v)==='action,id,siteId'&&isUuid(v.id)&&isUuid(v.siteId);
+    const inspect=v.action==='inspect'&&keys(v)==='action,id,siteId'&&isUuid(v.id)&&isUuid(v.siteId);
+-   if(!read&&!capture&&!discard&&!inspect)throw new GroupError(400);
++   const download=v.action==='download'&&keys(v)==='action,id,siteId'&&isUuid(v.id)&&isUuid(v.siteId);
++   if(!read&&!capture&&!discard&&!inspect&&!download)throw new GroupError(400);
+    const opts={projectUrl,publishableKey,fetcher},actor=await actorFor(auth,opts),verify=async()=>{if(await actorFor(auth,opts)!==actor)throw new GroupError(403);};
+    async function rest(path,method,params,body){
+     const r=await fetcher(project+'/rest/v1/'+path+(params?'?'+new URLSearchParams(params):''),{method,headers:{apikey:serviceKey,authorization:'Bearer '+serviceKey,accept:'application/json',...(body?{'content-type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(9000)});if(!r.ok)throw new GroupError(503);return r.json();
+@@ -40,6 +42,21 @@
+    const scope=async()=>{await verify();const s=await findSite();if(s?.id!==site.id)throw new GroupError(409);return s;};
+    if(!read&&v.siteId!==site.id)throw new GroupError(404);
+    const list=async()=>{const r=await rest('sb_v11_release_candidates','GET',{owner_id:'eq.'+actor,site_id:'eq.'+site.id,select:'id,owner_id,site_id,revision,created_at',order:'revision.desc',limit:'6'});if(!Array.isArray(r)||r.length>5||new Set(r.map(x=>x.id)).size!==r.length||r.some(x=>x.owner_id!==actor||x.site_id!==site.id||!isUuid(x.id)||!revisionOk(x.revision)||x.revision<1||!Number.isFinite(Date.parse(x.created_at))))throw new GroupError(503);return r.map(x=>({id:x.id,revision:x.revision,createdAt:x.created_at}));};
++   if(download){
++    await scope();const scopedArgs={p_owner:actor,p_site:site.id,p_id:v.id};
++    const saved=await rest('rpc/sb_v11_saved_release_draft','POST',null,scopedArgs);
++    if(saved===null)throw new GroupError(404);
++    if(keys(saved)!=='revision,snapshot'||!revisionOk(saved.revision)||saved.revision<1)throw new GroupError(503);
++    const frozenMedia=await rest('rpc/sb_v11_frozen_release_labels','POST',null,scopedArgs);
++    if(!validFrozenMedia(frozenMedia,saved.revision))throw new GroupError(409);
++    const candidates=await list(),after=await scope(),item=candidates.find(x=>x.id===v.id&&x.revision===saved.revision);
++    if(!item)throw new GroupError(409);
++    const output=studioDraftExport({ok:true,siteId:site.id,revision:saved.revision,state:saved.snapshot});
++    if(!output)throw new GroupError(409);
++    const backup={...JSON.parse(output),candidate:{id:item.id,createdAt:item.createdAt,frozenMedia}};
++    if(JSON.stringify(backup).length>700000)throw new GroupError(503);
++    return jsonResponse(200,{ok:true,siteId:site.id,revision:after.v11_revision,candidates,backup});
++   }
+    if(inspect){
+     await scope();
+     const evidence=await rest('rpc/sb_v11_check_release_candidate','POST',null,{p_owner:actor,p_site:site.id,p_id:v.id});
+diff --git a/dist/server/studio-unified018.mjs b/dist/server/studio-unified018.mjs
+--- a/dist/server/studio-unified018.mjs
++++ b/dist/server/studio-unified018.mjs
+@@ -200,6 +200,16 @@
+    const card=document.createElement('section');card.className='panel sidefield';const title=document.createElement('strong');title.textContent='Revision '+item.revision+(item.revision===r.revision?' · same page revision':' · earlier draft');
+    const note=document.createElement('p');note.textContent='Saved '+new Date(item.createdAt).toLocaleString()+' · Candidate '+item.id.slice(0,8)+' · Private copy';
+    const remove=document.createElement('button');remove.className='action';remove.type='button';remove.textContent='Discard candidate';remove.onclick=()=>{if(candidateCurrent(n)&&confirm('Discard only candidate '+item.id.slice(0,8)+' saved '+new Date(item.createdAt).toLocaleString()+'? Your saved website will not change.'))void showCandidates({action:'discard',id:item.id,siteId:r.siteId});};const inspect=document.createElement('button');inspect.className='action';inspect.type='button';inspect.textContent='Check saved copy';const result=document.createElement('p');result.setAttribute('role','status');const mediaSummary=document.createElement('div');
++   const download=document.createElement('button');download.className='action';download.type='button';download.textContent='Download this saved copy';download.onclick=async()=>{
++    if(!candidateCurrent(n)||download.disabled)return;download.disabled=true;result.textContent='Checking the exact saved copy…';
++    try{
++     const response=await candidateCall({action:'download',id:item.id,siteId:r.siteId});if(!candidateCurrent(n))return;
++     const backup=response?.backup;
++     if(response?.siteId!==r.siteId||backup?.format!=='stream-bandit-private-studio-draft'||backup.version!==1||backup.revision!==item.revision||backup.restore!=='not-enabled'||backup.media!=='references-only'||backup.candidate?.id!==item.id||backup.candidate.createdAt!==item.createdAt||backup.candidate.frozenMedia?.revision!==item.revision||!Array.isArray(backup.pages)||!Array.isArray(backup.forms)){result.textContent='Saved copy download not confirmed. Nothing changed.';return;}
++     const url=URL.createObjectURL(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='stream-bandit-candidate-r'+item.revision+'-'+item.id.slice(0,8)+'.json';a.hidden=true;document.body.append(a);try{a.click();}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
++     result.textContent='Saved candidate revision '+item.revision+' downloaded, including its frozen media labels when captured. No website is published or restored. Keep the file private.';
++    }finally{if(candidateCurrent(n))download.disabled=false;}
++   };
+    inspect.onclick=async()=>{if(!candidateCurrent(n))return;inspect.disabled=true;mediaSummary.replaceChildren();result.textContent='Checking saved copy…';const checked=await candidateCall({action:'inspect',id:item.id,siteId:r.siteId});if(!candidateCurrent(n))return;inspect.disabled=false;const e=checked?.evidence;if(!e||e.revision!==item.revision){result.textContent='Saved copy could not be verified. Nothing changed.';return;}result.textContent=e.pageCount+' pages · '+e.formCount+' forms · '+(e.hasDesign?'Design present':'Design missing')+'. '+(e.comparison==='matches'?'Matches current saved draft and frozen eligible media order and audience choices. Playback sources and public viewer access still need separate release verification.':e.comparison==='earlier'?'Earlier saved revision; current draft has changed.':'Saved content, media labels, group order or audience changed, or stored source metadata changed or was not recorded; capture a new candidate before release.')+' No publication or restore performed.';
+    const f=checked?.frozenMedia;if(!f||f.revision!==item.revision||typeof f.captured!=='boolean'||!Array.isArray(f.groups)){mediaSummary.textContent='Frozen media labels are not verified.';return;}
+    if(!f.captured){mediaSummary.textContent='This older candidate did not capture a media manifest.';return;}
+@@ -221,7 +231,7 @@
+    for(const [i,group] of f.groups.entries()){const h=document.createElement('h4');h.textContent=(labels[group.kind]||'Media')+': '+group.name;details.append(h);if(audienceReady&&['playlist','private-playlist'].includes(group.kind)){const plan=document.createElement('p');plan.textContent='Playlist: '+intentLabel[audience.groups[i].groupIntent];details.append(plan);}if(!group.titles.length){const empty=document.createElement('p');empty.textContent='No recorded titles.';details.append(empty);}else{const list=document.createElement('ol');for(const [j,label] of group.titles.entries()){const li=document.createElement('li');li.textContent=label+(audienceReady?' · '+intentLabel[audience.groups[i].titles[j]]:'')+(sourceReady?' · '+sourceLabels[sourceChecks.groups[i].titles[j]]:'')+(declarationsReady&&audience.groups[i].titles[j]==='public'?' · '+declarationLabels[declarations.groups[i].titles[j]]:'');list.append(li);}details.append(list);}}
+    mediaSummary.append(details);
+   };
+-   card.append(title,note,inspect,remove,result,mediaSummary);out.append(card);
++   card.append(title,note,inspect,download,remove,result,mediaSummary);out.append(card);
+   }
+  }
+  root.addEventListener('studio-account-address-open',async()=>{
+@@ -366,7 +376,7 @@
+   const hostingDialog=dialog('hosting',[hosting,registration,host]);local.set('hosting',hostingDialog);m.append(hostingDialog);
+   for(const e of [...m.querySelectorAll(':scope > .detail')])`);
+ export const unifiedStudioScript=s;
+-export const unifiedStudioHash="'sha256-qPOEyq3G3GuNjcIe5xMScpyfj1cIleJmcL8mQMrGzFw='";
++export const unifiedStudioHash="'sha256-1WNxtxnK5m+8ZQdpIq3X/4p1IIcu203rwJgy96icm0A='";
+ export const unifiedStudioCss=String.raw`<style data-unified-studio>.studio-account-tool-frame{display:block;width:100%;height:min(65dvh,48rem);min-height:18rem;border:0;border-radius:12px;background:var(--paper)}.studio-tool-body>[hidden]{display:none!important}@media(max-width:440px){.studio-account-tool-frame{height:69dvh;min-height:0}}
+ #studio-tool-pages[open]{display:flex;flex-direction:column;width:calc(100vw - 1rem);max-width:none;height:calc(100dvh - 1rem);max-height:none;box-sizing:border-box;overflow:hidden}
+ #studio-tool-pages .studio-tool-head{flex:0 0 auto}
+diff --git a/tests/studio-frozen-export258.test.mjs b/tests/studio-frozen-export258.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/tests/studio-frozen-export258.test.mjs
+@@ -0,0 +1,24 @@
++import test from 'node:test';import assert from 'node:assert/strict';
++import {makeReleaseCandidateHandler,releaseCandidateEdge} from '../dist/server/studio-release-candidate018.mjs';import {unifiedStudioScript,unifiedStudioHash} from '../dist/server/studio-unified018.mjs';import {createHash} from 'node:crypto';
++const id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0'),[A,B,S,T,R,F]=[1,2,3,4,5,6].map(id);
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',projectUrl='https://xzxqfrvqdgkzwujbkdbk.supabase.co',publishableKey='sb_publishable_fixture',serviceKey='fictional service secret for local only';
++test('exact earlier candidate export with frozen labels never returns current draft, token, receipts or signed media source',async()=>{
++ let calls=[],removed=false,bad=false;
++ const saved={design:{title:'Earlier',description:'Private',nav:'top',theme:{background:'#ffffff',menu:'#ededed',menuText:'#111111',text:'#111111'},brand:{header:'',footer:'',logo:''}},forms:[],pages:[{id:F,title:'Old page',placed:[],blocks:[{id:id(8),type:'video',sourceId:id(9),playbackUrl:'EXCLUDE_SOURCE'}],mode:'video'}],receipts:['EXCLUDE_RECEIPT'],token:'EXCLUDE_TOKEN'};
++ const fetcher=async(raw,o)=>{const u=new URL(raw),p=u.pathname,actor=o.headers.authorization==='Bearer a.b.c'?A:B;calls.push(p);
++  if(p==='/auth/v1/user')return Response.json({id:actor,is_anonymous:false});
++  if(p.endsWith('sb_is_owner'))return Response.json(true);
++  if(p.endsWith('/sb_profiles'))return Response.json([{id:actor,account_status:'active'}]);
++  assert.equal(o.headers.authorization,'Bearer '+serviceKey);
++  if(p.endsWith('/sb_site_pages')){const owner=u.searchParams.get('owner_id').slice(3);return Response.json([{id:owner===A?S:T,owner_id:owner,v11_revision:4}]);}
++  if(p.endsWith('/sb_v11_saved_release_draft')){const a=JSON.parse(o.body);return Response.json(a.p_owner===A&&a.p_site===S&&a.p_id===R?{revision:2,snapshot:saved}:null);}
++  if(p.endsWith('/sb_v11_frozen_release_labels'))return Response.json({revision:2,captured:true,groups:[{kind:'video',name:'Saved title',titles:['First'],...(bad?{url:'EXCLUDE_SOURCE'}:{})}]});
++  if(p.endsWith('/sb_v11_release_candidates'))return Response.json(removed?[]:[{id:R,owner_id:A,site_id:S,revision:2,created_at:'2026-12-25T00:00:00Z'}]);
++  throw Error('unexpected');
++ };
++ const handler=makeReleaseCandidateHandler({projectUrl,publishableKey,serviceKey,fetcher}),send=(v,auth='Bearer a.b.c')=>handler(new Request(projectUrl+'/functions/v1/'+releaseCandidateEdge,{method:'POST',headers:{origin,authorization:auth,'content-type':'application/json'},body:JSON.stringify(v)}));
++ const req={action:'download',siteId:S,id:R};let x=await send(req);assert.equal(x.status,200);const d=await x.json();assert.equal(d.revision,4);assert.equal(d.backup.revision,2);assert.equal(d.backup.design.title,'Earlier');assert.equal(d.backup.pages[0].title,'Old page');assert.equal(d.backup.candidate.frozenMedia.groups[0].titles[0],'First');assert.ok(!JSON.stringify(d).includes('EXCLUDE_'));
++ assert.equal((await send(req,'Bearer d.e.f')).status,404);assert.equal((await send({...req,id:F})).status,404);assert.equal((await send({...req,snapshot:{}})).status,400);
++ removed=true;assert.equal((await send(req)).status,409);removed=false;bad=true;assert.equal((await send(req)).status,409);assert.ok(!calls.some(p=>/capture_release|discard_release/.test(p)));
++});
++test('download is a separate exact-copy action and leaves private preview publish held',()=>{assert.match(unifiedStudioScript,/Download this saved copy/);assert.match(unifiedStudioScript,/candidateCall\(\{action:'download',id:item.id,siteId:r.siteId\}\)/);assert.match(unifiedStudioScript,/backup.candidate.createdAt!==item.createdAt/);assert.match(unifiedStudioScript,/publishHeld.disabled=true/);assert.equal(unifiedStudioHash,"'sha256-"+createHash('sha256').update(unifiedStudioScript).digest('base64')+"'");});
+diff --git a/supabase-migrations/20261225233259_sb_v11_saved_release_draft.sql b/supabase-migrations/20261225233259_sb_v11_saved_release_draft.sql
+new file mode 100644
+--- /dev/null
++++ b/supabase-migrations/20261225233259_sb_v11_saved_release_draft.sql
+@@ -0,0 +1,14 @@
++-- Read only, exact owner/site/candidate, no state or publication change.
++create function public.sb_v11_saved_release_draft(p_owner uuid,p_site uuid,p_id uuid)
++returns jsonb language sql stable security definer set search_path='' as $$
++ select pg_catalog.jsonb_build_object('revision',c.revision,'snapshot',c.snapshot)
++ from public.sb_v11_release_candidates c
++ join public.sb_site_pages s on s.id=c.site_id and s.owner_id=c.owner_id
++ join public.sb_profiles p on p.id=c.owner_id
++ where c.id=p_id and c.site_id=p_site and c.owner_id=p_owner
++ and s.status='draft' and s.page_type='v11_account_draft' and s.slug='v11-account-draft-'||p_owner::text
++ and p.account_status='active' and (p.role='admin' or p.admin_level='owner')
++ and pg_catalog.jsonb_typeof(c.snapshot)='object' and pg_catalog.octet_length(c.snapshot::text)<=512000;
++$$;
++revoke all on function public.sb_v11_saved_release_draft(uuid,uuid,uuid) from public,anon,authenticated,service_role;
++grant execute on function public.sb_v11_saved_release_draft(uuid,uuid,uuid) to service_role;

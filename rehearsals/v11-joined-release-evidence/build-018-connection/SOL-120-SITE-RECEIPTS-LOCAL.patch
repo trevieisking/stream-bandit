@@ -1,0 +1,443 @@
+diff --git a/dist/server/connected018.mjs b/dist/server/connected018.mjs
+index 360abf6..f2e72d8 100644
+--- a/dist/server/connected018.mjs
++++ b/dist/server/connected018.mjs
+@@ -1,3 +1,5 @@
++import {siteReceiptsPath,makeSiteReceiptsHandler} from './site-receipts018.mjs';
++import {isolatedReceiptsScript,isolatedReceiptsHash} from './site-receipts-edit018.mjs';
+ import {creatorReviewPath,makeCreatorReviewHandler} from './creator-review018.mjs';
+ import {isolatedReviewHtml,isolatedReviewCsp} from './creator-review-edit018.mjs';
+ import {placementPath,makePlacementHandler} from './group-placement018.mjs';
+@@ -62,13 +64,14 @@ const reject=(status)=>Response.json({ok:false},{status,headers:{
+  'cache-control':'private, no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer','x-robots-tag':'noindex, nofollow'
+ }});
+ const visitor=(request)=>!!request.headers.get('oai-authenticated-user-id')?.trim();
+-export function mountConnected018(existing,{accountScript,accountHash,sessionScript,sessionHash,browseScript,browseHash,fixtureMainHash,connectedMainHash,fetcher=fetch,isolatedGroups=null,isolatedReview=null}={}){
++export function mountConnected018(existing,{accountScript,accountHash,sessionScript,sessionHash,browseScript,browseHash,fixtureMainHash,connectedMainHash,fetcher=fetch,isolatedGroups=null,isolatedReview=null,isolatedReceipts=null}={}){
+  const original=mount018(existing);
+  const catalogue=withCatalogueRead(existing,{origin,projectUrl,publishableKey,enabled:true,fetcher});
+  const libraryRead=makeLibraryRead({origin,projectUrl,publishableKey,fetcher});
+  const youtubeSource=makeYouTubeSource({origin,projectUrl,publishableKey,fetcher,isVisitor:visitor});
+  const accountStatus=makeAccountStatus({origin,projectUrl,publishableKey,fetcher,isVisitor:visitor});
+  const membership=makeMembershipHandler({origin,isVisitor:visitor,isolated:isolatedGroups});
++ const receipts=makeSiteReceiptsHandler({origin,isVisitor:visitor,isolated:isolatedReceipts});
+  const review=makeCreatorReviewHandler({origin,isVisitor:visitor,isolated:isolatedReview});
+  const placement=makePlacementHandler({origin,isVisitor:visitor,isolated:isolatedGroups});
+  if(typeof accountScript!=='string'||!/^'sha256-[A-Za-z0-9+/]+=*'$/.test(accountHash??'')||/<\/script/i.test(accountScript))throw Error('Invalid reviewed account script');
+@@ -90,6 +93,7 @@ export function mountConnected018(existing,{accountScript,accountHash,sessionScr
+   if(u.pathname===youtubePath)return youtubeSource(request);
+   if(u.pathname===accountStatusPath)return accountStatus(request);
+   if(u.pathname===membershipPath)return membership?membership(request):reject(404);
++  if(u.pathname===siteReceiptsPath)return receipts?receipts(request):reject(404);
+   if(u.pathname===creatorReviewPath)return review?review(request):reject(404);
+   if(u.pathname===placementPath)return placement?placement(request):reject(404);
+   if(u.pathname===cataloguePath){
+@@ -162,20 +166,22 @@ export function mountConnected018(existing,{accountScript,accountHash,sessionScr
+    const contactView=name==='stream-bandit-site-contact-v11.0.001-build-018-test.html'&&u.searchParams.get('mode')!=='sample';
+    const draftPreviewView=testReceiptView&&name==='stream-bandit-site-preview-v11.0.001-build-018-test.html'&&u.searchParams.get('edition')!=='published'&&!u.searchParams.has('watch');
+    const inboxView=testReceiptView&&name==='stream-bandit-site-inbox-v11.0.001-build-018-test.html';
++   const receiptsView=receipts&&(contactView||inboxView||(testReceiptView&&name==='stream-bandit-site-preview-v11.0.001-build-018-test.html'&&!u.searchParams.has('watch')));
+    const studioReview=testReceiptView&&name==='stream-bandit-studio-v11.0.001-build-018-test.html';
+    const controlSample=/^stream-bandit-(settings|owner)-v11\.0\.001-build-018-test\.html$/.test(name);
+    const isSettings=name==='stream-bandit-settings-v11.0.001-build-018-test.html';
+    const playerSample=/^stream-bandit-(player|queue)-v11\.0\.001-build-018-test\.html$/.test(name);
+    const previous=(controlSample||playerSample)?assets[name].replace('<script>'+fixtureMain+'</script>',()=>'<script>'+(playerSample?blueScript:isSettings?settingsControlScript:ownerControlScript)+'</script>'):assets[name];
+    const base=studioSample?previous
+-    .replace('<script>'+assets['stream-bandit-v11.0.001-build-018-builder.js']+'</script>',()=>'<script>'+(studioReview?studioToolbarScript:inboxView?feedbackInbox:contactView?feedbackContact:draftPreviewView?draftPreviewScript:testReceiptView?templateScript:builderScript)+'</script>')
++    .replace('<script>'+assets['stream-bandit-v11.0.001-build-018-builder.js']+'</script>',()=>'<script>'+(receiptsView?isolatedReceiptsScript:studioReview?studioToolbarScript:inboxView?feedbackInbox:contactView?feedbackContact:draftPreviewView?draftPreviewScript:testReceiptView?templateScript:builderScript)+'</script>')
+     .replace('</style>',()=>creatorStyles+'</style>'):previous;
+    const label=studioSample?badge.replace('Sample page · connection pending','Creator Studio rehearsal · sample data only'):controlSample?badge.replace('Sample page · connection pending','Account controls rehearsal · sample data only'):badge;
+    const linked=name==='stream-bandit-review-queue-v11.0.001-build-018-test.html'?base.replace('<h1>Review Queue</h1>','<h1>Review Queue</h1><a class="button" href="'+creatorReviewName+'">Creator review '+(review&&u.searchParams.get('mode')!=='sample'?'(isolated)':'(sample)')+'</a>'):base;
+    const linkedPricing=name==='stream-bandit-about-v11.0.001-build-018-test.html'?linked.replace('<h1>About</h1>','<h1>About</h1><p><a class="button" href="stream-bandit-future-pricing-v11.0.001-build-018-test.html">Future Pricing</a></p><p><a class="button" href="stream-bandit-tools-v11.0.001-build-018-test.html">Tools</a></p><p><a class="button" href="stream-bandit-artwork-prep-v11.0.001-build-018-test.html">Artwork Prep</a></p>'):linked;
+    const sample=linkedPricing.replace('<span class="small muted">Fictional test · No live account</span>',label).replace('</body></html>','<script>'+sessionScript+'</script>\n</body></html>');
+-   const scriptHashes=studioSample?hashes[name].replace(builderHashBefore,studioReview?studioToolbarHash:inboxView?feedbackInboxHash:contactView?feedbackContactHash:draftPreviewView?draftPreviewHash:testReceiptView?templateHash:builderHashAfter):controlSample?hashes[name].replace(controlHashBefore,isSettings?settingsControlHash:ownerControlHash):playerSample?hashes[name].replace(blueHashBefore,blueHashAfter):hashes[name];
++   const scriptHashes=studioSample?hashes[name].replace(builderHashBefore,receiptsView?isolatedReceiptsHash:studioReview?studioToolbarHash:inboxView?feedbackInboxHash:contactView?feedbackContactHash:draftPreviewView?draftPreviewHash:testReceiptView?templateHash:builderHashAfter):controlSample?hashes[name].replace(controlHashBefore,isSettings?settingsControlHash:ownerControlHash):playerSample?hashes[name].replace(blueHashBefore,blueHashAfter):hashes[name];
+    const sampleCsp=csp.replace(hashes[library]+' '+accountHash,scriptHashes+' '+sessionHash).replace("connect-src 'self' "+projectUrl,"connect-src 'none'").replace("img-src 'self' data: blob: "+projectUrl,"img-src 'self' data: blob:");
++   if(receiptsView)return new Response(request.method==='HEAD'?null:withRailHints(sample),{headers:{...headers,'content-security-policy':withHintCsp(sampleCsp.replace("connect-src 'none'","connect-src 'self'"),sample)}});
+    if(name==='stream-bandit-studio-v11.0.001-build-018-test.html'&&u.searchParams.get('mode')!=='sample'){
+     const chooser='<section class="shell panel sidefield" id="v11-owned-video-library" aria-label="Your video library" data-auth-project="'+projectUrl+'" data-auth-key="'+publishableKey+'"></section>';
+     const studio=sample.replace('<main class="shell" id="content"',chooser+'<main class="shell" id="content"')
+diff --git a/dist/server/group-membership018.mjs b/dist/server/group-membership018.mjs
+index c60b25a..3fbe337 100644
+--- a/dist/server/group-membership018.mjs
++++ b/dist/server/group-membership018.mjs
+@@ -10,7 +10,7 @@ export function validRefs(refs,limit=100){
+ export const revisionOk=n=>Number.isSafeInteger(n)&&n>=0&&n<Number.MAX_SAFE_INTEGER;
+ export class GroupError extends Error{constructor(status){super('Group operation rejected');this.status=status;}}
+ export const jsonResponse=(status,body)=>Response.json(body,{status,headers:{'cache-control':'private, no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer','x-robots-tag':'noindex, nofollow'}});
+-export async function authorizedRequest(request,{origin,path,isVisitor,verifyActor}){
++export async function authorizedRequest(request,{origin,path,isVisitor,verifyActor,maxBytes=16384}){
+  const u=new URL(request.url);
+  if(u.origin!==origin||u.pathname!==path||u.search||!isVisitor(request))throw new GroupError(401);
+  if(request.method!=='POST')throw new GroupError(405);
+@@ -20,7 +20,7 @@ export async function authorizedRequest(request,{origin,path,isVisitor,verifyAct
+  if(!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type')??''))throw new GroupError(415);
+  const reader=request.body?.getReader();if(!reader)throw new GroupError(400);
+  const decoder=new TextDecoder('utf-8',{fatal:true});let bytes=0,body='';
+- try{for(;;){const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;if(bytes>16384)throw new GroupError(413);body+=decoder.decode(value,{stream:true});}body+=decoder.decode();}
++ try{for(;;){const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;if(bytes>maxBytes)throw new GroupError(413);body+=decoder.decode(value,{stream:true});}body+=decoder.decode();}
+  catch(e){await reader.cancel().catch(()=>{});throw e instanceof GroupError?e:new GroupError(400);}
+  finally{reader.releaseLock();}
+  let value;try{value=JSON.parse(body);}catch{throw new GroupError(400);}
+diff --git a/dist/server/site-receipts-edit018.mjs b/dist/server/site-receipts-edit018.mjs
+new file mode 100644
+index 0000000..79efb0c
+--- /dev/null
++++ b/dist/server/site-receipts-edit018.mjs
+@@ -0,0 +1,106 @@
++import {feedbackContact,feedbackInbox} from './contact-feedback018.mjs';
++import {draftPreviewScript} from './site-draft-preview018.mjs';
++// Keep the approved contact dialog, screenshot preparation and placed-form field renderer.
++const slice=(s,a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i+1);if(i<0||j<=i)throw Error('Approved receipt anchors moved');return s.slice(i,j);};
++const once=(s,a,b)=>{if(s.split(a).length!==2)throw Error('Approved receipt anchor moved: '+a.slice(0,70));return s.replace(a,()=>b);};
++let contact=slice(feedbackContact,'function contact(root){','function inbox(root){');
++contact=once(contact," const s=pub(target);if(!s)return safeUnavailable(root,'site-contact');\n const visitor=viewActor()==='visitor',isHost=!!own(s.id);\n const rows=visitor?tickets(s.id).filter(t=>t.actor==='visitor'):[];"," const s=site,visitor=true,isHost=s.owner;");
++contact=once(contact,"'<section class=\"panel sidefield\">'+actorLabel()+","'<section class=\"panel sidefield\">'+");
++contact=once(contact,"'<p class=\"muted\">This is a rehearsal. Test notes stay in this browser. No email is sent.</p>'+","'<p class=\"muted\">Use fictional details only. Test notes go only to this site’s isolated inbox. No email is sent.</p>'+");
++contact=once(contact,"'<p id=\"contactStatus\" role=\"status\" tabindex=\"-1\"></p><h3>Your sample thread</h3>'+\n (rows.length?'<ul class=\"safe-list\">'+rows.map(t=>'<li>'+escape(t.body)+feedbackDetails(t)+(t.reply?'<p>Host reply: '+escape(t.reply)+'</p>':'<p class=\"muted\">No reply yet.</p>')+'</li>').join('')+'</ul>':'<p>No test notes to this site yet.</p>')+","'<p id=\"contactStatus\" role=\"status\" tabindex=\"-1\"></p>'+");
++contact=once(contact," bindActor(root,'site-contact');if(!visitor)return;","");
++contact=once(contact,"Nothing uploads from this preview.","The prepared screenshot is saved only with the isolated test receipt.");
++contact=once(contact,"Screenshot ready. It will be saved with this test note in this browser.","Screenshot ready. It will be saved with the isolated test note.");
++contact=once(contact," form.onsubmit=e=>{"," let pending=null,busy=false;\n form.onsubmit=async e=>{");
++contact=once(contact,"if(!next||!ready()||!dialog.open||!form.isConnected||viewActor()!=='visitor'||!form.reportValidity())return;","if(busy||!next||!ready()||!dialog.open||!form.isConnected||!form.reportValidity()||!active())return;");
++contact=once(contact,"displayName=name.value.trim(),submitted=new Date()","displayName=name.value.trim()");
++const begin=contact.indexOf("  const list=tickets(s.id);"),end=contact.indexOf("\n };\n}",begin);
++if(begin<0||end<0)throw Error('Contact write anchor moved');
++contact=contact.slice(0,begin)+`  const payload={action:'contact-submit',site:s.id,contact:{body:next,topic:topic.value,feedbackDate:chosenDate,senderName:displayName,rating:topic.value==='rating'?Number(rating.value):null,replyEmail:email,screenshot}};
++  const signature=JSON.stringify(payload);
++  if(pending&&pending.signature!==signature){error.textContent='Earlier receipt is unconfirmed. Restore those answers and retry, or reopen Contact to start a separate note.';return;}
++  pending=pending||{signature,id:crypto.randomUUID()};busy=true;save.disabled=true;
++  try{
++   const d=await send({...payload,requestId:pending.id});if(!form.isConnected||!active())return;
++   if(!d||!receiptOk(d.receipt)){error.textContent='Receipt not confirmed. Retry the same note; no email was sent.';return;}
++   pending=null;dialog.close();contact(root);const status=q(root,'#contactStatus');status.textContent='Test note saved to this site’s isolated inbox. No email sent.';status.focus();
++  }finally{busy=false;if(form.isConnected)save.disabled=!ready();}
++`+contact.slice(end);
++const feedback=slice(feedbackInbox,'const feedbackTopics=','function inbox(root){');
++let placed=slice(draftPreviewScript,'function placedForms(d,slug,published,id){','const previewReceiptKey=');
++placed=once(placed,"Fictional published form. Use sample answers only.","Published test form. Use fictional answers only.");
++placed=once(placed,"Visitor view. You don’t need to answer anything to save this form or place it on the page. If you want to test it, use made-up answers; the test receipt stays in this tab’s preview inbox.","Visitor view. Saving or opening the preview sends nothing. Submit explicitly with made-up answers to create a test receipt.");
++placed=once(placed,"Submit sample response","Submit test response");
++const cards=slice(draftPreviewScript,'const responseCards=','\n\nfunction withFormBlocks');
++const frame=slice(draftPreviewScript,'function siteSurface(d,slug,interactive,edition=','function pageVideoIds(');
++function isolatedReceiptsRuntime(){
++ const q=(root,s)=>root.querySelector(s),escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),text=(v,max)=>typeof v==='string'?v.trim().slice(0,max):'';
++ const qs=new URLSearchParams(location.search),target=qs.get('site'),currentPage=qs.get('page')||'home',edition=qs.get('edition')==='published'?'published':'draft';
++ const slug=s=>typeof s==='string'&&/^[-a-z0-9]{1,60}$/.test(s), uuid=s=>typeof s==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(s);
++ const link=(view,id)=>'stream-bandit-'+view+'-v11.0.001-build-018-test.html'+(id?'?site='+encodeURIComponent(id):'');
++ const pageLink=(id,page)=>link('site-preview',id)+'&amp;page='+encodeURIComponent(page);
++ const bar=(title,desc)=>'<section class="intro"><div><p class="eyebrow">Creator Studio</p><h2>'+escape(title)+'</h2><p class="muted">'+escape(desc)+'</p></div></section>';
++ const btn=(url,label)=>'<a class="button" href="'+url+'">'+label+'</a>',back=()=>btn(link('studio'),'Back to Studio');
++ const cleanBrand=()=>({header:'',footer:'',logo:''});
++ const answerTypes=new Set(['short','long','email','tel','number','date','select','radio','checkbox']),choiceTypes=new Set(['select','radio']);
++ const placedDefinition=(d,id,page)=>d.id===site.id&&currentPage===page?d.forms.find(f=>f.id===id):null;
++ const pageBlocks=(page,id,interactive,d,published)=>page.blocks.map(b=>placedForms(d,page.slug,published,b.value)).join('');
++ const session=()=>{try{const s=JSON.parse(sessionStorage.getItem('sb-v11-build018-tab-session-v1')||'null');return typeof s?.token==='string'&&s.token.length<=8185&&/^[\w-]+\.[\w-]+\.[\w-]+$/.test(s.token)&&Number.isFinite(s.until)&&s.until>Date.now()?s:null;}catch{return null;}};
++ let site=null,page=null,root=null,identity=null,seq=0,request,timer;
++ const active=()=>{const s=session();return !document.hidden&&identity&&s?.token===identity.token&&s.until===identity.until;};
++ function clear(message='Reopen this page to check access.'){seq++;request?.abort();clearTimeout(timer);site=page=identity=null;if(root){root.replaceChildren();const p=document.createElement('p');p.setAttribute('role','status');p.textContent=message;root.append(p);const a=document.createElement('a');a.href=link('library');a.textContent='Library / Account';a.className='button';root.append(a);}}
++ async function send(body){
++  if(!active())return null;const op=++seq;request?.abort();request=new AbortController();
++  try{const r=await fetch('/v11/api/site-receipts',{method:'POST',headers:{authorization:'Bearer '+identity.token,'content-type':'application/json'},body:JSON.stringify(body),credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([request.signal,AbortSignal.timeout(15000)])});
++   if(op!==seq)return null;if(!active()){clear();return null;}if([401,403,404].includes(r.status)){clear('This site or current access could not be verified.');return null;}
++   if(!r.ok)return null;const d=await r.json();if(op!==seq)return null;if(!active()){clear();return null;}return d?.ok===true?d:null;
++  }catch{return null;}
++ }
++ const receiptOk=r=>uuid(r?.id)&&typeof r.submittedAt==='string'&&Number.isFinite(Date.parse(r.submittedAt));
++ const validSite=s=>s?.id===target&&typeof s.title==='string'&&typeof s.description==='string'&&typeof s.owner==='boolean';
++ const validForms=xs=>Array.isArray(xs)&&xs.length<=10&&xs.every(f=>f&&/^form-[a-f0-9-]{1,80}$/.test(f.id)&&typeof f.title==='string'&&Array.isArray(f.fields)&&f.fields.length<=12&&f.fields.every(x=>/^answer-\d{1,2}$/.test(x.id)&&['instructions','link',...answerTypes].includes(x.type)&&typeof x.label==='string'&&typeof x.required==='boolean'&&typeof x.help==='string'&&Array.isArray(x.options)&&x.options.every(o=>typeof o==='string')&&(x.type!=='link'||(/^https:\/\//.test(x.url)))))&&new Set(xs.map(x=>x.id)).size===xs.length;
++ const validPage=p=>p?.slug===currentPage&&p?.edition===edition&&typeof p.title==='string'&&typeof p.body==='string'&&typeof p.revision==='string'&&validForms(p.forms);
++ function bindForms(){
++  for(const form of root.querySelectorAll('[data-site-form]')){
++   let pending=null,busy=false;
++   form.onsubmit=async e=>{
++    e.preventDefault();if(busy||!active()||form.dataset.complete==='yes'||!form.checkValidity())return;
++    const def=page.forms.find(f=>f.id===form.dataset.siteForm);if(!def)return;
++    const answers=def.fields.filter(f=>answerTypes.has(f.type)).map(f=>{const el=form.elements.namedItem(f.id);return {id:f.id,value:f.type==='checkbox'?(el?.checked?'Yes':'No'):text(el?.value,f.type==='long'?500:160)};});
++    const status=q(form,'[role=status]'),submit=q(form,'button[type=submit]'),payload={action:'form-submit',site:site.id,page:page.slug,edition:page.edition,revision:page.revision,formId:def.id,answers},signature=JSON.stringify(payload);
++    if(pending&&pending.signature!==signature){status.textContent='Earlier receipt unconfirmed. Retry the same answers or reopen this form.';return;}
++    pending=pending||{id:crypto.randomUUID(),signature};busy=true;submit.disabled=true;
++    try{const d=await send({...payload,requestId:pending.id});if(!active()||!form.isConnected)return;if(!d||!receiptOk(d.receipt)){status.textContent='Receipt not confirmed. Retry the same answers, or reopen the form if it changed.';return;}
++     form.dataset.complete='yes';form.reset();pending=null;status.textContent='Test response saved to this site’s isolated inbox. No email sent.';status.focus();
++    }finally{busy=false;if(form.isConnected)submit.disabled=form.dataset.complete==='yes';}
++   };
++  }
++ }
++ function preview(){
++  const d={id:site.id,title:site.title,description:site.description,nav:'top',theme:{background:'#f5f1ff',text:'#22193c',menu:'#38216a',menuText:'#ffffff'},brand:{},forms:page.forms,homeBlocks:page.slug==='home'?page.forms.map(f=>({type:'form',value:f.id})):[],pages:page.slug==='home'?[]:[{slug:page.slug,title:page.title,body:page.body,inMenu:true,blocks:page.forms.map(f=>({type:'form',value:f.id}))}]};
++  root.innerHTML=bar(edition==='draft'?'Draft form preview':'Published test form',site.title+' · '+page.title)+'<section class="panel sidefield studio-preview-panel">'+(site.owner?btn(link('site-inbox',site.id),'Open this site’s inbox'):'')+'<p class="muted">Isolated form placement only. Saving or previewing sends nothing. Use fictional details.</p>'+siteSurface(d,currentPage,true,edition)+'</section>';bindForms();
++ }
++ function inbox(rows){
++  const contact=rows.filter(r=>r.kind==='contact'),forms=rows.filter(r=>r.kind==='form');
++  root.innerHTML=bar('Site Inbox',site.title+' · only this site’s owner can read these receipts')+'<section class="panel sidefield"><nav class="actions">'+btn(link('studio',site.id),'Back to Studio')+btn(link('site-preview',site.id),'Open draft preview')+'</nav><section class="sidefield"><h3>Website form responses</h3><label>Find by form name <input id="receiptFind" type="search"></label><p id="receiptCount" role="status"></p><div id="receiptRows"></div></section><h3>Contact notes</h3>'+ (contact.length?contact.map(t=>'<article class="panel"><h4>Contact note</h4><p>'+escape(t.body)+'</p>'+feedbackDetails(t)+inboxContactDates(t)+'<p class="muted small">'+(t.replyEmail?'Reply email (test): '+escape(t.replyEmail):'No reply email provided.')+'</p></article>').join(''):'<p>No contact notes.</p>')+'</section>';
++  const find=q(root,'#receiptFind'),fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
++  const paint=()=>{const words=fold(find.value).split(/\s+/).filter(Boolean),matches=forms.filter(r=>words.every(w=>fold(r.form).includes(w)));q(root,'#receiptCount').textContent=matches.length+' of '+forms.length+' receipts shown';q(root,'#receiptRows').innerHTML=matches.length?matches.map(r=>'<p class="muted small">'+escape(r.pageTitle+' · '+r.edition)+'</p>'+inboxContactDates(r)+responseCards([r])).join(''):'<p>No form receipts.</p>';};find.oninput=paint;paint();
++ }
++ const validReceipts=rs=>Array.isArray(rs)&&rs.length<=50&&rs.every(r=>receiptOk(r)&&(r.kind==='contact'&&typeof r.body==='string'&&typeof r.screenshot==='string'||r.kind==='form'&&typeof r.form==='string'&&typeof r.pageTitle==='string'&&['draft','published'].includes(r.edition)&&Array.isArray(r.answers)&&r.answers.every(x=>typeof x.label==='string'&&typeof x.value==='string')));
++ async function render(view,node){
++  root=node;clear('Checking site access…');identity=session();if(!active()||!slug(target)||!slug(currentPage)){clear('Sign in through Library and open a valid site.');return;}
++  timer=setTimeout(()=>clear('Recheck your account and reopen this page.'),Math.max(0,Math.min(60000,identity.until-Date.now())));
++  const d=await send(view==='site-contact'?{action:'contact-view',site:target}:view==='site-inbox'?{action:'inbox',site:target}:{action:'page-view',site:target,page:currentPage,edition});
++  if(!d||!active()||!validSite(d.site)){clear('This site or current access could not be verified.');return;}site=d.site;
++  if(view==='site-contact')contact(root);
++  else if(view==='site-inbox'){if(!site.owner||!validReceipts(d.receipts))return clear('Inbox access could not be confirmed.');inbox(d.receipts);}
++  else {if(!validPage(d.page)||(edition==='draft'&&!site.owner))return clear('Form placement could not be verified.');page=d.page;preview();}
++ }
++ document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();});window.addEventListener('pagehide',()=>clear());window.addEventListener('pageshow',e=>{if(e.persisted)clear();});
++ window.StreamBanditV11BuilderFixture={render};
++ // Approved UI functions inserted here, inside the isolated closure.
++}
++const runtime=isolatedReceiptsRuntime.toString();
++const marker='// Approved UI functions inserted here, inside the isolated closure.';
++export const isolatedReceiptsScript='('+once(runtime,marker,feedback+'\n'+contact+'\n'+placed+'\n'+cards+'\n'+frame)+')();';
++export const isolatedReceiptsHash="'sha256-iW9CA/31s/vouwks9Z2q4XP+FwS7B75fXX6IUyo1n1A='";
+diff --git a/dist/server/site-receipts018.mjs b/dist/server/site-receipts018.mjs
+new file mode 100644
+index 0000000..d144dc6
+--- /dev/null
++++ b/dist/server/site-receipts018.mjs
+@@ -0,0 +1,61 @@
++// Isolated rehearsal only; requires approved durable provider + verified identity before hosted use.
++import {authorizedRequest,GroupError,groupFailure,isUuid,jsonResponse} from './group-membership018.mjs';
++export const siteReceiptsPath='/v11/api/site-receipts';
++const keys=(v,...ks)=>Object.keys(v).sort().join(',')===ks.sort().join(',');
++export const slugOk=s=>typeof s==='string'&&/^[-a-z0-9]{1,60}$/.test(s);
++export const formIdOk=s=>typeof s==='string'&&/^form-[a-f0-9-]{1,80}$/.test(s);
++const str=(s,n,required=false)=>typeof s==='string'&&s.length<=n&&(!required||!!s.trim());
++const email=s=>str(s,254)&&(!s||/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(s));
++export function dateOk(s){if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const d=new Date(s+'T00:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===s;}
++export const topics=Object.freeze(['bug','rating','praise','concern','idea','other']);
++export function screenshotOk(s){
++ if(s==='')return true;
++ if(typeof s!=='string'||s.length>250000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(s))return false;
++ try{
++  const bytes=atob(s.slice(23)),at=i=>bytes.charCodeAt(i),word=i=>at(i)*256+at(i+1);
++  if(bytes.length<16||word(0)!==0xffd8||word(bytes.length-2)!==0xffd9)return false;
++  // Prepared JPEG only: check bounded frame dimensions and scan structure, not arbitrary uploaded media.
++  let pos=2,dimensions=false;
++  while(pos+4<bytes.length){
++   if(at(pos++)!==255)return false;while(at(pos)===255)pos++;
++   const marker=at(pos++),len=word(pos);if(len<2||pos+len>bytes.length-2)return false;
++   if([0xc0,0xc1,0xc2].includes(marker)){if(len<8)return false;const h=word(pos+3),w=word(pos+5);if(!h||!w||h>1200||w>1200)return false;dimensions=true;}
++   if(marker===0xda)return dimensions&&pos+len<bytes.length-2;
++   pos+=len;
++  }return false;
++ }catch{return false;}
++}
++const validContact=c=>c&&typeof c==='object'&&!Array.isArray(c)&&keys(c,'topic','rating','body','feedbackDate','senderName','replyEmail','screenshot')&&topics.includes(c.topic)&&(c.topic==='rating'?Number.isInteger(c.rating)&&c.rating>=1&&c.rating<=5:c.rating===null)&&str(c.body,250,true)&&dateOk(c.feedbackDate)&&str(c.senderName,80)&&email(c.replyEmail)&&screenshotOk(c.screenshot);
++export const answerTypes=Object.freeze(['short','long','email','tel','number','date','select','radio','checkbox']);
++export function validateAnswers(def,answers){
++ if(!Array.isArray(answers)||answers.length>12||!answers.every(x=>x&&typeof x==='object'&&!Array.isArray(x)&&keys(x,'id','value')&&typeof x.id==='string'&&str(x.value,500)))throw new GroupError(400);
++ const fields=def.fields.filter(f=>answerTypes.includes(f.type)), supplied=new Map(answers.map(x=>[x.id,x.value]));
++ if(supplied.size!==answers.length||supplied.size!==fields.length||fields.some(f=>!supplied.has(f.id)))throw new GroupError(400);
++ return fields.map(f=>{
++  const value=supplied.get(f.id);
++  if(!str(value,f.type==='long'?500:160)||(f.required&&!value.trim()))throw new GroupError(400);
++  if(f.type==='checkbox'&&(!['Yes','No'].includes(value)||(f.required&&value!=='Yes')))throw new GroupError(400);
++  if(value&&(['select','radio'].includes(f.type)&&!f.options.includes(value)||f.type==='date'&&!dateOk(value)||f.type==='email'&&!email(value)||f.type==='number'&&(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value)||!Number.isFinite(Number(value)))))throw new GroupError(400);
++  return {id:f.id,label:f.label,type:f.type,value};
++ });
++}
++const editionOk=v=>['draft','published'].includes(v);
++const revOk=v=>typeof v==='string'&&/^[a-f0-9-]{1,80}$/.test(v);
++export function makeSiteReceiptsHandler({origin,isVisitor,isolated}){
++ if(isolated?.mode!=='disposable-local'||isolated.enableReceipts!==true||typeof isolated.verifyActor!=='function'||!['contactView','pageView','inbox','submitContact','submitForm'].every(k=>typeof isolated.store?.[k]==='function'))return null;
++ const {store,verifyActor}=isolated;
++ return async request=>{
++  try{
++   const {actor,value:v}=await authorizedRequest(request,{origin,path:siteReceiptsPath,isVisitor,verifyActor,maxBytes:320000});
++   if(!slugOk(v.site))throw new GroupError(400);
++   let data;
++   if(v.action==='contact-view'&&keys(v,'action','site'))data=await store.contactView(actor,v.site);
++   else if(v.action==='page-view'&&keys(v,'action','site','page','edition')&&slugOk(v.page)&&editionOk(v.edition))data=await store.pageView(actor,v);
++   else if(v.action==='inbox'&&keys(v,'action','site'))data=await store.inbox(actor,v.site);
++   else if(v.action==='contact-submit'&&keys(v,'action','site','requestId','contact')&&isUuid(v.requestId)&&validContact(v.contact))data=await store.submitContact(actor,v);
++   else if(v.action==='form-submit'&&keys(v,'action','site','page','edition','revision','formId','requestId','answers')&&slugOk(v.page)&&editionOk(v.edition)&&revOk(v.revision)&&formIdOk(v.formId)&&isUuid(v.requestId)&&Array.isArray(v.answers))data=await store.submitForm(actor,v);
++   else throw new GroupError(400);
++   return jsonResponse(200,{ok:true,...data});
++  }catch(e){return groupFailure(e);}
++ };
++}
+diff --git a/tests/helpers/disposable-receipts.mjs b/tests/helpers/disposable-receipts.mjs
+new file mode 100644
+index 0000000..32a7949
+--- /dev/null
++++ b/tests/helpers/disposable-receipts.mjs
+@@ -0,0 +1,46 @@
++// Test-only, file-backed store. No provider, email, payment, or media upload.
++import {DatabaseSync} from 'node:sqlite';
++import {randomUUID} from 'node:crypto';
++import {GroupError} from '../../dist/server/group-membership018.mjs';
++import {validateAnswers} from '../../dist/server/site-receipts018.mjs';
++export function openDisposableReceipts(file,{now=()=>new Date()}={}){
++ const db=new DatabaseSync(file);db.exec(`PRAGMA foreign_keys=ON; PRAGMA busy_timeout=1000;
++ CREATE TABLE IF NOT EXISTS actors(id TEXT PRIMARY KEY,active INTEGER NOT NULL CHECK(active IN(0,1)));
++ CREATE TABLE IF NOT EXISTS sites(id TEXT PRIMARY KEY,owner TEXT NOT NULL REFERENCES actors(id),title TEXT NOT NULL,description TEXT NOT NULL,contact_open INTEGER NOT NULL CHECK(contact_open IN(0,1)));
++ CREATE TABLE IF NOT EXISTS pages(site TEXT NOT NULL REFERENCES sites(id),slug TEXT NOT NULL,edition TEXT NOT NULL CHECK(edition IN('draft','published')),revision TEXT NOT NULL,title TEXT NOT NULL,body TEXT NOT NULL,forms TEXT NOT NULL,PRIMARY KEY(site,slug,edition));
++ CREATE TABLE IF NOT EXISTS receipts(id TEXT PRIMARY KEY,site TEXT NOT NULL REFERENCES sites(id),actor TEXT NOT NULL REFERENCES actors(id),request TEXT NOT NULL,kind TEXT NOT NULL CHECK(kind IN('contact','form')),payload TEXT NOT NULL,content TEXT NOT NULL,submitted TEXT NOT NULL,UNIQUE(actor,request));`);
++ const get=(q,...a)=>db.prepare(q).get(...a),all=(q,...a)=>db.prepare(q).all(...a),run=(q,...a)=>db.prepare(q).run(...a);
++ function tx(actor,fn){db.exec('BEGIN IMMEDIATE');try{if(!get('SELECT 1 FROM actors WHERE id=? AND active=1',actor))throw new GroupError(403);const r=fn();db.exec('COMMIT');return r;}catch(e){db.exec('ROLLBACK');throw e;}}
++ function site(id){const s=get('SELECT * FROM sites WHERE id=?',id);if(!s)throw new GroupError(404);return s;}
++ function owner(actor,id){const s=site(id);if(s.owner!==actor)throw new GroupError(404);return s;}
++ const summary=(s,actor)=>({id:s.id,title:s.title,description:s.description,owner:s.owner===actor});
++ function page(actor,v){const s=site(v.site);if(v.edition==='draft'&&s.owner!==actor)throw new GroupError(404);const p=get('SELECT * FROM pages WHERE site=? AND slug=? AND edition=?',s.id,v.page,v.edition);if(!p)throw new GroupError(404);return {s,p,forms:JSON.parse(p.forms)};}
++ function replay(actor,v){const r=get('SELECT id,site,kind,payload,submitted FROM receipts WHERE actor=? AND request=?',actor,v.requestId);if(!r)return null;if(r.payload!==JSON.stringify(v))throw new GroupError(409);return {receipt:{id:r.id,submittedAt:r.submitted}};}
++ function insert(actor,v,kind,content){
++  const id=randomUUID(),submitted=now().toISOString();run('INSERT INTO receipts VALUES(?,?,?,?,?,?,?,?)',id,v.site,actor,v.requestId,kind,JSON.stringify(v),JSON.stringify(content),submitted);return {receipt:{id,submittedAt:submitted}};
++ }
++ return {db,close:()=>db.close(),
++ contactView:(actor,id)=>tx(actor,()=>{const s=site(id);if(!s.contact_open)throw new GroupError(404);return {site:summary(s,actor)};}),
++ pageView:(actor,v)=>tx(actor,()=>{const {s,p,forms}=page(actor,v);return {site:summary(s,actor),page:{slug:p.slug,title:p.title,body:p.body,revision:p.revision,edition:p.edition,forms}};}),
++ inbox:(actor,id)=>tx(actor,()=>{const s=owner(actor,id);const rows=all('SELECT id,kind,content,submitted FROM receipts WHERE site=? ORDER BY submitted DESC,id LIMIT 51',id);if(rows.length>50)throw new GroupError(413);return {site:summary(s,actor),receipts:rows.map(r=>({id:r.id,kind:r.kind,submittedAt:r.submitted,...JSON.parse(r.content)}))};}),
++ submitContact:(actor,v)=>tx(actor,()=>{const s=site(v.site);if(!s.contact_open)throw new GroupError(404);const old=replay(actor,v);if(old)return old;return insert(actor,v,'contact',v.contact);}),
++ submitForm:(actor,v)=>tx(actor,()=>{const {p,forms}=page(actor,v);const prior=replay(actor,v);if(prior)return prior;if(p.revision!==v.revision)throw new GroupError(409);const def=forms.find(f=>f.id===v.formId);if(!def)throw new GroupError(404);
++  const answers=validateAnswers(def,v.answers);
++  return insert(actor,v,'form',{page:p.slug,pageTitle:p.title,edition:p.edition,revision:p.revision,formId:def.id,form:def.title,answers});
++ }),
++ // This is an isolated owner-only draft placement save fixture. Never creates receipts or published copies.
++ saveDraftPlacement:(actor,v)=>tx(actor,()=>{owner(actor,v.site);const p=get("SELECT revision FROM pages WHERE site=? AND slug=? AND edition='draft'",v.site,v.page);if(!p||p.revision!==v.expectedRevision)throw new GroupError(409);run("UPDATE pages SET revision=?,forms=? WHERE site=? AND slug=? AND edition='draft'",v.revision,JSON.stringify(v.forms),v.site,v.page);return {revision:v.revision};})
++ };
++}
++const id=n=>'60000000-0000-4000-8000-'+String(n).padStart(12,'0');
++export const f=Object.freeze({ownerA:id(1),ownerB:id(2),visitorA:id(3),visitorB:id(4),siteA:'garden-film-club',siteB:'riverside-pictures',siteOther:'third-garden-site',page:'home',form:'form-abc-1',formB:'form-abc-2',revision:'ab-01'});
++export const token=role=>'Bearer receipt.'+role+'.fixture';
++export const verifyFixtureActor=async authorization=>{const role=['ownerA','ownerB','visitorA','visitorB'].find(k=>token(k)===authorization);return role?{id:f[role],active:true}:null;};
++export const definition={id:f.form,title:'Contact feedback',fields:[{id:'answer-0',type:'short',label:'Your name',help:'Optional name',required:false,options:[],url:''},{id:'answer-1',type:'radio',label:'Reason',help:'',required:true,options:['Bug','Idea'],url:''},{id:'answer-2',type:'email',label:'Reply email',help:'',required:false,options:[],url:''},{id:'answer-3',type:'date',label:'Date of issue',help:'',required:true,options:[],url:''},{id:'answer-4',type:'long',label:'Feedback',help:'',required:true,options:[],url:''},{id:'answer-5',type:'checkbox',label:'Confirm test answer',help:'',required:true,options:[],url:''}]};
++export function seed(store){
++ const {db}=store;for(const k of ['ownerA','ownerB','visitorA','visitorB'])db.prepare('INSERT INTO actors VALUES(?,1)').run(f[k]);
++ for(const [site,owner,title] of [[f.siteA,f.ownerA,'Garden Film Club'],[f.siteB,f.ownerB,'Riverside Pictures'],[f.siteOther,f.ownerA,'Separate Garden Site']]){
++ db.prepare("INSERT INTO sites VALUES(?,?,?,'Fictional site test',1)").run(site,owner,title);
++ for(const edition of ['draft','published'])db.prepare("INSERT INTO pages VALUES(?,?,?,?,?,'Fictional page copy',?)").run(site,'home',edition,f.revision,'Home',JSON.stringify([{...definition,id:site===f.siteB?f.formB:f.form}]));
++ }
++}
+diff --git a/tests/helpers/receipt-image.mjs b/tests/helpers/receipt-image.mjs
+new file mode 100644
+index 0000000..e34e53f
+--- /dev/null
++++ b/tests/helpers/receipt-image.mjs
+@@ -0,0 +1 @@
++export const jpeg = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1xeXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2P/wAARCAACAAIDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDNooorc5z/2Q==';
+diff --git a/tests/site-receipts018.test.mjs b/tests/site-receipts018.test.mjs
+new file mode 100644
+index 0000000..053cf94
+--- /dev/null
++++ b/tests/site-receipts018.test.mjs
+@@ -0,0 +1,118 @@
++import {test} from 'node:test';
++import assert from 'node:assert/strict';
++import {mkdtempSync,rmSync} from 'node:fs';
++import {tmpdir} from 'node:os';
++import {join} from 'node:path';
++import {randomUUID,createHash} from 'node:crypto';
++import vm from 'node:vm';
++import {makeSiteReceiptsHandler,siteReceiptsPath as path,screenshotOk} from '../dist/server/site-receipts018.mjs';
++import {isolatedReceiptsScript,isolatedReceiptsHash} from '../dist/server/site-receipts-edit018.mjs';
++import {openDisposableReceipts,seed,definition,token,f,verifyFixtureActor} from './helpers/disposable-receipts.mjs';
++import {jpeg} from './helpers/receipt-image.mjs';
++import {Node,document,until} from './helpers/local-dom.mjs';
++import {mountConnected018} from '../dist/server/connected018.mjs';
++import {accountScript,accountHash,sessionScript,sessionHash,browseScript,browseHash,fixtureMainHash,connectedMainHash} from '../dist/server/account-script.mjs';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site';
++const submitAt='2026-12-22T20:38:12.000Z';
++const data={topic:'rating',rating:4,body:'Same test answers',feedbackDate:'2026-12-15',senderName:'Fictional Visitor',replyEmail:'fixture@example.invalid',screenshot:jpeg};
++const answers=[['answer-0','Fictional Visitor'],['answer-1','Bug'],['answer-2','fixture@example.invalid'],['answer-3','2026-12-15'],['answer-4','Same test answers'],['answer-5','Yes']].map(([id,value])=>({id,value}));
++const contact=(more={})=>({action:'contact-submit',site:f.siteA,contact:data,requestId:randomUUID(),...more});
++const form=(more={})=>({action:'form-submit',site:f.siteA,page:'home',edition:'published',revision:f.revision,formId:f.form,answers,requestId:randomUUID(),...more});
++const inbox=(site=f.siteA)=>({action:'inbox',site});
++const send=(v,role='visitorA',headers={})=>new Request(origin+path,{method:'POST',headers:{origin,authorization:token(role),'content-type':'application/json','oai-authenticated-user-id':'fictional-preview-owner',...headers},body:JSON.stringify(v)});
++async function body(response,status=200){assert.equal(response.status,status);return response.json();}
++function setup(t){const dir=mkdtempSync(join(tmpdir(),'sb-v11-receipts-')),file=join(dir,'receipts.sqlite');let store=openDisposableReceipts(file,{now:()=>new Date(submitAt)});seed(store);t.after(()=>{store.close();rmSync(dir,{recursive:true,force:true});});return {get store(){return store;},config:()=>({mode:'disposable-local',enableReceipts:true,store,verifyActor:verifyFixtureActor}),handler(){return makeSiteReceiptsHandler({origin,isVisitor:r=>!!r.headers.get('oai-authenticated-user-id'),isolated:this.config()});},reopen(){store.close();store=openDisposableReceipts(file,{now:()=>new Date(submitAt)});}};}
++test('same Contact answers from two visitors produce two receipts; retry one no third; all fields persist, only owning site host reads',async t=>{
++ const s=setup(t),h=s.handler();assert.ok(screenshotOk(jpeg));
++ const req=contact(),a=await body(await h(send(req))),b=await body(await h(send(req,'visitorB')));
++ assert.notEqual(a.receipt.id,b.receipt.id);assert.deepEqual(await body(await h(send(req))),a);
++ assert.deepEqual(Object.keys(a.receipt).sort(),['id','submittedAt']);assert.equal(a.receipt.submittedAt,submitAt);
++ s.reopen();const h2=s.handler(),r=await body(await h2(send(inbox(),'ownerA')));
++ assert.equal(r.receipts.length,2);
++ for(const item of r.receipts){assert.equal(item.kind,'contact');for(const [k,v] of Object.entries(data))assert.equal(item[k],v,k);assert.equal(item.submittedAt,submitAt);assert.notEqual(item.feedbackDate,item.submittedAt.slice(0,10));}
++ for(const who of ['visitorA','visitorB','ownerB'])assert.equal((await h2(send(inbox(),who))).status,404);
++ assert.deepEqual((await body(await h2(send(inbox(f.siteOther),'ownerA')))).receipts,[]);
++ assert.deepEqual((await body(await h2(send(inbox(f.siteB),'ownerB')))).receipts,[]);
++ assert.equal((await h2(send({...req,contact:{...data,body:'Altered request'}}))).status,409);
++});
++test('form submission resolves current placed definition and stores server question snapshot; two visitors distinct, retry idempotent, site-specific inbox',async t=>{
++ const s=setup(t),h=s.handler(),req=form();const a=await body(await h(send(req))),b=await body(await h(send(req,'visitorB')));assert.notEqual(a.receipt.id,b.receipt.id);
++ assert.deepEqual(await body(await h(send(req))),a);
++ const other=await body(await h(send(form({site:f.siteB,formId:f.formB}))));assert.ok(other.receipt.id);
++ s.reopen();const h2=s.handler(),r=await body(await h2(send(inbox(),'ownerA')));assert.equal(r.receipts.length,2);
++ for(const item of r.receipts){assert.equal(item.kind,'form');assert.equal(item.form,definition.title);assert.equal(item.submittedAt,submitAt);assert.equal(item.revision,f.revision);assert.deepEqual(item.answers,definition.fields.map((x,i)=>({id:x.id,label:x.label,type:x.type,value:answers[i].value})));}
++ assert.equal((await body(await h2(send(inbox(f.siteB),'ownerB')))).receipts.length,1);
++ assert.equal((await h2(send(inbox(f.siteB),'ownerA'))).status,404);
++ assert.equal((await h2(send(inbox(),'visitorA'))).status,404);
++ assert.equal(s.store.db.prepare('SELECT count(*) AS n FROM receipts').get().n,3);
++});
++test('save draft placement and open preview create zero receipts; draft permission, changed revision, no automatic publication',async t=>{
++ const s=setup(t),h=s.handler(),d={action:'page-view',site:f.siteA,page:'home',edition:'draft'};
++ assert.equal((await h(send(d,'visitorA'))).status,404);assert.equal((await h(send(d,'ownerB'))).status,404);
++ assert.equal((await body(await h(send(d,'ownerA')))).page.revision,f.revision);
++ const newDefinition={...definition,title:'Updated draft form'};
++ assert.throws(()=>s.store.saveDraftPlacement(f.ownerB,{site:f.siteA,page:'home',expectedRevision:f.revision,revision:'ab-02',forms:[newDefinition]}));
++ s.store.saveDraftPlacement(f.ownerA,{site:f.siteA,page:'home',expectedRevision:f.revision,revision:'ab-02',forms:[newDefinition]});
++ const d2=await body(await h(send(d,'ownerA')));assert.equal(d2.page.forms[0].title,'Updated draft form');assert.equal(d2.page.revision,'ab-02');
++ const p=await body(await h(send({...d,edition:'published'},'visitorA')));assert.equal(p.page.forms[0].title,definition.title);assert.equal(p.page.revision,f.revision);
++ assert.equal(s.store.db.prepare('SELECT count(*) AS n FROM receipts').get().n,0);
++ assert.equal((await h(send(form({edition:'draft'}),'ownerA'))).status,409);
++ assert.equal((await h(send(form({edition:'draft',revision:'ab-02'}),'visitorA'))).status,404);
++ await body(await h(send(form({edition:'draft',revision:'ab-02'}),'ownerA')));
++ assert.equal(s.store.db.prepare('SELECT count(*) AS n FROM receipts').get().n,1);
++});
++test('reject forged targets, owner claims, labels, invalid fields, image, origin and oversized input; no writes',async t=>{
++ const s=setup(t),h=s.handler();
++ for(const invalid of [contact({owner:f.ownerB}),contact({contact:{...data,feedbackDate:'2026-02-30'}}),contact({contact:{...data,topic:'unknown'}}),contact({contact:{...data,rating:null}}),contact({contact:{...data,replyEmail:'bad email'}}),contact({contact:{...data,screenshot:'data:image/svg+xml;base64,AAAA'}}),contact({contact:{...data,screenshot:'data:image/jpeg;base64,/9j/2Q=='}}),form({answers:answers.map((x,i)=>i?x:{...x,label:'Forged'})}),form({answers:answers.map((x,i)=>i===1?{...x,value:'Not a choice'}:x)}),form({answers:answers.map((x,i)=>i===5?{...x,value:'No'}:x)}),form({answers:answers.slice(0,5)})])assert.equal((await h(send(invalid))).status,400);
++ assert.equal((await h(send(form({site:f.siteB})))).status,404);
++ assert.equal((await h(send(form({revision:'ab-00'})))).status,409);
++ assert.equal((await h(send(contact(),'visitorA',{origin:'https://bad.invalid'}))).status,403);
++ assert.equal((await h(send(contact(),'unknown'))).status,403);
++ assert.equal((await h(send(contact({contact:{...data,screenshot:'x'.repeat(330000)}})))).status,413);
++ s.store.db.prepare('UPDATE actors SET active=0 WHERE id=?').run(f.visitorA);assert.equal((await h(send(contact()))).status,403);
++ assert.equal(s.store.db.prepare('SELECT count(*) AS n FROM receipts').get().n,0);
++});
++const opts={accountScript,accountHash,sessionScript,sessionHash,browseScript,browseHash,fixtureMainHash,connectedMainHash,fetcher:()=>{throw Error('External provider prohibited');}};
++const dummy={fetch:()=>new Response('Not connected',{status:404})};
++const req=(name,query='')=>new Request(origin+'/v11/connected/stream-bandit-'+name+'-v11.0.001-build-018-test.html'+query,{headers:{'oai-authenticated-user-id':'fictional-preview-owner'}});
++test('exact approved forms reused, CSP scoped to three receipt routes, sample and non-target unchanged, default API off',async t=>{
++ const s=setup(t),off=mountConnected018(dummy,opts),on=mountConnected018(dummy,{...opts,isolatedReceipts:s.config()});
++ assert.equal((await off.fetch(send(inbox(),'ownerA'))).status,404);
++ assert.doesNotThrow(()=>new Function(isolatedReceiptsScript));assert.equal(isolatedReceiptsHash,"'sha256-"+createHash('sha256').update(isolatedReceiptsScript).digest('base64')+"'");
++ for(const n of ['site-contact','site-inbox','site-preview']){
++  const q='?site='+f.siteA,real=await on.fetch(req(n,q));assert.ok(real.headers.get('content-security-policy').includes(isolatedReceiptsHash));assert.ok(real.headers.get('content-security-policy').includes("connect-src 'self'"));const html=await real.text();assert.ok(html.includes('id="contactTopic"')&&html.includes('id="contactDate"')&&html.includes('id="contactName"')&&html.includes('id="contactReplyEmail"')&&html.includes('id="contactImage"')&&html.includes('data-site-form'));
++  const a=await off.fetch(req(n,q+'&mode=sample')),b=await on.fetch(req(n,q+'&mode=sample'));assert.equal(a.headers.get('content-security-policy'),b.headers.get('content-security-policy'));assert.equal(await a.text(),await b.text());
++ }
++ const assets=(await import('../dist/server/preview018-assets.mjs')).default;
++ const names=Object.keys(assets).filter(x=>x.endsWith('.html')&&!['site-contact','site-inbox','site-preview'].some(n=>x.includes('-'+n+'-')));
++ for(const name of names){const a=await off.fetch(new Request(origin+'/v11/connected/'+name,{headers:{'oai-authenticated-user-id':'fictional-preview-owner'}})),b=await on.fetch(new Request(origin+'/v11/connected/'+name,{headers:{'oai-authenticated-user-id':'fictional-preview-owner'}}));assert.equal(a.status,b.status,name);assert.equal(a.headers.get('content-security-policy'),b.headers.get('content-security-policy'),name);assert.equal(await a.text(),await b.text(),name);}
++ const a=await off.fetch(req('site-preview','?site='+f.siteA+'&watch=all')),b=await on.fetch(req('site-preview','?site='+f.siteA+'&watch=all'));assert.equal(await a.text(),await b.text());assert.equal(a.headers.get('content-security-policy'),b.headers.get('content-security-policy'));
++ console.log('Receipt-enabled non-target HTML unchanged:',names.length,'+ watch variant');
++});
++test('exact injected client harness: contact screenshot and date, lost response retry, form submit, owner inbox render and private clearing',async t=>{
++ const s=setup(t),worker=mountConnected018(dummy,{...opts,isolatedReceipts:s.config()});let drop=true;
++ const root=new Node('main');root.connected=true;let nodes={},formNodes=[],markup='';const fields=Object.fromEntries(answers.map(x=>[x.id,{value:x.value,checked:x.value==='Yes'}]));
++ const node=(tag,id)=>{const n=new Node(tag);n.parent=root;n.value='';n.files=[];n.validity={valid:true};n.focus=()=>{};n.showModal=()=>{n.open=true;};n.close=()=>{n.open=false;};n.reportValidity=n.checkValidity=()=>true;n.removeAttribute=()=>{};n.dataset={};return n;};
++ Object.defineProperty(root,'innerHTML',{get:()=>markup,set:html=>{
++  for(const n of Object.values(nodes))n.parent=null;for(const n of formNodes)n.parent=null;
++  nodes={};formNodes=[];markup=html;for(const [,tag,id] of html.matchAll(/<(\w+)[^>]*\bid="([^"]+)"/g))nodes['#'+id]=node(tag,id);
++  if(html.includes('data-site-form="')){const fnode=node('form');fnode.dataset.siteForm=f.form;fnode.elements={namedItem:id=>fields[id]};fnode.reset=()=>{};const status=node('p'),submit=node('button');fnode.querySelector=s=>s==='[role=status]'?status:submit;formNodes=[fnode];}
++ }});
++ root.querySelector=s=>nodes[s]??null;root.querySelectorAll=s=>s==='[data-site-form]'?formNodes:[];
++ const clear=root.replaceChildren.bind(root);root.replaceChildren=(...xs)=>{root.innerHTML='';clear(...xs);};
++ let events={},session={token:token('visitorA').slice(7),until:Date.now()+120000};
++ function ctx(query){const doc={...document,hidden:false,addEventListener:(k,fn)=>events[k]=fn,createElement:tag=>tag==='canvas'?{getContext:()=>({fillRect(){},drawImage(){}}),toDataURL:()=>jpeg}:document.createElement(tag)};
++  const window={addEventListener(){}},loc={search:query};
++  const fetcher=async(p,o)=>{const request=new Request(origin+p,{...o,headers:{...o.headers,origin,'oai-authenticated-user-id':'fictional-preview-owner'}});const input=JSON.parse(o.body),result=await worker.fetch(request);if(input.action==='contact-submit'&&result.ok&&drop){drop=false;throw Error('simulated lost response');}return result;};
++  const c={document:doc,window,location:loc,sessionStorage:{getItem:()=>JSON.stringify(session)},fetch:fetcher,crypto:{randomUUID},AbortController,AbortSignal,Date,Intl,URLSearchParams,URL:{createObjectURL:()=> 'blob:local',revokeObjectURL(){}},Image:class{constructor(){this.naturalWidth=2;this.naturalHeight=2;}async decode(){}},Number,JSON,String,Object,Set,Error,setTimeout:()=>0,clearTimeout(){}};
++  vm.runInNewContext(isolatedReceiptsScript,c);return {doc,render:view=>window.StreamBanditV11BuilderFixture.render(view,root)};}
++ const contact=ctx('?site='+f.siteA);await contact.render('site-contact');
++ nodes['#composeNote'].onclick();nodes['#contactBody'].value=data.body;nodes['#contactTopic'].value=data.topic;nodes['#contactDate'].value=data.feedbackDate;nodes['#contactName'].value=data.senderName;nodes['#contactReplyEmail'].value=data.replyEmail;nodes['#contactRating'].value=String(data.rating);nodes['#contactImage'].files=[{type:'image/jpeg',size:400}];await nodes['#contactImage'].onchange();
++ const formNode=nodes['#contactForm'];await formNode.onsubmit({preventDefault(){}});assert.match(nodes['#contactError'].textContent,/not confirmed/);assert.equal(s.store.db.prepare('SELECT count(*) AS n FROM receipts').get().n,1);
++ await formNode.onsubmit({preventDefault(){}});assert.match(nodes['#contactStatus'].textContent,/saved/);assert.equal(s.store.db.prepare('SELECT count(*) AS n FROM receipts').get().n,1);
++ const preview=ctx('?site='+f.siteA+'&edition=published');await preview.render('site-preview');assert.equal(s.store.db.prepare('SELECT count(*) AS n FROM receipts').get().n,1);
++ assert.equal(formNodes.length,1);await formNodes[0].onsubmit({preventDefault(){}});assert.equal(s.store.db.prepare('SELECT count(*) AS n FROM receipts').get().n,2);
++ session={token:token('ownerA').slice(7),until:Date.now()+120000};const owner=ctx('?site='+f.siteA);await owner.render('site-inbox');assert.ok(markup.includes('Same test answers')&&markup.includes(jpeg)&&markup.includes('Fictional Visitor')&&markup.includes('fixture@example.invalid'));assert.match(nodes['#receiptRows'].innerHTML,/Contact feedback/);
++ owner.doc.hidden=true;events.visibilitychange();assert.equal(markup,'');
++ session={token:token('ownerB').slice(7),until:Date.now()+120000};const other=ctx('?site='+f.siteA);await other.render('site-inbox');assert.equal(markup,'');
++});

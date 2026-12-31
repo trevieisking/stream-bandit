@@ -1,0 +1,11 @@
+✔ exact injected offline reader expands only clear GBP amounts, leaving original policy text/reauthorization and USD unchanged (208.798557ms)
+✔ protected offline policy controls alter exact script only and narrow CSP; unchanged routes and denied assets (4102.65025ms)
+✔ only exact private Policy Centre header CSS changes; policy selector, scripts, CSP, and all other routes remain exact (2100.563099ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9778.297433

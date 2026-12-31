@@ -1,0 +1,5 @@
+Browser 158.0.8127.0
+Observed baseline: optional unanswered values render as empty fields; original date/labels already preserved.
+PASS 320 exact saved historical labels, issue date separate from timestamp/timezone, neutral blanks, renamed/removed/same-name receipt, safe search, contact dates and response, session clear, no writes or overflow
+PASS 390 exact saved historical labels, issue date separate from timestamp/timezone, neutral blanks, renamed/removed/same-name receipt, safe search, contact dates and response, session clear, no writes or overflow
+PASS 1366 exact saved historical labels, issue date separate from timestamp/timezone, neutral blanks, renamed/removed/same-name receipt, safe search, contact dates and response, session clear, no writes or overflow

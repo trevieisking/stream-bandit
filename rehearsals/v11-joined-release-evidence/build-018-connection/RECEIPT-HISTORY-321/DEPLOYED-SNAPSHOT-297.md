@@ -1,0 +1,19 @@
+# V11 snapshot 297 — historical receipt verification and clearer Inbox (26 Dec 2026)
+**DEPLOYED to same owner-only private preview.** Trev's approved report-form standard distinguishes date of issue from actual submission timestamp with optional personal/reply details. Snapshot 296 added precise form removal review. Checked historical receipts before changing any code. Actual current Edge handler already preserves original receipt form ID/title, page title/revision, question labels/types/answers and submitted timestamp independent of current definitions. Original rendered blank optional fields as empty rows (observed in Chromium baseline); form receipt timestamp lacked explicit timezone.
+
+## Narrow change
+Only account-backed Creator Inbox. Empty stored answers display **Not provided** as neutral UI, not an altered answer. Form and contact receipts show clearly labeled Submitted timestamp with local timezone and exact ISO datetime; original issue/feedback date remains literal and separate. Existing search reads stored original answers/labels, existing remove/cancel and privacy controls unchanged. Displayed receipt data clears if current tab sign-in changes. No actual receipt, definition, page, old copy or database mutation, no new endpoint or permission.
+
+## Exact verification
+Current actual local Edge handler with fictional provider fixture (reuses existing test fixture): submit one earlier issue date, optional name/email empty; exact retry same ID; change date label/name/page title, hide page, remove form, reject stale new submission; original receipt/labels/date/time intact. Create new same-name form with new identity and Event date answer; exact old and new receipt remain separate. Foreign inbox denied; no actual provider network, email or DELETE request. Existing immutable saved release tests retained; no claim of new hosted restore proof.
+
+[Browser results](browser-results.txt): baseline confirmed original labels/date remained and blank optional fields appeared empty. Final exact current CSP real Chromium 320/390/1366 uses actual returned fictional Edge receipt objects, checks original and new receipt separately after removal/reopening, exact issue-date value and distinct timestamp/zone, neutral missing optional values, text escaping, contact date/time/optional fields, search by old/new question, tab sign-out clear, no overflow and no writes. [Fixture output](historical-receipts.json) is wholly fictional. Candidate 352/352 and actual Site source 352/352. [Audit](audit-final.json) 44/45 variants unchanged (only Creator Inbox account-pages), 48 unsigned endpoints retained (46×401, 2 prior404), zero CSP issues.
+
+## Owner-private version
+Source `3dcdfc07239841fd8dd15e023f577f6dc097cc2a`, rollback snapshot 296 `d4b533b0dc06f66770bf171f1f12d6bc68dcdc2d`.
+Deployment `appgdep_6b3001cc1ccc8191bfc6fa7ecba44afd`, version `appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_802cc0f6eff48191b2ba2c2ce92f6a87`, verified native version 297, owner only, 0 groups/external.
+Archived hash `sha256:c32b11fd338c91593a807a1094635c90003fe6b6c6e2c7e7f69558621abeff56`, local tar hash `575770aa478a29448624acb3fcf98f854973c0a90f412e639ac48062b59a3ac0`. 
+[Patch](candidate.patch) SHA-256 `f4b764d030b39a60cd169f906415c7389d50879e9e7c2fa45b8f58d4f91a074b`; module `71d30e27838fa59367287e88d0e3c3e6e6b74ebcb1d2ad17b7a248e475f8ce0e`; test `3d0e3d7c2d22b0207ebd25dcbb33a912c0aed3abf8cafad776974f8663fb2d0d`; helper `ddb732eb664afc61398711f47044bab54d9190a0824a8fb048e3c888246bfa7e`.
+
+Hosted unsigned Inbox/Studio/Library and both inbox POST APIs returned 401; no authenticated real data read by Buddy. No V7, Chatternet, domains, bill or public launch changed.
+[Open the existing private Creator Inbox](https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site/v11/connected/stream-bandit-site-inbox-v11.0.001-build-018-test.html?mode=account-pages).

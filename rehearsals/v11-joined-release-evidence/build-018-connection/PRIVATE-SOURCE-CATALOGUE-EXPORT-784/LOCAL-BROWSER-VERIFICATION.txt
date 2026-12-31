@@ -1,0 +1,11 @@
+SB784 exact module f7e776b142dbe28bd7553dff8781ee328c3924d88a076a16caa40f60065bacd8. Two target checks passed exact projection/invalid snapshots, 56 routes 53 unchanged/3 intended/103 unsigned; matching CSP, no failures. Three actual Chromium sizes with existing worker-generated Media Library and fictional response fixtures tested fresh two reads per source type, title/description/provider metadata only, denied no file, no provider traffic. Full cumulative697 running session43927. Actual snapshot463 unchanged.
+e34447f23eda8fdf5a8b4392bd6a6cc7e04a0c54c34aba80bb12e93b7d135eab  target784.txt
+ad077b00669c2157f73b22d298bc781afc31583a5b844475c0d8619c4d74528e  audit784.txt
+91db10d413629f9f0168b0cb7f74c343f2943b779707da98eef270eb354d82df  browser784.txt
+ed1034d3ca79f0b737057b7b5187bd70ffea76ed72a2f2fb7d9939a9ee9d4555  tests/private-source-catalogue-export784.test.mjs
+0 target784.err
+0 audit784.err
+0 browser784.err
+0 total
+{'routes': 56, 'unchanged': 53, 'changed': 3, 'fail': 0, 'hashIssues': 0, 'denials': 103}
+Thu Dec 31 07:26:52 UTC 2026

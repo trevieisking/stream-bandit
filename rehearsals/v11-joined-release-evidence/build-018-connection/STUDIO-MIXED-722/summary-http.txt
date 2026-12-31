@@ -1,0 +1,19 @@
+✔ mixed player exact bounded URL contract, no provider ID or arbitrary return (25.081713ms)
+✔ exact actual approved private player shell gains scoped mixed route, legacy routes preserved (1298.931004ms)
+✔ only three exact mixed group source routes gain explicit start; existing controls and CSP preserved (2171.283523ms)
+✔ strict binding mutation/read contract and scoped results (10.935542ms)
+✔ strict Studio scope and selected playback contract, no provider id until deliberate external load (8.471926ms)
+✔ exact user-bearer RPC request, twice actor verified, no third-party calls (115.066329ms)
+✔ unsigned, cross-origin, stale actor, malformed nested scope and expiry fail closed (34.41471ms)
+✔ exact new scoped player shell and CSP, original group and native routes untouched (1421.062843ms)
+✔ strict bounded summary only returns current site and active binding identity; foreign and stale metadata rejected (8.891829ms)
+✔ exact read-only user bearer RPC twice-verified, private no store, stale actor and malformed fail closed (95.349183ms)
+✔ only exact new route intercepted; database binding mandatory (5.068214ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10193.930241

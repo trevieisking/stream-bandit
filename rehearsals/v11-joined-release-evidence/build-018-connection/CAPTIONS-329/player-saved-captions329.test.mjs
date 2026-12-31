@@ -1,0 +1,16 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {applyNativeCaptionPreference,savedCaptionsScript,savedCaptionsHash} from '../dist/server/player-saved-captions018.mjs';import {createHash} from 'node:crypto';
+test('native caption preferences apply only to captions/subtitles, preserve existing selected track and leave chapters/metadata untouched',()=>{
+ const a={kind:'subtitles',language:'fr',mode:'disabled'},b={kind:'captions',language:'en',mode:'disabled'},c={kind:'chapters',mode:'showing'},d={kind:'metadata',mode:'hidden'},v={textTracks:[a,b,c,d],volume:.7};
+ assert.deepEqual(applyNativeCaptionPreference(v,true,'en-GB'),{state:'on',count:2});assert.equal(b.mode,'showing');assert.equal(a.mode,'disabled');assert.equal(c.mode,'showing');assert.equal(d.mode,'hidden');assert.equal(v.volume,.7);
+ b.mode='disabled';a.mode='showing';applyNativeCaptionPreference(v,true,'en-GB');assert.equal(a.mode,'showing');assert.equal(b.mode,'disabled');
+ assert.deepEqual(applyNativeCaptionPreference(v,false),{state:'off',count:2});assert.equal(a.mode,'disabled');assert.equal(c.mode,'showing');assert.equal(d.mode,'hidden');
+ assert.deepEqual(applyNativeCaptionPreference({textTracks:[c,d]},true),{state:'unavailable',count:0});assert.equal(applyNativeCaptionPreference(null,true).state,'unavailable');assert.equal(applyNativeCaptionPreference(v,'true').state,'unavailable');
+});
+test('standalone script hash exact, preference read only; media clock and source never written',()=>{assert.equal(savedCaptionsHash,"'sha256-"+createHash('sha256').update(savedCaptionsScript).digest('base64')+"'");assert.match(savedCaptionsScript,/\/v11\/api\/account-private-preferences/);assert.match(savedCaptionsScript,/source===v.currentSrc/);assert.doesNotMatch(savedCaptionsScript,/\.play\(|\.pause\(|\.currentTime\s*=|\.src\s*=|\.volume\s*=/);});
+import worker,{beforeSavedCaptions} from '../dist/server/index.js';
+test('all connected native player routes retain byte-identical player runtime with only independent captions script; sample/unsigned unchanged',async()=>{
+ const id=n=>n.repeat(8)+'-'+n.repeat(4)+'-4111-8111-'+n.repeat(12),a=id('1'),b=id('2'),p=id('3'),g=id('4'),list=[a,b].join(','),o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',path='/v11/connected/stream-bandit-player-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}};
+ const cases=[{},{id:a},{id:a,source:'library',list},{id:a,studioPage:p},{id:a,source:'studio-group',studioPage:p,studioBlock:g,studioRevision:'2',list,play:'1'},{id:a,source:'private-playlist-draft',draft:g,legacy:'none',draftRevision:'2',list,play:'1'},{id:a,source:'private-creator-group',kind:'channel',group:g,stamp:'a'.repeat(64),list,play:'1'},{id:'d223bc16-55e1-4c13-84f0-f302827421aa','renewal-check':'1'}];
+ for(const params of cases){const q=(signed=true)=>new Request(o+path+'?'+new URLSearchParams(params),{headers:signed?{'oai-authenticated-user-id':'fictional'}:{}});const a=await beforeSavedCaptions.fetch(q(),env),b=await worker.fetch(q(),env);assert.equal(b.status,200);assert.ok(b.headers.get('content-security-policy').includes(savedCaptionsHash));assert.equal((await b.text()).replace('<script>'+savedCaptionsScript+'</script>',''),await a.text());assert.equal((await worker.fetch(q(false),env)).status,401);}
+});

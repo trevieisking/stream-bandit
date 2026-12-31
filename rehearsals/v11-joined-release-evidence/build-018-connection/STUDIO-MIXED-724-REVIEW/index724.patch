@@ -1,0 +1,12 @@
+--- ../host-recovery-20261228/.sites-checkout/dist/server/index.js	2026-12-29 17:58:46.631291676 +0000
++++ candidate/dist/server/index.js	2026-12-29 20:15:29.509138669 +0000
+@@ -380,4 +380,8 @@
+ import {mountStudioMixedExportGuard722} from "./studio-mixed-export-guard-722.mjs";
+ export const beforeStudioMixedRetirement722=mountStudioMixedExportGuard722(beforeStudioMixedExportGuard722);
+ import {mountStudioMixedRetirement722} from "./studio-mixed-retirement-722.mjs";
+-export default mountStudioMixedRetirement722(beforeStudioMixedRetirement722);
++export const beforeStudioMixedReleaseReview724=mountStudioMixedRetirement722(beforeStudioMixedRetirement722);
++import {mountStudioMixedReleaseReview724} from "./studio-mixed-release-review-724.mjs";
++export const beforeStudioMixedReleaseReviewUI724=mountStudioMixedReleaseReview724(beforeStudioMixedReleaseReview724);
++import {mountStudioMixedReleaseReviewUI724} from "./studio-mixed-release-review-ui-724.mjs";
++export default mountStudioMixedReleaseReviewUI724(beforeStudioMixedReleaseReviewUI724);

@@ -1,0 +1,1 @@
+PASS child standalone inert and foreign parent denied by frame ancestors; no source request before explicit load; opaque no credentials/referrer; second CSP blocks redirect to different origin

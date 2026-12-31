@@ -1,0 +1,12 @@
+✔ strict direct locator parameters and summary, no raw source or cross type (8.464331ms)
+✔ only Media Library script/hash expanded, old HLS child and private gate unchanged (3192.672771ms)
+✔ strict direct search projection exact owner summaries including all 3 kinds; no source URL (12.940829ms)
+✔ only exact existing header and full search script hashes change; gate stays closed (2175.159988ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6272.918777

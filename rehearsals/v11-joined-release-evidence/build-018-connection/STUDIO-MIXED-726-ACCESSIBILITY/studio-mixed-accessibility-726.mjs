@@ -1,0 +1,28 @@
+// Separate concise status announcements from ordered private review output. No change to request or permission checks.
+import {createHash} from 'node:crypto';
+import {jsonResponse} from './group-membership018.mjs';
+const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',route='/v11/connected/stream-bandit-studio-v11.0.001-build-018-test.html';
+const sha=x=>"'sha256-"+createHash('sha256').update(x).digest('base64')+"'",once=(s,a,b)=>{if(s.split(a).length!==2)throw Error('Exact accessibility anchor changed');return s.replace(a,()=>b);};
+export function patchStudioMixedAccessibility726(s){
+ try{
+  if(!s.includes('mixedReviewContract724')||!s.includes('/v11/api/private-studio-mixed-rights-review'))return null;
+  s=once(s,"mixedOut.setAttribute('aria-live','polite');publish.append(mixedReview,mixedOut);",String.raw`const mixedStatus=make('p','','sidefield');mixedStatus.id='accountMixedReviewStatus726';mixedStatus.setAttribute('role','status');mixedStatus.setAttribute('aria-live','polite');mixedStatus.setAttribute('aria-atomic','true');mixedReview.setAttribute('aria-controls','accountMixedReviewResults724');mixedReview.setAttribute('aria-disabled','false');mixedOut.setAttribute('aria-busy','false');publish.append(mixedReview,mixedStatus,mixedOut);`);
+  s=once(s,"const out=q(root,'#accountMixedReviewResults724'),button=q(root,'#accountMixedReview724');if(out)out.replaceChildren();if(button){button.disabled=false;button.textContent='Review mixed playback readiness';}",String.raw`const out=q(root,'#accountMixedReviewResults724'),button=q(root,'#accountMixedReview724'),status=q(root,'#accountMixedReviewStatus726');if(out){out.replaceChildren();out.setAttribute('aria-busy','false');}if(status)status.textContent='';if(button){button.setAttribute('aria-disabled','false');button.textContent='Review mixed playback readiness';}`);
+  s=once(s,"const pane=q(root,'#studio-tool-release'),out=q(root,'#accountMixedReviewResults724'),button=q(root,'#accountMixedReview724');", "const pane=q(root,'#studio-tool-release'),out=q(root,'#accountMixedReviewResults724'),button=q(root,'#accountMixedReview724'),status=q(root,'#accountMixedReviewStatus726');");
+  s=once(s,"if(!pane?.open||!out?.isConnected||!button||button.disabled)return;", "if(!pane?.open||!out?.isConnected||!status?.isConnected||!button||button.getAttribute('aria-disabled')==='true')return;");
+  s=once(s,"clearMixedReview724();out.textContent='Sign in and save any design changes before reviewing mixed playback.';","clearMixedReview724();status.textContent='Sign in and save any design changes before reviewing mixed playback.';");
+  s=once(s,"button.disabled=true;out.textContent='Checking exact saved placements and their private audience…';","button.setAttribute('aria-disabled','true');out.replaceChildren();out.setAttribute('aria-busy','true');status.textContent='Checking saved placements…';");
+  s=once(s,"const reset=message=>{mixedReviewPrevious724=null;button.textContent='Review mixed playback readiness';out.textContent=message;};","const reset=message=>{mixedReviewPrevious724=null;button.textContent='Review mixed playback readiness';out.replaceChildren();status.textContent=message;};");
+  s=once(s,"if(first.state==='empty'){out.append(node('p','No active saved mixed placements.'));return;}","if(first.state==='empty'){out.append(node('p','No active saved mixed placements.'));status.textContent='Review ready. No saved mixed placements. Nothing published.';return;}");
+  s=once(s,"for(const placement of first.placements){const section=document.createElement('section');section.className='panel sidefield';const pg=after.state.pages.find(x=>x.id===placement.pageId);section.append(node('strong',pg?.title||'Saved page'));",String.raw`let reviewIndex=0;for(const placement of first.placements){const section=document.createElement('section');section.className='panel sidefield';const pg=after.state.pages.find(x=>x.id===placement.pageId);const heading=node('h3',pg?.title||'Saved page');heading.id='accountMixedReviewHeading726-'+(++reviewIndex);section.setAttribute('aria-labelledby',heading.id);section.append(heading);`);
+  s=once(s,"}finally{if(turn===mixedReviewRun724&&button.isConnected){button.disabled=false;if(!current())clearMixedReview724();}}",String.raw`const count=first.placements.length,stale=first.placements.filter(p=>p.state==='needs-review').length;status.textContent='Review ready: '+count+(count===1?' placement.':' placements.')+(stale?' '+stale+(stale===1?' needs review.':' need review.'):'')+' Nothing published.';
+  }finally{if(turn===mixedReviewRun724&&button.isConnected){button.setAttribute('aria-disabled','false');out.setAttribute('aria-busy','false');if(!current())clearMixedReview724();}}`);
+  return s;
+ }catch{return null;}
+}
+export function mountStudioMixedAccessibility726(inner){return{async fetch(req,env,ctx){
+ const r=await inner.fetch(req,env,ctx),u=new URL(req.url);if(req.method!=='GET'||u.origin!==origin||u.pathname!==route||u.searchParams.has('mode')||r.status!==200||!env?.V11_PLAYLIST_DB||Date.now()>=Date.UTC(2027,0,24))return r;
+ const html=await r.text(),h=new Headers(r.headers);let hit=null;for(const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){const p=patchStudioMixedAccessibility726(m[2]);if(p){if(hit)return jsonResponse(503,{ok:false});hit={s:m[2],p};}}
+ const csp=h.get('content-security-policy')??'';if(!hit||csp.split(sha(hit.s)).length!==2||html.split(hit.s).length!==2)return jsonResponse(503,{ok:false});
+ h.set('content-security-policy',csp.replace(sha(hit.s),sha(hit.p)));h.delete('content-length');h.delete('etag');return new Response(html.replace(hit.s,()=>hit.p),{status:r.status,headers:h});
+}};}

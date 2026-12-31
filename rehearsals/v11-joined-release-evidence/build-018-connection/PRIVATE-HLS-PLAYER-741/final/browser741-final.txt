@@ -1,0 +1,6 @@
+waiting for server to start.... done
+server started
+PASS native lifecycle, canonical invalid URLs, exact retries, duplicates, cross-account/session/role denial, raw RLS, scrubbed tombstone, no provider network
+PASS 320: native private direct MP4/WebM synthetic playback, opaque child CORS no credentials/referrer, no request before load, stale and active revoke, separate owner, source-switch, refresh and navigation disposal, HLS actual synthetic playback, selectable qualities, blocked foreign nested sources, HLS stale-before-load and active revocation
+PASS 390: native private direct MP4/WebM synthetic playback, opaque child CORS no credentials/referrer, no request before load, stale and active revoke, separate owner, source-switch, refresh and navigation disposal, HLS actual synthetic playback, selectable qualities, blocked foreign nested sources, HLS stale-before-load and active revocation
+PASS 1366: native private direct MP4/WebM synthetic playback, opaque child CORS no credentials/referrer, no request before load, stale and active revoke, separate owner, source-switch, refresh and navigation disposal, HLS actual synthetic playback, selectable qualities, blocked foreign nested sources, HLS stale-before-load and active revocation

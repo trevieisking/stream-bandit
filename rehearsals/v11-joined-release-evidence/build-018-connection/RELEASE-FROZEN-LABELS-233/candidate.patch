@@ -1,0 +1,107 @@
+diff --git a/dist/server/studio-release-candidate018.mjs b/dist/server/studio-release-candidate018.mjs
+index 0320721..2ed41bf 100644
+--- a/dist/server/studio-release-candidate018.mjs
++++ b/dist/server/studio-release-candidate018.mjs
+@@ -3,6 +3,10 @@ import {actorFor} from './private-accessibility018.mjs';
+ export const releaseCandidatePath='/v11/api/studio-release-candidates',releaseCandidateEdge='sb-v11-studio-release-candidates';
+ const project='https://xzxqfrvqdgkzwujbkdbk.supabase.co',origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site';
+ const keys=x=>Object.keys(x).sort().join(',');
++const frozenText=(x,max)=>typeof x==='string'&&x.length>0&&x.length<=max&&!/[\x00-\x1f\x7f]/.test(x);
++export function validFrozenMedia(m,revision){
++ return m&&keys(m)==='captured,groups,revision'&&m.revision===revision&&typeof m.captured==='boolean'&&Array.isArray(m.groups)&&m.groups.length<=1200&&(m.captured||m.groups.length===0)&&m.groups.every(g=>g&&keys(g)==='kind,name,titles'&&['playlist','channel','collection','existing-channel','existing-collection','video'].includes(g.kind)&&frozenText(g.name,400)&&Array.isArray(g.titles)&&g.titles.length<=200&&g.titles.every(t=>frozenText(t,480)))&&JSON.stringify(m).length<=180000;
++}
+ export function makeReleaseCandidateHandler({projectUrl,publishableKey,serviceKey,fetcher=fetch}){
+  return async request=>{
+   try{
+@@ -24,9 +28,11 @@ export function makeReleaseCandidateHandler({projectUrl,publishableKey,serviceKe
+    if(inspect){
+     await scope();
+     const evidence=await rest('rpc/sb_v11_check_release_candidate','POST',null,{p_owner:actor,p_site:site.id,p_id:v.id});
+-    const candidates=await list(),after=await scope();if(evidence===null)throw new GroupError(404);
++    if(evidence===null)throw new GroupError(404);
++    const frozenMedia=await rest('rpc/sb_v11_frozen_release_labels','POST',null,{p_owner:actor,p_site:site.id,p_id:v.id});
++    const candidates=await list(),after=await scope();if(!validFrozenMedia(frozenMedia,evidence.revision)||!candidates.some(x=>x.id===v.id&&x.revision===evidence.revision))throw new GroupError(409);
+     if(keys(evidence)!=='comparison,currentRevision,formCount,hasDesign,pageCount,revision'||!revisionOk(evidence.revision)||evidence.revision<1||evidence.currentRevision!==after.v11_revision||!Number.isInteger(evidence.pageCount)||evidence.pageCount<0||evidence.pageCount>12||!Number.isInteger(evidence.formCount)||evidence.formCount<0||evidence.formCount>100||typeof evidence.hasDesign!=='boolean'||!['matches','earlier','mismatch'].includes(evidence.comparison)||evidence.comparison==='matches'&&evidence.revision!==evidence.currentRevision||evidence.comparison==='earlier'&&evidence.revision>=evidence.currentRevision)throw new GroupError(409);
+-    return jsonResponse(200,{ok:true,siteId:site.id,revision:after.v11_revision,candidates,evidence:{revision:evidence.revision,currentRevision:evidence.currentRevision,pageCount:evidence.pageCount,formCount:evidence.formCount,hasDesign:evidence.hasDesign,comparison:evidence.comparison}});
++    return jsonResponse(200,{ok:true,siteId:site.id,revision:after.v11_revision,candidates,evidence:{revision:evidence.revision,currentRevision:evidence.currentRevision,pageCount:evidence.pageCount,formCount:evidence.formCount,hasDesign:evidence.hasDesign,comparison:evidence.comparison},frozenMedia});
+    }
+    if(capture){if((await scope()).v11_revision!==v.revision)throw new GroupError(409);const n=await rest('rpc/sb_v11_capture_release_candidate','POST',null,{p_owner:actor,p_site:site.id,p_revision:v.revision,p_id:crypto.randomUUID()});if(n!==1)throw new GroupError(n===0?409:503);}
+    if(discard){await scope();const n=await rest('rpc/sb_v11_discard_release_candidate','POST',null,{p_owner:actor,p_site:site.id,p_id:v.id});if(n!==1)throw new GroupError(n===0?404:503);}
+diff --git a/dist/server/studio-unified018.mjs b/dist/server/studio-unified018.mjs
+index b6cde0d..cbb29c0 100644
+--- a/dist/server/studio-unified018.mjs
++++ b/dist/server/studio-unified018.mjs
+@@ -195,9 +195,18 @@ s=once(s," root.addEventListener('studio-account-refresh',refreshAccountDesign);
+   for(const item of [...r.candidates].sort((a,b)=>b.revision-a.revision||Date.parse(b.createdAt)-Date.parse(a.createdAt)||a.id.localeCompare(b.id))){
+    const card=document.createElement('section');card.className='panel sidefield';const title=document.createElement('strong');title.textContent='Revision '+item.revision+(item.revision===r.revision?' · same page revision':' · earlier draft');
+    const note=document.createElement('p');note.textContent='Saved '+new Date(item.createdAt).toLocaleString()+' · Candidate '+item.id.slice(0,8)+' · Private copy';
+-   const remove=document.createElement('button');remove.className='action';remove.type='button';remove.textContent='Discard candidate';remove.onclick=()=>{if(candidateCurrent(n)&&confirm('Discard only candidate '+item.id.slice(0,8)+' saved '+new Date(item.createdAt).toLocaleString()+'? Your saved website will not change.'))void showCandidates({action:'discard',id:item.id,siteId:r.siteId});};const inspect=document.createElement('button');inspect.className='action';inspect.type='button';inspect.textContent='Check saved copy';const result=document.createElement('p');result.setAttribute('role','status');
+-   inspect.onclick=async()=>{if(!candidateCurrent(n))return;inspect.disabled=true;result.textContent='Checking saved copy…';const checked=await candidateCall({action:'inspect',id:item.id,siteId:r.siteId});if(!candidateCurrent(n))return;inspect.disabled=false;const e=checked?.evidence;if(!e||e.revision!==item.revision){result.textContent='Saved copy could not be verified. Nothing changed.';return;}result.textContent=e.pageCount+' pages · '+e.formCount+' forms · '+(e.hasDesign?'Design present':'Design missing')+'. '+(e.comparison==='matches'?'Matches current saved draft and frozen eligible media order and audience choices. Playback sources and public viewer access still need separate release verification.':e.comparison==='earlier'?'Earlier saved revision; current draft has changed.':'Saved content, group order or audience changed; capture a new candidate before release.')+' No publication or restore performed.';};
+-   card.append(title,note,inspect,remove,result);out.append(card);
++   const remove=document.createElement('button');remove.className='action';remove.type='button';remove.textContent='Discard candidate';remove.onclick=()=>{if(candidateCurrent(n)&&confirm('Discard only candidate '+item.id.slice(0,8)+' saved '+new Date(item.createdAt).toLocaleString()+'? Your saved website will not change.'))void showCandidates({action:'discard',id:item.id,siteId:r.siteId});};const inspect=document.createElement('button');inspect.className='action';inspect.type='button';inspect.textContent='Check saved copy';const result=document.createElement('p');result.setAttribute('role','status');const mediaSummary=document.createElement('div');
++   inspect.onclick=async()=>{if(!candidateCurrent(n))return;inspect.disabled=true;mediaSummary.replaceChildren();result.textContent='Checking saved copy…';const checked=await candidateCall({action:'inspect',id:item.id,siteId:r.siteId});if(!candidateCurrent(n))return;inspect.disabled=false;const e=checked?.evidence;if(!e||e.revision!==item.revision){result.textContent='Saved copy could not be verified. Nothing changed.';return;}result.textContent=e.pageCount+' pages · '+e.formCount+' forms · '+(e.hasDesign?'Design present':'Design missing')+'. '+(e.comparison==='matches'?'Matches current saved draft and frozen eligible media order and audience choices. Playback sources and public viewer access still need separate release verification.':e.comparison==='earlier'?'Earlier saved revision; current draft has changed.':'Saved content, media labels, group order or audience changed; capture a new candidate before release.')+' No publication or restore performed.';
++   const f=checked?.frozenMedia;if(!f||f.revision!==item.revision||typeof f.captured!=='boolean'||!Array.isArray(f.groups)){mediaSummary.textContent='Frozen media labels are not verified.';return;}
++   if(!f.captured){mediaSummary.textContent='This older candidate did not capture a media manifest.';return;}
++   if(!f.groups.length){mediaSummary.textContent='No media groups were captured in this saved copy.';return;}
++   const details=document.createElement('details'),heading=document.createElement('summary');heading.textContent='Frozen media labels and title order';details.append(heading);
++   const note=document.createElement('p');note.textContent='These names and titles are saved in this copy, not read from the current groups. Group descriptions are not captured in this media manifest.';details.append(note);
++   const labels={playlist:'Playlist',channel:'Private channel',collection:'Private collection','existing-channel':'Channel','existing-collection':'Collection',video:'Video'};
++   for(const group of f.groups){const h=document.createElement('h4');h.textContent=(labels[group.kind]||'Media')+': '+group.name;details.append(h);if(!group.titles.length){const empty=document.createElement('p');empty.textContent='No recorded titles.';details.append(empty);}else{const list=document.createElement('ol');for(const label of group.titles){const li=document.createElement('li');li.textContent=label;list.append(li);}details.append(list);}}
++   mediaSummary.append(details);
++  };
++   card.append(title,note,inspect,remove,result,mediaSummary);out.append(card);
+   }
+  }
+  root.addEventListener('studio-account-address-open',async()=>{
+@@ -319,7 +328,7 @@ s=once(s,"  for(const e of [...m.querySelectorAll(':scope > .detail')])",String.
+   const hostingDialog=dialog('hosting',[hosting,registration,host]);local.set('hosting',hostingDialog);m.append(hostingDialog);
+   for(const e of [...m.querySelectorAll(':scope > .detail')])`);
+ export const unifiedStudioScript=s;
+-export const unifiedStudioHash="'sha256-ZvSj29LkUepXbtNLGqOB6gZjwZ2bUvJyic5x3bBnD9w='";
++export const unifiedStudioHash="'sha256-0ZoZC3ouIahoalwnRvQNMnXgXSfw9A2xRIDqCbqngcY='";
+ export const unifiedStudioCss=String.raw`<style data-unified-studio>.studio-account-tool-frame{display:block;width:100%;height:min(65dvh,48rem);min-height:18rem;border:0;border-radius:12px;background:var(--paper)}.studio-tool-body>[hidden]{display:none!important}@media(max-width:440px){.studio-account-tool-frame{height:69dvh;min-height:0}}
+ #studio-tool-pages[open]{display:flex;flex-direction:column;width:calc(100vw - 1rem);max-width:none;height:calc(100dvh - 1rem);max-height:none;box-sizing:border-box;overflow:hidden}
+ #studio-tool-pages .studio-tool-head{flex:0 0 auto}
+diff --git a/tests/studio-release-candidate018.test.mjs b/tests/studio-release-candidate018.test.mjs
+index cfff86c..64dbb06 100644
+--- a/tests/studio-release-candidate018.test.mjs
++++ b/tests/studio-release-candidate018.test.mjs
+@@ -1,4 +1,4 @@
+-import test from 'node:test';import assert from 'node:assert/strict';import {makeReleaseCandidateHandler,releaseCandidateEdge,releaseCandidatePath} from '../dist/server/studio-release-candidate018.mjs';import {unifiedStudioScript} from '../dist/server/studio-unified018.mjs';import worker from '../dist/server/index.js';
++import test from 'node:test';import assert from 'node:assert/strict';import {makeReleaseCandidateHandler,releaseCandidateEdge,releaseCandidatePath,validFrozenMedia} from '../dist/server/studio-release-candidate018.mjs';import {unifiedStudioScript} from '../dist/server/studio-unified018.mjs';import worker from '../dist/server/index.js';
+ const a='aaaaaaaa-aaaa-4111-8111-aaaaaaaaaaaa',b='bbbbbbbb-bbbb-4111-8111-bbbbbbbbbbbb',s='cccccccc-cccc-4111-8111-cccccccccccc',t='dddddddd-dddd-4111-8111-dddddddddddd',origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',projectUrl='https://xzxqfrvqdgkzwujbkdbk.supabase.co',serviceKey='fictional privileged secret not for use',publishableKey='sb_publishable_fixture';
+ test('capture exact scoped revision once, list metadata only, discard only exact candidate',async()=>{
+  let rev=1,records=[];const fetcher=async(raw,o)=>{
+@@ -8,6 +8,7 @@ test('capture exact scoped revision once, list metadata only, discard only exact
+   if(p.endsWith('/sb_site_pages')){const owner=u.searchParams.get('owner_id').slice(3);return Response.json([{id:owner===a?s:t,owner_id:owner,v11_revision:rev}]);}
+   if(p.endsWith('/sb_v11_release_candidates')){assert.equal(u.searchParams.get('select'),'id,owner_id,site_id,revision,created_at');return Response.json(records.filter(r=>u.searchParams.get('owner_id')==='eq.'+r.owner_id&&u.searchParams.get('site_id')==='eq.'+r.site_id));}
+   if(p.endsWith('/sb_v11_check_release_candidate')){const x=JSON.parse(o.body),row=records.find(r=>r.id===x.p_id&&r.owner_id===x.p_owner&&r.site_id===x.p_site);return Response.json(row?{revision:row.revision,currentRevision:rev,pageCount:2,formCount:1,hasDesign:true,comparison:row.revision===rev?'matches':'earlier'}:null);}
++  if(p.endsWith('/sb_v11_frozen_release_labels')){const x=JSON.parse(o.body),row=records.find(r=>r.id===x.p_id&&r.owner_id===x.p_owner&&r.site_id===x.p_site);return Response.json(row?{revision:row.revision,captured:true,groups:[{kind:'channel',name:'Friday films',titles:['A','B']}]}:null);}
+   if(p.endsWith('/sb_v11_capture_release_candidate')){const x=JSON.parse(o.body);assert.equal(x.p_owner,a);assert.equal(x.p_site,s);if(x.p_revision!==rev)return Response.json(0);if(!records.some(r=>r.revision===rev))records.push({id:x.p_id,owner_id:a,site_id:s,revision:rev,created_at:'2026-12-23T20:34:00Z'});return Response.json(1);}
+   if(p.endsWith('/sb_v11_discard_release_candidate')){const x=JSON.parse(o.body),i=records.findIndex(r=>r.id===x.p_id&&r.owner_id===x.p_owner&&r.site_id===x.p_site);if(i<0)return Response.json(0);records.splice(i,1);return Response.json(1);}
+   throw Error('Unexpected request');
+@@ -16,8 +17,10 @@ test('capture exact scoped revision once, list metadata only, discard only exact
+  const cap={action:'capture',siteId:s,revision:1};
+  assert.equal((await send(cap,'Bearer d.e.f')).status,404);assert.equal((await send({...cap,revision:2})).status,409);assert.equal((await send({...cap,snapshot:{}})).status,400);assert.equal((await send({action:'publish',siteId:s})).status,400);
+  let x=await(await send(cap)).json();assert.equal(x.candidates.length,1);const id=x.candidates[0].id;assert.deepEqual(await(await send(cap)).json(),x);assert.deepEqual((await(await send({action:'list'},'Bearer d.e.f')).json()).candidates,[]);
+- const inspect={action:'inspect',siteId:s,id};let e=await(await send(inspect)).json();assert.deepEqual(e.evidence,{revision:1,currentRevision:1,pageCount:2,formCount:1,hasDesign:true,comparison:'matches'});assert.equal((await send(inspect,'Bearer d.e.f')).status,404);assert.equal((await send({...inspect,siteId:t},'Bearer d.e.f')).status,404);assert.equal((await send({...inspect,owner_id:b})).status,400);
++ const inspect={action:'inspect',siteId:s,id};let e=await(await send(inspect)).json();assert.deepEqual(e.evidence,{revision:1,currentRevision:1,pageCount:2,formCount:1,hasDesign:true,comparison:'matches'});assert.deepEqual(e.frozenMedia,{revision:1,captured:true,groups:[{kind:'channel',name:'Friday films',titles:['A','B']}]});assert.equal((await send(inspect,'Bearer d.e.f')).status,404);assert.equal((await send({...inspect,siteId:t},'Bearer d.e.f')).status,404);assert.equal((await send({...inspect,owner_id:b})).status,400);
+  rev=2;e=await(await send(inspect)).json();assert.equal(e.evidence.comparison,'earlier');assert.equal((await send(cap)).status,409);assert.equal((await send({...cap,revision:2})).status,200);assert.equal((await send({action:'discard',siteId:t,id},'Bearer d.e.f')).status,404);assert.equal((await send({action:'discard',siteId:s,id})).status,200);assert.equal((await(await send({action:'list'})).json()).candidates.length,1);
+  assert.match(unifiedStudioScript,/Save private candidate/);assert.match(unifiedStudioScript,/Check saved copy/);
+  assert.equal((await worker.fetch(new Request(origin+releaseCandidatePath,{method:'POST',body:'{}'}),{V11_PLAYLIST_DB:{prepare(){throw Error('no db')}}})).status,401);
+ });
++
++test('frozen summary rejects URLs/raw fields/invalid revision and keeps older empty candidate explicit',()=>{const v={revision:1,captured:true,groups:[{kind:'channel',name:'A',titles:['First','Second']}]};assert.equal(validFrozenMedia(v,1),true);assert.equal(validFrozenMedia(v,2),false);assert.equal(validFrozenMedia({...v,groups:[{...v.groups[0],sourceUrl:'https://fixture.invalid'}]},1),false);assert.equal(validFrozenMedia({...v,groups:[{...v.groups[0],titles:[{title:'A',url:'https://fixture.invalid'}]}]},1),false);assert.equal(validFrozenMedia({revision:1,captured:false,groups:[]},1),true);assert.equal(validFrozenMedia({...v,captured:false},1),false);assert.match(unifiedStudioScript,/Frozen media labels and title order/);});
+diff --git a/tests/studio-release-readiness018.test.mjs b/tests/studio-release-readiness018.test.mjs
+index a4d6d62..9d9ef7a 100644
+--- a/tests/studio-release-readiness018.test.mjs
++++ b/tests/studio-release-readiness018.test.mjs
+@@ -38,7 +38,7 @@ test('domain and hosting uses a single saved address editor, clearly locked regi
+ });
+ test('private typed groups can capture a frozen private manifest but cannot publish',()=>{
+  const record={siteId:'fictional-site',revision:1,state:{design:{},pages:[{title:'Private group page',blocks:[{type:'draft-channel',sourceId:'fictional'}],placed:[]}],forms:[]}};
+- const result=assessStudioRelease(record);assert.ok(result.rows.some(x=>x.name==='Private group release copy'&&x.status==='Capture available'));assert.ok(result.rows.some(x=>x.name==='Videos and groups'&&x.status==='Public access pending'));assert.equal(check(record,'Release, address and rollback'),'Blocked');assert.match(unifiedStudioScript,/Candidate '\+item.id.slice/);assert.match(unifiedStudioScript,/Saved content, group order or audience changed/);
++ const result=assessStudioRelease(record);assert.ok(result.rows.some(x=>x.name==='Private group release copy'&&x.status==='Capture available'));assert.ok(result.rows.some(x=>x.name==='Videos and groups'&&x.status==='Public access pending'));assert.equal(check(record,'Release, address and rollback'),'Blocked');assert.match(unifiedStudioScript,/Candidate '\+item.id.slice/);assert.match(unifiedStudioScript,/Saved content, media labels, group order or audience changed/);
+ });
+ test('existing group captures are scoped and separate from public access; capture failure refreshes saved list without inferring reason',()=>{
+  const record={siteId:'fixture',revision:2,state:{design:{},forms:[],pages:[{title:'Mixed',blocks:[{type:'draft-channel'},{type:'playlist'},{type:'video'},{type:'channel'},{type:'collection'}]}]}};

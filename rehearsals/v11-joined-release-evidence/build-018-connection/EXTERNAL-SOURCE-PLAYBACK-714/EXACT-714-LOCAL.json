@@ -1,0 +1,33 @@
+{
+  "baseline": {
+    "snapshot": 426,
+    "source": "86d93402c257fd4bc7deee56ad78671528b5b145"
+  },
+  "source": {
+    "module": "dbca69a1c999a1c32a3baa8b8290dbb6246994b3e41cfc56264a99cbbc0c30c5",
+    "index": "5c2c4d06b94659d78281a6e479e458ddddd1ba62db799c0cfe3c5ac7ef549c21",
+    "test": "b62491874769c436ab1c8d17ee2fa0415f08e102d1c234ffb01d1ad94b10726a",
+    "historicalTest": "01f9ec719cd187f09de7ecb44ed8eec44202c63643db1320220ccaf3659d0b4e",
+    "patch": "670407a5e59a7cd95c05499e6527caf07028677d4152e7d8af8bd9a0fc4db735"
+  },
+  "commits": {
+    "exact-playback714.patch": "41c42dd845a262217efc9320c69aaf8065c1ab96",
+    "browser-worker.mjs": "288d88d3a627230897d9b5b58151974244379579",
+    "browser.py": "7be47d071e68d6a2a6b09a2360ebaace7a682192",
+    "browser-targeted.txt": "12db199ac2ab11cdd8c3bfecb7925b24697751c2",
+    "relay-targeted.txt": "ef971c6c38f29c7a4d4018213b7ba5af45b5a801"
+  },
+  "checks": {
+    "targeted": 5,
+    "browser": [
+      320,
+      390,
+      1366
+    ],
+    "browserSha": "7fd36058a1a620a3c224689b78d7ecd42e7e212e5872d04e4ad22b4f20ac0cf8",
+    "relaySha": "4a63d4b891b274aea33d43ec6e424eacd98dd2a017ef47e7ea1090e0605bffdd",
+    "realProvider": "not contacted; response intercepted with fictional HTML"
+  },
+  "design": "Fresh scoped saved draft read before dialog, fresh exact revision/provider/id/title/description/date before deliberate provider frame launch; no provider calls on list/save/open; sandbox exact official iframe paths only, privacy notice, provider controls only, no fallback or progress claim; same current session, 10s recheck/15s local expiry, revoke/close teardown.",
+  "host": "not installed; full regression running; no SQL/Edge change"
+}

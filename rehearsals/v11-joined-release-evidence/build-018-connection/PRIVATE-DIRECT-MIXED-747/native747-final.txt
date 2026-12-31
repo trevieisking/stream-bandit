@@ -1,0 +1,3 @@
+waiting for server to start.... done
+server started
+PASS owner-only typed complete combined native/external/direct order, exact scope and separate persistence, 3 destinations, duplicate/missing/wrong type/cross-account/unsigned/raw/stale/revoked denied, lost reply retry, concurrent CAS, source edits and retirement lock order; old mixed order unchanged; no raw URL/provider or hosted calls

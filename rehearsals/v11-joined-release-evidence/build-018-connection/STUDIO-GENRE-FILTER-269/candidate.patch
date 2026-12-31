@@ -1,0 +1,126 @@
+diff --git a/dist/server/index.js b/dist/server/index.js
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -1 +1,2 @@
++import {mountStudioGenre} from './studio-genre-filter018.mjs';
+ import {mountLibraryCustomGenre} from './library-custom-genre018.mjs';
+@@ -55,2 +56,3 @@
+ export const beforeLibraryCustomGenre=mountMixedUpload(beforeMixedUpload);
+-export default mountLibraryCustomGenre(beforeLibraryCustomGenre);
++export const beforeStudioGenre=mountLibraryCustomGenre(beforeLibraryCustomGenre);
++export default mountStudioGenre(beforeStudioGenre);
+diff --git a/dist/server/studio-genre-filter018.mjs b/dist/server/studio-genre-filter018.mjs
+new file mode 100644
+--- /dev/null
++++ b/dist/server/studio-genre-filter018.mjs
+@@ -0,0 +1,80 @@
++import {createHash} from 'node:crypto';
++import {GroupError,groupFailure,jsonResponse,isUuid,revisionOk,parseGroupRequest} from './group-membership018.mjs';
++import {studioSitesPath} from './private-studio-sites018.mjs';
++import {creatorGenresPath} from './private-creator-genres018.mjs';
++import {validPrivateGenreProjection} from './library-custom-genre018.mjs';
++import {accountVisitorPlaybackScript,accountVisitorPlaybackHash} from './private-studio-playback-edit018.mjs';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site';
++const visitorPath='/v11/connected/stream-bandit-site-preview-v11.0.001-build-018-test.html';
++export const studioGenrePath='/v11/api/private-studio-genre';
++const nameOk=(v,n)=>typeof v==='string'&&v.trim()&&v.length<=n&&!/[\x00-\x1f\x7f]/.test(v);
++const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
++const key=t=>t.id+':'+(t.privateUpload===true?'private':'listing');
++// Only the exact saved page's current read projection, never arbitrary submitted IDs.
++export function projectPlacedMedia(data,pageId,revision){
++ const p=data?.page;
++ if(data?.ok!==true||p?.id!==pageId||p.revision!==revision||!Array.isArray(p.blocks)||p.blocks.length>30||!Array.isArray(p.media)||p.media.length>30)throw new GroupError(409);
++ const groups=p.media.map(m=>{
++  if(!isUuid(m?.blockId)||!isUuid(m.id)||!['video','playlist','channel','collection','draft-playlist','draft-channel','draft-collection'].includes(m.type)||!nameOk(m.title,240)||!Array.isArray(m.items)||m.items.length>200||!p.blocks.some(b=>b?.id===m.blockId&&b.type===m.type&&b.sourceId===m.id))throw new GroupError(503);
++  const items=m.items.map(t=>{if(!isUuid(t?.id)||!nameOk(t.title,240)||!(t.privateUpload===undefined||typeof t.privateUpload==='boolean'))throw new GroupError(503);return {id:t.id,title:t.title,privateUpload:t.privateUpload===true};});
++  if(new Set(items.map(t=>t.id)).size!==items.length)throw new GroupError(503);
++  return {blockId:m.blockId,id:m.id,type:m.type,title:m.title,items};
++ });
++ if(new Set(groups.map(g=>g.blockId)).size!==groups.length)throw new GroupError(503);
++ return groups;
++}
++export function matchingPlacedTitles(groups,genre){
++ const matching=new Set(genre.items.map(key));
++ return groups.flatMap(g=>{const items=g.items.filter(t=>matching.has(key(t)));return items.length?[{blockId:g.blockId,title:g.title,items}]:[];});
++}
++// Reuse the existing authenticated routes rather than mint a service credential or
++// create a parallel database. Every downstream request preserves the same actor.
++export async function studioGenreRequest(request,forward){
++ try{
++  const {value:v}=await parseGroupRequest(request,{origin,path:studioGenrePath,isVisitor:r=>!!r.headers.get('oai-authenticated-user-id')});
++  const keys=Object.keys(v).sort().join(','),list=v.action==='list'&&keys==='action,pageId,revision',filter=v.action==='filter'&&keys==='action,genreId,pageId,revision'&&isUuid(v.genreId);
++  if((!list&&!filter)||!isUuid(v.pageId)||!revisionOk(v.revision)||v.revision===0)throw new GroupError(400);
++  const headers=new Headers(request.headers);headers.delete('content-length');
++  async function call(path,body){const r=await forward(new Request(origin+path,{method:'POST',headers,body:JSON.stringify(body)}));if(!r.ok)throw new GroupError([400,401,403,404,409].includes(r.status)?r.status:503);return r.json();}
++  const page=async()=>projectPlacedMedia(await call(studioSitesPath,{action:'page-view',pageId:v.pageId}),v.pageId,v.revision);
++  const before=await page();if(!before.length)throw new GroupError(404);
++  if(list){const d=await call(creatorGenresPath,{action:'read'});if(d?.ok!==true||!Array.isArray(d.genres)||d.genres.length>100||d.genres.some(g=>!isUuid(g?.id)||!nameOk(g.name,80))||new Set(d.genres.map(g=>g.id)).size!==d.genres.length)throw new GroupError(503);
++   if(!same(before,await page()))throw new GroupError(409);
++   return jsonResponse(200,{ok:true,pageId:v.pageId,revision:v.revision,genres:d.genres.map(({id,name})=>({id,name}))});}
++  const genre=async()=>{const d=await call(creatorGenresPath,{action:'filter',id:v.genreId});if(!validPrivateGenreProjection(d,v.genreId))throw new GroupError(503);return d;};
++  const first=await genre(),after=await page(),last=await genre();
++  if(!same(before,after)||!same(first,last))throw new GroupError(409);
++  return jsonResponse(200,{ok:true,pageId:v.pageId,revision:v.revision,genre:{id:first.id,name:first.name},groups:matchingPlacedTitles(after,last)});
++ }catch(e){return groupFailure(e);}
++}
++function mountPlacedGenrePanel(root,page,active,session){
++ if(!page.media?.some(g=>g.items?.length))return;
++ const make=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
++ const panel=make('section','','panel sidefield'),title=make('h3','Find titles on this saved page'),open=make('button','Filter by private genre','action'),clear=make('button','Clear genre results','action'),status=make('p'),results=make('div','','sidefield');
++ status.setAttribute('role','status');open.type=clear.type='button';clear.hidden=true;
++ panel.dataset.studioGenrePanel='true';panel.append(title,make('p','Private preview tool. Only titles already placed here are included. Your website design and playback order do not change.'),open,clear,status,results);
++ const dlg=make('dialog','','panel studio-genre-dialog'),h=make('h2','Choose a private genre'),label=make('label','Your genre'),select=make('select'),note=make('p'),actions=make('div','','actions'),cancel=make('button','Cancel','action'),apply=make('button','Show matching titles','action primary');
++ h.id='studioGenreDialogTitle';dlg.setAttribute('aria-labelledby',h.id);note.setAttribute('role','status');label.append(select);actions.append(cancel,apply);dlg.append(h,label,note,actions);cancel.type=apply.type='button';apply.disabled=true;
++ root.append(panel,dlg);let epoch=0,controller=null,selected='';
++ function reset(){epoch++;controller?.abort();controller=null;results.replaceChildren();status.textContent='';clear.hidden=true;}
++ async function call(action,genreId){const s=session(),n=++epoch;controller?.abort();controller=new AbortController();if(!active()||!s||!panel.isConnected)throw Error('inactive');const r=await fetch('/v11/api/private-studio-genre',{method:'POST',headers:{authorization:'Bearer '+s.token,'content-type':'application/json'},body:JSON.stringify({action,pageId:page.id,revision:page.revision,...(genreId?{genreId}:{})}),credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([controller.signal,AbortSignal.timeout(45000)])});if(!r.ok)throw Error('unverified');const d=await r.json();if(n!==epoch||!active()||!panel.isConnected||d?.ok!==true||d.pageId!==page.id||d.revision!==page.revision)throw Error('stale');return d;}
++ clear.onclick=reset;cancel.onclick=()=>{reset();dlg.close();};dlg.addEventListener('cancel',e=>{e.preventDefault();reset();dlg.close();});
++ open.onclick=async()=>{reset();if(!active())return;select.replaceChildren();apply.disabled=true;note.textContent='Checking your private genres…';dlg.showModal();const n=epoch+1;try{const d=await call('list');if(!dlg.open||n!==epoch||!Array.isArray(d.genres))return;select.append(make('option','Choose a genre'));select.firstChild.value='';for(const g of d.genres){const opt=make('option',g.name);opt.value=g.id;select.append(opt);}select.value=d.genres.some(g=>g.id===selected)?selected:'';apply.disabled=!select.value;note.textContent=d.genres.length?'Choose a label to look only within this page.':'No private genres yet. Create one in Genres first.';}catch{if(dlg.open&&n===epoch)note.textContent='Could not check this page. Reopen the saved preview and try again.';}};
++ select.onchange=()=>{apply.disabled=!select.value;};
++ apply.onclick=async()=>{if(!active()||!select.value)return;const id=select.value;selected=id;dlg.close();reset();status.textContent='Checking current placed titles…';const n=epoch+1;try{const d=await call('filter',id);if(n!==epoch||d.genre?.id!==id||!Array.isArray(d.groups))return;
++   // Protect the already displayed page: a valid response must also be a subset
++   // of its original exact group/title/visibility projection, in original order.
++   let previous=-1;for(const g of d.groups){const i=page.media.findIndex(m=>m.blockId===g.blockId&&m.title===g.title);if(i<=previous||!Array.isArray(g.items)||!g.items.length)throw Error('changed');previous=i;let j=-1;for(const t of g.items){const k=page.media[i].items.findIndex(x=>x.id===t.id&&x.title===t.title&&(x.privateUpload===true)===t.privateUpload);if(k<=j)throw Error('changed');j=k;}}
++   const count=d.groups.reduce((sum,g)=>sum+g.items.length,0);status.textContent=count+' matching placements · '+d.genre.name;clear.hidden=false;if(!count)results.append(make('p','No placed titles match this genre.'));for(const g of d.groups){const section=make('section','','panel'),list=make('ol');section.append(make('h4',g.title),list);for(const t of g.items)list.append(make('li',t.title+(t.privateUpload?' · Private upload':'')));results.append(section);}
++  }catch{if(n===epoch&&active()&&panel.isConnected){results.replaceChildren();status.textContent='The saved page or genre could not be verified. Reopen the preview and try again.';clear.hidden=false;}}};
++}
++const anchor="  for(const form of root.querySelectorAll('[data-site-form]')){";
++if(accountVisitorPlaybackScript.split(anchor).length!==2)throw Error('Visitor anchor moved');
++export const studioGenreScript=accountVisitorPlaybackScript.replace(anchor,mountPlacedGenrePanel.toString()+'\n  mountPlacedGenrePanel(root,page,active,session);\n'+anchor);
++export const studioGenreHash="'sha256-"+createHash('sha256').update(studioGenreScript).digest('base64')+"'";
++const style='<style data-studio-genre>.studio-genre-dialog:modal{position:fixed;inset:0;margin:0;width:100%;max-width:none;height:100%;max-height:none;box-sizing:border-box;background:var(--surface,#fff);color:var(--text,#111);overflow:auto;padding:clamp(1rem,4vw,3rem)}.studio-genre-dialog select{display:block;max-width:42rem;width:100%}.studio-genre-dialog .actions{margin-top:1rem}</style>';
++export function mountStudioGenre(worker){return {async fetch(request,env,ctx){const u=new URL(request.url);if(u.pathname===studioGenrePath)return studioGenreRequest(request,r=>worker.fetch(r,env,ctx));const r=await worker.fetch(request,env,ctx);
++ if(request.method!=='GET'||u.origin!==origin||u.pathname!==visitorPath||u.searchParams.get('mode')!=='account-pages'||!isUuid(u.searchParams.get('page'))||[...u.searchParams.keys()].sort().join(',')!=='mode,page'||r.status!==200||!r.headers.get('content-type')?.includes('text/html'))return r;
++ const html=await r.text(),h=new Headers(r.headers),csp=h.get('content-security-policy')??'';if(!html.includes(accountVisitorPlaybackScript)||!csp.includes(accountVisitorPlaybackHash))return new Response(html,r);
++ h.delete('content-length');h.delete('etag');h.set('content-security-policy',csp.replace(accountVisitorPlaybackHash,studioGenreHash));return new Response(html.replace(accountVisitorPlaybackScript,()=>studioGenreScript).replace('</head>',style+'</head>'),{status:r.status,headers:h});
++}};}
+diff --git a/tests/private-studio-sites018.test.mjs b/tests/private-studio-sites018.test.mjs
+--- a/tests/private-studio-sites018.test.mjs
++++ b/tests/private-studio-sites018.test.mjs
+@@ -9,3 +9,3 @@
+ import {createHash} from 'node:crypto';
+-import worker from '../dist/server/index.js';
++import worker,{beforeStudioGenre} from '../dist/server/index.js';
+ import {retiredTitles} from '../dist/server/retired-title018.mjs';
+@@ -112,3 +112,3 @@
+  for(const [scope,q] of [['site-preview','?mode=account-pages&page='+uuid('1')],['site-inbox','?mode=account-pages']]){
+-  const r=await worker.fetch(req(scope,q),{V11_PLAYLIST_DB:db}),html=await r.text();assert.equal(r.status,200);assert.ok(html.includes(scope==='site-preview'?accountVisitorPlaybackScript:accountStudioInboxScript));assert.ok(r.headers.get('content-security-policy').includes(scope==='site-preview'?accountVisitorPlaybackHash:accountStudioInboxHash));assert.equal((await worker.fetch(req(scope,q,false),{V11_PLAYLIST_DB:db})).status,401);
++  const r=await beforeStudioGenre.fetch(req(scope,q),{V11_PLAYLIST_DB:db}),html=await r.text();assert.equal(r.status,200);assert.ok(html.includes(scope==='site-preview'?accountVisitorPlaybackScript:accountStudioInboxScript));assert.ok(r.headers.get('content-security-policy').includes(scope==='site-preview'?accountVisitorPlaybackHash:accountStudioInboxHash));assert.equal((await worker.fetch(req(scope,q,false),{V11_PLAYLIST_DB:db})).status,401);
+   assert.ok(!(await worker.fetch(req(scope,q),{}).then(r=>r.text())).includes(accountStudioScript));
+diff --git a/tests/studio-genre-filter018.test.mjs b/tests/studio-genre-filter018.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/tests/studio-genre-filter018.test.mjs
+@@ -0,0 +1,12 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
++import {studioGenrePath,studioGenreRequest,studioGenreScript,studioGenreHash} from '../dist/server/studio-genre-filter018.mjs';
++import {accountVisitorPlaybackScript} from '../dist/server/private-studio-playback-edit018.mjs';import worker,{beforeStudioGenre} from '../dist/server/index.js';
++const id=n=>n.repeat(8)+'-'+n.repeat(4)+'-4111-8111-'+n.repeat(12),owner='Bearer a.b.c',page=id('1'),block=id('2'),source=id('3'),genre=id('4'),pub=id('5'),priv=id('6'),unlinked=id('7'),outside=id('8');
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',v={action:'filter',pageId:page,revision:3,genreId:genre};
++const media={ok:true,page:{id:page,revision:3,blocks:[{id:block,type:'draft-playlist',sourceId:source}],media:[{blockId:block,id:source,type:'draft-playlist',title:'My list',items:[{id:pub,title:'Published',privateUpload:false},{id:unlinked,title:'Not tagged',privateUpload:false},{id:priv,title:'Private',privateUpload:true}]}]}};
++const projection={ok:true,id:genre,name:'Drama',items:[{id:priv,privateUpload:true},{id:pub,privateUpload:false},{id:outside,privateUpload:false}],unavailable:0};
++const req=(body=v,token=owner,visitor=true)=>new Request(origin+studioGenrePath,{method:'POST',headers:{origin,authorization:token,'content-type':'application/json',...(visitor?{'oai-authenticated-user-id':'fixture'}:{})},body:JSON.stringify(body)});
++function fixture({changePage=false,changeGenre=false,wrongProvider=false,denySecond=false,stale=false}={}){let reads=0,genres=0;const calls=[];return {calls,forward:async r=>{const x=await r.json();calls.push(x);if(r.headers.get('authorization')!==owner)return new Response('',{status:403});if(x.action==='page-view'){assert.deepEqual(x,{action:'page-view',pageId:page});reads++;if(denySecond&&reads===2)return new Response('',{status:403});const d=structuredClone(media);if(stale)d.page.revision++;if(changePage&&reads===2)d.page.media[0].items.reverse();return Response.json(d);}if(x.action==='read')return Response.json({ok:true,genres:[{id:genre,name:'Drama',assignedCount:3}]});assert.deepEqual(x,{action:'filter',id:genre});genres++;const g=structuredClone(projection);if(wrongProvider)g.items[0].privateUpload=false;if(changeGenre&&genres===2)g.items.pop();return Response.json(g);}};}
++test('genre results are read-only, exact saved page intersection in group order and never include unplaced titles',async()=>{const f=fixture();let r=await studioGenreRequest(req(),f.forward),d=await r.json();assert.equal(r.status,200);assert.deepEqual(d.groups,[{blockId:block,title:'My list',items:[{id:pub,title:'Published',privateUpload:false},{id:priv,title:'Private',privateUpload:true}]}]);assert.equal(JSON.stringify(d).includes(outside),false);assert.equal(JSON.stringify(d).includes(unlinked),false);assert.deepEqual(f.calls.map(x=>x.action),['page-view','filter','page-view','filter']);const r2=await studioGenreRequest(req({action:'list',pageId:page,revision:3}),f.forward);assert.deepEqual((await r2.json()).genres,[{id:genre,name:'Drama'}]);});
++test('denies wrong actor, untrusted request input, wrong visibility, stale revision, changed order, revoked page and changed genre',async()=>{let f=fixture();assert.equal((await studioGenreRequest(req(v,'Bearer d.e.f'),f.forward)).status,403);assert.equal((await studioGenreRequest(req(v,'',false),f.forward)).status,401);assert.equal((await studioGenreRequest(req({...v,titleIds:[outside]}),f.forward)).status,400);for(const opt of [{changePage:true},{changeGenre:true},{stale:true}])assert.equal((await studioGenreRequest(req(),fixture(opt).forward)).status,409);assert.equal((await studioGenreRequest(req(),fixture({denySecond:true}).forward)).status,403);const d=await (await studioGenreRequest(req(),fixture({wrongProvider:true}).forward)).json();assert.deepEqual(d.groups[0].items.map(t=>t.id),[pub]);});
++test('actual private preview route receives exact CSP script; legacy/sample routes and previous wrapper stay intact',async()=>{const env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},path='/v11/connected/stream-bandit-site-preview-v11.0.001-build-018-test.html',get=(q,visitor=true)=>new Request(origin+path+q,{headers:visitor?{'oai-authenticated-user-id':'fixture'}:{}}),q='?mode=account-pages&page='+page;const r=await worker.fetch(get(q),env);assert.equal(r.status,200);assert.ok((await r.text()).includes(studioGenreScript));assert.ok(r.headers.get('content-security-policy').includes(studioGenreHash));assert.equal(studioGenreHash,"'sha256-"+createHash('sha256').update(studioGenreScript).digest('base64')+"'");assert.doesNotThrow(()=>new Function(studioGenreScript));assert.ok((await beforeStudioGenre.fetch(get(q),env).then(r=>r.text())).includes(accountVisitorPlaybackScript));assert.equal((await worker.fetch(get(q,false),env)).status,401);assert.equal((await worker.fetch(req(v,'',false),env)).status,401);for(const suffix of ['','?mode=sample','?mode=private-draft&site=private-draft'])assert.equal(await worker.fetch(get(suffix),env).then(r=>r.text()),await beforeStudioGenre.fetch(get(suffix),env).then(r=>r.text()));});

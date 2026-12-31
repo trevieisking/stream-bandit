@@ -1,0 +1,12 @@
+--- v11-header-work/studio-copy-impact-ui772/dist/server/index.js	2026-12-31 01:26:01.180248600 +0000
++++ v11-header-work/studio-copy-group-impact-ui773/dist/server/index.js	2026-12-31 01:32:55.320208687 +0000
+@@ -445,6 +445,8 @@
+ import {mountStudioCopyImpact771} from './studio-copy-impact-api771.mjs';
+ export const beforeStudioCopyImpactUI772=mountStudioCopyImpact771(beforeStudioCopyImpact771);
+ import {mountStudioCopyImpactUI772} from './studio-copy-impact-ui772.mjs';
+-export default mountStudioCopyImpactUI772(beforeStudioCopyImpactUI772);
++export const beforeStudioCopyGroupImpactUI773=mountStudioCopyImpactUI772(beforeStudioCopyImpactUI772);
++import {mountStudioCopyGroupImpactUI773} from './studio-copy-group-impact-ui773.mjs';
++export default mountStudioCopyGroupImpactUI773(beforeStudioCopyGroupImpactUI773);
+ 
+ 

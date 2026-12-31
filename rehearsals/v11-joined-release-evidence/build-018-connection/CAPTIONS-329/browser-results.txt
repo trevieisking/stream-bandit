@@ -1,0 +1,3 @@
+PASS 320 actual native tracks: unsupported, on/off, manual selection retained, denied, source-change cancellation, signout, volume unaffected
+PASS 390 actual native tracks: unsupported, on/off, manual selection retained, denied, source-change cancellation, signout, volume unaffected
+PASS 1366 actual native tracks: unsupported, on/off, manual selection retained, denied, source-change cancellation, signout, volume unaffected

@@ -1,0 +1,104 @@
+diff --git a/dist/server/private-creator-groups018.mjs b/dist/server/private-creator-groups018.mjs
+index 8805a27..a5aa4d1 100644
+--- a/dist/server/private-creator-groups018.mjs
++++ b/dist/server/private-creator-groups018.mjs
+@@ -16,12 +16,13 @@ export function makeCreatorGroups({fetcher=fetch,isVisitor=r=>!!r.headers.get('o
+    const {auth,value:v}=await parseGroupRequest(request,{origin,path:creatorGroupsPath,isVisitor});
+    const keys=Object.keys(v).sort().join(','),read=v.action==='read'&&keys==='action,kind'&&kinds.includes(v.kind),create=v.action==='create'&&keys==='action,description,id,kind,name'&&kinds.includes(v.kind)&&isUuid(v.id)&&nameOk(v.name)&&descOk(v.description),remove=v.action==='delete'&&keys==='action,confirm,id,kind,name'&&kinds.includes(v.kind)&&v.confirm===true&&isUuid(v.id)&&nameOk(v.name);
+    const readTitles=v.action==='titles'&&keys==='action,id,kind'&&kinds.includes(v.kind)&&isUuid(v.id),saveTitles=v.action==='save-titles'&&keys==='action,expected,id,kind,order'&&kinds.includes(v.kind)&&isUuid(v.id)&&ids(v.expected)&&ids(v.order);
+-   if(!read&&!create&&!remove&&!readTitles&&!saveTitles)throw new GroupError(400);
++   const edit=v.action==='edit'&&keys==='action,description,expectedDescription,expectedName,id,kind,name'&&kinds.includes(v.kind)&&isUuid(v.id)&&nameOk(v.expectedName)&&descOk(v.expectedDescription)&&nameOk(v.name)&&descOk(v.description);
++   if(!read&&!create&&!remove&&!readTitles&&!saveTitles&&!edit)throw new GroupError(400);
+    const opts={projectUrl,publishableKey,fetcher},actor=await verifyActor(auth,opts);
+-   const isTitles=readTitles||saveTitles,args=isTitles?{p_action:readTitles?'read':'replace',p_kind:v.kind,p_group_id:v.id,p_expected:readTitles?null:v.expected,p_order:readTitles?null:v.order}:{p_action:v.action,p_kind:v.kind,p_id:read?null:v.id,p_name:read?null:v.name,p_description:create?v.description:null};
+-   const r=await fetcher(projectUrl+'/rest/v1/rpc/'+(isTitles?'sb_v11_creator_group_title_editor':'sb_v11_creator_group_editor'),{method:'POST',headers:{authorization:auth,apikey:publishableKey,accept:'application/json','content-type':'application/json'},body:JSON.stringify(args),signal:AbortSignal.timeout(12000),redirect:'error',cache:'no-store'});
++   const isTitles=readTitles||saveTitles,args=isTitles?{p_action:readTitles?'read':'replace',p_kind:v.kind,p_group_id:v.id,p_expected:readTitles?null:v.expected,p_order:readTitles?null:v.order}:edit?{p_kind:v.kind,p_id:v.id,p_expected_name:v.expectedName,p_expected_description:v.expectedDescription,p_name:v.name,p_description:v.description}:{p_action:v.action,p_kind:v.kind,p_id:read?null:v.id,p_name:read?null:v.name,p_description:create?v.description:null};
++   const r=await fetcher(projectUrl+'/rest/v1/rpc/'+(isTitles?'sb_v11_creator_group_title_editor':edit?'sb_v11_creator_group_details':'sb_v11_creator_group_editor'),{method:'POST',headers:{authorization:auth,apikey:publishableKey,accept:'application/json','content-type':'application/json'},body:JSON.stringify(args),signal:AbortSignal.timeout(12000),redirect:'error',cache:'no-store'});
+    if(!r.ok)throw new GroupError([400,401,403,409].includes(r.status)?r.status:503);
+-   const d=await r.json();if(isTitles?!validOrder(d,v.id,v.kind):read?!safeList(d,v.kind):d?.ok!==true||d.id!==v.id||typeof d.changed!=='boolean')throw new GroupError(503);
++   const d=await r.json();if(isTitles?!validOrder(d,v.id,v.kind):read?!safeList(d,v.kind):d?.ok!==true||d.id!==v.id||typeof d.changed!=='boolean'||edit&&(d.kind!==v.kind||d.name!==v.name||d.description!==v.description))throw new GroupError(503);
+    if(await verifyActor(auth,opts)!==actor)throw new GroupError(403);
+    return jsonResponse(200,d);
+   }catch(e){return groupFailure(e);}
+@@ -42,12 +43,13 @@ function creatorGroupClient(){
+   const list=make('ul','','sidefield');
+   for(const row of rows){
+    const li=make('li','','v11-draft-group-row'),label=make('span',row.name+' · '+row.titleCount+' titles · '+row.placementCount+' saved Studio references'+(row.description?' · '+row.description:'')),actions=make('div','','actions');
+-   const view=make('button','View titles','action'),manage=make('button','Manage titles','action'),del=make('button','Remove','action');
+-   for(const b of [view,manage,del])b.type='button';
++   const view=make('button','View titles','action'),manage=make('button','Manage titles','action'),edit=make('button','Edit details','action'),del=make('button','Remove','action');
++   for(const b of [view,manage,edit,del])b.type='button';
+    view.setAttribute('aria-label','View titles in '+row.name);view.onclick=()=>void viewTitles(row,n);
+    manage.setAttribute('aria-label','Manage titles in '+row.name);manage.onclick=()=>{if(same(n))void open('titles',row);};
++   edit.setAttribute('aria-label','Edit details of '+row.name);edit.onclick=()=>{if(same(n))void open('edit',row);};
+    del.setAttribute('aria-label','Remove '+kind+' '+row.name);del.disabled=row.titleCount!==0||row.placementCount!==0;del.title=row.placementCount?'Detach saved Studio placements and release candidates first.':row.titleCount?'Remove all title links before removing this draft.':'Remove this empty unused draft';del.onclick=()=>{if(same(n)&&row.titleCount===0&&row.placementCount===0)void open('delete',row);};
+-   const place=make('button','Place in Studio','action');place.type='button';place.title='Open Creator Studio Groups to place this private group';place.onclick=()=>{if(same(n))location.href='stream-bandit-studio-v11.0.001-build-018-test.html?tool=groups';};actions.append(view,manage,place,del);li.append(label,actions);list.append(li);
++   const place=make('button','Place in Studio','action');place.type='button';place.title='Open Creator Studio Groups to place this private group';place.onclick=()=>{if(same(n))location.href='stream-bandit-studio-v11.0.001-build-018-test.html?tool=groups';};actions.append(view,manage,edit,place,del);li.append(label,actions);list.append(li);
+   }out.append(list);
+  }
+  const titleLabel=t=>t.title+(t.year?' · '+t.year:'')+(t.privateUpload?' · Private upload':'');
+@@ -71,37 +73,39 @@ function creatorGroupClient(){
+   }if(!wrap.childElementCount)wrap.append(make('p','No eligible titles available.'));drawOrder();
+  }
+  async function show(){if(!start())return;const n=seq;status.textContent='Loading your private '+kind+' drafts…';try{const d=await call({action:'read'},n);render(d.groups,n);status.textContent='Your private '+kind+' drafts. Manage or view ordered titles here. Place groups in Creator Studio. Playback is not connected yet.';}catch{if(same(n))status.textContent='Could not confirm your drafts. Retry.';}}
++ const detailsChanged=()=>selected&&q('v11DraftGroupName').value.trim().length>0&&q('v11DraftGroupName').value.trim().length<=80&&q('v11DraftGroupDescription').value.trim().length<=800&&(q('v11DraftGroupName').value.trim()!==selected.name||q('v11DraftGroupDescription').value.trim()!==selected.description);
+  async function open(which,row=null){
+   if(which==='create'&&!start())return;if(!active||!same(seq))return;
+   mode=which;selected=row;requestId=crypto.randomUUID();busy=false;assignment=null;ordered=[];viewSeq++;
+-  q('v11DraftGroupDialogTitle').textContent=which==='create'?'Create private '+kind:which==='titles'?'Manage titles: '+row.name:'Remove private '+kind;
+-  q('v11DraftGroupNameField').hidden=which!=='create';q('v11DraftGroupDescriptionField').hidden=which!=='create';q('v11DraftGroupName').required=which==='create';q('v11DraftGroupName').value='';
++  q('v11DraftGroupDialogTitle').textContent=which==='create'?'Create private '+kind:which==='titles'?'Manage titles: '+row.name:which==='edit'?'Edit private '+kind+' details':'Remove private '+kind;
++  q('v11DraftGroupNameField').hidden=which!=='create'&&which!=='edit';q('v11DraftGroupDescriptionField').hidden=which!=='create'&&which!=='edit';q('v11DraftGroupName').required=which==='create'||which==='edit';q('v11DraftGroupName').value=which==='edit'?row.name:'';q('v11DraftGroupDescription').value=which==='edit'?row.description:'';
+   q('v11DraftGroupDeleteWarning').hidden=which!=='delete';q('v11DraftGroupDeleteWarning').textContent=which==='delete'?'Permanently remove the private '+kind+' draft “'+row.name+'”? This empty, unused draft can be recreated. No titles, websites or shared groups will be changed.':'';
+-  q('v11DraftGroupAssignment').hidden=which!=='titles';q('v11DraftGroupChoices').replaceChildren();q('v11DraftGroupSelection').replaceChildren();q('v11DraftGroupSelectionCount').textContent='';q('v11DraftGroupSubmit').textContent=which==='create'?'Save '+kind:which==='titles'?'Save title order':'Delete '+kind;q('v11DraftGroupSubmit').disabled=which==='titles';q('v11DraftGroupClose').disabled=false;feedback.textContent='';dlg.showModal();
++  q('v11DraftGroupAssignment').hidden=which!=='titles';q('v11DraftGroupChoices').replaceChildren();q('v11DraftGroupSelection').replaceChildren();q('v11DraftGroupSelectionCount').textContent='';q('v11DraftGroupSubmit').textContent=which==='create'?'Save '+kind:which==='titles'?'Save title order':which==='edit'?'Save details':'Delete '+kind;q('v11DraftGroupSubmit').disabled=which==='titles'||which==='edit';q('v11DraftGroupClose').disabled=false;feedback.textContent=which==='edit'?'Only the name and description change. Title links, saved placements and captured releases remain unchanged.':'';dlg.showModal();
+   if(which==='titles'){const n=seq;feedback.textContent='Loading your eligible existing titles…';try{const d=await call({action:'titles',id:row.id},n);if(!dlg.open||mode!=='titles'||selected?.id!==row.id||!same(n))return;assignmentFields(d);feedback.textContent='Select titles and order them. Unchecking removes only the link, never the film.';}catch{if(same(n)&&dlg.open)feedback.textContent='Could not verify eligible titles. Close and retry.';}}
+ 
+  }
++ for(const id of ['v11DraftGroupName','v11DraftGroupDescription'])q(id).oninput=()=>{if(mode==='edit')q('v11DraftGroupSubmit').disabled=busy||!detailsChanged();};
+  q('v11DraftGroupShow').onclick=()=>void show();q('v11DraftGroupAdd').onclick=()=>open('create');q('v11DraftGroupClose').onclick=()=>{if(!busy)dlg.close();};
+  dlg.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
+  dlg.addEventListener('close',()=>{selected=null;requestId=null;assignment=null;ordered=[];q('v11DraftGroupName').value='';q('v11DraftGroupDescription').value='';feedback.textContent='';});
+- form.onsubmit=async e=>{e.preventDefault();const n=seq;if(!same(n)||!dlg.open||busy||mode==='titles'&&!assignment)return;
+-  const payload=mode==='create'?{action:'create',id:requestId,name:q('v11DraftGroupName').value.trim(),description:q('v11DraftGroupDescription').value.trim()}:mode==='titles'?{action:'save-titles',id:selected.id,expected:[...assignment.ordered],order:[...ordered]}:{action:'delete',id:selected.id,name:selected.name,confirm:true};
++ form.onsubmit=async e=>{e.preventDefault();const n=seq;if(!same(n)||!dlg.open||busy||mode==='titles'&&!assignment||mode==='edit'&&!detailsChanged())return;
++  const payload=mode==='create'?{action:'create',id:requestId,name:q('v11DraftGroupName').value.trim(),description:q('v11DraftGroupDescription').value.trim()}:mode==='titles'?{action:'save-titles',id:selected.id,expected:[...assignment.ordered],order:[...ordered]}:mode==='edit'?{action:'edit',id:selected.id,expectedName:selected.name,expectedDescription:selected.description,name:q('v11DraftGroupName').value.trim(),description:q('v11DraftGroupDescription').value.trim()}:{action:'delete',id:selected.id,name:selected.name,confirm:true};
+   busy=true;q('v11DraftGroupSubmit').disabled=true;q('v11DraftGroupClose').disabled=true;feedback.textContent='Saving privately…';
+   try{const result=await call(payload,n);if(result.id!==payload.id)throw Error('unverified');const fresh=await call({action:'read'},n),row=fresh.groups.find(x=>x.id===payload.id);
+    if(payload.action==='save-titles'){
+     const confirmed=await call({action:'titles',id:payload.id},n);
+     if(!row||JSON.stringify(confirmed.ordered)!==JSON.stringify(payload.order)||row.titleCount!==confirmed.ordered.length)throw Error('unverified');
+     render(fresh.groups,n);renderOrdered(confirmed);status.textContent='Saved title order for '+row.name+'.';
+-   }else{if(payload.action==='create'?row?.name!==payload.name||row.description!==payload.description:!!row)throw Error('unverified');render(fresh.groups,n);q('v11DraftGroupOrderedTitles').replaceChildren();status.textContent=payload.action==='create'?'Saved private '+kind+': '+payload.name+'.':'Removed private '+kind+': '+payload.name+'.';}
++   }else{if((payload.action==='create'||payload.action==='edit')?row?.name!==payload.name||row.description!==payload.description:!!row)throw Error('unverified');render(fresh.groups,n);q('v11DraftGroupOrderedTitles').replaceChildren();status.textContent=(payload.action==='create'||payload.action==='edit')?'Saved private '+kind+': '+payload.name+'.':'Removed private '+kind+': '+payload.name+'.';}
+    dlg.close();
+   }catch(err){if(same(n))feedback.textContent=err.message==='duplicate'?'This draft changed or its name already exists. Close and reload the saved list before trying again.':'Could not confirm the change. Close and show your drafts again before retrying.';}
+-  finally{if(same(n)){busy=false;q('v11DraftGroupSubmit').disabled=false;q('v11DraftGroupClose').disabled=false;if(mode==='titles'&&assignment&&dlg.open)drawOrder();}}
++  finally{if(same(n)){busy=false;q('v11DraftGroupSubmit').disabled=false;q('v11DraftGroupClose').disabled=false;if(mode==='titles'&&assignment&&dlg.open)drawOrder();if(mode==='edit'&&dlg.open)q('v11DraftGroupSubmit').disabled=!detailsChanged();}}
+  };
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();});window.addEventListener('pagehide',clear);
+ }
+ export const creatorGroupScript='('+creatorGroupClient.toString()+')();';
+-export const creatorGroupHash="'sha256-fe6t4CssD0faymAbRvEakB323kCPN39WgcS9s/Fbu/8='";
+-export const creatorGroupToolbar=kind=>'<section class="v11-playlist-editor-toolbar" id="v11DraftGroupPanel" data-kind="'+kind+'" aria-label="Private creator drafts"><div class="actions"><button type="button" class="action primary" id="v11DraftGroupAdd">+ Create '+kind+'</button><button type="button" class="action" id="v11DraftGroupShow">Show my private '+kind+'s</button></div><p class="muted">Your own private '+kind+' drafts, separate from the existing catalogue. Choose and order titles privately. Saved Studio references will prevent removal; placing new private groups in Studio and playback are not connected yet.</p><p role="status" id="v11DraftGroupStatus"></p><div id="v11DraftGroupList"></div><div id="v11DraftGroupOrderedTitles"></div></section>';
++export const creatorGroupHash="'sha256-CT+REbTAK9OA+hAozjzTZXq34LIMQtrxlhS57vy34sg='";
++export const creatorGroupToolbar=kind=>'<section class="v11-playlist-editor-toolbar" id="v11DraftGroupPanel" data-kind="'+kind+'" aria-label="Private creator drafts"><div class="actions"><button type="button" class="action primary" id="v11DraftGroupAdd">+ Create '+kind+'</button><button type="button" class="action" id="v11DraftGroupShow">Show my private '+kind+'s</button></div><p class="muted">Your own private '+kind+' drafts, separate from the existing catalogue. Choose and order titles privately. Saved Studio references prevent removal. Place private groups in Creator Studio; group playback and publication stay locked.</p><p role="status" id="v11DraftGroupStatus"></p><div id="v11DraftGroupList"></div><div id="v11DraftGroupOrderedTitles"></div></section>';
+ export const creatorGroupDialog='<dialog class="panel v11-draft-group-dialog" id="v11DraftGroupDialog" aria-labelledby="v11DraftGroupDialogTitle"><h2 id="v11DraftGroupDialogTitle">Create private draft</h2><form id="v11DraftGroupForm"><div class="v11-draft-group-content"><label id="v11DraftGroupNameField">Name<input id="v11DraftGroupName" maxlength="80" required></label><label id="v11DraftGroupDescriptionField">Description (optional)<input id="v11DraftGroupDescription" maxlength="800"></label><p id="v11DraftGroupDeleteWarning" hidden></p><section id="v11DraftGroupAssignment" hidden><h3>Choose existing titles</h3><div id="v11DraftGroupChoices" class="sidefield"></div><h3>Selected title order</h3><p role="status" id="v11DraftGroupSelectionCount"></p><ol id="v11DraftGroupSelection"></ol></section><p role="status" id="v11DraftGroupFeedback"></p></div><div class="actions v11-draft-group-footer"><button type="button" class="action" id="v11DraftGroupClose">Cancel</button><button class="action primary" id="v11DraftGroupSubmit">Save draft</button></div></form></dialog>';
+ export const creatorGroupStyle='<style data-v11-creator-groups>.v11-draft-group-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;overflow-wrap:anywhere}.v11-draft-group-row span{min-width:0}.v11-draft-choice{display:flex;align-items:center;gap:.6rem;padding:.35rem 0}.v11-draft-choice input{width:1.125rem!important;height:1.125rem!important;margin:0!important;flex:none}#v11DraftGroupSelection li{padding:.4rem 0;overflow-wrap:anywhere}.v11-draft-group-row .actions{flex-wrap:wrap}@media(max-width:600px){.v11-draft-group-row{align-items:flex-start;flex-direction:column;gap:.35rem}}.v11-draft-group-dialog:modal{display:flex;flex-direction:column;overflow:hidden!important}.v11-draft-group-dialog form{display:flex;flex-direction:column;flex:1;min-height:0}.v11-draft-group-content{flex:1;overflow:auto;min-height:0}.v11-draft-group-content input{display:block;width:100%;max-width:42rem!important}.v11-draft-group-footer{flex:none;padding-top:1rem}.v11-draft-group-dialog [hidden]{display:none!important}</style>';
+ export function mountCreatorGroups(worker,opts={}){
+diff --git a/tests/private-creator-groups018.test.mjs b/tests/private-creator-groups018.test.mjs
+index a1f040a..859752d 100644
+--- a/tests/private-creator-groups018.test.mjs
++++ b/tests/private-creator-groups018.test.mjs
+@@ -42,3 +42,11 @@ test('group dependency read requires explicit placement count and preserves vali
+  const bad=makeCreatorGroups({verifyActor:async()=>a,fetcher:async()=>Response.json({ok:true,groups:[{id:g,kind:'channel',name:'Private',description:'',titleCount:0}]})});
+  assert.equal((await bad(req({action:'read',kind:'channel'}))).status,503);
+ });
++
++test('edit private group details validates kind, optimistic fields and exact response, without title or scope mutation',async()=>{
++ let calls=0,invalid=false;const h=makeCreatorGroups({verifyActor:async()=>a,fetcher:async(url,opts)=>{calls++;assert.match(url,/sb_v11_creator_group_details$/);const x=JSON.parse(opts.body);assert.deepEqual(x,{p_kind:'channel',p_id:g,p_expected_name:'Old',p_expected_description:'',p_name:'New',p_description:'Changed'});return Response.json({ok:true,id:g,kind:invalid?'collection':'channel',name:'New',description:'Changed',changed:true});}});
++ const payload={action:'edit',kind:'channel',id:g,expectedName:'Old',expectedDescription:'',name:'New',description:'Changed'};
++ for(const bad of [{...payload,kind:'playlist'},{...payload,name:''},{...payload,expectedName:null},{...payload,description:'x'.repeat(801)},{...payload,owner:a},{...payload,ordered:[]}])assert.equal((await h(req(bad))).status,400);
++ assert.equal(calls,0);assert.equal((await h(req(payload))).status,200);invalid=true;assert.equal((await h(req(payload))).status,503);
++ assert.match(creatorGroupScript,/Edit details/);assert.match(creatorGroupScript,/Title links, saved placements and captured releases remain unchanged/);
++});

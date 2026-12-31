@@ -1,0 +1,23 @@
+{
+  "stage": "SB712",
+  "status": "local targeted native + three browser widths pass; full regression and route audit pending",
+  "base": "c349a379d090b7a7ce67f9d640a823cfdae95857",
+  "actual_snapshot": 424,
+  "sha256": {
+    "patch": "b12a8385ee9f3a38e057c2453ced8616f8c9d817a908936e1f30e0857130960e",
+    "module": "0e5f993b172e1f80dcd9bb423f2c0190fb047f1bf73a7e6be20ea062043470fa",
+    "index": "8398840777745333e20b82c6594704850f36e2940aa6883edc64adf49de4f204",
+    "native": "6fe91cb1a2de960a2740ed26cf22b5b185594391e3afbd9c23405e64541ef7f1",
+    "sandbox": "5539def1fe294e5e26251519bbb438f50c4bf3274bdcc74486214506c5e9d90b",
+    "wasm": "fba4ddbde0c7fd431a28c36be753ec701a2b3e16c6b6accfb6ecf1660ed0edb7",
+    "base64_module": "32a762d920b305fb9a2365924aed9e64570632d19a22b9b813d8611b8840bd92",
+    "browser": "e5f4b1b6bcc55ca99635b38d94ddaaf36c85cb75429ee03e1220a28a3cf9ef61",
+    "browser_log": "cad8996a6c879f4150431c581a985d054363bb35b25e4133264f143d7887f8be",
+    "native_log": "a26bc9307cd2cfa6a225e96ffebafd5710d9a4e991dfcc22dff1b06177cbb370"
+  },
+  "recover": "Apply exact patch to source424; construct base64 module from exact same 3347751-byte disclosed licensed WASM already at https://chatternet.co.uk/private-reader-awb.wasm with verified SHA; format export const wasmBase64=<JSON string>; newline; verify module hash. Alternative exact source build from compact proof.",
+  "test": "native target 1/1; Chromium 320/390/1366 actual PCM clock pause/resume; original and exact current draft, access denial before asset, stale revision denies resume, close/signout cleanup, no OS voice or private payload. All fictional records only. Prior browser harness errors fixed without altering candidate. Full regression pending.",
+  "hosting": "existing Cloudflare Site; 17MB raw server source well below 64 MiB worker limit, provider official changelog https://developers.cloudflare.com/changelog/post/2026-09-04-increased-worker-size-limit/; no new service/binding or costs assumed; actual packaging/deployment not yet attempted.",
+  "scope": "four fixed gated assets, exact same-origin frame path and blob media, opaque child connect-src none, signed Site and app fresh read before asset/each chunk/play, no private data in outbound synthesis, no physical Android audible verified",
+  "no_change": "actual site424 and CT72 remain unchanged"
+}

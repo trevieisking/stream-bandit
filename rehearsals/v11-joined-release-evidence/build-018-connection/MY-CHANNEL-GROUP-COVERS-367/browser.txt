@@ -1,0 +1,3 @@
+PASS 320: owned group cover shortcut, unchanged public/nonowner links, cancel/save/readback/remove, denied scope
+PASS 390: owned group cover shortcut, unchanged public/nonowner links, cancel/save/readback/remove, denied scope
+PASS 1366: owned group cover shortcut, unchanged public/nonowner links, cancel/save/readback/remove, denied scope

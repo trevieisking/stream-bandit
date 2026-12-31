@@ -1,0 +1,11 @@
+SB783 exact current read-only pricing evidence candidate module42931d1e9127ef1572fbc769c9c82b377537835a8c549f86fabe0b0898a59745. Target1 exact reverse proves only text changes, route audit56/55 unchanged/1 expected/103 unsigned, CSP unchanged. Initial browser locator expected truncated text and collapsed launch panel; fixed test exact complete visible text, opened existing launch detail, preserved all status assertions. Three widths genuine Chromium with actual worker-generated HTML, fixture no actual account. Full695 running session29217. Existing SB462 unchanged.
+23baf9acf61842723902d670bcb909f14386f3e6699b9e4069c482a1a59af43a  browser783.py
+869a1e57ee1e54ce9843506374249cf2f981b3093cc60715d5d3a955d3063433  target783.txt
+e18f377411639b30c63083c92486eafbd8702ba36694d943eeafed7cfc6ca0a5  audit783.txt
+3fe09490a3b8adf5ffeca71a5b60f539caa708b52212a1aaaf5d55deb9fc1486  browser783-final.txt
+0 target783.err
+0 audit783.err
+0 browser783-final.err
+0 total
+226
+Thu Dec 31 07:09:11 UTC 2026

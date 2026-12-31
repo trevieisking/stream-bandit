@@ -1,0 +1,149 @@
+{
+  "function_digests": [
+    {
+      "signature": "private.sb_is_admin_or_owner_internal()",
+      "expected": "458ebb367067f353541c5c25562bcd16",
+      "observed": "458ebb367067f353541c5c25562bcd16"
+    },
+    {
+      "signature": "public.sb_is_admin_or_owner()",
+      "expected": "1935c4bc2c59d2509b25ce737d78bff2",
+      "observed": "1935c4bc2c59d2509b25ce737d78bff2"
+    },
+    {
+      "signature": "public.sb_owner_set_account_deletion_status(uuid,text,text)",
+      "expected": "66bb3263080d9abd1bb966931bf2f7be",
+      "observed": "66bb3263080d9abd1bb966931bf2f7be"
+    },
+    {
+      "signature": "public.sb_request_account_deletion(text,text,jsonb)",
+      "expected": "d1ea56c34c7f6ecf9f8ccdf7bf6bb6f8",
+      "observed": "d1ea56c34c7f6ecf9f8ccdf7bf6bb6f8"
+    },
+    {
+      "signature": "public.sb_touch_account_deletion_request()",
+      "expected": "09eccc56c1f2dc260eb29c90c6d7edc4",
+      "observed": "09eccc56c1f2dc260eb29c90c6d7edc4"
+    },
+    {
+      "signature": "public.sb_v11_own_channel_image_usage()",
+      "expected": "33a0689af76b9132ef2645f305eef6f0",
+      "observed": "33a0689af76b9132ef2645f305eef6f0"
+    },
+    {
+      "signature": "public.sb_v11_own_closure_impact_v2()",
+      "expected": "ee23d5539c533bc31a352c046f0d3b7b",
+      "observed": "ee23d5539c533bc31a352c046f0d3b7b"
+    },
+    {
+      "signature": "public.sb_v11_own_closure_impact_v3()",
+      "expected": "fdd93bbad47ce622bc5140ab12ab5719",
+      "observed": "fdd93bbad47ce622bc5140ab12ab5719"
+    },
+    {
+      "signature": "public.sb_v11_own_closure_impact_v4()",
+      "expected": "e81683bbfae586dc84fd849281cc4218",
+      "observed": "e81683bbfae586dc84fd849281cc4218"
+    },
+    {
+      "signature": "public.sb_v11_own_closure_impact_v5()",
+      "expected": "7ef098833dcbe4834edd48a510f1cd16",
+      "observed": "7ef098833dcbe4834edd48a510f1cd16"
+    },
+    {
+      "signature": "public.sb_v11_own_closure_impact_v7()",
+      "expected": "36dabd58995aa1c348ac01de922c8cd3",
+      "observed": "36dabd58995aa1c348ac01de922c8cd3"
+    },
+    {
+      "signature": "public.sb_v11_own_closure_impact()",
+      "expected": "b8548616693195d6b89db0dcbb00ec3b",
+      "observed": "b8548616693195d6b89db0dcbb00ec3b"
+    },
+    {
+      "signature": "public.sb_v11_own_form_image_inventory()",
+      "expected": "bf228410fb4cdb65f11d441d83239f99",
+      "observed": "bf228410fb4cdb65f11d441d83239f99"
+    },
+    {
+      "signature": "public.sb_v11_own_private_group_impact(text,uuid)",
+      "expected": "6eb0d4f6064e5202d6c1f1555b31a1f7",
+      "observed": "6eb0d4f6064e5202d6c1f1555b31a1f7"
+    },
+    {
+      "signature": "public.sb_v11_own_private_playlist_impact(uuid,bigint)",
+      "expected": "d4fe7e763c2c9626a3c2fa737336dccf",
+      "observed": "d4fe7e763c2c9626a3c2fa737336dccf"
+    },
+    {
+      "signature": "public.sb_v11_own_private_site_impact_v2(uuid,bigint)",
+      "expected": "41fa2cc618f4b7c4cbdca8b1e576d439",
+      "observed": "41fa2cc618f4b7c4cbdca8b1e576d439"
+    },
+    {
+      "signature": "public.sb_v11_own_private_site_impact(uuid,bigint)",
+      "expected": "1378d1a8f69b0663441b270abd4ad4f5",
+      "observed": "1378d1a8f69b0663441b270abd4ad4f5"
+    },
+    {
+      "signature": "public.sb_v11_own_private_upload_impact(uuid)",
+      "expected": "34aa83e2632a7c7795ea175d34afbe83",
+      "observed": "34aa83e2632a7c7795ea175d34afbe83"
+    },
+    {
+      "signature": "public.sb_v11_video_rights_draft(text,uuid,integer,text,boolean)",
+      "expected": "dc55cdeeedb11202d6e2c695c5df1960",
+      "observed": "dc55cdeeedb11202d6e2c695c5df1960"
+    },
+    {
+      "signature": "sb_v11_direct_private.command(text,uuid,bigint,uuid,text,text,text,text,boolean,boolean)",
+      "expected": "0b64a6fe4a180451b579fd95fff50473",
+      "observed": "0b64a6fe4a180451b579fd95fff50473"
+    },
+    {
+      "signature": "sb_v11_direct_private.group_assignment(text,uuid,bigint,bigint,jsonb,uuid,boolean)",
+      "expected": "a4fb359abae47d85ad2e0245c7002f9b",
+      "observed": "a4fb359abae47d85ad2e0245c7002f9b"
+    },
+    {
+      "signature": "sb_v11_direct_private.mixed_order747(text,text,uuid,text,bigint,jsonb,uuid,boolean)",
+      "expected": "769c3ef09233c17ba6ac47715a3a6b77",
+      "observed": "769c3ef09233c17ba6ac47715a3a6b77"
+    },
+    {
+      "signature": "sb_v11_direct_private.mixed_queue748(text,text,uuid,text,bigint,integer,jsonb,boolean)",
+      "expected": "1f6f18f2d7efdd021255a0490f906457",
+      "observed": "1f6f18f2d7efdd021255a0490f906457"
+    },
+    {
+      "signature": "sb_v11_direct_private.retire_group_assignment745()",
+      "expected": "6fd5fe61433198dcbd051e14faf0b70e",
+      "observed": "6fd5fe61433198dcbd051e14faf0b70e"
+    },
+    {
+      "signature": "sb_v11_external_private.command(text,uuid,bigint,uuid,text,text,text,text,boolean,boolean)",
+      "expected": "d1bfaf1288b58db28ff7a978338c2f12",
+      "observed": "d1bfaf1288b58db28ff7a978338c2f12"
+    },
+    {
+      "signature": "sb_v11_external_private.group_assignment(text,uuid,bigint,bigint,jsonb,uuid,boolean)",
+      "expected": "f9bca0d4a35b568b57a1c425c20c6143",
+      "observed": "f9bca0d4a35b568b57a1c425c20c6143"
+    },
+    {
+      "signature": "sb_v11_external_private.studio_mixed_summary(uuid,bigint)",
+      "expected": "3cac520af10ef46d92be11a2af4a6383",
+      "observed": "3cac520af10ef46d92be11a2af4a6383"
+    },
+    {
+      "signature": "sb_v11_group_guard.private_video_eligible(uuid,uuid)",
+      "expected": "ecc64a812fccd6c0bbdf60870c5a7503",
+      "observed": "ecc64a812fccd6c0bbdf60870c5a7503"
+    }
+  ],
+  "new_relations_absent": 5,
+  "scope": "read-only metadata, no user records",
+  "finding": "Candidate757 retirement trigger placed isolation check before exact canonical V11 draft filter; proposed locally scoped replacement must pass fixture before hosted activation. New direct binding owner-profile cascade aligns with old copy lifecycle, pending native proof.",
+  "candidate757_sha": "737547140194a5e3632cf45c1d2bcd9119decc137b61597deaf7c1b63fe04645",
+  "candidate765_sha": "ca81dba096d756ec10f559895470b9355a07eb7b06e33a21ba257aa6f6767d56"
+}

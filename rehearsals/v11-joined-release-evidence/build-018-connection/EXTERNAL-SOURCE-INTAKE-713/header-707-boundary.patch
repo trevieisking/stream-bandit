@@ -1,0 +1,11 @@
+--- ../host-recovery-20261228/.sites-checkout/tests/header-search-credits707.test.mjs	2026-12-29 06:36:58.386151117 +0000
++++ candidate/tests/header-search-credits707.test.mjs	2026-12-29 09:06:32.103377261 +0000
+@@ -1,5 +1,7 @@
+ import test from 'node:test';import assert from 'node:assert/strict';
+-import worker,{beforeHeaderSearchCredits707 as base} from '../dist/server/index.js';
++// Compare header-only history at the boundary immediately before the new private link overlay.
++// SB713 separately verifies the exact new overlay/CSP and preservation of every other route.
++import {beforeExternalDraft713 as worker,beforeHeaderSearchCredits707 as base} from '../dist/server/index.js';
+ import {headerSearchCredits,headerSearchCreditsHash,patchHeaderSearchCredits} from '../dist/server/header-search-credits707.mjs';
+ import {headerPrivateUploadJs,headerPrivateUploadHash} from '../dist/server/header-private-upload018.mjs';
+ test('quick search uses existing owner-scoped metadata action and matches credits and rating without projecting source URLs',()=>{

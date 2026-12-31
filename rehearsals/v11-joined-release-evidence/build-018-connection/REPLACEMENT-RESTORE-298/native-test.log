@@ -1,0 +1,41 @@
+PASS existing legacy/frozen manifest functions and candidate untouched
+PASS exact owner picker returns only eligible private IDs and titles; no URLs or foreign metadata
+PASS exact reads deny published, pending, broken, unmarked, retired, removed, wrong-account and invalid-duration without disclosing existence
+PASS unsigned, inactive owners and non-owner accounts fail closed
+PASS website-only, forged input, duplicate block/page and duplicate source on one page denied without mutation
+PASS new direct block cannot point to foreign, legacy public, unavailable or retired source
+PASS valid distinct direct uploads save on exact private draft without modifying legacy content or source
+PASS saved metadata service exact owner/site/revision/page/block; no arbitrary video ID; other roles denied
+PASS cannot transfer private block to another owner, site identity, slug, public status or type even while removing it
+PASS older release capture and forged frozen insert refused; no silent omission, no historical copy changed
+PASS source changes or removal fail saved reads; same stale link can remain; moved or additional stale reference denied
+PASS detach direct block leaves underlying titles and legacy playlist; ordinary release capture works again
+PASS list limit refuses instead of silently truncating eligible records
+PASS internal eligibility, refs, trigger and release hold cannot execute under clients or service
+PASS native upgrade does not modify any existing historical candidates
+PASS direct-only capture, exact owner/private current scope and hashed metadata; no raw signed URL
+PASS matching frozen labels audience, rights and source summaries; cross-owner denied; download references only
+PASS forged insert, omitted direct manifest and modification denied
+PASS mixed legacy and direct capture, same-revision source change gets new candidate without mutating old
+PASS no longer eligible private source, even identical metadata, marked unavailable; capture refused
+PASS release locking helper is internal; only existing service role capture is callable
+EXACT deployed body/grants sb_v11_capture_release_candidate 5949ab093602e0eaf9f21fd887d2578ce97c09cffe5706145eeafee501ec5d5e
+EXACT deployed body/grants sb_v11_check_release_candidate 3ca267cc6f8ce0c52dc88a936822124f0354a22ada80818e67be517738905b69
+EXACT deployed body/grants sb_v11_frozen_release_audience 8db76b017918349d661a7b3bfcc86186655c9a95f394df0dd6070c8c850937ac
+EXACT deployed body/grants sb_v11_frozen_release_labels d687a831ccfb6cb715420ba1daca285814401dc2280ce9ce60062870e8d156c1
+EXACT deployed body/grants sb_v11_read_saved_private_video 108d907fbc95e70e4ab3e359334888ca02d57e3c167f70289e2bf57c0f0226c4
+EXACT deployed body/grants sb_v11_release_source_checks 49f96ff194416cea191fb2742ea11e3f26d86541ec479b25c25b30e447f2c4e1
+EXACT deployed body/grants sb_v11_restore_design_preflight 5986d19a70b42a0aa12671f306c14982fcc0cd5dcc00d38e4d69ce8461ae2f5d
+EXACT deployed body/grants sb_v11_saved_release_draft 6e7acf510249748fe5c53241a9a9059b641d7462d5afe0bfb5d91bd35c4373a8
+EXACT deployed body/grants sb_v11_video_rights_draft b0a8c569d32e3dffcc627470a76a01e2f511102a0bb926763ce72283c20fc06d
+PASS source-bound direct release A: declare exact current metadata, then capture with public intent but no public grant
+PASS replace only source metadata, preserving title and page revision: A becomes stale; stale declaration rejected
+PASS fresh B declaration cannot authorize frozen A; exact new B candidate required at same revision
+PASS same-source withdrawal independently makes matching B pending, and A stays stale; unrelated owner cannot read or change
+PASS same underlying asset is not assumed from changed playback URL/duration; source metadata must be checked again
+PASS actual Worker contract rejects impossible changed source + recorded-current-source declaration
+PASS distinct replacement A: capture old exact private upload identity and rights
+PASS remove A then add separate B with identical title; old reference cannot resolve B or inherit rights
+PASS design-only rollback fails with current A removed; does not recover old media
+PASS replace draft explicitly with B: old A remains unavailable; rollback preflight uses current B separately
+PASS 31 native cases including four distinct same-title removal/replacement and restore cases. Fictional only.

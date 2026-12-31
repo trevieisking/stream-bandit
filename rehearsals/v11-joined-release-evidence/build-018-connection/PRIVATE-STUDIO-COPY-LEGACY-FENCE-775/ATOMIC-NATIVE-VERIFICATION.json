@@ -1,0 +1,10 @@
+{
+  "scope": "disposable fictional database only; not installed",
+  "bundle_sha256": "22a8399510bedcdd8abb42603fa2e75bf260138d31dce24cd089bc6decec7eef",
+  "native_browser": 33,
+  "log_sha256": "e8f7958d127cbc9ba2836117a6a267d48400a747d473d3949e097fc2231b1c27",
+  "stderr_bytes": 0,
+  "cumulative": 706,
+  "legacy_root_scope": "verified",
+  "actual": "SB455 unchanged"
+}

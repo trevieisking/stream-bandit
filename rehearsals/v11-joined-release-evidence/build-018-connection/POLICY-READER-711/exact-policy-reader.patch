@@ -1,0 +1,53 @@
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -350,4 +350,6 @@
+ import {mountTypedQueueRenewalFence} from "./typed-queue-renewal-fence709.mjs";
+ export const beforeDetailsSources710=mountTypedQueueRenewalFence(beforeTypedRenewal709);
+ import {mountDetailsSources} from "./details-source-check710.mjs";
+-export default mountDetailsSources(beforeDetailsSources710);
++export const beforePolicyReader711=mountDetailsSources(beforeDetailsSources710);
++import {mountPolicyReader} from "./policy-reader711.mjs";
++export default mountPolicyReader(beforePolicyReader711);
+--- /dev/null
++++ b/dist/server/policy-reader711.mjs
+@@ -0,0 +1,29 @@
++import {createHash} from 'node:crypto';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',path='/v11/connected/stream-bandit-policy-centre-v11.0.001-build-018-test.html',hash=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
++const anchor=" window.addEventListener('pagehide',()=>clear());";
++const addition=String.raw`
++ // Read the exact visible policy wording on this device, only after explicit selection.
++ let policyReading=null,policyReadTimer=null,policyReadObserver=null;
++ const policyReadMissing='No local English voice is ready. Enable or install one on this device, then try again.';
++ function localPolicyVoice(){try{const vs=window.speechSynthesis.getVoices().filter(v=>v.localService===true&&/^en(?:[-_]|$)/i.test(v.lang));return vs.find(v=>/^en[-_]GB$/i.test(v.lang)&&v.default)||vs.find(v=>/^en[-_]GB$/i.test(v.lang))||vs.find(v=>v.default)||vs[0]||null;}catch{return null;}}
++ function policyReadButtons(c,mode){c.pause.hidden=c.pause.disabled=mode!=='reading';c.resume.hidden=c.resume.disabled=mode!=='paused';c.stop.hidden=c.stop.disabled=!['reading','paused','waiting'].includes(mode);}
++ function stopPolicyReading(message=''){const r=policyReading;policyReading=null;clearInterval(policyReadTimer);policyReadTimer=null;policyReadObserver?.disconnect();policyReadObserver=null;if(!r)return;if(r.mode==='reading'||r.mode==='paused'){try{window.speechSynthesis.cancel();}catch{}}r.control.note.textContent=message;policyReadButtons(r.control,'idle');r.chunks=[];r.utterance=null;}
++ function policyBody(c){if(!c.panel.isConnected||c.panel.hidden||dialog.open||document.hidden)return null;const body=c.kind==='original'?original?.slug===slug?original.body:null:reviewed?.draft?.body;if(typeof body!=='string'||!body.trim()||body.length>12000||body!==c.body.textContent)return null;return body;}
++ function policyReadCurrent(r){return policyReading===r&&same(r.account,r.generation)&&policyBody(r.control)===r.body;}
++ function checkPolicyReading(){const r=policyReading;if(r&&!policyReadCurrent(r))stopPolicyReading();}
++ function speakPolicyChunk(r){if(!policyReadCurrent(r)){stopPolicyReading();return;}if(r.index>=r.chunks.length){stopPolicyReading('Finished reading.');return;}if(!r.voice||r.voice.localService!==true){stopPolicyReading('Local voice is unavailable.');return;}const u=new SpeechSynthesisUtterance(r.chunks[r.index]);u.voice=r.voice;u.lang=r.voice.lang;u.rate=1;r.utterance=u;u.onend=()=>{if(!policyReadCurrent(r)||r.utterance!==u)return;r.index++;r.utterance=null;if(r.mode==='reading')speakPolicyChunk(r);};u.onerror=()=>{if(policyReadCurrent(r)&&r.utterance===u)stopPolicyReading('Read aloud could not continue. Try again.');};try{window.speechSynthesis.speak(u);}catch{stopPolicyReading('Read aloud could not start.');}}
++ function startPolicyReading(c){stopPolicyReading();c.note.textContent='';const account=session(),body=policyBody(c);if(!account||!body){c.note.textContent='Open the current signed-in policy copy before reading.';return;}if(!window.speechSynthesis||typeof SpeechSynthesisUtterance!=='function'){c.note.textContent='Read aloud is not supported on this device.';return;}
++ const r={control:c,account,generation,body,chunks:[],index:0,utterance:null,voice:localPolicyVoice(),mode:'waiting'};policyReading=r;policyReadTimer=setInterval(checkPolicyReading,250);policyReadObserver=new MutationObserver(checkPolicyReading);policyReadObserver.observe(section,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden','open']});
++ if(!r.voice){c.note.textContent=policyReadMissing;policyReadButtons(c,'waiting');return;}
++ let remaining=body.trim();while(remaining.length){let i=remaining.length<=220?remaining.length:remaining.lastIndexOf(' ',220);if(i<20)i=Math.min(remaining.length,220);if(i<remaining.length&&/[\uD800-\uDBFF]/.test(remaining.charAt(i-1)))i--;r.chunks.push(remaining.slice(0,i));remaining=remaining.slice(i).trimStart();}
++ r.mode='reading';policyReadButtons(c,r.mode);c.note.textContent='Reading this policy wording…';speakPolicyChunk(r);}
++ function policyPause(c){const r=policyReading;if(!r||r.control!==c||r.mode!=='reading'||!policyReadCurrent(r))return;try{window.speechSynthesis.pause();r.mode='paused';c.note.textContent='Reading paused.';policyReadButtons(c,r.mode);}catch{stopPolicyReading('Could not pause reading.');}}
++ function policyResume(c){const r=policyReading;if(!r||r.control!==c||r.mode!=='paused'||!policyReadCurrent(r))return;try{window.speechSynthesis.resume();r.mode='reading';c.note.textContent='Reading this policy wording…';policyReadButtons(c,r.mode);if(!r.utterance)speakPolicyChunk(r);}catch{stopPolicyReading('Could not resume reading.');}}
++ function addPolicyReading(kind,panel,body){if(!panel||!body)return;const container=document.createElement('section');container.setAttribute('aria-label',kind==='original'?'Read archived original aloud':'Read saved draft aloud');container.dataset.policyReader=kind;const tools=document.createElement('div');tools.className='tools';const c={kind,panel,body};function make(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;tools.append(b);return b;}c.start=make('Read aloud',()=>startPolicyReading(c));c.pause=make('Pause reading',()=>policyPause(c));c.resume=make('Resume reading',()=>policyResume(c));c.stop=make('Stop reading',()=>{if(policyReading?.control===c)stopPolicyReading('Reading stopped.');});c.note=document.createElement('p');c.note.className='muted';c.note.setAttribute('role','status');container.append(tools,c.note);body.before(container);policyReadButtons(c,'idle');}
++ addPolicyReading('original',archive,document.getElementById('originalText'));addPolicyReading('draft',view,text);
++ try{window.speechSynthesis?.addEventListener?.('voiceschanged',()=>{const r=policyReading;if(!r||r.mode!=='waiting')return;if(!policyReadCurrent(r)){stopPolicyReading();return;}r.control.note.textContent=localPolicyVoice()?'A local English voice is ready. Select Read aloud to start.':policyReadMissing;});window.speechSynthesis?.getVoices();}catch{}
++ window.addEventListener('pagehide',()=>stopPolicyReading());window.addEventListener('storage',()=>stopPolicyReading());document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPolicyReading();});
++`;
++export function patchPolicyReader(s){if(s.split(anchor).length!==2||!s.includes('const session=()=>')||!s.includes('const same=(a,n)=>')||!s.includes('function show(record)')||!s.includes('function hide()')||!s.includes('let original;')||!s.includes('let generation=0,busy=false'))return null;return s.replace(anchor,()=>addition+anchor);}
++export function mountPolicyReader(inner){return{async fetch(req,env,ctx){const r=await inner.fetch(req,env,ctx),u=new URL(req.url);if(req.method!=='GET'||u.origin!==origin||u.pathname!==path||!env?.V11_PLAYLIST_DB||Date.now()>=Date.UTC(2027,0,24)||r.status!==200||!r.headers.get('content-type')?.includes('text/html'))return r;
++ const h=new Headers(r.headers),csp=h.get('content-security-policy')??'',html=await r.text();let f=null;for(const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){const p=patchPolicyReader(m[2]);if(p){if(f)return new Response(html,r);f={s:m[2],p};}}if(!f||csp.split(hash(f.s)).length!==2||html.split(f.s).length!==2)return new Response(html,r);h.set('content-security-policy',csp.replace(hash(f.s),hash(f.p)));h.delete('content-length');h.delete('etag');return new Response(html.replace(f.s,()=>f.p),{status:r.status,headers:h});}};}
+--- /dev/null
++++ b/tests/policy-reader711.test.mjs
+@@ -0,0 +1,8 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import w,{beforePolicyReader711 as prior} from '../dist/server/index.js';import {patchPolicyReader} from '../dist/server/policy-reader711.mjs';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',prefix='/v11/connected/stream-bandit-',policy=prefix+'policy-centre-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('unexpected db')}}};const req=(path,signed=true)=>new Request(origin+path,{headers:signed?{'oai-authenticated-user-id':'fictional'}:{}});
++test('exact policy centre only adds device-local playback to current original and saved wording, CSP exact, all original markup preserved',async()=>{
++ for(const slug of ['terms','privacy','cookies','copyright','creator-content','cancellation','family-watch','accessibility']){
++  const a=await w.fetch(req(policy+'?policy='+slug),env),b=await prior.fetch(req(policy+'?policy='+slug),env),html=await a.text(),old=await b.text();assert.equal(a.status,200);const scripts=[...old.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]),src=scripts.find(x=>patchPolicyReader(x));assert.ok(src);const next=patchPolicyReader(src);assert.doesNotThrow(()=>new Function(next));assert.equal(html,old.replace(src,()=>next));const hash=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";assert.equal(a.headers.get('content-security-policy'),b.headers.get('content-security-policy').replace(hash(src),hash(next)));assert.equal((await w.fetch(req(policy+'?policy='+slug,false),env)).status,401);
++ }
++ const fallback=await w.fetch(req(policy),{}),old=await prior.fetch(req(policy),{});assert.equal(await fallback.text(),await old.text());assert.equal(fallback.headers.get('content-security-policy'),old.headers.get('content-security-policy'));assert.equal(await w.fetch(req(prefix+'library-v11.0.001-build-018-test.html'),env).then(x=>x.text()),await prior.fetch(req(prefix+'library-v11.0.001-build-018-test.html'),env).then(x=>x.text()));
++});

@@ -1,0 +1,6 @@
+waiting for server to start.... done
+server started
+PASS existing active owner, anonymous/nonowner denied, no raw table
+PASS strict normalized image, exact avatar/banner and other owner isolation
+PASS concurrent CAS, explicit remove, retained revision and untouched other image
+PASS loss of current account access denies metadata and write

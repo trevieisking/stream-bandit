@@ -1,0 +1,16 @@
+PASS 320 channel empty legacy order; metadata, deliberate provider mocked, stale projection tears down, no extra provider fetch
+PASS 320 collection empty legacy order; metadata, deliberate provider mocked, stale projection tears down, no extra provider fetch
+PASS 320 playlist empty legacy order; metadata, deliberate provider mocked, stale projection tears down, no extra provider fetch
+PASS 390 channel empty legacy order; metadata, deliberate provider mocked, stale projection tears down, no extra provider fetch
+PASS 390 collection empty legacy order; metadata, deliberate provider mocked, stale projection tears down, no extra provider fetch
+PASS 390 playlist empty legacy order; metadata, deliberate provider mocked, stale projection tears down, no extra provider fetch
+PASS 1366 channel empty legacy order; metadata, deliberate provider mocked, stale projection tears down, no extra provider fetch
+PASS 1366 collection empty legacy order; metadata, deliberate provider mocked, stale projection tears down, no extra provider fetch
+PASS 1366 playlist empty legacy order; metadata, deliberate provider mocked, stale projection tears down, no extra provider fetch
+6e059df9d2b8851a67cc2b3f6fb2777f65ddda7fe4f6652179f6fcd1fda77b00  browser719c.txt
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  browser719c.err
+27 regression719.txt
+✔ actual Settings route contains new read-only projection and matching CSP, samples stay separate (166.646412ms)
+✔ only the connected Settings script and CSP hash change; legacy endpoint and no-binding routes remain unchanged (914.244873ms)
+✔ actual preference controller reads only authenticated account settings, failure/hidden/logout/late/invalid responses clear; no storage writes or playback calls (174.141846ms)
+✔ exact existing player gain binding uses preferred percent only on deliberate click, manual and playback controls unchanged, refusal never applies gain (334.250891ms)

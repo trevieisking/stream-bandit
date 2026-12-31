@@ -1,0 +1,74 @@
+{
+  "step": "SB798",
+  "version": {
+    "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_07629765c9c08191b0da8ea928dc68ff",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "version_number": 477,
+    "source": {
+      "commit_sha": "87788f89b2ebe764eae102323a3c57dfbf3a0deb"
+    },
+    "archive_storage": {
+      "archive_format": "tar",
+      "sediment_file_id": "file_000000009f8c91f4861eb21936d9e8f0",
+      "content_hash": "sha256:6d676e6c4141e8f7ac02a3a40b8ec0c43192343ca28ff8becd0f2adf73457448",
+      "size_bytes": 17868800,
+      "file_count": 413
+    },
+    "screenshot_url": null,
+    "deployment_id": "appgdep_6b367baa57648191b2ff99180f53031f"
+  },
+  "site": {
+    "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "version": 477,
+    "role": "owner",
+    "mode": "custom",
+    "owners": 1,
+    "users": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "deployment": {
+    "id": "appgdep_6b367baa57648191b2ff99180f53031f",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_07629765c9c08191b0da8ea928dc68ff",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2026-12-31T15:58:48.978413+00:00"
+  },
+  "archiveLocalSha256": "7ea698ba5e067f1a234d4a9578ac17486f319593180745d0b66e7034fd60289f",
+  "targetEvidence": "1512b441e425039e500c46177ff9fdb004e69467",
+  "sourceFiles": {
+    "dist/server/index.js": "d592ebc71d8eaf4c485ebaf110c1b1863b5c2f1099fb5eb862ddc45b4d1fa282",
+    "dist/server/account-event-export798.mjs": "2a4f3cac2697902d881b93749a59ae8cc6b2e6b9a6239c523ab7a64324407c6b",
+    "tests/account-event-export798.test.mjs": "d64c4009133fff1f1620d37b2a34c26b199281c51cb9affce22fe10ce67d8e5d"
+  },
+  "localTests": {
+    "native": 728,
+    "failed": 0,
+    "browserWidths": [
+      320,
+      390,
+      1366
+    ],
+    "routeVariants": 81,
+    "unsignedEndpoints": 105
+  },
+  "unsignedActual": {
+    "privacy": 401,
+    "privacyTracked": 401,
+    "myChannel": 401
+  },
+  "rollback": {
+    "snapshot": 476,
+    "source": "cdf09b3bd0bbf19da5eb8bca72ce0a205c5482e0"
+  },
+  "note": "Exact tested source deployed to same owner-only private preview. No actual account data accessed or changed. No DB, Edge, provider, public or permission changes."
+}

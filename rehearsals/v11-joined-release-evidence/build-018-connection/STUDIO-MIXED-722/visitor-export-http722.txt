@@ -1,0 +1,22 @@
+✔ mixed player exact bounded URL contract, no provider ID or arbitrary return (24.869474ms)
+✔ exact actual approved private player shell gains scoped mixed route, legacy routes preserved (3584.373232ms)
+✔ only three exact mixed group source routes gain explicit start; existing controls and CSP preserved (3968.907351ms)
+✔ strict binding mutation/read contract and scoped results (38.615632ms)
+✔ strict Studio scope and selected playback contract, no provider id until deliberate external load (23.008814ms)
+✔ exact user-bearer RPC request, twice actor verified, no third-party calls (155.005078ms)
+✔ unsigned, cross-origin, stale actor, malformed nested scope and expiry fail closed (66.768045ms)
+✔ exact new scoped player shell and CSP, original group and native routes untouched (3916.864985ms)
+✔ exact approved Pages tool script and CSP only, full-page overlay with stable scope and copy warning (9404.123362ms)
+✔ strict bounded summary only returns current site and active binding identity; foreign and stale metadata rejected (147.224939ms)
+✔ exact read-only user bearer RPC twice-verified, private no store, stale actor and malformed fail closed (839.281414ms)
+✔ only exact new route intercepted; database binding mandatory (81.932481ms)
+✔ exact visitor and export guard routes preserve all existing markup and exact CSP except intended script (10728.836404ms)
+✔ portable mixed guard exact current owner, any active row holds, unavailable or malformed fails closed (53.14023ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25931.45735

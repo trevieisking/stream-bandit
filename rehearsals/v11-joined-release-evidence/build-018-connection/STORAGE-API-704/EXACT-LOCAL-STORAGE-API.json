@@ -1,0 +1,20 @@
+{
+  "id": "SB704",
+  "status": "Actual disposable local Storage API and rollback PASS; hosted policy HOLD",
+  "source": "3368ab50330b3e42b7ca2cd65b0732bcdc9a72a7",
+  "branch": "rehearsal/v11-storage-api-owner-fence-20261229",
+  "run": "https://github.com/trevieisking/stream-bandit/actions/runs/52460213611",
+  "job": 162287027760,
+  "cli": "3.8.0",
+  "storage_image": "public.ecr.aws/supabase/storage-api:v1.112.34",
+  "policy": "156d1d1bc50dd9649d4b88e333962abd250da25cdd7c2a94c592a6d030ba2332",
+  "rollback": "f4c867edfe2d3ae1edd465052c38be6f12c59f4d16ba553c51980144e097c2f5",
+  "test": "0de9a58fb4e92e9a23bf638035ca41ff559b06ffd707934dbde947a80ca62a2e",
+  "pass": [
+    "05:56:45.5257241 PASS local Storage API reproduces legacy foreign update/delete on fictional object",
+    "05:56:45.5258160 PASS exact owner fence upload/upsert/update/delete/list/public read, V7 path shapes, legacy null and unrelated bucket",
+    "05:56:45.5258749 PASS exact local policy rollback, legacy behavior restored, no hosted changes"
+  ],
+  "cleanup": "workflow stop disposable services succeeded",
+  "limits": "No hosted Storage version parity verified, no real object/row or ACL, no V7 changes. Cross-uploader and legacy unassigned admin mutation intentionally denied: need explicit owner-approved audited behavior and compatibility before any hosted policy change. Snapshot418 preserved."
+}

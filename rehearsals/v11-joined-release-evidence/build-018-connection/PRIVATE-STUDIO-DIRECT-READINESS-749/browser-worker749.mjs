@@ -1,0 +1,4 @@
+import http from 'node:http';import {spawn} from 'node:child_process';import w from './dist/server/index.js';
+const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}};
+const server=http.createServer(async(req,res)=>{try{const r=await w.fetch(new Request(o+req.url,{headers:{'oai-authenticated-user-id':'fixture'}}),env);res.writeHead(r.status,Object.fromEntries(r.headers));res.end(await r.text());}catch(e){console.error(e.message);res.writeHead(500);res.end();}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));try{await new Promise((resolve,reject)=>{const c=spawn('python',['-u','browser749.py',String(server.address().port)],{stdio:'inherit'});c.on('exit',x=>x===0?resolve():reject(Error('browser failed '+x)));c.on('error',reject);});}finally{await new Promise(r=>server.close(r));}

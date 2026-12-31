@@ -1,0 +1,33 @@
+{
+  "status": "local only",
+  "actualPreview": 455,
+  "source": "146101839733d84dfa9b53941a7a7eb154fb5c3c9772420a6d33c5e70f42ed82",
+  "index": "d3316b5321c752cd5500090705759ac5250a512c0633c3ef4a9a8e08397e8e74",
+  "nativeBrowser": {
+    "session": 94453,
+    "pass": 29,
+    "exit": 0,
+    "sha256": "dc4f8229cfe747dfc4b925999e40b2f82c748c71a1727c55e733df788f67a2cc",
+    "newThreeWidths": [
+      320,
+      390,
+      1366
+    ]
+  },
+  "target": {
+    "pass": 4,
+    "sha256": "ceaabb71738b24877d166d19a635eac6afd0e3b748e32cba7a621952e3245804"
+  },
+  "audit": {
+    "routes": 53,
+    "unchanged": 51,
+    "changed": [
+      "studio",
+      "studio?alerts=1"
+    ],
+    "cspProblems": 0,
+    "unsignedDenials": 107,
+    "sha256": "5ab2eee1b0a514e20d928cec0bc4fe4d0394ae89109af763ac4fb80d484b7beb"
+  },
+  "scope": "Read-only V3 list, detail and metadata export. V1/V2 rows and reader retained; V3 capture/discard buttons not connected yet. No real account records, no actual install."
+}

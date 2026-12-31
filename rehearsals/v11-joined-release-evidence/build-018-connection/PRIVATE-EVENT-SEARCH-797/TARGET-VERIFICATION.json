@@ -1,0 +1,43 @@
+{
+  "step": "SB797",
+  "baseline": {
+    "snapshot": 475,
+    "commit": "bbc62b16396380104a85dbee68237730d2b9872d"
+  },
+  "scope": "Exact current owner private event draft search in existing Global Search and header quick search. Fresh existing authenticated event read, bounded exact projection and revision locator. No mutations or provider calls.",
+  "target": {
+    "native": "4/4",
+    "sha256": "6ebaef4c012010da971f60c1b052793dd043e5b6d032b144455bcf9038d64044",
+    "chromium": "3/3 at widths 320,390,1366; full and header search, stale denial, fresh scope/session clear, separate actor, no mutation/provider",
+    "browserSha256": "fdd98ec456dda297778bcafb13444856cf1d822b3dd0d571bf59cc70fd4f92e4"
+  },
+  "audit": {
+    "variants": 75,
+    "unchanged": 39,
+    "intendedHeaderOrFull": 36,
+    "unsigned": 105,
+    "cspIssues": 0,
+    "sha256": "508fb6d127873f71b707b167a29cf47f66344e7c449919c7cdf323836f8596a2"
+  },
+  "full": {
+    "passed": 725,
+    "failed": 0,
+    "exit": 0,
+    "stderrBytes": 0,
+    "sha256": "9b34e88d4c7170ad359f12c90dfad942556152821c200e82028cac7b8192d52f",
+    "historicalPins": "Initial 722/725 exposed old route exact comparisons comparing the present header against historical stages. Only imports pinned to original applicable immutable stage: SB790 beforeClosureSavedLinks791, SB793 beforeClosureEventInventory794, SB796 beforeEventSearch797. Assertions unchanged. Targeted pins 7/7, then entire 725/725.",
+    "pinsSha256": "8a066fcc5cd94076e14125d343a5427fa61b7dc2291bbf15f9aff7dbcfae514d"
+  },
+  "files": {
+    "dist/server/private-event-search797.mjs": "ebcf42bccaaca55b5901d814280dfe9f1539b9eaeb2d31c57177df6cd6d96b74",
+    "dist/server/index.js": "515193c7af85727521b81d50b4a4c492ba44d5bd5ec1cde924acd05cd3cd7767",
+    "tests/private-event-search797.test.mjs": "fc7ac209ea55c580b7c416fc46a48bc7a1f21f1a5eda92eb3b9b2390cc15ba16",
+    "tests/event-calendar-copy-notice796.test.mjs": "738c0a5288cb65c42f0fa9be70115f82252974e7e69eceee995ff24d2fb32380",
+    "tests/media-saved-link-tracking790.test.mjs": "d01c05999aef2b5f1ae20fcea088acfd36ae85c8a3bec3ecadee4761f26665f4",
+    "tests/proposed-policy-factual793.test.mjs": "e405ebe8402be6898b5b11aa8f5feb056af86ea3ab849f29d99036e3f3a4e210"
+  },
+  "status": "local exact candidate passed; deployment not yet attempted",
+  "database": "unchanged",
+  "provider": "unchanged",
+  "public": "closed"
+}

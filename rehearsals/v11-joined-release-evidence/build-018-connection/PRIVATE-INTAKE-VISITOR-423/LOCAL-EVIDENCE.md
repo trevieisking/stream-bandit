@@ -1,0 +1,8 @@
+# 423 — Private visitor form and contact intake stop
+
+27 December 2026, 13:24 UK. LOCAL BROWSER + REGRESSION VERIFIED; HOST HOLD.
+
+- Exact prior cumulative 422 routes, no changes to signed-in Library or public V7, no hosted migrations. New flag-gated visitor and contact controls check current website intake on new submissions; when stopped or unknown, new writes are denied. A previously attempted identical request can retry with its original request ID and payload; changed/new input cannot slip through. Existing forms and contact page stay readable; historical creator inbox routes preserved.
+- Six actual Chromium browser runs at 320, 390 and 1366 px, both private visitor and private contact: open valid submit, server commits simulated then lost response, current stopped root/revision, changed payload denied, exact original request retried, fresh stopped/unknown locked; no unexpected writes, browser errors or horizontal scrolling. Fictional fixture only; no actual messages/emails.
+- 465/465 cumulative regression tests, zero failures. 45 default-off routes exactly unchanged; 44/46 enabled variants unchanged, only exact private visitor and contact routes changed relative to 422. No CSP or unsigned-route audit failures; all 66 enumerated unsigned endpoints 401/404. Source and test archive commit 196227c8382257e816608c5de29e66087f67229d.
+- Independent native receipts guards recorded earlier (409); this is not a hosted trial or full cancellation. Native 407–417 cumulative installation replay and complete website cancellation namespace remain separate work. Actual owner-only preview 348, rollback 347 retained; supported Site prepare is still held, no live publication, V7, account, provider, billing or domain changes.

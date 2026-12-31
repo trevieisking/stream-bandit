@@ -1,0 +1,8 @@
+waiting for server to start.... done
+server started
+PASS source fallback and other owner isolation, unsigned deny
+PASS validation and raw table denied
+PASS compare-and-swap persistence, V7 source untouched
+PASS non-owner denial and simultaneous stale save rejection
+PASS explicit reset, revision retained and stale saves rejected
+PASS suspended account denied, no actual account or deployment

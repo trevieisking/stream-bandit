@@ -1,0 +1,24 @@
+waiting for server to start.... done
+server started
+PASS native owner exact source, reload, CAS, removal tombstone, replaced/removed/source/foreign/published/raw access denied
+
+✔ private source-bound progress handler requires scoped owner, exact revision and validated reply; no media credentials (20.872981ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 138.905445
+
+All actual changes held; no migration, hosted route, actual data or player changes. Exact native fixture definitions and runner retained locally. Hashes:
+de4ac0bafe35e9e0607fa9ac1f9c71a0ac2056f3ceda8a0a030da798ecdb215a  held-private-upload-progress.sql
+875c1e621e231e0a9d0df386f39b5ec55cb87a7259985d3e5f78e0580a99871d  native.sql
+de5d153bb34bf32b2c293aabd03d795e3a66071cc0e66f1aa74a7a8d3b6f44ba  checks.sql
+a2582905d1dddc5e333be4db9a74debaca8d4838e323c9ed4dad57745db5071d  native.mjs
+b88aa71891d7b643adaefaafa1a30f88f9ca56581de1086b15c0b1c143fce43f  native.sh
+d6a9bac41bfd2fd4e82e4ec2be1c988c5ab1bd6325e47a575b4090f36d24fc16  native-results.txt
+ddf893016b67d94a71dfc4f880371fb2f281e5c01a0e7a7d8c81cce95e6651dd  private-upload-progress380.mjs
+ee838b6fc97d3f38cc57e72c451b36708b009a1593ee50abfb1c40bc63270b81  handler.test.mjs
+25dcea12aa88c2cc5737aee03a905e2611abcd004064f47ceba9b7a49ac2175d  handler-results.txt

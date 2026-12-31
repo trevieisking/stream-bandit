@@ -1,0 +1,10 @@
+✔ 419 evidence refresh changes only exact verified text, 8 plans and 24 add-ons, price rows and locked actions untouched (246.83363ms)
+✔ current verified feature evidence only, researched matrix and activation locks retained (477.975397ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1858.109021

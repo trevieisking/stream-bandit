@@ -1,0 +1,12 @@
+--- v11-header-work/studio-direct-copy-api768/dist/server/index.js	2026-12-31 00:33:34.210781961 +0000
++++ v11-header-work/studio-direct-copy-ui769/dist/server/index.js	2026-12-31 00:51:32.158005286 +0000
+@@ -437,6 +437,8 @@
+ import {mountDirectVisitor753} from './studio-direct-visitor753.mjs';
+ import {mountStudioDirectCopy768} from './studio-direct-copy-api768.mjs';
+ export const beforeStudioDirectCopy768=mountDirectVisitor753(mountStudioDirectPlayer753(beforeStudioDirectPlayer753));
+-export default mountStudioDirectCopy768(beforeStudioDirectCopy768);
++export const beforeStudioDirectCopyUI769=mountStudioDirectCopy768(beforeStudioDirectCopy768);
++import {mountStudioDirectCopyUI769} from './studio-direct-copy-ui769.mjs';
++export default mountStudioDirectCopyUI769(beforeStudioDirectCopyUI769);
+ 
+ 

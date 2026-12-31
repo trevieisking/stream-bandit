@@ -1,0 +1,735 @@
+{
+  "source": "Read-only actual hosted Edge sb-v11-title-playback v4, sb-v11-playback v6. Local held patch; nobody can play/revoke from this candidate.",
+  "files": {
+    "sb-v11-title-playback": {
+      "patch": "--- original/title-playback.mjs\n+++ candidate/title-playback.mjs\n@@ -19,5 +19,5 @@\n // Do not send legacy URLs to the browser. Only use them to prove the exact DB row maps to the approved asset.\n function legacyId(raw){try{const u=new URL(raw);return u.origin==='https://stream.mux.com'&&!u.username&&!u.password&&!u.hash&&!u.search&&/^\\/[\\w-]{5,128}\\.m3u8$/.test(u.pathname)?u.pathname.slice(1,-5):null;}catch{return null;}}\n-export function makeTitlePlayback({projectUrl,anonKey,enabled=false,bindingsJson='',environmentId,organizationId,tokenId,tokenSecret,keyId,privateKey,fetcher=fetch,clock=Date.now}={}){\n+export function makeTitlePlayback({projectUrl,anonKey,enabled=false,platformAccessEnabled=false,bindingsJson='',environmentId,organizationId,tokenId,tokenSecret,keyId,privateKey,fetcher=fetch,clock=Date.now}={}){\n  return async req=>{\n   if(req.headers.get('origin')!==ORIGIN)return reply(403,{ok:false},false);\n@@ -34,5 +34,7 @@\n    const a=await get(PROJECT+'/auth/v1/user',{headers});if([401,403].includes(a.status))return {status:401};if(!a.ok)throw Error('auth');const u=await a.json();if(!UUID.test(u?.id??'')||u.is_anonymous!==false)return {status:401};\n    const own=await get(PROJECT+'/rest/v1/rpc/sb_is_owner',{method:'POST',headers:{...headers,'content-type':'application/json'},body:'{}'});if(!own.ok)throw Error('owner');if(await own.json()!==true)return {status:403};\n-   const p=await get(PROJECT+'/rest/v1/sb_profiles?'+new URLSearchParams({select:'id,account_status',id:'eq.'+u.id,limit:'2'}),{headers});if(!p.ok)throw Error('profile');const rows=await p.json();return Array.isArray(rows)&&rows.length===1&&rows[0].id===u.id&&rows[0].account_status==='active'?{status:200,uid:u.id}:{status:403};\n+   const p=await get(PROJECT+'/rest/v1/sb_profiles?'+new URLSearchParams({select:'id,account_status',id:'eq.'+u.id,limit:'2'}),{headers});if(!p.ok)throw Error('profile');const rows=await p.json();if(!Array.isArray(rows)||rows.length!==1||rows[0].id!==u.id||rows[0].account_status!=='active')return {status:403};\n+   if(platformAccessEnabled===true){const platform=await get(PROJECT+'/rest/v1/rpc/sb_v11_current_platform_access',{method:'POST',headers:{...headers,'content-type':'application/json'},body:'{}'});if([401,403].includes(platform.status))return {status:403};if(!platform.ok)throw Error('platform access unavailable');if(await platform.json()!==true)return {status:403};}\n+   return {status:200,uid:u.id};\n   }\n   // Rehearsal rows remain draft and belong to this exact owner. Published rows are never implicitly enabled.\n@@ -75,4 +77,5 @@\n    let stream,expires;\n    if(b.action==='play'){\n+    if(platformAccessEnabled===true){const currentAccess=await verify();if(currentAccess.status!==200||currentAccess.uid!==first.uid)return reject(currentAccess.status===200?403:currentAccess.status);}\n     stage='signed-manifest';expires=Math.floor(clock()/1000)+120;const jwt=signVideo(binding.signedId,keyId,privateKey,expires);stream='https://stream.mux.com/'+binding.signedId+'.m3u8?token='+jwt;\n     async function manifest(raw){let url=raw;for(let i=0;i<4;i++){const u=new URL(url);if(u.protocol!=='https:'||u.username||u.password||u.port||u.hash||!(u.hostname==='stream.mux.com'||u.hostname.endsWith('.mux.com')))throw Error('redirect');const r=await get(u.href,{redirect:'manual',headers:{accept:'application/vnd.apple.mpegurl, application/x-mpegURL, text/plain'}});if([301,302,303,307,308].includes(r.status)){const loc=r.headers.get('location');await r.body?.cancel();if(!loc)throw Error('redirect');url=new URL(loc,u).href;continue;}return r;}throw Error('redirect');}\n@@ -81,4 +84,5 @@\n    }\n    stage='authorization';const last=await verify();if(last.status!==200||last.uid!==first.uid)return reject(last.status===200?403:last.status);const current=await movie(b.id,first.uid,binding);if(!current||current.title!==m.title)return reject(404,'not-eligible');\n+   if(platformAccessEnabled===true){const finalAccess=await verify();if(finalAccess.status!==200||finalAccess.uid!==first.uid)return reject(finalAccess.status===200?403:finalAccess.status);}\n    if(b.action==='play'&&expires*1000-clock()<20000)return reject(503,'expired');\n    return reply(200,b.action==='info'?result:{...result,stream,expires});\n",
+      "index.ts": "// Candidate only. Do not deploy or enable until the owner approves the exact assets and cost.\nimport {makeTitlePlayback} from './title-playback.mjs';\nconst env=(name:string)=>Deno.env.get(name)??'';\nDeno.serve(makeTitlePlayback({projectUrl:env('SUPABASE_URL'),anonKey:env('SUPABASE_ANON_KEY'),\n platformAccessEnabled:env('SB_V11_PLATFORM_ACCESS_GATE_ENABLED')==='true',\n enabled:env('SB_V11_PROD_PLAYBACK_ENABLED')==='true',bindingsJson:env('SB_V11_PROD_SIGNED_BINDINGS'),\n environmentId:env('SB_V11_PROD_MUX_ENV_ID'),organizationId:env('SB_V11_PROD_MUX_ORG_ID'),\n tokenId:env('MUX_TOKEN_ID'),tokenSecret:env('MUX_TOKEN_SECRET'),\n keyId:env('SB_V11_PROD_SIGNING_KEY_ID'),privateKey:env('SB_V11_PROD_SIGNING_PRIVATE_KEY')}));\n\n"
+    },
+    "sb-v11-playback": {
+      "patch": "--- original/playback.mjs\n+++ candidate/playback.mjs\n@@ -19,5 +19,5 @@\n  return input+'.'+sign('RSA-SHA256',Buffer.from(input),key).toString('base64url');\n }\n-export function makePlayback({projectUrl,anonKey,enabled=false,setupMode=false,tokenId,tokenSecret,keyId,privateKey,assetId,playbackId,title,fetcher=fetch,clock=Date.now}={}){\n+export function makePlayback({projectUrl,anonKey,enabled=false,platformAccessEnabled=false,setupMode=false,tokenId,tokenSecret,keyId,privateKey,assetId,playbackId,title,fetcher=fetch,clock=Date.now}={}){\n  return async req=>{\n   if(req.headers.get('origin')!==ORIGIN)return response(403,{ok:false},false);\n@@ -37,5 +37,7 @@\n    const own=await request(PROJECT+'/rest/v1/rpc/sb_is_owner',{method:'POST',headers:{...headers,'content-type':'application/json'},body:'{}'});if(!own.ok)throw Error('owner');if(await own.json()!==true)return {status:403};\n    const p=await request(PROJECT+'/rest/v1/sb_profiles?'+new URLSearchParams({select:'id,account_status',id:'eq.'+u.id,limit:'2'}),{headers});if(!p.ok)throw Error('profile');const rows=await p.json();\n-   return Array.isArray(rows)&&rows.length===1&&rows[0].id===u.id&&rows[0].account_status==='active'?{status:200,uid:u.id}:{status:403};\n+   if(!Array.isArray(rows)||rows.length!==1||rows[0].id!==u.id||rows[0].account_status!=='active')return {status:403};\n+   if(platformAccessEnabled===true){const platform=await request(PROJECT+'/rest/v1/rpc/sb_v11_current_platform_access',{method:'POST',headers:{...headers,'content-type':'application/json'},body:'{}'});if([401,403].includes(platform.status))return {status:403};if(!platform.ok)throw Error('platform access unavailable');if(await platform.json()!==true)return {status:403};}\n+   return {status:200,uid:u.id};\n   }\n   let stage='authorization';\n@@ -92,4 +94,5 @@\n    // The one existing credential is Video-only. System signing-key management is not required:\n    // sign with the dedicated private key, and have Mux itself authenticate the manifest on Play.\n+   if(platformAccessEnabled===true){const currentAccess=await verify();if(currentAccess.status!==200||currentAccess.uid!==first.uid)return response(currentAccess.status===200?403:currentAccess.status,{ok:false});}\n    const expires=Math.floor(clock()/1000)+60;const jwt=signVideo(targetPlayback,keyId,privateKey,expires);\n    const stream='https://stream.mux.com/'+targetPlayback+'.m3u8?token='+jwt;\n",
+      "index.ts": "import {makePlayback} from './playback.mjs';\nconst env=(name:string)=>Deno.env.get(name)??'';\nDeno.serve(makePlayback({\n projectUrl:env('SUPABASE_URL'),anonKey:env('SUPABASE_ANON_KEY'),\n platformAccessEnabled:env('SB_V11_PLATFORM_ACCESS_GATE_ENABLED')==='true',\n enabled:env('SB_V11_MUX_PILOT_ENABLED')==='true',\n setupMode:env('SB_V11_MUX_PILOT_SETUP_ENABLED')==='true',\n tokenId:env('SB_V11_MUX_DEV_TOKEN_ID'),tokenSecret:env('SB_V11_MUX_DEV_TOKEN_SECRET'),\n keyId:env('SB_V11_MUX_DEV_SIGNING_KEY_ID'),privateKey:env('SB_V11_MUX_DEV_SIGNING_PRIVATE_KEY'),\n assetId:env('SB_V11_MUX_PILOT_ASSET_ID'),playbackId:env('SB_V11_MUX_PILOT_PLAYBACK_ID'),title:env('SB_V11_MUX_PILOT_TITLE')\n}));\n\n"
+    }
+  },
+  "tests": "import {test} from 'node:test';import assert from 'node:assert/strict';import {generateKeyPairSync} from 'node:crypto';\nimport {makeTitlePlayback} from './sb-v11-title-playback/title-playback.mjs';import {makeTitlePlayback as oldTitle} from './sb-v11-title-playback/original-title-playback.mjs';import {makePlayback} from './sb-v11-playback/playback.mjs';import {makePlayback as oldPilot} from './sb-v11-playback/original-playback.mjs';\nconst origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',project='https://xzxqfrvqdgkzwujbkdbk.supabase.co',owner='00000000-0000-4000-8000-000000000001',id='00000000-0000-4000-8000-000000000002',assetId='fixtureAsset',signedId='fixtureSigned',legacyId='fixtureLegacy',t=Date.UTC(2026,11,27,19,44),privateKey=generateKeyPairSync('rsa',{modulusLength:2048}).privateKey.export({type:'pkcs8',format:'pem'}).toString(),auth='Bearer aa.bb.cc';\nfunction fixture(mode,opts={}){\n let gateCalls=0,providerCalls=0,manifestCalls=0,revoked=false;const calls=[];\n const development=mode==='pilot',environmentId=development?'q24tn7':'fictional-prod-env',organizationId=development?'j976ql':'fictional-org';\n const fetcher=async(url,o={})=>{const u=new URL(url),p=u.pathname;calls.push(p);assert.equal(o.cache,'no-store');\n  if(u.origin===project){assert.equal(o.headers.authorization,auth);if(p==='/auth/v1/user')return Response.json({id:owner,is_anonymous:false});if(p.endsWith('/sb_is_owner'))return Response.json(opts.owner!==false);if(p==='/rest/v1/sb_profiles')return Response.json([{id:owner,account_status:opts.status??'active'}]);if(p.endsWith('/sb_v11_current_platform_access')){gateCalls++;assert.equal(o.method,'POST');assert.equal(o.body,'{}');assert.equal(u.search,'');if(opts.failGate)return new Response('',{status:500});if(opts.badGate)return Response.json({allowed:true});return Response.json(!revoked&&opts.allowed!==false);}if(p==='/rest/v1/sb_movies')return Response.json([{id,title:'Fictional signed title',status:'draft',source_type:'mux',mux_playback_url:'https://stream.mux.com/'+signedId+'.m3u8',video_url:null,owner_id:owner,duration_seconds:4}]);}\n  if(u.origin==='https://api.mux.com'){providerCalls++;assert.notEqual(o.method,'POST');if(p==='/system/v1/whoami')return Response.json({data:{environment_type:development?'development':'production',environment_id:environmentId,organization_id:organizationId,permissions:['video:read']}});if(p==='/video/v1/assets/'+assetId){if(opts.revokeAt==='asset')revoked=true;return Response.json({data:{id:assetId,status:'ready',test:development,duration:4,playback_ids:development?[{id:signedId,policy:'signed'}]:[{id:signedId,policy:'signed'},{id:legacyId,policy:'public'}]}});}}\n  if(u.origin==='https://stream.mux.com'){manifestCalls++;if(u.searchParams.has('token')){if(opts.revokeAt==='manifest')revoked=true;return new Response('#EXTM3U\\n#EXT-X-VERSION:3\\n');}return new Response('',{status:403});}\n  throw Error('Unexpected fixture route: '+u.origin+p);\n };\n const settings={projectUrl:project,anonKey:'synthetic-public-key',enabled:true,tokenId:'fixtureTokenId',tokenSecret:'fictional-secret-only',keyId:'fixtureKeyId',privateKey,fetcher,clock:()=>t,...(development?{assetId,playbackId:signedId,title:'Fictional pilot',setupMode:false}:{bindingsJson:JSON.stringify({[id]:{assetId,signedId,legacyId,status:'draft'}}),environmentId,organizationId}),platformAccessEnabled:opts.enabled===true};\n const make=development?(opts.original?oldPilot:makePlayback):(opts.original?oldTitle:makeTitlePlayback);\n const req=()=>new Request(project+'/functions/v1/fixture',{method:'POST',headers:{origin,authorization:auth,'content-type':'application/json'},body:JSON.stringify({action:'play',id:development?'pilot':id})});\n return {run:()=>make(settings)(req()),stats:()=>({gateCalls,providerCalls,manifestCalls,calls})};\n}\nfor(const mode of ['title','pilot']){\n test(mode+' disabled gate preserves exact original signed result and request path',async()=>{const a=fixture(mode,{original:true}),b=fixture(mode),x=await a.run(),y=await b.run();assert.equal(x.status,200);assert.equal(y.status,200);assert.deepEqual(await x.json(),await y.json());assert.deepEqual(a.stats(),b.stats());assert.equal(b.stats().gateCalls,0);});\n test(mode+' enabled gate exact true only, preserves 120/60-second bound, same actor',async()=>{const x=fixture(mode,{enabled:true});const r=await x.run();assert.equal(r.status,200);const j=await r.json(),jwt=new URL(j.stream).searchParams.get('token'),payload=JSON.parse(Buffer.from(jwt.split('.')[1],'base64url'));assert.equal(payload.exp,t/1000+(mode==='title'?120:60));assert.equal(j.expires,payload.exp);assert.equal(payload.sub,signedId);assert(x.stats().gateCalls>=3);});\n test(mode+' denied, malformed, unavailable and old profile denial never reach provider',async()=>{for(const [o,status] of [[{allowed:false},403],[{badGate:true},403],[{failGate:true},503],[{status:'restricted'},403],[{owner:false},403]]){const x=fixture(mode,{enabled:true,...o}),r=await x.run();assert.equal(r.status,status);assert.equal(x.stats().providerCalls,0);assert.equal(x.stats().manifestCalls,0);assert(!(await r.json()).stream);}});\n test(mode+' restriction before signing and after signed manifest withhold new grant',async()=>{let x=fixture(mode,{enabled:true,revokeAt:'asset'}),r=await x.run();assert.equal(r.status,403);assert.equal(x.stats().manifestCalls,0);assert(!(await r.json()).stream);x=fixture(mode,{enabled:true,revokeAt:'manifest'});r=await x.run();assert.equal(r.status,403);assert.equal(x.stats().manifestCalls,2);assert(!(await r.json()).stream);});\n}\n",
+  "results": "✔ title disabled gate preserves exact original signed result and request path (41.477268ms)\n✔ title enabled gate exact true only, preserves 120/60-second bound, same actor (14.768155ms)\n✔ title denied, malformed, unavailable and old profile denial never reach provider (7.77154ms)\n✔ title restriction before signing and after signed manifest withhold new grant (11.302782ms)\n✔ pilot disabled gate preserves exact original signed result and request path (22.954143ms)\n✔ pilot enabled gate exact true only, preserves 120/60-second bound, same actor (5.371407ms)\n✔ pilot denied, malformed, unavailable and old profile denial never reach provider (2.928109ms)\n✔ pilot restriction before signing and after signed manifest withhold new grant (9.173569ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 418.869554\n",
+  "catalogueAudit": {
+    "actualScopedRpcCount": 89,
+    "containsNewPredicate": 0,
+    "oldStatusChecks": 76,
+    "functions": [
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_appearance_revision",
+        "args": "",
+        "definer": false,
+        "new_gate": false,
+        "old_status": false
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_capture_release_candidate",
+        "args": "p_owner uuid, p_site uuid, p_revision bigint, p_id uuid",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_check_release_candidate",
+        "args": "p_owner uuid, p_site uuid, p_id uuid",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_copied_playlist_details",
+        "args": "p_action text, p_draft uuid, p_legacy uuid, p_revision bigint, p_expected_name text, p_order uuid[], p_expected_description text, p_name text, p_description text",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_creator_genre_editor",
+        "args": "p_action text, p_id uuid, p_name text",
+        "definer": false,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_creator_genre_rename",
+        "args": "p_id uuid, p_expected_name text, p_name text",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_creator_genre_titles",
+        "args": "p_action text, p_genre_id uuid, p_add uuid[], p_remove uuid[]",
+        "definer": false,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_creator_group_details",
+        "args": "p_kind text, p_id uuid, p_expected_name text, p_expected_description text, p_name text, p_description text",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_creator_group_editor",
+        "args": "p_action text, p_kind text, p_id uuid, p_name text, p_description text",
+        "definer": false,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_creator_group_title_editor",
+        "args": "p_action text, p_kind text, p_group_id uuid, p_expected uuid[], p_order uuid[]",
+        "definer": false,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_delete_site_contact",
+        "args": "p_owner uuid, p_site uuid, p_receipt uuid",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_discard_release_candidate",
+        "args": "p_owner uuid, p_site uuid, p_id uuid",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_frozen_release_audience",
+        "args": "p_owner uuid, p_site uuid, p_id uuid",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_frozen_release_labels",
+        "args": "p_owner uuid, p_site uuid, p_id uuid",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_get_video_page_draft",
+        "args": "",
+        "definer": false,
+        "new_gate": false,
+        "old_status": false
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_insert_private_form_receipt",
+        "args": "p_owner uuid, p_site uuid, p_page uuid, p_request uuid, p_receipt uuid, p_created_at timestamp with time zone, p_payload jsonb, p_revision bigint",
+        "definer": false,
+        "new_gate": false,
+        "old_status": false
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_insert_site_contact",
+        "args": "p_owner uuid, p_site uuid, p_request uuid, p_id uuid, p_contact jsonb",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_invitation_draft_change",
+        "args": "p_site uuid, p_action text, p_username text, p_id uuid, p_revision bigint, p_confirm boolean",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_invitation_drafts_list",
+        "args": "p_site uuid",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_list_owned_pages",
+        "args": "",
+        "definer": false,
+        "new_gate": false,
+        "old_status": false
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_own_artwork_usage",
+        "args": "",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_own_catalogue_quote_impact",
+        "args": "p_site uuid, p_revision bigint, p_kind text, p_entry uuid",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_own_catalogue_usage",
+        "args": "",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_own_closure_impact",
+        "args": "",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_own_closure_impact_v2",
+        "args": "",
+        "definer": true,
+        "new_gate": false,
+        "old_status": false
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_own_group_cover",
+        "args": "p_action text, p_kind text, p_group uuid, p_revision bigint, p_webp text",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_own_group_cover_usage",
+        "args": "",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_own_invitation_preflight",
+        "args": "p_site uuid, p_username text",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_own_member_directory_filter",
+        "args": "p_site uuid, p_offset integer, p_query text, p_status text, p_review_only boolean",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_own_notification_counts",
+        "args": "",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_own_policy_draft_lifecycle",
+        "args": "p_action text, p_slug text, p_anchor uuid, p_revision integer, p_body text, p_version text, p_confirm boolean",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_own_private_group_impact",
+        "args": "p_kind text, p_group uuid",
+        "definer": false,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_own_private_playlist_impact",
+        "args": "p_draft uuid, p_revision bigint",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_own_private_site_impact",
+        "args": "p_site uuid, p_revision bigint",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_own_private_site_impact_v2",
+        "args": "p_site uuid, p_revision bigint",
+        "definer": true,
+        "new_gate": false,
+        "old_status": false
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_own_private_upload_impact",
+        "args": "p_movie uuid",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_own_site_activity",
+        "args": "",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_own_site_policy_change",
+        "args": "p_site uuid, p_slug text, p_action text, p_revision bigint, p_body text, p_version text, p_confirm boolean",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_own_site_policy_drafts",
+        "args": "p_site uuid",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_own_site_policy_readiness",
+        "args": "p_site uuid, p_revision bigint",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_own_site_review",
+        "args": "p_owner uuid, p_command jsonb",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_own_site_review_archive",
+        "args": "p_owner uuid, p_command jsonb",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_own_site_review_decision",
+        "args": "p_owner uuid, p_command jsonb",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_own_site_review_pending_count",
+        "args": "p_owner uuid",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_own_stale_member_quote_page",
+        "args": "p_site uuid, p_offset integer",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_own_viewing_export",
+        "args": "",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_platform_account_search",
+        "args": "p_query text, p_status text, p_plan text, p_offset integer",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_policy_draft_assign_instance",
+        "args": "",
+        "definer": false,
+        "new_gate": false,
+        "old_status": false
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_policy_draft_revision",
+        "args": "",
+        "definer": false,
+        "new_gate": false,
+        "old_status": false
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_preview_owned_page",
+        "args": "target_page uuid",
+        "definer": false,
+        "new_gate": false,
+        "old_status": false
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_private_playlist_details",
+        "args": "p_id uuid, p_expected_name text, p_expected_description text, p_name text, p_description text",
+        "definer": false,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_private_playlist_draft",
+        "args": "p_action text, p_legacy uuid, p_draft uuid, p_expected_revision bigint, p_expected_base uuid[], p_order uuid[]",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_private_playlist_draft_choices",
+        "args": "",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_private_playlist_draft_discard",
+        "args": "p_id uuid, p_revision bigint, p_confirm boolean",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_private_playlist_editor",
+        "args": "p_action text, p_id uuid, p_name text, p_description text, p_movie_ids uuid[]",
+        "definer": false,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_private_playlist_reorder",
+        "args": "p_id uuid, p_expected uuid[], p_order uuid[]",
+        "definer": false,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_private_playlist_studio_metadata",
+        "args": "p_draft uuid",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_private_upload_genre_append",
+        "args": "p_action text, p_movie uuid, p_genre uuid, p_expected_name text",
+        "definer": false,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_private_upload_group_append",
+        "args": "p_action text, p_movie uuid, p_kind text, p_group uuid, p_expected_name text",
+        "definer": false,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_private_upload_playlist_append",
+        "args": "p_action text, p_movie uuid, p_draft uuid, p_expected_revision bigint, p_expected_name text",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_private_video_studio_metadata",
+        "args": "p_video uuid",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_read_member_plan_draft",
+        "args": "p_owner uuid, p_site uuid, p_membership uuid",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_read_member_plan_summaries",
+        "args": "p_owner uuid, p_site uuid, p_memberships uuid[]",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_read_member_review_readiness",
+        "args": "p_owner uuid, p_site uuid, p_membership uuid, p_revision bigint",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_read_reviewer_proposal",
+        "args": "p_owner uuid, p_site uuid, p_membership uuid, p_member_revision bigint",
+        "definer": true,
+        "new_gate": false,
+        "old_status": false
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_read_saved_media_scope",
+        "args": "p_owner uuid, p_site uuid, p_revision bigint, p_page uuid, p_block uuid",
+        "definer": true,
+        "new_gate": false,
+        "old_status": false
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_read_saved_mixed_playlist",
+        "args": "p_owner uuid, p_site uuid, p_revision bigint, p_page uuid, p_block uuid",
+        "definer": true,
+        "new_gate": false,
+        "old_status": false
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_read_saved_private_video",
+        "args": "p_owner uuid, p_site uuid, p_revision bigint, p_page uuid, p_block uuid",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_release_declaration_status",
+        "args": "p_owner uuid, p_site uuid, p_id uuid",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_release_source_checks",
+        "args": "p_owner uuid, p_site uuid, p_id uuid",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_rename_standalone_playlist",
+        "args": "p_draft uuid, p_revision bigint, p_expected_name text, p_name text, p_order uuid[]",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_restore_design_preflight",
+        "args": "p_owner uuid, p_site uuid, p_candidate uuid, p_expected bigint",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_review_destination_draft",
+        "args": "p_owner uuid, p_channel uuid, p_action text, p_expected bigint, p_accept boolean",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_review_site_binding",
+        "args": "p_owner uuid, p_channel uuid, p_site uuid, p_action text, p_expected bigint, p_bind boolean",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_review_site_readiness",
+        "args": "p_owner uuid, p_channel uuid, p_site uuid",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_save_creator_prices",
+        "args": "p_owner uuid, p_site uuid, p_expected_revision bigint, p_month integer, p_year integer",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_save_creator_subscription_drafts",
+        "args": "p_owner uuid, p_site uuid, p_expected_revision bigint, p_catalogue jsonb",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_save_group_draft",
+        "args": "p_owner uuid, p_video uuid, p_expected_revision bigint, p_refs jsonb",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_save_member_plan_draft",
+        "args": "p_owner uuid, p_site uuid, p_membership uuid, p_member_revision bigint, p_catalogue_revision bigint, p_plan_revision bigint, p_tier uuid, p_cycle text, p_deal uuid",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_save_platform_offers",
+        "args": "p_owner uuid, p_expected_revision bigint, p_disabled_plans text[], p_disabled_addons text[]",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_save_reviewer_proposal",
+        "args": "p_owner uuid, p_site uuid, p_membership uuid, p_member_revision bigint, p_proposal_revision bigint, p_channel uuid, p_channel_revision bigint, p_binding_revision bigint",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_save_video_page_draft",
+        "args": "expected_revision integer, draft_title text, ordered_movie_ids uuid[]",
+        "definer": false,
+        "new_gate": false,
+        "old_status": false
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_saved_release_draft",
+        "args": "p_owner uuid, p_site uuid, p_id uuid",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_standalone_playlist_description",
+        "args": "p_action text, p_draft uuid, p_revision bigint, p_name text, p_order uuid[], p_expected_description text, p_description text",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_standalone_playlist_draft",
+        "args": "p_action text, p_draft uuid, p_name text, p_revision bigint, p_order uuid[]",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_submit_creator_review",
+        "args": "p_owner uuid, p_id uuid, p_channel uuid, p_video uuid, p_request uuid, p_metadata jsonb",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_transition_creator_membership",
+        "args": "p_owner uuid, p_site uuid, p_membership uuid, p_expected bigint, p_action text",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_transition_creator_review",
+        "args": "p_owner uuid, p_id uuid, p_request uuid, p_expected bigint, p_action text, p_note text",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      },
+      {
+        "schema_name": "public",
+        "function_name": "sb_v11_video_rights_draft",
+        "args": "p_action text, p_movie uuid, p_revision integer, p_source text, p_confirm boolean",
+        "definer": true,
+        "new_gate": false,
+        "old_status": true
+      }
+    ]
+  },
+  "caveat": "Two exact current owner-only signing functions; pre-existing grants expire at issuer TTL 120/60s; already buffered or direct external media not instantly revoked. Other RPCs/Edges/RLS and member entitlement remain unverified. No hosted writes."
+}

@@ -1,0 +1,17 @@
+{
+  "baseline": 424,
+  "source": "c349a379d090b7a7ce67f9d640a823cfdae95857",
+  "candidateEvidence": "7e2dacf8a7928a068c9bfa5a37b68f75762e9c0b",
+  "regression": {
+    "pass": 597,
+    "fail": 0,
+    "sha256": "c0efbacd90d03710b38532fa97ca23d9af58b7cdd525e7a595aea395b8cdd9ef"
+  },
+  "decision": "HOLD. Browser SpeechSynthesisVoice.localService does not verify downstream engine offline network requirement in Chromium Android; native pause stops, resume empty. Candidate reads exact private policy words via browser speech. Do not deploy as private offline reader, even though functional test passed. No real audio or user text transmission, candidate never deployed. Keep actual snapshot424 and previous approved policy editing intact; schedule verified bundled in-browser synthesizer and licenses, no remote fallback.",
+  "sources": [
+    "https://github.com/chromium/chromium/blob/main/content/browser/speech/tts_android.cc#L94-L128",
+    "https://github.com/chromium/chromium/blob/main/content/browser/speech/speech_synthesis_impl.cc#L95-L109",
+    "https://developer.android.com/reference/android/speech/tts/Voice#isNetworkConnectionRequired()"
+  ],
+  "actualChanged": false
+}

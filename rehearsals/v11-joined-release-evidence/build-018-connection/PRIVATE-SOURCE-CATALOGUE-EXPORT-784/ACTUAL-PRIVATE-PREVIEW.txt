@@ -1,0 +1,21 @@
+{
+  "version": 464,
+  "source": "544aff0236ddb9764e1065fefdae447f7d366ddb",
+  "archive": "sha256:74e08b17f23974df6c307c615f27feea05cb4bf2e89b0655ca86635a59e1e031",
+  "shell_archive": "91fc05915bc406b8368e26bd09125d821cffbfe2c9a1efe7f7f0ed7488ac743d",
+  "deployment": "appgdep_6b360517385c8191800eecef0ec07c7a",
+  "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_50b38fa74fb081919ea24d23a7a03950",
+  "status": "succeeded",
+  "rollback": 463,
+  "owner": 1,
+  "groups": 0,
+  "editors": 0,
+  "external": 0,
+  "ordinary_unsigned": 401,
+  "full": "697/697 zero fail/skip/stderr",
+  "full_sha": "a948e515a5490229ba92885861bc2399780b12ab3ade3cdefe950661bcb56ce9",
+  "browser": "3 widths actual worker with fictional scoped responses; no provider calls",
+  "route_audit": "56/53 unchanged/3 intended/103 unsigned",
+  "user_update": "Sentinel_cab615663300819193cbae1bf6ff30fe"
+}
+Cumulative final boundary fix pins only historical imports; actual exact seven files. Existing private user account not used in browser; unsigned 401 confirmed on retry after initial network timeout. No new DB or real data/media, public changes, V7, billing or permission edits.

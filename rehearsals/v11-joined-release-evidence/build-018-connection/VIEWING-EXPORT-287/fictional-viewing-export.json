@@ -1,0 +1,23 @@
+{
+  "scope": "Stream Bandit saved viewing records only",
+  "notes": "Title and year are included only for catalogue entries owned by this account where metadata is usable. Null title or progress means unavailable or unverified. No media URLs, other account records or full personal data export.",
+  "recordCount": 2,
+  "records": [
+    {
+      "kind": "progress",
+      "title": "Fictional own video",
+      "year": "2026",
+      "recordedAt": "2026-12-25T12:05:00.123456Z",
+      "progressSeconds": "12.345",
+      "finished": false
+    },
+    {
+      "kind": "like",
+      "title": null,
+      "year": null,
+      "recordedAt": "2026-12-25T12:06:00.000000Z",
+      "progressSeconds": null,
+      "finished": null
+    }
+  ]
+}

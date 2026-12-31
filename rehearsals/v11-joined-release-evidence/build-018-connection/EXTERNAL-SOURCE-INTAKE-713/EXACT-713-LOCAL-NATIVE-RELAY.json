@@ -1,0 +1,22 @@
+{
+  "stage": "SB713",
+  "status": "local source policy 2/2, genuine disposable PostgreSQL fixture 3 pass groups, worker relay and exact UI mount 3/3; browser and full regression outstanding",
+  "base": "410c6c00831787cee03f777a4e7a982d975e746f",
+  "actual_snapshot": 425,
+  "sha256": {
+    "sql": "b3c01dc2a459e1d25d895e3f615d778cab921d87f9fc1e1549593b4fdf9da610",
+    "parser": "ca24bee9378cc1adeae05e037668d0f491a0bea2a8e861e600663102fed221a8",
+    "parser_test": "1f81cfb012ce4d9044b2c07e9ff0013f2c20d4613053a31e0993e0db175daa5c",
+    "native": "b39321c1bcaa89c0cdcd44d0ce2fa90085cd8e8f9ffa0c2d9fa5e8cf4529c4e2",
+    "native_log": "cc4670f1fc578f5cacbbbc6fe153785c580f8f80aec7f38f9e8e306e837c45db",
+    "parser_log": "a73823392aa6d9109994038a85ed2831658bfba11ff5591f1fa34249aa5879aa",
+    "module": "5c664fc3cddf0e46c82aff930229ce5e882ea348a173609504c21812f8afc4a9",
+    "index": "ed9637da44839fd9761a9b98078d50df41534daa29ca646b1f6d774182978664",
+    "worker_test": "dc1a1967d606ec4d1c79a115373e3071762cdb3f8112625eb8fdbfbf34f1e20e",
+    "worker_log": "37a4fe33c9d344e0bfe5519bff411b87e270a792d0e0e1f721c106bb3443d298",
+    "patch": "dcef9a8b59c58a01edb4daf9d5d42f219e284420c29cbec4316225b4b7dc7fef"
+  },
+  "scope": "private schema, no raw table privileges/RLS, security definer helper with restricted grants and exact current session/user/profile owner lock, invoker public wrapper. Separate active link draft and canonical provider ID only, no URLs stored. Save/retry/duplicate existing own draft offer, CAS concurrent edit, remove tombstone scrub, old V7 data untouched, role/session denies. Worker only calls one fixed Supabase RPC with validated fields and fresh actor checks. UI panel output and create/edit/remove full-page dialogs, explicit rights, exact retry, duplicate open existing. Copy link guidance, provider controls viewing; playback not checked. UI exact script/CSP target only, gate unchanged; no browser integration yet.",
+  "host": "No migration, Edge, Site, actual account or provider requests; direct HLS/file and actual playback/group/review/Studio remain to connect safely.",
+  "next": "Run actual three-width browser against exact candidate with genuine disposable SQL store and fictional records, denied and retry cases; then full regression/audit, inspect migration safety/approval before install. Do not claim local as hosted."
+}

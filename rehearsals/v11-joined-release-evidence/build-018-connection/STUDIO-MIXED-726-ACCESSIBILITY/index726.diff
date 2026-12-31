@@ -1,0 +1,10 @@
+--- v11-header-work/studio-mixed-rights-review725/candidate/dist/server/index.js	2026-12-29 21:42:57.222883118 +0000
++++ v11-header-work/studio-mixed-accessibility726/candidate/dist/server/index.js	2026-12-29 22:00:55.098127002 +0000
+@@ -388,4 +388,6 @@
+ import {mountStudioMixedRightsReview725} from "./studio-mixed-rights-review-725.mjs";
+ export const beforeStudioMixedRightsReviewUI725=mountStudioMixedRightsReview725(beforeStudioMixedRightsReview725);
+ import {mountStudioMixedRightsReviewUI725} from "./studio-mixed-rights-review-ui-725.mjs";
+-export default mountStudioMixedRightsReviewUI725(beforeStudioMixedRightsReviewUI725);
++export const beforeStudioMixedAccessibility726=mountStudioMixedRightsReviewUI725(beforeStudioMixedRightsReviewUI725);
++import {mountStudioMixedAccessibility726} from "./studio-mixed-accessibility-726.mjs";
++export default mountStudioMixedAccessibility726(beforeStudioMixedAccessibility726);

@@ -1,0 +1,3 @@
+Browser 158.0.8127.0
+PASS 390 old same-title video remains unavailable and removed rights not inherited; new copy separately verified; old JSON references exact A; restore/publish disabled; zero external requests
+PASS 1366 old same-title video remains unavailable and removed rights not inherited; new copy separately verified; old JSON references exact A; restore/publish disabled; zero external requests

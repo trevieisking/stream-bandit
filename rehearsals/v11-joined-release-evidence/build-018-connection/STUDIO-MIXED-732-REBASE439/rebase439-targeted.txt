@@ -1,0 +1,12 @@
+✔ private link search projection uses strict metadata only, exact typed destination and no provider or media URL (3.353803ms)
+✔ exact same-origin selection only, malformed and duplicate queries do not select an item (0.569615ms)
+✔ only full Search and validated selected Media Library route patch exact scripts and CSP; no unsigned access (1217.187309ms)
+✔ exact main Studio candidate patch preserves previous readiness and other routes and updates only one script/CSP (1678.97302ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4164.550725

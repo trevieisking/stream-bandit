@@ -1,0 +1,30 @@
+{
+  "status": "actual private",
+  "prior": 478,
+  "snapshot": 479,
+  "source": "b6cd73b7efb508c49d8ad35491b8f13663ed891f",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_d1a744f4a19c8191b06521ba114f9b2b",
+  "deployment": "appgdep_6b369ca1fe748191805e67f9c596c4e1",
+  "archiveSha256": "abfbadca713f09a66b2d57a3e568e71a88fce97dac332a39f0cd79775dd66a94",
+  "audience": {
+    "owner": 1,
+    "users": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "unsigned": {
+    "media": 401,
+    "trackedMedia": 401,
+    "library": 401,
+    "permissionApi": 401
+  },
+  "full": "028613536521ea5a356360cc63c463dbd557ace0",
+  "tests": 732,
+  "files": 3,
+  "migration": false,
+  "provider": false,
+  "public": false,
+  "realWrites": false,
+  "notes": "Shortcut reuses existing requested comments/share/embed settings, no public access, no download or transfer change."
+}

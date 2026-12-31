@@ -1,0 +1,117 @@
+diff --git a/dist/server/studio-draft-export018.mjs b/dist/server/studio-draft-export018.mjs
+new file mode 100644
+--- /dev/null
++++ b/dist/server/studio-draft-export018.mjs
+@@ -0,0 +1,33 @@
++// Owner-requested local file from the already validated private Studio read.
++// No publication, media bytes, signed sources, submissions, account or auth data.
++export function studioDraftExport(record){
++ const id=x=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
++ const s=record?.state;
++ if(record?.ok!==true||!id(record.siteId)||!Number.isSafeInteger(record.revision)||record.revision<1||!Array.isArray(s?.pages)||s.pages.length>12||!Array.isArray(s.forms)||s.forms.length>10)return null;
++ const d=s.design;
++ if(!d||typeof d.title!=='string'||!d.title.trim()||!d.brand||!d.theme)return null;
++ try{
++  const design={title:d.title,description:d.description,nav:d.nav,theme:{background:d.theme.background,menu:d.theme.menu,menuText:d.theme.menuText,text:d.theme.text},brand:{header:d.brand.header,footer:d.brand.footer,logo:d.brand.logo}};
++  if(!Object.values(design.theme).every(v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v))||typeof design.brand.logo!=='string'||design.brand.logo.length>120000||design.brand.logo&&!/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/=]+$/.test(design.brand.logo))return null;
++  const forms=s.forms.map(f=>({id:f.id,title:f.title,fields:f.fields.map(x=>({id:x.id,type:x.type,label:x.label,help:x.help,required:x.required,url:x.url,options:[...x.options]}))}));
++  const formIds=new Set(forms.map(f=>f.id));
++  if(formIds.size!==forms.length)return null;
++  const media=['video','playlist','channel','collection','draft-channel','draft-collection','draft-playlist'];
++  const pages=s.pages.map(p=>{
++   if(!id(p.id)||!Array.isArray(p.placed)||!p.placed.every(x=>formIds.has(x)))throw Error('page');
++   const blocks=(p.blocks??p.placed.map(id=>({id,type:'form'}))).map(b=>{
++    if(b.type==='form'&&formIds.has(b.id))return {id:b.id,type:b.type};
++    if(!id(b.id))throw Error('block');
++    if(media.includes(b.type)&&id(b.sourceId))return {id:b.id,type:b.type,sourceId:b.sourceId};
++    if(['heading','text'].includes(b.type)&&typeof b.text==='string')return {id:b.id,type:b.type,text:b.text};
++    if(['divider','host'].includes(b.type))return {id:b.id,type:b.type};
++    throw Error('unsupported block');
++   });
++   if(blocks.length>30||JSON.stringify(blocks.filter(b=>b.type==='form').map(b=>b.id))!==JSON.stringify(p.placed))throw Error('placement');
++   return {id:p.id,title:p.title,mode:p.mode??'website',inMenu:p.inMenu!==false,seo:p.seo?{slug:p.seo.slug,title:p.seo.title,description:p.seo.description}:null,blocks,placed:[...p.placed]};
++  });
++  const payload={format:'stream-bandit-private-studio-draft',version:1,revision:record.revision,design,pages,forms,address:s.address?{kind:s.address.kind,value:s.address.value}:null,media:'references-only',restore:'not-enabled'};
++  const out=JSON.stringify(payload,null,2);
++  return out.length<=512000?out:null;
++ }catch{return null;}
++}
+diff --git a/dist/server/studio-unified018.mjs b/dist/server/studio-unified018.mjs
+--- a/dist/server/studio-unified018.mjs
++++ b/dist/server/studio-unified018.mjs
+@@ -1,3 +1,4 @@
++import {studioDraftExport} from './studio-draft-export018.mjs';
+ import {addMixedPlaylistUI} from './studio-mixed-playlist-client018.mjs';
+ import {savedPreviewPage} from './studio-preview-entry018.mjs';
+ import {reviewAccountDraft} from './studio-account-review018.mjs';
+@@ -167,6 +168,8 @@
+    run.onclick=()=>m.dispatchEvent(new Event('studio-account-release-check'));publish.append(run,results);
+    const candidates=make('button','Saved private candidates','action');candidates.type='button';candidates.id='accountCandidateList';candidates.onclick=()=>m.dispatchEvent(new Event('studio-account-release-list'));
+    const list=make('div','','sidefield');list.id='accountCandidateResults';list.setAttribute('aria-live','polite');publish.append(candidates,list);
++   const exportDraft=make('button','Download saved draft','action');exportDraft.type='button';exportDraft.id='accountDraftExport';exportDraft.onclick=()=>m.dispatchEvent(new Event('studio-account-draft-export'));
++   const exportHint=make('p','Download design, page order, text, form definitions and media references from the saved draft. Keep the file private. It contains no media bytes or inbox responses. Restoring a file is not enabled yet.','muted');exportHint.id='accountDraftExportHint';exportHint.setAttribute('role','status');publish.append(exportDraft,exportHint);
+    const address=make('button','Website address & hosting','action');address.type='button';address.id='accountReleaseAddress';address.onclick=()=>open('hosting');publish.append(address);
+    const a=make('a','Practice rollback with sample data','button');a.href=link('studio')+'?mode=legacy';publish.append(a);
+  `);
+@@ -255,6 +258,29 @@
+  root.addEventListener('studio-account-refresh',clearAddress);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearAddress();});
+  window.addEventListener('pagehide',clearAddress,{once:true});
++ const exportRecord=`+studioDraftExport.toString()+String.raw`;
++ let draftExportRun=0;
++ const resetDraftExport=()=>{draftExportRun++;const b=q(root,'#accountDraftExport'),hint=q(root,'#accountDraftExportHint');if(b)b.disabled=false;if(hint)hint.textContent='Download design, page order, text, form definitions and media references from the saved draft. Keep the file private. It contains no media bytes or inbox responses. Restoring a file is not enabled yet.';};
++ root.addEventListener('studio-account-release-clear',resetDraftExport);
++ root.addEventListener('studio-account-refresh',resetDraftExport);
++ document.addEventListener('visibilitychange',()=>{if(document.hidden)resetDraftExport();});
++ window.addEventListener('pagehide',resetDraftExport,{once:true});
++ root.addEventListener('studio-account-draft-export',async()=>{
++  const b=q(root,'#accountDraftExport'),hint=q(root,'#accountDraftExportHint'),pane=q(root,'#studio-tool-release');
++  if(!b||!hint||!pane?.open||b.disabled)return;
++  if(!designReady||!designActive()){hint.textContent='Sign in through Library before downloading a saved draft.';return;}
++  if(dirty()||designBusy){hint.textContent='Save your design changes before downloading.';return;}
++  const n=++draftExportRun;const current=()=>n===draftExportRun&&pane.open&&pane.isConnected&&designActive()&&hint.isConnected&&!dirty()&&!designBusy;
++  pane.addEventListener('close',resetDraftExport,{once:true});b.disabled=true;hint.textContent='Checking the saved account draft…';
++  try{
++   const before=await designCall({action:'read'});if(!current())return;
++   const data=exportRecord(before);if(!data){hint.textContent='Save your website design first, or retry if the saved draft is unavailable.';return;}
++   const after=await designCall({action:'read'});if(!current())return;
++   if(!after||before.siteId!==after.siteId||before.revision!==after.revision||data!==exportRecord(after)){hint.textContent='Saved draft changed. Download again to use the latest saved revision.';return;}
++   const url=URL.createObjectURL(new Blob([data],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='stream-bandit-draft-r'+before.revision+'.json';a.hidden=true;document.body.append(a);try{a.click();}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
++   hint.textContent='Saved revision '+before.revision+' downloaded. Media references only; no website is published or restored.';
++  }finally{if(n===draftExportRun)b.disabled=false;}
++ });
+  const clearRelease=()=>{releaseRun++;candidateRun++;candidatePanel()?.replaceChildren();const out=q(root,'#accountReleaseResults'),button=q(root,'#accountReleaseCheck');if(out)out.replaceChildren();if(button)button.disabled=false;};
+  root.addEventListener('studio-account-release-clear',clearRelease);
+  root.addEventListener('studio-account-refresh',clearRelease);
+@@ -340,7 +366,7 @@
+   const hostingDialog=dialog('hosting',[hosting,registration,host]);local.set('hosting',hostingDialog);m.append(hostingDialog);
+   for(const e of [...m.querySelectorAll(':scope > .detail')])`);
+ export const unifiedStudioScript=s;
+-export const unifiedStudioHash="'sha256-Wh2lm4gLyFBP0XTJwpeafue5tExb0smy9ybhNXrEJPk='";
++export const unifiedStudioHash="'sha256-qPOEyq3G3GuNjcIe5xMScpyfj1cIleJmcL8mQMrGzFw='";
+ export const unifiedStudioCss=String.raw`<style data-unified-studio>.studio-account-tool-frame{display:block;width:100%;height:min(65dvh,48rem);min-height:18rem;border:0;border-radius:12px;background:var(--paper)}.studio-tool-body>[hidden]{display:none!important}@media(max-width:440px){.studio-account-tool-frame{height:69dvh;min-height:0}}
+ #studio-tool-pages[open]{display:flex;flex-direction:column;width:calc(100vw - 1rem);max-width:none;height:calc(100dvh - 1rem);max-height:none;box-sizing:border-box;overflow:hidden}
+ #studio-tool-pages .studio-tool-head{flex:0 0 auto}
+diff --git a/tests/studio-draft-export257.test.mjs b/tests/studio-draft-export257.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/tests/studio-draft-export257.test.mjs
+@@ -0,0 +1,18 @@
++import test from 'node:test';import assert from 'node:assert/strict';
++import {studioDraftExport} from '../dist/server/studio-draft-export018.mjs';
++import {unifiedStudioScript,unifiedStudioHash} from '../dist/server/studio-unified018.mjs';
++import {createHash} from 'node:crypto';
++const id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
++const record=()=>({ok:true,siteId:id(1),revision:7,token:'EXCLUDE_TOKEN',state:{design:{title:'Fixture',description:'One saved site',nav:'left',theme:{background:'#123456',menu:'#cccccc',text:'#111111',menuText:'#222222'},brand:{header:'Header',footer:'Footer',logo:''}},address:{kind:'subdomain',value:'fictional'},forms:[{id:'form-a',title:'Contact',fields:[{id:'answer-0',type:'short',label:'Name',help:'Optional',required:false,url:'',options:[]}]}],pages:[{id:id(2),createdByRequest:id(3),title:'Home',inMenu:true,mode:'video',seo:{slug:'home',title:'Home',description:'SEO'},placed:['form-a'],blocks:[{id:id(4),type:'heading',text:'Welcome'},{id:'form-a',type:'form'},{id:id(5),type:'draft-playlist',sourceId:id(6)}]},{id:id(7),title:'Hidden',inMenu:false,placed:['form-a'] }],receipts:['EXCLUDE_RECEIPT']}});
++test('download retains exact saved design, page order incl hidden, form definitions and typed reference; no owner or receipt data',()=>{
++ const r=record();r.state.pages[0].blocks[2].playbackUrl='EXCLUDE_SIGNED_SOURCE';r.state.forms[0].fields[0].answer='EXCLUDE_ANSWER';const raw=studioDraftExport(r),d=JSON.parse(raw);
++ assert.equal(d.version,1);assert.equal(d.revision,7);assert.deepEqual(d.design,r.state.design);assert.deepEqual(d.pages.map(x=>x.title),['Home','Hidden']);assert.equal(d.pages[1].inMenu,false);assert.deepEqual(d.pages[1].blocks,[{type:'form',id:'form-a'}]);assert.deepEqual(d.pages[0].blocks[2],{id:id(5),type:'draft-playlist',sourceId:id(6)});assert.equal(d.pages[0].seo.description,'SEO');assert.equal(d.forms[0].fields[0].label,'Name');assert.equal(d.address.value,'fictional');assert.equal(d.restore,'not-enabled');assert.equal(d.media,'references-only');assert.ok(!raw.includes('EXCLUDE_'));assert.ok(!raw.includes(id(1)));assert.ok(!raw.includes(id(3)));
++});
++test('missing/invalid saved scope and unsupported block fail closed, no partial download',()=>{
++ assert.equal(studioDraftExport(null),null);for(const r of [{...record(),ok:false},{...record(),siteId:null},{...record(),revision:0}])assert.equal(studioDraftExport(r),null);
++ const r=record();r.state.pages[0].blocks.push({id:id(9),type:'unknown'});assert.equal(studioDraftExport(r),null);
++ const rr=record();rr.state.pages[0].placed=[];assert.equal(studioDraftExport(rr),null);
++});
++test('read-only exact double-read export is on existing release overlay; clear on close or account change; CSP matches',()=>{
++ assert.match(unifiedStudioScript,/Download saved draft/);assert.match(unifiedStudioScript,/before.siteId!==after.siteId\|\|before.revision!==after.revision\|\|data!==exportRecord\(after\)/);assert.match(unifiedStudioScript,/const before=await designCall\(\{action:'read'\}\);if\(!current\(\)\)return;\s+const data=exportRecord/);assert.match(unifiedStudioScript,/studio-account-release-clear',resetDraftExport/);assert.match(unifiedStudioScript,/pane.addEventListener\('close',resetDraftExport/);assert.match(unifiedStudioScript,/publishHeld.disabled=true/);assert.equal(unifiedStudioHash,"'sha256-"+createHash('sha256').update(unifiedStudioScript).digest('base64')+"'");
++});

@@ -1,0 +1,33 @@
+{
+  "status": "FULL_LOCAL_PASS_NOT_DEPLOYED",
+  "baseline": "8f32af9b4b247877d1b568cd905a31f21fdc3aa5",
+  "snapshot": 474,
+  "checks": {
+    "target": 6,
+    "full": 723,
+    "browserWidths": [
+      320,
+      390,
+      1366
+    ],
+    "routes": 75,
+    "unchanged": 72,
+    "intended": 3,
+    "unsigned": 105,
+    "failed": 0,
+    "stderrBytes": 0
+  },
+  "artifacts": {
+    "target": "49f10b5e94176d1699a6d740f6935c7592ec6654d21afdf449038532a9405133",
+    "browser": "3a95475050b8edabc591b39ef10445f8b05d4032a0c14e5e5f56ac69798f4aef",
+    "audit": "cfc7a2e6309e367b2d288fd00cb444b02e9bf91178c5cd9cf43e8e493d67dd5e",
+    "full": "827abf52a9b72cb00099f33df38d314431323a4cc8206c6b4f02513b209c0931"
+  },
+  "files": {
+    "dist/server/event-calendar-copy-notice796.mjs": "11bf85b208bd97967255c4cfbecba776d2a2d4f60cab51d046cbddcbb56cffa5",
+    "dist/server/index.js": "aa199d0cf68158e7dd1d30246c43af7e4610618fe22e27cdfe29102e102af960",
+    "tests/event-calendar-copy-notice796.test.mjs": "b7913bde089969d01a6ead5c6734a9bd34036a46f11a50c2629e92cf9f88f3d4",
+    "tests/event-draft-locator795.test.mjs": "e370206be42bbc58dd6822b9706c686c276dcfb3ceaa374a77450a46e8bdbf41"
+  },
+  "scope": "Visible detached calendar copy warning before download, accessible description and success message. Exact script reversal leaves existing export, event locator, CRUD and closure unchanged. Native browser actual fixture calendar download private tentative with no attendee, no mutation/provider. No database, Edge, data, public changes."
+}

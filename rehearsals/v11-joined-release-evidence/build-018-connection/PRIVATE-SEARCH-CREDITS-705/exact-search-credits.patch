@@ -1,0 +1,70 @@
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -338,4 +338,6 @@
+ import {mountEventCalendar} from "./event-calendar-export702.mjs";
+ export const beforeHeaderUnread=mountEventCalendar(beforeEventCalendar);
+ import {mountHeaderUnread} from "./header-unread703.mjs";
+-export default mountHeaderUnread(beforeHeaderUnread);
++export const beforePrivateSearchCredits=mountHeaderUnread(beforeHeaderUnread);
++import {mountPrivateSearchCredits} from "./private-search-credits705.mjs";
++export default mountPrivateSearchCredits(beforePrivateSearchCredits);
+--- /dev/null
++++ b/dist/server/private-search-credits705.mjs
+@@ -0,0 +1,16 @@
++import {createHash} from 'node:crypto';
++import {ownUploadSearchBrowse} from './search-private-upload018.mjs';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',path='/v11/connected/stream-bandit-search-v11.0.001-build-018-test.html',cutoff=Date.UTC(2027,0,24);
++const hash=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'",once=(s,a,b)=>{if(s.split(a).length!==2)throw Error('Private search credits anchor changed');return s.replace(a,()=>b);};
++export function patchPrivateSearchCredits(s){
++ if(s!==ownUploadSearchBrowse)throw Error('Prior script mismatch');
++ s=once(s,"action:'list-private-cards'","action:'list-private-search-cards'");
++ s=once(s,"rating:str(x.ageRating,80),runtime,genres,cover:","rating:str(x.ageRating,80),director:str(x.director,160),cast:str(x.cast,2400),runtime,genres,cover:");
++ s=once(s,"terms:[m.year,...m.genres].join(' '),m","terms:[m.year,...m.genres,m.director,m.cast,m.rating].join(' '),m");
++ return s;
++}
++export const privateSearchCredits=patchPrivateSearchCredits(ownUploadSearchBrowse);
++export function mountPrivateSearchCredits(inner){return{async fetch(req,env,ctx){const r=await inner.fetch(req,env,ctx),u=new URL(req.url);if(req.method!=='GET'||u.origin!==origin||u.pathname!==path||u.searchParams.has('mode')||!env?.V11_PLAYLIST_DB||Date.now()>=cutoff||r.status!==200||!r.headers.get('content-type')?.includes('text/html'))return r;
++ const h=new Headers(r.headers),csp=h.get('content-security-policy')??'',html=await r.text(),old='<script>'+ownUploadSearchBrowse+'</script>';if(html.split(old).length!==2||!csp.includes(hash(ownUploadSearchBrowse)))return new Response(html,r);
++ h.set('content-security-policy',csp.replace(hash(ownUploadSearchBrowse),hash(privateSearchCredits)));h.delete('content-length');h.delete('etag');return new Response(html.replace(old,()=>'<script>'+privateSearchCredits+'</script>'),{status:r.status,headers:h});
++ }};}
+--- /dev/null
++++ b/tests/private-search-credits705.test.mjs
+@@ -0,0 +1,4 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import worker,{beforePrivateSearchCredits as base} from '../dist/server/index.js';import {ownUploadSearchBrowse} from '../dist/server/search-private-upload018.mjs';import {privateSearchCredits,patchPrivateSearchCredits} from '../dist/server/private-search-credits705.mjs';
++const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',item={id,state:'saved',title:'Private fixture',description:'Fixture description',year:'2026',genres:['Action'],director:'Director Fiction',cast:'Actor Example',ageRating:'PG',duration:60,video_url:'https://example.invalid/secret',mux_playback_url:'https://example.invalid/secret'};
++test('exact own private search includes saved director, cast and rating, never source URL or pending/duplicate entry',()=>{const marker=' function globalSearch(data){',start=privateSearchCredits.indexOf('function projectOwnUploadSearch'),end=privateSearchCredits.indexOf(marker,start);const project=new Function(privateSearchCredits.slice(start,end)+';return projectOwnUploadSearch;')();const x=project({ok:true,items:[item]},[]).owned[0];assert.equal(x.director,'Director Fiction');assert.equal(x.cast,'Actor Example');assert.equal(x.rating,'PG');assert.doesNotMatch(JSON.stringify(x),/secret|example.invalid/);assert.deepEqual(project({ok:true,items:[item]},[id]).owned,[]);assert.deepEqual(project({ok:true,items:[{...item,state:'pending'}]},[]).owned,[]);assert.equal(project({ok:true,items:[{...item,cast:'a'.repeat(2401)}]},[]).owned[0].cast,'');assert.match(privateSearchCredits,/terms:\[m.year,\.\.\.m.genres,m.director,m.cast,m.rating\]/);assert.match(privateSearchCredits,/list-private-search-cards/);assert.throws(()=>patchPrivateSearchCredits('different'));});
++test('only full Search exact script changes, existing header overlay and CSP retained; other routes and unsigned denied',async()=>{const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',p=n=>o+'/v11/connected/stream-bandit-'+n+'-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},get=(u,s=true)=>new Request(u,{headers:s?{'oai-authenticated-user-id':'fixture'}:{}}),a=await worker.fetch(get(p('search')),env),b=await base.fetch(get(p('search')),env),x=await a.text(),y=await b.text(),old='<script>'+ownUploadSearchBrowse+'</script>';assert.equal(x,y.replace(old,'<script>'+privateSearchCredits+'</script>'));assert(a.headers.get('content-security-policy').includes("'sha256-"+createHash('sha256').update(privateSearchCredits).digest('base64')+"'"));assert.doesNotThrow(()=>new Function(privateSearchCredits));for(const route of [p('library'),p('media-library'),p('search')+'?mode=sample',p('player')])assert.equal(await(await worker.fetch(get(route),env)).text(),await(await base.fetch(get(route),env)).text());assert.equal((await worker.fetch(get(p('search'),false),env)).status,401);});
+--- a/tests/header-unread703.test.mjs
++++ b/tests/header-unread703.test.mjs
+@@ -1,5 +1,5 @@
+ import test from 'node:test';import assert from 'node:assert/strict';
+-import worker,{beforeHeaderUnread as base} from '../dist/server/index.js';
++import {beforePrivateSearchCredits as worker,beforeHeaderUnread as base} from '../dist/server/index.js';
+ import assets from '../dist/server/preview018-assets.mjs';
+ import {headerUnreadScript,headerUnreadHash,mountHeaderUnread} from '../dist/server/header-unread703.mjs';
+ const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',prefix='/v11/connected/',p=x=>'stream-bandit-'+x+'-v11.0.001-build-018-test.html',id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',env={V11_PLAYLIST_DB:{prepare(){throw Error('No DB for page render')}}};
+--- a/owner-upload.mjs
++++ b/owner-upload.mjs
+@@ -91,7 +91,7 @@
+   if(projectUrl!==PROJECT||!anonKey||!enabled)return reject(503,'configuration');
+   let b;try{if(new URL(req.url).search||!/^application\/json(?:;|$)/.test(req.headers.get('content-type')??''))return reject(400,'request');const raw=await req.text();if(raw.length>110000)return reject(400,'request');b=JSON.parse(raw);if(raw.length>6500&&!['edit-private','save-details'].includes(b?.action))return reject(400,'request');}catch{return reject(400,'request');}
+   if(!b||typeof b!=='object'||Array.isArray(b))return reject(400,'request');
+-  const a=b.action,manage=['edit-private','read-private','remove-private','restore-private'].includes(a), simple=['check','list','list-private-cards'].includes(a), byId=['status','info','play'].includes(a), fileAction=['create','resume'].includes(a),saving=a==='save'||a==='save-details';
++  const a=b.action,manage=['edit-private','read-private','remove-private','restore-private'].includes(a), simple=['check','list','list-private-cards','list-private-search-cards'].includes(a), byId=['status','info','play'].includes(a), fileAction=['create','resume'].includes(a),saving=a==='save'||a==='save-details';
+   if(!(simple||byId||fileAction||saving||manage))return reject(400,'request');
+   if(simple&&!sameFields(b,'action')||byId&&(!UUID.test(b.id??'')||!sameFields(b,a==='status'&&Object.hasOwn(b,'uploadId')?'action,id,uploadId':'action,id'))||
+    a==='status'&&Object.hasOwn(b,'uploadId')&&!validUploadId(b.uploadId)||
+@@ -169,10 +169,10 @@
+   }
+   try{
+    const first=await verify();if(first.status!==200)return reject(first.status,stage);uid=first.uid;
+-   if(a==='list'||a==='list-private-cards'){
+-    stage='catalogue-list';const q=new URLSearchParams({select:a==='list-private-cards'?fields+',thumbnail_url,age_rating,created_at':fields,owner_id:'eq.'+uid,status:'in.(pending,draft)',source_type:'eq.mux',tags:'cs.{'+MARK+'}',order:'created_at.desc',limit:'100'});
++   if(a==='list'||a==='list-private-cards'||a==='list-private-search-cards'){
++    stage='catalogue-list';const q=new URLSearchParams({select:a==='list-private-search-cards'?fields+',thumbnail_url,age_rating,created_at,director,cast_text':a==='list-private-cards'?fields+',thumbnail_url,age_rating,created_at':fields,owner_id:'eq.'+uid,status:'in.(pending,draft)',source_type:'eq.mux',tags:'cs.{'+MARK+'}',order:'created_at.desc',limit:'100'});
+     const r=await sb('/rest/v1/sb_movies?'+q);if(!r.ok)throw Error('list');const rows=await r.json();if(!Array.isArray(rows)||rows.some(m=>!ownRow(m,m.id,uid)))throw Error('row');
+-    const last=await recheck();if(last!==200)return reject(last,'authorization');return reply(200,{ok:true,items:rows.map(m=>{const out=summary(m);return a==='list-private-cards'&&out.state==='saved'?{...out,cover:typeof m.thumbnail_url==='string'&&cover(m.thumbnail_url)?m.thumbnail_url:null,ageRating:m.age_rating??'',createdAt:m.created_at??null}:out;})});
++    const last=await recheck();if(last!==200)return reject(last,'authorization');return reply(200,{ok:true,items:rows.map(m=>{const out=summary(m);return ['list-private-cards','list-private-search-cards'].includes(a)&&out.state==='saved'?{...out,cover:typeof m.thumbnail_url==='string'&&cover(m.thumbnail_url)?m.thumbnail_url:null,ageRating:m.age_rating??'',createdAt:m.created_at??null,...(a==='list-private-search-cards'?{director:detailText(m.director??'',160)?m.director??'':'',cast:detailText(m.cast_text??'',2400)?m.cast_text??'':''}:{})}:out;})});
+    }
+    if(manage){
+     stage='private-editor';const row=await readRow(b.id,uid,true);

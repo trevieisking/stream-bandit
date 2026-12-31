@@ -1,0 +1,36 @@
+{
+  "status": "local only",
+  "actualPreview": 455,
+  "module": "4e210173f1592299872ad6f65ed3ec4de16bba3d3208e56e38ece6f652f7b094",
+  "index": "175647f3b4e3d72a57123adc333839097a3b8634d75f72826d8eee771b6c2ea3",
+  "nativeBrowser": {
+    "session": 37064,
+    "pass": 31,
+    "exit": 0,
+    "sha256": "4671d90a373b3709004dee1cb6dca02ce6adb36fa4b7eec13b0ebb03e92e66d8",
+    "newWidths": [
+      320,
+      390,
+      1366
+    ]
+  },
+  "target": {
+    "pass": 5,
+    "sha256": "8a944149a60c3938f174ca334f60a277defa47f0659ad0a44063f616bed8787b"
+  },
+  "audit": {
+    "session": 67980,
+    "exit": 0,
+    "routes": 53,
+    "unchanged": 50,
+    "changed": [
+      "studio",
+      "studio?alerts=1",
+      "settings?tab=privacy"
+    ],
+    "cspProblems": 0,
+    "unsignedDenials": 108,
+    "sha256": "14d1637627ba8abe2e995f6eaa190e73cef328ad3e76d30a8bc54142d846f1fb"
+  },
+  "scope": "Existing Studio website review and Settings account closure read-only combined impact: total legacy+V3, separate included breakdown; policy and invitation counts preserved, malformed/stale clears, separate owner zero. Removal/closure/publish/player locked, no real user or hosted activation."
+}

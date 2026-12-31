@@ -1,0 +1,4 @@
+waiting for server to start.... done
+server started
+REPRODUCED: existing Studio mixed release review unchanged/current after direct assignment, only original native entry shown.
+PASS independent exact owner-only saved site readiness, all placed group blocks and count-only output, stale/withdrawn/missing/foreign/unsigned/revoked checks, no writes or provider locator; existing review and binding untouched

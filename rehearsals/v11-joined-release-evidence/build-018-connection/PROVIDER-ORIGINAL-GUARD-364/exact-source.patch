@@ -1,0 +1,162 @@
+diff --git a/dist/server/index.js b/dist/server/index.js
+index c9325de..f1fad93 100644
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -166,4 +166,6 @@ export const beforePrivateUploadFilter=mountPageBlockCopy(beforePageBlockCopy);
+ import {mountPrivateUploadFilter} from "./private-upload-filter360.mjs";
+ import {mountReleaseContactSeo} from './studio-release-contact-seo363.mjs';
+ export const beforeReleaseContactSeo=mountPrivateUploadFilter(beforePrivateUploadFilter);
+-export default mountReleaseContactSeo(beforeReleaseContactSeo);
++import {mountProviderOriginalGuard} from './provider-original-guard364.mjs';
++export const beforeProviderOriginalGuard=mountReleaseContactSeo(beforeReleaseContactSeo);
++export default mountProviderOriginalGuard(beforeProviderOriginalGuard);
+diff --git a/dist/server/provider-original-guard364.mjs b/dist/server/provider-original-guard364.mjs
+new file mode 100644
+index 0000000..6168710
+--- /dev/null
++++ b/dist/server/provider-original-guard364.mjs
+@@ -0,0 +1,34 @@
++import {createHash} from 'node:crypto';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',path='/v11/connected/stream-bandit-player-v11.0.001-build-018-test.html';
++const hash=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
++const once=(s,a,b)=>{if(s.split(a).length!==2)throw Error('Provider source control anchor changed');return s.replace(a,()=>b);};
++export function guardProviderOriginal(script){
++ // Preserve source resolution, play, renewal, queue and every other control.
++ let s=once(script,"    if(provider){const watch=document.createElement('a');watch.className='button';watch.textContent='Open on '+provider;watch.href=source.watch;watch.target='_blank';watch.rel='noopener noreferrer';panel.append(watch);}",String.raw`    let watch=null,watchHere=null,openingOriginal=false;
++    if(provider){
++     watch=document.createElement('button');watch.type='button';watch.className='button';watch.textContent='Open on '+provider;
++     watchHere=document.createElement('button');watchHere.type='button';watchHere.className='button';watchHere.textContent='Open here instead (Back to return)';watchHere.hidden=true;
++     watch.onclick=()=>void openVerifiedOriginal(false);watchHere.onclick=()=>void openVerifiedOriginal(true);panel.append(watch,watchHere);
++    }`);
++ s=once(s,"    function renew(){leaseTimer=setTimeout",String.raw`    async function openVerifiedOriginal(here){
++     if(!provider||!watch||!watchHere||!active()||finished||checking||openingOriginal)return;
++     openingOriginal=true;watch.disabled=watchHere.disabled=action.disabled=true;report('Rechecking private access to the original source…');
++     try{
++      if(!(await recheck())){if(active()){dispose();action.hidden=false;watchHere.hidden=true;report('Access or source changed. No external player was opened.');}return;}
++      if(!active()||finished||!panel.isConnected)return;
++      const a=document.createElement('a');a.href=source.watch;a.target=here?'_self':'_blank';a.rel='noopener noreferrer';a.hidden=true;
++      // No persistent raw link, no application authorization or referrer.
++      document.body.append(a);try{if(!here){watchHere.hidden=false;report('Opening verified original. If a new tab is blocked, choose Open here instead.');}else report('Opening verified original. Use Back to return.');a.click();}finally{a.remove();}
++     }catch{if(active())report('The original source could not be opened. Try again.');}
++     finally{openingOriginal=false;if(active()){watch.disabled=watchHere.disabled=action.disabled=false;}}
++    }
++    function renew(){leaseTimer=setTimeout`);
++ s=once(s,"     if(!active()||checking||mounted||finished)return;checking=true;action.disabled=true;", "     if(!active()||checking||openingOriginal||mounted||finished)return;checking=true;action.disabled=true;if(watch){watch.disabled=watchHere.disabled=true;}");
++ s=once(s,"     }finally{checking=false;if(active())action.disabled=false;}","     }finally{checking=false;if(active()){action.disabled=false;if(watch)watch.disabled=watchHere.disabled=false;}}");
++ return s;
++}
++export function mountProviderOriginalGuard(inner){return{async fetch(req,env,ctx){const r=await inner.fetch(req,env,ctx),u=new URL(req.url);
++ if(r.status!==200||req.method!=='GET'||u.origin!==origin||u.pathname!==path||u.searchParams.has('mode')||['media-check','owner-upload','studio-video'].includes(u.searchParams.get('source'))||!env?.V11_PLAYLIST_DB||!r.headers.get('content-type')?.includes('text/html'))return r;
++ const html=await r.text(),h=new Headers(r.headers);let csp=h.get('content-security-policy')??'',count=0;
++ const out=html.replace(/<script>([\s\S]*?)<\/script>/g,(all,s)=>{if(!s.includes("async function startExternal()")||!s.includes("watch.href=source.watch")||!csp.includes(hash(s)))return all;const next=guardProviderOriginal(s);csp=csp.replace(hash(s),hash(next));count++;return '<script>'+next+'</script>';});
++ if(count!==1)return new Response(html,r);h.set('content-security-policy',csp);h.delete('content-length');h.delete('etag');return new Response(out,{status:r.status,headers:h});}};}
+diff --git a/tests/player-saved-captions329.test.mjs b/tests/player-saved-captions329.test.mjs
+index a0c1a61..eacef36 100644
+--- a/tests/player-saved-captions329.test.mjs
++++ b/tests/player-saved-captions329.test.mjs
+@@ -8,7 +8,7 @@ test('native caption preferences apply only to captions/subtitles, preserve exis
+  assert.deepEqual(applyNativeCaptionPreference({textTracks:[c,d]},true),{state:'unavailable',count:0});assert.equal(applyNativeCaptionPreference(null,true).state,'unavailable');assert.equal(applyNativeCaptionPreference(v,'true').state,'unavailable');
+ });
+ test('standalone script hash exact, preference read only; media clock and source never written',()=>{assert.equal(savedCaptionsHash,"'sha256-"+createHash('sha256').update(savedCaptionsScript).digest('base64')+"'");assert.match(savedCaptionsScript,/\/v11\/api\/account-private-preferences/);assert.match(savedCaptionsScript,/source===v.currentSrc/);assert.doesNotMatch(savedCaptionsScript,/\.play\(|\.pause\(|\.currentTime\s*=|\.src\s*=|\.volume\s*=/);});
+-import worker,{beforeSavedCaptions} from '../dist/server/index.js';
++import {beforeProviderOriginalGuard as worker,beforeSavedCaptions} from '../dist/server/index.js';
+ test('all connected native player routes retain byte-identical player runtime with only independent captions script; sample/unsigned unchanged',async()=>{
+  const id=n=>n.repeat(8)+'-'+n.repeat(4)+'-4111-8111-'+n.repeat(12),a=id('1'),b=id('2'),p=id('3'),g=id('4'),list=[a,b].join(','),o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',path='/v11/connected/stream-bandit-player-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}};
+  const cases=[{},{id:a},{id:a,source:'library',list},{id:a,studioPage:p},{id:a,source:'studio-group',studioPage:p,studioBlock:g,studioRevision:'2',list,play:'1'},{id:a,source:'private-playlist-draft',draft:g,legacy:'none',draftRevision:'2',list,play:'1'},{id:a,source:'private-creator-group',kind:'channel',group:g,stamp:'a'.repeat(64),list,play:'1'},{id:'d223bc16-55e1-4c13-84f0-f302827421aa','renewal-check':'1'}];
+diff --git a/tests/private-creator-group-player018.test.mjs b/tests/private-creator-group-player018.test.mjs
+index e5b72ef..783f0d6 100644
+--- a/tests/private-creator-group-player018.test.mjs
++++ b/tests/private-creator-group-player018.test.mjs
+@@ -3,7 +3,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import {cre
+ import {makeCreatorGroups,creatorGroupsPath,creatorGroupScript,creatorGroupHash} from '../dist/server/private-creator-groups018.mjs';
+ import {parsePrivateCreatorGroupParams,samePrivateCreatorGroup,privateCreatorGroupPlayer,privateCreatorGroupPlayerHash} from '../dist/server/private-creator-group-player018.mjs';
+ import {privatePlaylistPlayer} from '../dist/server/private-playlist-player018.mjs';
+-import {studioGroupPlayer} from '../dist/server/studio-group-player018.mjs';import worker from '../dist/server/index.js';
++import {studioGroupPlayer} from '../dist/server/studio-group-player018.mjs';import {beforeProviderOriginalGuard as worker} from '../dist/server/index.js';
+ const u=n=>n.repeat(8)+'-'+n.repeat(4)+'-4111-8111-'+n.repeat(12),owner=u('1'),other=u('2'),group=u('3'),a=u('4'),b=u('5'),o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site';
+ const items=[{id:b,title:'Private upload',privateUpload:true},{id:a,title:'Published title',privateUpload:false}],order=items.map(x=>x.id);
+ const body={action:'playback-check',id:group,kind:'channel',order,stamp:null,expectedName:'Private series'};
+diff --git a/tests/private-playlist-player018.test.mjs b/tests/private-playlist-player018.test.mjs
+index ca3235a..0f4bcf5 100644
+--- a/tests/private-playlist-player018.test.mjs
++++ b/tests/private-playlist-player018.test.mjs
+@@ -3,7 +3,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import {cre
+ import {makeMixedHandler,mixedPath,mixedScript} from '../dist/server/private-mixed-playlist-editor018.mjs';
+ import {parsePrivatePlaylistParams,samePrivatePlaylist,privatePlaylistPlayer,privatePlaylistPlayerHash} from '../dist/server/private-playlist-player018.mjs';
+ import {studioGroupPlayer} from '../dist/server/studio-group-player018.mjs';
+-import worker from '../dist/server/index.js';
++import {beforeProviderOriginalGuard as worker} from '../dist/server/index.js';
+ const u=n=>n.repeat(8)+'-'+n.repeat(4)+'-4111-8111-'+n.repeat(12),owner=u('1'),other=u('2'),draft=u('3'),legacy=u('4'),a=u('5'),b=u('6'),o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site';
+ const items=[{id:b,title:'Private upload',privateUpload:true},{id:a,title:'Published title',privateUpload:false}],order=items.map(x=>x.id);
+ const body={action:'playback-check',draftId:draft,legacyId:null,revision:7,order};
+diff --git a/tests/private-studio-playback018.test.mjs b/tests/private-studio-playback018.test.mjs
+index 3f2279e..1f823cd 100644
+--- a/tests/private-studio-playback018.test.mjs
++++ b/tests/private-studio-playback018.test.mjs
+@@ -7,7 +7,7 @@ import {accountVisitorPlaybackScript,accountVisitorPlaybackHash} from '../dist/s
+ import {studioReturnPlayer,studioReturnHash} from '../dist/server/studio-player-return018.mjs';
+ import {singleRenewalPlayer} from '../dist/server/private-single-renewal.mjs';
+ import {retiredTitles} from '../dist/server/retired-title018.mjs';
+-import worker from '../dist/server/index.js';
++import {beforeProviderOriginalGuard as worker} from '../dist/server/index.js';
+ const projectUrl='https://xzxqfrvqdgkzwujbkdbk.supabase.co',origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site';
+ const id=n=>n.toString(16).padStart(8,'0')+'-1111-4111-8111-111111111111';
+ const items=Array.from({length:56},(_,i)=>({id:id(i+1),title:'Title '+(i+1)}));
+diff --git a/tests/provider-original-guard364.test.mjs b/tests/provider-original-guard364.test.mjs
+new file mode 100644
+index 0000000..4137868
+--- /dev/null
++++ b/tests/provider-original-guard364.test.mjs
+@@ -0,0 +1,17 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import worker,{beforeProviderOriginalGuard} from '../dist/server/index.js';import {guardProviderOriginal} from '../dist/server/provider-original-guard364.mjs';
++const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site/v11/connected/',path=o+'stream-bandit-player-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},req=(u,owner=true)=>new Request(u,{headers:owner?{'oai-authenticated-user-id':'fictional'}:{}});
++test('Final actual player only guards external original link with current exact source recheck, no persistent URL or custom controls changed',async()=>{
++ const a=await worker.fetch(req(path),env),b=await beforeProviderOriginalGuard.fetch(req(path),env),x=await a.text(),y=await b.text();assert.equal(a.status,200);
++ const scripts=h=>[...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);const before=scripts(y).find(s=>s.includes("watch.href=source.watch")),after=scripts(x).find(s=>s.includes("async function openVerifiedOriginal"));
++ assert(before&&after);assert.equal(after,guardProviderOriginal(before));assert.doesNotMatch(after,/watch\.href=source\.watch/);assert.match(after,/if\(!\(await recheck\(\)\)\)/);assert.match(after,/a\.rel='noopener noreferrer'/);assert.match(after,/a\.remove\(\)/);assert.match(after,/function renew\(\)/);
++ assert(a.headers.get('content-security-policy').includes("'sha256-"+createHash('sha256').update(after).digest('base64')+"'"));assert.equal((await worker.fetch(req(path,false),env)).status,401);
++ for(const u of [path+'?source=media-check&id=sample-vimeo',o+'stream-bandit-library-v11.0.001-build-018-test.html',o+'stream-bandit-studio-v11.0.001-build-018-test.html'])assert.equal(await(await worker.fetch(req(u),env)).text(),await(await beforeProviderOriginalGuard.fetch(req(u),env)).text());
++});
++
++test('Final exact queue variants guard only provider-capable scripts; isolated uploads and sample remain byte-identical',async()=>{
++ const id=n=>n.repeat(8)+'-'+n.repeat(4)+'-4111-8111-'+n.repeat(12),a=id('1'),b=id('2'),p=id('3'),g=id('4'),list=[a,b].join(',');
++ for(const params of [{id:a,source:'owner-upload'},{id:a,source:'studio-video',studioPage:p,studioBlock:g,studioRevision:'2',play:'1'},{id:'sample-vimeo',source:'media-check'}]){const u=path+'?'+new URLSearchParams(params);assert.equal(await(await worker.fetch(req(u),env)).text(),await(await beforeProviderOriginalGuard.fetch(req(u),env)).text());}
++ for(const params of [{id:a,source:'library',list},{id:a,studioPage:p},{id:a,source:'studio-group',studioPage:p,studioBlock:g,studioRevision:'2',list,play:'1'},{id:a,source:'private-playlist-draft',draft:g,legacy:'none',draftRevision:'2',list,play:'1'},{id:a,source:'private-creator-group',kind:'channel',group:g,stamp:'a'.repeat(64),list,play:'1'}]){
++  const u=path+'?'+new URLSearchParams(params),a=await worker.fetch(req(u),env),b=await beforeProviderOriginalGuard.fetch(req(u),env),before=await b.text(),after=await a.text();assert.equal(a.status,200);const s=[...before.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(m=>m[1].includes('watch.href=source.watch'))[1];const next=guardProviderOriginal(s);assert.equal(after,before.replace('<script>'+s+'</script>','<script>'+next+'</script>'));assert.ok(a.headers.get('content-security-policy').includes("'sha256-"+createHash('sha256').update(next).digest('base64')+"'"));assert.equal((await worker.fetch(req(u,false),env)).status,401);
++ }
++});
+diff --git a/tests/studio-group-player018.test.mjs b/tests/studio-group-player018.test.mjs
+index 66752ae..c151ac4 100644
+--- a/tests/studio-group-player018.test.mjs
++++ b/tests/studio-group-player018.test.mjs
+@@ -1,6 +1,6 @@
+ import {playerAccountVariant} from '../dist/server/account-player-comfort018.mjs';
+ import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
+-import worker from '../dist/server/index.js';
++import {beforeProviderOriginalGuard as worker} from '../dist/server/index.js';
+ import {parseStudioGroupParams,exactStudioGroupQueue,sameStudioGroupPage,studioGroupPlayer,studioGroupPlayerHash} from '../dist/server/studio-group-player018.mjs';
+ import {accountVisitorPlaybackScript} from '../dist/server/private-studio-playback-edit018.mjs';
+ const id=n=>n.repeat(8)+'-'+n.repeat(4)+'-4111-8111-'+n.repeat(12),a=id('1'),b=id('2'),p=id('3'),block=id('4'),base={source:'studio-group',id:a,studioPage:p,studioBlock:block,studioRevision:'2',list:[a,b].join(','),play:'1'};
+diff --git a/tests/studio-group-return351.test.mjs b/tests/studio-group-return351.test.mjs
+index 778737a..c9d6ec3 100644
+--- a/tests/studio-group-return351.test.mjs
++++ b/tests/studio-group-return351.test.mjs
+@@ -1,4 +1,4 @@
+-import test from 'node:test';import assert from 'node:assert/strict';import{createHash}from'node:crypto';import worker from'../dist/server/index.js';import {parsePrivatePlaylistParams,privatePlaylistPlayer} from '../dist/server/private-playlist-player018.mjs';import {parsePrivateCreatorGroupParams,privateCreatorGroupPlayer}from'../dist/server/private-creator-group-player018.mjs';import {playerAccountVariant} from '../dist/server/account-player-comfort018.mjs';
++import test from 'node:test';import assert from 'node:assert/strict';import{createHash}from'node:crypto';import {beforeProviderOriginalGuard as worker} from'../dist/server/index.js';import {parsePrivatePlaylistParams,privatePlaylistPlayer} from '../dist/server/private-playlist-player018.mjs';import {parsePrivateCreatorGroupParams,privateCreatorGroupPlayer}from'../dist/server/private-creator-group-player018.mjs';import {playerAccountVariant} from '../dist/server/account-player-comfort018.mjs';
+ const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',path='/v11/connected/stream-bandit-player-v11.0.001-build-018-test.html',id='11111111-1111-4111-8111-111111111111',g='22222222-2222-4222-8222-222222222222',common={id,list:id,play:'1'},env={V11_PLAYLIST_DB:{prepare(){throw Error('unexpected database')}}};
+ for(const [name,parse,script,query] of [['playlist',parsePrivatePlaylistParams,privatePlaylistPlayer,{...common,source:'private-playlist-draft',draft:g,legacy:'none',draftRevision:'1'}],['channel',parsePrivateCreatorGroupParams,privateCreatorGroupPlayer,{...common,source:'private-creator-group',group:g,kind:'channel',stamp:'a'.repeat(64)}],['collection',parsePrivateCreatorGroupParams,privateCreatorGroupPlayer,{...common,source:'private-creator-group',group:g,kind:'collection',stamp:'a'.repeat(64)}]])test('Exact Studio origin permits only fixed marker: '+name,async()=>{
+  const original=new URLSearchParams(query),p=new URLSearchParams(original);p.set('return','studio-groups');assert.deepEqual(parse(p),parse(original));const req=(v,auth=true)=>new Request(origin+path+'?'+v,{headers:auth?{'oai-authenticated-user-id':'fictional'}:{}});const r=await worker.fetch(req(p),env);assert.equal(r.status,200);const runtime=playerAccountVariant(script);assert.ok((await r.text()).includes(runtime.script));assert.ok(r.headers.get('content-security-policy').includes(runtime.hash));assert.match(runtime.script,/href\('studio',\{mode:'account-tool',tool:'groups'\}\)/);assert.match(runtime.script,/Back to Studio Groups/);assert.equal((await worker.fetch(req(p,false),env)).status,401);
+diff --git a/tests/studio-video-player272.test.mjs b/tests/studio-video-player272.test.mjs
+index 81df1ef..12d0a33 100644
+--- a/tests/studio-video-player272.test.mjs
++++ b/tests/studio-video-player272.test.mjs
+@@ -3,7 +3,7 @@ import {parseStudioVideoParams,exactStudioVideo,studioVideoPlayer,studioVideoPla
+ import {playerAccountVariant} from '../dist/server/account-player-comfort018.mjs';
+ import {directVideoVariant} from '../dist/server/studio-direct-video-ui018.mjs';
+ import {studioGenreScript} from '../dist/server/studio-genre-filter018.mjs';
+-import worker from '../dist/server/index.js';
++import {beforeProviderOriginalGuard as worker} from '../dist/server/index.js';
+ const id=n=>n.repeat(8)+'-'+n.repeat(4)+'-4111-8111-'+n.repeat(12),v=id('1'),p=id('2'),b=id('3'),other=id('4'),params={source:'studio-video',id:v,studioPage:p,studioBlock:b,studioRevision:'2',play:'1'},valid=new URLSearchParams(params),scope=parseStudioVideoParams(valid),m={id:v,title:'Fictional original',privateUpload:true},result={ok:true,groupType:'draft-video',expectedCount:1,unchecked:0,queue:[m],blocks:[{blockId:b,items:[m]}]};
+ test('direct route refuses extra/duplicate/queue/foreign malformed scope; exact one private identity and both response projections',()=>{
+  assert.deepEqual(scope,{page:p,block:b,revision:2,ids:[v],current:v});

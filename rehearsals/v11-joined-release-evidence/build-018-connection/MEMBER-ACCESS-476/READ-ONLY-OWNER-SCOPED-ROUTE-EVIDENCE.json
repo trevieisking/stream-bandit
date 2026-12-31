@@ -1,0 +1,363 @@
+{
+  "checked": "2026-12-27 20:26 UTC",
+  "project": "existing shared Stream Bandit",
+  "inventory": [
+    {
+      "slug": "sb-v11-saves",
+      "version": 9,
+      "verify_jwt": true
+    },
+    {
+      "slug": "sb-v11-account-accessibility",
+      "version": 1,
+      "verify_jwt": false
+    },
+    {
+      "slug": "sb-v11-creator-account-contact",
+      "version": 1,
+      "verify_jwt": false
+    },
+    {
+      "slug": "sb-v11-creator-subscription-drafts",
+      "version": 1,
+      "verify_jwt": false
+    },
+    {
+      "slug": "sb-v11-creator-members-draft",
+      "version": 5,
+      "verify_jwt": false
+    },
+    {
+      "slug": "sb-v11-group-drafts",
+      "version": 1,
+      "verify_jwt": false
+    },
+    {
+      "slug": "sb-v11-long-renewal-test",
+      "version": 1,
+      "verify_jwt": false
+    },
+    {
+      "slug": "sb-v11-creator-pricing-draft",
+      "version": 1,
+      "verify_jwt": false
+    },
+    {
+      "slug": "sb-v11-account-privacy",
+      "version": 1,
+      "verify_jwt": false
+    },
+    {
+      "slug": "sb-v11-private-creator-review",
+      "version": 8,
+      "verify_jwt": false
+    },
+    {
+      "slug": "sb-v11-studio-release-candidates",
+      "version": 13,
+      "verify_jwt": false
+    },
+    {
+      "slug": "sb-v11-browse-read",
+      "version": 10,
+      "verify_jwt": true
+    },
+    {
+      "slug": "sb-v11-media-source-read",
+      "version": 1,
+      "verify_jwt": true
+    },
+    {
+      "slug": "sb-v11-library-read",
+      "version": 9,
+      "verify_jwt": true
+    },
+    {
+      "slug": "sb-v11-playback",
+      "version": 6,
+      "verify_jwt": false
+    },
+    {
+      "slug": "sb-v11-owner-upload",
+      "version": 6,
+      "verify_jwt": false
+    },
+    {
+      "slug": "sb-v11-studio-account",
+      "version": 14,
+      "verify_jwt": false
+    },
+    {
+      "slug": "sb-v11-title-playback",
+      "version": 4,
+      "verify_jwt": false
+    },
+    {
+      "slug": "sb-v11-platform-offers",
+      "version": 1,
+      "verify_jwt": false
+    },
+    {
+      "slug": "sb-v11-watch-history-check",
+      "version": 6,
+      "verify_jwt": true
+    },
+    {
+      "slug": "sb-v11-storage-canary",
+      "version": 8,
+      "verify_jwt": true
+    }
+  ],
+  "readRoutes": [
+    {
+      "slug": "sb-v11-library-read",
+      "version": 9,
+      "verify_jwt": true,
+      "lines": [
+        {
+          "f": "library.mjs",
+          "line": 26,
+          "text": "  async function verify(){"
+        },
+        {
+          "f": "library.mjs",
+          "line": 28,
+          "text": "   const a=await call('/auth/v1/user');"
+        },
+        {
+          "f": "library.mjs",
+          "line": 34,
+          "text": "   const owner=await call('/rest/v1/rpc/sb_is_owner',{method:'POST',headers:{...headers,'content-type':'application/json'},body:'{}'});"
+        },
+        {
+          "f": "library.mjs",
+          "line": 38,
+          "text": "   const query=new URLSearchParams({select:'id,account_status',id:'eq.'+user.id,limit:'2'});"
+        },
+        {
+          "f": "library.mjs",
+          "line": 42,
+          "text": "   return Array.isArray(rows)&&rows.length===1&&rows[0].id===user.id&&rows[0].account_status==='active'?200:403;"
+        }
+      ]
+    },
+    {
+      "slug": "sb-v11-browse-read",
+      "version": 10,
+      "verify_jwt": true,
+      "lines": [
+        {
+          "f": "browse.mjs",
+          "line": 30,
+          "text": "  async function verify(){"
+        },
+        {
+          "f": "browse.mjs",
+          "line": 31,
+          "text": "   const a=await call('/auth/v1/user');"
+        },
+        {
+          "f": "browse.mjs",
+          "line": 35,
+          "text": "   const o=await call('/rest/v1/rpc/sb_is_owner',{method:'POST',headers:{...headers,'content-type':'application/json'},body:'{}'});"
+        },
+        {
+          "f": "browse.mjs",
+          "line": 37,
+          "text": "   const p=await rows('sb_profiles',{select:'id,account_status',id:'eq.'+u.id,limit:'2'},2);"
+        },
+        {
+          "f": "browse.mjs",
+          "line": 38,
+          "text": "   return p.length===1&&p[0].id===u.id&&p[0].account_status==='active'?{status:200,uid:u.id}:{status:403};"
+        }
+      ]
+    },
+    {
+      "slug": "sb-v11-saves",
+      "version": 9,
+      "verify_jwt": true,
+      "lines": [
+        {
+          "f": "saves.mjs",
+          "line": 29,
+          "text": "  async function verify(){"
+        },
+        {
+          "f": "saves.mjs",
+          "line": 30,
+          "text": "   const a=await call('/auth/v1/user');if(a.status===401||a.status===403)return {status:401};if(!a.ok)throw Error('auth');"
+        },
+        {
+          "f": "saves.mjs",
+          "line": 32,
+          "text": "   const own=await call('/rest/v1/rpc/sb_is_owner',{method:'POST',headers:{...headers,'content-type':'application/json'},body:'{}'});"
+        },
+        {
+          "f": "saves.mjs",
+          "line": 34,
+          "text": "   const rows=await get('sb_profiles',{select:'id,account_status',id:'eq.'+u.id,limit:'2'});"
+        },
+        {
+          "f": "saves.mjs",
+          "line": 35,
+          "text": "   return rows.length===1&&rows[0].id===u.id&&rows[0].account_status==='active'?{status:200,uid:u.id}:{status:403};"
+        }
+      ]
+    },
+    {
+      "slug": "sb-v11-watch-history-check",
+      "version": 6,
+      "verify_jwt": true,
+      "lines": [
+        {
+          "f": "watch.mjs",
+          "line": 44,
+          "text": "  async function verify(){"
+        },
+        {
+          "f": "watch.mjs",
+          "line": 45,
+          "text": "   const a=await call('/auth/v1/user');"
+        },
+        {
+          "f": "watch.mjs",
+          "line": 49,
+          "text": "   const o=await call('/rest/v1/rpc/sb_is_owner',{method:'POST',headers:{...headers,'content-type':'application/json'},body:'{}'});"
+        },
+        {
+          "f": "watch.mjs",
+          "line": 51,
+          "text": "   const p=await rows('sb_profiles',{select:'id,account_status',id:'eq.'+u.id,limit:'2'},2);"
+        },
+        {
+          "f": "watch.mjs",
+          "line": 52,
+          "text": "   return p.length===1&&p[0].id===u.id&&p[0].account_status==='active'?{status:200,uid:u.id}:{status:403};"
+        }
+      ]
+    }
+  ],
+  "additional": [
+    {
+      "slug": "sb-v11-owner-upload",
+      "version": 6,
+      "verify_jwt": false,
+      "lines": [
+        {
+          "file": "owner-upload.mjs",
+          "line": 106,
+          "text": "  async function verify(){"
+        },
+        {
+          "file": "owner-upload.mjs",
+          "line": 107,
+          "text": "   const r=await sb('/auth/v1/user');if([401,403].includes(r.status))return {status:401};if(!r.ok)throw Error('auth');"
+        },
+        {
+          "file": "owner-upload.mjs",
+          "line": 109,
+          "text": "   const o=await sb('/rest/v1/rpc/sb_is_owner',{method:'POST',headers:{...headers,'content-type':'application/json'},body:'{}'});if(!o.ok)throw Error('owner');if(await o.json()!==true)return {status:403};"
+        },
+        {
+          "file": "owner-upload.mjs",
+          "line": 110,
+          "text": "   const p=await sb('/rest/v1/sb_profiles?'+new URLSearchParams({select:'id,account_status',id:'eq.'+u.id,limit:'2'}));if(!p.ok)throw Error('profile');"
+        },
+        {
+          "file": "owner-upload.mjs",
+          "line": 111,
+          "text": "   const v=await p.json();return Array.isArray(v)&&v.length===1&&v[0].id===u.id&&v[0].account_status==='active'?{status:200,uid:u.id}:{status:403};"
+        },
+        {
+          "file": "owner-upload.mjs",
+          "line": 156,
+          "text": "  async function verifySaved(m){"
+        },
+        {
+          "file": "owner-upload.mjs",
+          "line": 175,
+          "text": "    const last=await recheck();if(last!==200)return reject(last,'authorization');return reply(200,{ok:true,items:rows.map(m=>{const out=summary(m);return a==='list-private-cards'&&out.state==='saved'?{...out,cover:typeof m.thumbnail_url==='string'&&cover(m.thumbnail_url)?m.thumbnail_url:null,ageRating:m.age_rating??'',createdAt:m.created_at??null}:out;})});"
+        },
+        {
+          "file": "owner-upload.mjs",
+          "line": 181,
+          "text": "    const last=await recheck();if(last!==200)return reject(last,'authorization');"
+        },
+        {
+          "file": "owner-upload.mjs",
+          "line": 194,
+          "text": "   if(a==='check'){const last=await recheck();return last===200?reply(200,{ok:true,ready:true}):reject(last,'authorization');}"
+        },
+        {
+          "file": "owner-upload.mjs",
+          "line": 211,
+          "text": "    const last=await recheck();if(last!==200)return reject(last,'authorization');return reply(200,{ok:true,id,uploadId:upload.id,uploadUrl:upload.url,state:'waiting'});"
+        },
+        {
+          "file": "owner-upload.mjs",
+          "line": 217,
+          "text": "    if(a==='play'){stage='signed-manifest';expires=Math.floor(clock()/1000)+120;stream='https://stream.mux.com/'+v.signed+'.m3u8?token='+signVideo(v.signed,keyId,privateKey,expires);"
+        },
+        {
+          "file": "owner-upload.mjs",
+          "line": 221,
+          "text": "    const last=await recheck();if(last!==200)return reject(last,'authorization');const current=await readRow(id,uid);if(!current||removed(current)||playbackId(current)!==v.signed||current.title!==m.title)return reject(404,'not-ready');"
+        },
+        {
+          "file": "owner-upload.mjs",
+          "line": 224,
+          "text": "   if(m.status==='draft'){const v=await verifySaved(m);if(!v)return reject(404,'not-ready');const last=await recheck();return last===200?reply(200,{ok:true,id,state:'saved',item:summary(m)}):reject(last,'authorization');}"
+        },
+        {
+          "file": "owner-upload.mjs",
+          "line": 230,
+          "text": "    const last=await recheck();if(last!==200)return reject(last,'authorization');"
+        },
+        {
+          "file": "owner-upload.mjs",
+          "line": 234,
+          "text": "   if(a==='status'){const last=await recheck();if(last!==200)return reject(last,'authorization');if(upload.status==='waiting'){try{const u=new URL(upload.url);console.info('sb-v11-owner-upload waiting target',JSON.stringify({host:u.hostname,valid:!!validUploadURL(upload.url,upload.id),idInPath:u.pathname.split('/').includes(upload.id)}));}catch{console.info('sb-v11-owner-upload waiting target: invalid URL');}}return reply(200,{ok:true,id,uploadId:upload.id,state:v.state,duration:v.asset?.duration??0,item:summary(m)});}"
+        },
+        {
+          "file": "owner-upload.mjs",
+          "line": 236,
+          "text": "   const last=await recheck();if(last!==200)return reject(last,'authorization');"
+        }
+      ]
+    },
+    {
+      "slug": "sb-v11-media-source-read",
+      "version": 1,
+      "verify_jwt": true,
+      "lines": [
+        {
+          "file": "media-read.mjs",
+          "line": 22,
+          "text": "  async function verify(){"
+        },
+        {
+          "file": "media-read.mjs",
+          "line": 23,
+          "text": "   stage='auth';const a=await call('/auth/v1/user');"
+        },
+        {
+          "file": "media-read.mjs",
+          "line": 26,
+          "text": "   stage='owner';const owner=await call('/rest/v1/rpc/sb_is_owner',{method:'POST',headers:{...headers,'content-type':'application/json'},body:'{}'});"
+        },
+        {
+          "file": "media-read.mjs",
+          "line": 28,
+          "text": "   stage='profile';const profile=await call('/rest/v1/sb_profiles?'+new URLSearchParams({select:'id,account_status',id:'eq.'+user.id,limit:'2'}));"
+        },
+        {
+          "file": "media-read.mjs",
+          "line": 30,
+          "text": "   return Array.isArray(rows)&&rows.length===1&&rows[0].id===user.id&&rows[0].account_status==='active'?200:403;"
+        }
+      ]
+    }
+  ],
+  "finding": "All six inspected current V11 read/source/owner-upload surfaces explicitly enforce sb_is_owner and active account status; this is owner-only preview scope; no general member access proven. Do not remove owner guard or alter legacy V7. Separate member-aware permission design required, with current platform restriction, creator-site entitlement/visibility and correct actor-specific records; verify fresh and rechecked authorization. Direct external links already issued remain subject to provider or source policy, not instant retractable. No actual user data or provider access."
+}

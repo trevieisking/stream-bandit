@@ -1,0 +1,10 @@
+--- ../recover-20261231-0512/.sites-checkout/dist/server/index.js	2026-12-31 18:18:45.605270518 +0000
++++ dist/server/index.js	2026-12-31 19:10:59.804173736 +0000
+@@ -472,4 +472,6 @@
+ import {mountPermissions799} from './private-upload-permissions799.mjs';
+ export const beforePrivacyShortcut800=mountPermissions799(beforePermissions799);
+ import {mountPrivacyShortcut800} from './private-upload-privacy-shortcut800.mjs';
+-export default mountPrivacyShortcut800(beforePrivacyShortcut800);
++export const beforePrivacyReadiness801=mountPrivacyShortcut800(beforePrivacyShortcut800);
++import {mountPrivacyReadiness801} from './private-upload-privacy-readiness801.mjs';
++export default mountPrivacyReadiness801(beforePrivacyReadiness801);

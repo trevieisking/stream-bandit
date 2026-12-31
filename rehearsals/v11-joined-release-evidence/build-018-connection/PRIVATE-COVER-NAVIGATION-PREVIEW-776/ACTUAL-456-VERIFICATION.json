@@ -1,0 +1,63 @@
+{
+  "stage": "SB776",
+  "status": "ACTUAL_OWNER_ONLY_PREVIEW",
+  "at": "2026-12-31T03:21:16Z",
+  "baseline": 455,
+  "rollbackSource": "ba5ef4e3d1efdce7cc53e0e77db62dfd149dddef",
+  "source": "08b855e8f93ba2d3cc8346d32cd791cf282fb643",
+  "version": {
+    "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_5d86949a32c0819194ca713c64abeeed",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "version_number": 456,
+    "source": {
+      "commit_sha": "08b855e8f93ba2d3cc8346d32cd791cf282fb643"
+    },
+    "archive_storage": {
+      "archive_format": "tar",
+      "sediment_file_id": "file_000000001a689210b5e570caa378b5e7",
+      "content_hash": "sha256:be6c1fd2694c4e25d01e37b4d1e5f074127016210006033a4a08c337e856ca78",
+      "size_bytes": 17735680,
+      "file_count": 392
+    },
+    "screenshot_url": null,
+    "deployment_id": "appgdep_6b35ca1e80488191843a21518f23c6f0"
+  },
+  "deployment": {
+    "id": "appgdep_6b35ca1e80488191843a21518f23c6f0",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_5d86949a32c0819194ca713c64abeeed",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2026-12-31T03:21:16.925076+00:00"
+  },
+  "access": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "test": {
+    "fullPass": 684,
+    "failed": 0,
+    "skipped": 0,
+    "exit": 0,
+    "stderrBytes": 0,
+    "sha256": "41d675d84eb25873c819ee305033f6ff09a379cd937ab7b1668a3953d120de7d",
+    "historicalWrapperCorrection": "exact prior SB776 baseline, assertions unchanged",
+    "routeAudit": "53 routes; 50 identical; three expected group edits; 103 unsigned denials; matching CSP"
+  },
+  "scope": "Existing private preview; no database, media, billing, public release, or account changes. Native successful deployment/readback; no additional real account test.",
+  "files": {
+    "dist/server/group-cover-navigation-preview776.mjs": "1889e702061c779447180efa745d52ff653a52ccd652dc617cd8dc54c9e36a5a",
+    "dist/server/index.js": "aa324785b898506596eb823dd76d0df8e797c339f56573c961d2813e37dcb88c",
+    "tests/group-cover-navigation-preview776.test.mjs": "da2b43306b3f3ac51761250431b85eef6794afbe62c50225d06ebc9f7e9a2697",
+    "tests/studio-direct-readiness749.test.mjs": "e6b994b8f33d3b64e9eb1837866dcd35de3b97dd1a3933e04f0b38a12bd0bb74"
+  }
+}

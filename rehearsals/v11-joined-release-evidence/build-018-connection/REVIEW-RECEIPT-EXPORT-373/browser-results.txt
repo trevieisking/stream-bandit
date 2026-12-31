@@ -1,0 +1,3 @@
+PASS 320 download exact scoped archived receipt, stale refused, refreshed output, other retained, no delete/permission change, sign-out
+PASS 390 download exact scoped archived receipt, stale refused, refreshed output, other retained, no delete/permission change, sign-out
+PASS 1366 download exact scoped archived receipt, stale refused, refreshed output, other retained, no delete/permission change, sign-out

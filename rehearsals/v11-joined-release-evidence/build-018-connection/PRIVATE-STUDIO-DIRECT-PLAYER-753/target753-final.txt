@@ -1,0 +1,17 @@
+✔ exact scoped direct-inclusive binding with direct count and metadata-only queue (2.929925ms)
+✔ adapter exact bearer actor recheck, only scoped RPC, no load or unverified payload (47.810129ms)
+✔ only existing account Pages overlay gains separate direct binding summary and lifecycle, CSP exact, no default main or visitor change (1627.51545ms)
+✔ summary exact current owner including removed placements, no source or unauthorized access (7.349146ms)
+✔ exact Studio direct play scope, validated selected position and deliberate load only (4.824272ms)
+✔ exact actor and source canonical check, no fallback and no provider contact (32.014163ms)
+✔ strict new Studio direct player parser rejects missing, duplicate, unexpected, forged parameter shape (6.615763ms)
+✔ only exact new player route reuses direct stage with scoped server calls; old group and native paths byte-identical (1208.375301ms)
+✔ exact private visitor page preserves old mixed/native functions and adds separate direct scoped check (202.470246ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3159.302512

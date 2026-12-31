@@ -1,0 +1,105 @@
+diff --git a/dist/server/studio-release-readiness018.mjs b/dist/server/studio-release-readiness018.mjs
+--- a/dist/server/studio-release-readiness018.mjs
++++ b/dist/server/studio-release-readiness018.mjs
+@@ -13,7 +13,7 @@
+  add('Visitor forms',forms.length?'Public wiring pending':'Not used',forms.length?forms.length+' placed form blocks. Private receipts work; public visitor delivery and abuse controls still need verification.':'No placed forms.');
+  add('Videos and groups',media.length?'Public access pending':'Not used',media.length?media.length+' video or group blocks. Public viewer access and actual playback must be verified separately.':'No placed media.');
+  if(media.some(b=>b.type==='draft-channel'||b.type==='draft-collection'))add('Private group release copy','Capture available','Save a private candidate to freeze the exact current private channel and collection order and audience choices. Any later change requires a new candidate; playback and publishing remain separately checked.');
+- if(media.some(b=>b.type==='draft-playlist'))add('Private playlist placements','Connection pending','Private playlist placement is connected. Release capture and playback remain locked until verified.');
++ if(media.some(b=>b.type==='draft-playlist'))add('Private playlist placements','Capture available','Save a private candidate to freeze the exact eligible private playlist title order, labels and audience. Playback, source identity, rights and public access remain separate checks.');
+  const owned=media.filter(b=>['video','playlist'].includes(b.type));
+  if(owned.length)add('Library videos and playlists','Capture available','A private copy records the eligible owned title identities, names, intended audiences and playlist order. Playback sources and public access are checked separately. Capture refuses missing, retired or ineligible titles rather than leaving them out.');
+  const legacy=media.filter(b=>['channel','collection'].includes(b.type));
+diff --git a/dist/server/studio-release-candidate018.mjs b/dist/server/studio-release-candidate018.mjs
+--- a/dist/server/studio-release-candidate018.mjs
++++ b/dist/server/studio-release-candidate018.mjs
+@@ -5,7 +5,7 @@
+ const keys=x=>Object.keys(x).sort().join(',');
+ const frozenText=(x,max)=>typeof x==='string'&&x.length>0&&x.length<=max&&!/[\x00-\x1f\x7f]/.test(x);
+ export function validFrozenMedia(m,revision){
+- return m&&keys(m)==='captured,groups,revision'&&m.revision===revision&&typeof m.captured==='boolean'&&Array.isArray(m.groups)&&m.groups.length<=1200&&(m.captured||m.groups.length===0)&&m.groups.every(g=>g&&keys(g)==='kind,name,titles'&&['playlist','channel','collection','existing-channel','existing-collection','video','private-playlist'].includes(g.kind)&&frozenText(g.name,400)&&Array.isArray(g.titles)&&g.titles.length<=200&&g.titles.every(t=>frozenText(t,480)))&&JSON.stringify(m).length<=180000;
++ return m&&keys(m)==='captured,groups,revision'&&m.revision===revision&&typeof m.captured==='boolean'&&Array.isArray(m.groups)&&m.groups.length<=1200&&(m.captured||m.groups.length===0)&&m.groups.every(g=>g&&keys(g)==='kind,name,titles'&&['playlist','channel','collection','existing-channel','existing-collection','video','private-playlist'].includes(g.kind)&&frozenText(g.name,400)&&Array.isArray(g.titles)&&g.titles.length<=(g.kind==='private-playlist'?50:200)&&g.titles.every(t=>frozenText(t,480)))&&JSON.stringify(m).length<=180000;
+ }
+ const intent=x=>['private','public','unspecified'].includes(x);
+ export function validFrozenAudience(a,m){
+@@ -50,7 +50,7 @@
+    if(capture){if((await scope()).v11_revision!==v.revision)throw new GroupError(409);
+     const current=await rest('sb_site_pages','GET',{id:'eq.'+site.id,owner_id:'eq.'+actor,page_type:'eq.v11_account_draft',status:'eq.draft',slug:'eq.v11-account-draft-'+actor,v11_revision:'eq.'+v.revision,select:'settings_json',limit:'2'});
+     if(!Array.isArray(current)||current.length!==1||!Array.isArray(current[0]?.settings_json?.pages)||current[0].settings_json.pages.length>12)throw new GroupError(409);
+-    if(current[0].settings_json.pages.some(p=>Array.isArray(p?.blocks)&&p.blocks.some(b=>b?.type==='draft-playlist')))throw new GroupError(409); // new mixed capture remains locked in bridge
++    // Native transaction validates current exact draft, typed order, frozen manifest and release dependency.
+     const n=await rest('rpc/sb_v11_capture_release_candidate','POST',null,{p_owner:actor,p_site:site.id,p_revision:v.revision,p_id:crypto.randomUUID()});if(n!==1)throw new GroupError(n===0?409:503);}
+    if(discard){await scope();const n=await rest('rpc/sb_v11_discard_release_candidate','POST',null,{p_owner:actor,p_site:site.id,p_id:v.id});if(n!==1)throw new GroupError(n===0?404:503);}
+    const candidates=await list(),after=await scope();
+diff --git a/dist/server/studio-unified018.mjs b/dist/server/studio-unified018.mjs
+--- a/dist/server/studio-unified018.mjs
++++ b/dist/server/studio-unified018.mjs
+@@ -270,13 +270,12 @@
+    out.replaceChildren();const info=document.createElement('p');info.textContent='Checked saved revision '+result.revision+' · '+new Date().toLocaleTimeString()+' · Not published';out.append(info);
+    for(const item of result.rows){const card=document.createElement('section');card.className='panel sidefield';const heading=document.createElement('strong');heading.textContent=item.name+' · '+item.status;const note=document.createElement('p');note.textContent=item.detail;card.append(heading,note);out.append(card);}
+    if(before.siteId&&before.state.design&&before.state.pages.length){
+-    if(before.state.pages.some(p=>p.blocks?.some(b=>b.type==='draft-playlist'))){const locked=document.createElement('button');locked.type='button';locked.className='action';locked.disabled=true;locked.textContent='Save private candidate · playlist connection pending';out.append(locked);return;}
+     const save=document.createElement('button');save.type='button';save.className='action primary';save.textContent='Save private candidate';save.onclick=async()=>{
+      if(!current()||dirty()||designBusy)return;save.disabled=true;
+      await showCandidates({action:'capture',siteId:before.siteId,revision:before.revision});
+      if(current())save.disabled=false;
+     };out.append(save);
+-    const explain=document.createElement('p');explain.textContent='Save this revision and freeze eligible library videos, playlists, channels and collections in their exact order. Playback sources and public viewer access are checked separately. This does not publish, restore or change your website.';out.append(explain);
++    const explain=document.createElement('p');explain.textContent='Save this revision and freeze eligible library videos, private playlists, channels and collections in their exact order. The saved copy records title identities, labels and audience choices, not playback source versions. Playback, rights and public viewer access are checked separately. This does not publish, restore or change your website.';out.append(explain);
+    }
+   }finally{if(run===releaseRun&&pane.isConnected)button.disabled=false;}
+  });
+@@ -335,7 +334,7 @@
+   const hostingDialog=dialog('hosting',[hosting,registration,host]);local.set('hosting',hostingDialog);m.append(hostingDialog);
+   for(const e of [...m.querySelectorAll(':scope > .detail')])`);
+ export const unifiedStudioScript=s;
+-export const unifiedStudioHash="'sha256-Ea8c6PncS4bOv0oqR7/gbdyvixvv1l4F+fLFhBd6sXk='";
++export const unifiedStudioHash="'sha256-dltbwA739i1qOZqyHwzIgs1m8teajHoouVqs4BS/9Vc='";
+ export const unifiedStudioCss=String.raw`<style data-unified-studio>.studio-account-tool-frame{display:block;width:100%;height:min(65dvh,48rem);min-height:18rem;border:0;border-radius:12px;background:var(--paper)}.studio-tool-body>[hidden]{display:none!important}@media(max-width:440px){.studio-account-tool-frame{height:69dvh;min-height:0}}
+ #studio-tool-pages[open]{display:flex;flex-direction:column;width:calc(100vw - 1rem);max-width:none;height:calc(100dvh - 1rem);max-height:none;box-sizing:border-box;overflow:hidden}
+ #studio-tool-pages .studio-tool-head{flex:0 0 auto}
+diff --git a/tests/mixed-playlist-release249.test.mjs b/tests/mixed-playlist-release249.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/tests/mixed-playlist-release249.test.mjs
+@@ -0,0 +1,26 @@
++import test from 'node:test';import assert from 'node:assert/strict';
++import {makeReleaseCandidateHandler,releaseCandidateEdge,validFrozenMedia,validFrozenAudience} from '../dist/server/studio-release-candidate018.mjs';
++const u=n=>n.repeat(8)+'-'+n.repeat(4)+'-4111-8111-'+n.repeat(12),a=u('1'),b=u('2'),site=u('3'),candidate=u('4'),page=u('5'),block=u('6'),draft=u('7');
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',projectUrl='https://xzxqfrvqdgkzwujbkdbk.supabase.co',publishableKey='sb_publishable_fixture',serviceKey='fictional service key for tests';
++test('mixed metadata capture reaches exact native scoped RPC, frozen private playlist and rights readback, old capture denied on stale revision',async()=>{
++ let rev=5,calls=0,saved=false;const media={revision:5,captured:true,groups:[{kind:'private-playlist',name:'Fictional series',titles:['Episode one','Episode two']}]},audience={revision:5,captured:true,groups:[{kind:'private-playlist',groupIntent:'private',titles:['private','unspecified']}]};
++ const fetcher=async(raw,o)=>{const url=new URL(raw),p=url.pathname,actor=o.headers.authorization==='Bearer a.b.c'?a:b;
++ if(p==='/auth/v1/user')return Response.json({id:actor,is_anonymous:false});if(p.endsWith('sb_is_owner'))return Response.json(true);if(p.endsWith('sb_profiles'))return Response.json([{id:actor,account_status:'active'}]);
++ assert.equal(o.headers.authorization,'Bearer '+serviceKey);
++ if(p.endsWith('/sb_site_pages')){if(url.searchParams.get('owner_id')!=='eq.'+a)return Response.json([]);if(url.searchParams.get('select')==='settings_json'){assert.equal(url.searchParams.get('id'),'eq.'+site);assert.equal(url.searchParams.get('v11_revision'),'eq.'+rev);return Response.json([{settings_json:{pages:[{id:page,mode:'video',blocks:[{id:block,type:'draft-playlist',sourceId:draft}]}]}}]);}return Response.json([{id:site,owner_id:a,v11_revision:rev}]);}
++ if(p.endsWith('/sb_v11_capture_release_candidate')){calls++;const v=JSON.parse(o.body);assert.equal(v.p_owner,a);assert.equal(v.p_site,site);assert.equal(v.p_revision,5);saved=true;return Response.json(1);}
++ if(p.endsWith('/sb_v11_release_candidates'))return Response.json(saved?[{id:candidate,owner_id:a,site_id:site,revision:5,created_at:'2026-12-25T21:00:00Z'}]:[]);
++ if(p.endsWith('/sb_v11_check_release_candidate'))return Response.json({revision:5,currentRevision:rev,pageCount:1,formCount:0,hasDesign:true,comparison:rev===5?'matches':'earlier'});
++ if(p.endsWith('/sb_v11_frozen_release_labels'))return Response.json(media);
++ if(p.endsWith('/sb_v11_frozen_release_audience'))return Response.json(audience);
++ if(p.endsWith('/sb_v11_release_declaration_status'))return Response.json({revision:5,captured:true,groups:[{kind:'private-playlist',titles:['private-plan','audience-unrecorded']}]});
++ throw Error('Unexpected '+p);
++ };
++ const h=makeReleaseCandidateHandler({projectUrl,publishableKey,serviceKey,fetcher}),send=(v,auth='Bearer a.b.c')=>h(new Request(projectUrl+'/functions/v1/'+releaseCandidateEdge,{method:'POST',headers:{origin,authorization:auth,'content-type':'application/json'},body:JSON.stringify(v)}));
++ const capture={action:'capture',siteId:site,revision:5};assert.equal((await send(capture,'Bearer d.e.f')).status,404);assert.equal((await send({...capture,revision:4})).status,409);assert.equal(calls,0);
++ let r=await send(capture);assert.equal(r.status,200);assert.equal(calls,1);
++ r=await send({action:'inspect',siteId:site,id:candidate});assert.equal(r.status,200);const d=await r.json();assert.deepEqual(d.frozenMedia,media);assert.deepEqual(d.frozenAudience,audience);assert.doesNotMatch(JSON.stringify(d),/mux\.com|sourceUrl|playbackId/);
++ rev=6;assert.equal((await send(capture)).status,409);assert.equal(calls,1);
++ assert.equal(validFrozenMedia({...media,groups:[{...media.groups[0],titles:Array.from({length:51},()=> 'title')}]},5),false);
++ assert.equal(validFrozenAudience({...audience,groups:[{...audience.groups[0],groupIntent:'public'}]},media),false);
++});
+diff --git a/tests/private-mixed-studio243.test.mjs b/tests/private-mixed-studio243.test.mjs
+--- a/tests/private-mixed-studio243.test.mjs
++++ b/tests/private-mixed-studio243.test.mjs
+@@ -73,8 +73,8 @@
+  assert.match(accountVisitorPlaybackScript,/!\['draft-channel','draft-collection','draft-playlist'\]\.includes/);
+ });
+ 
+-test('metadata-only placement keeps mixed capture and every typed Play action disabled',()=>{
+- assert.match(unifiedStudioScript,/Save private candidate · playlist connection pending/);
++test('immutable metadata capture is enabled but every typed Play action stays disabled',()=>{
++ assert.doesNotMatch(unifiedStudioScript,/Save private candidate · playlist connection pending/);assert.match(unifiedStudioScript,/not playback source versions/);
+  assert.match(unifiedAccountToolScript,/option value="draft-playlist"/);
+  assert.match(accountVisitorPlaybackScript,/Play · connection pending/);
+  assert.match(accountVisitorPlaybackScript,/!\['draft-channel','draft-collection','draft-playlist'\]\.includes/);

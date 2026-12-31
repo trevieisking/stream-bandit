@@ -1,0 +1,9 @@
+PASS no direct table reads or writes for clients/service; RPC service-only
+PASS exact owned member and price catalogue scope; wrong owner/site/member denied
+PASS stale member or catalogue, foreign tier/offer, wrong cycle, expired deal and arbitrary scope refused
+PASS regular tier and offer quote derives exact amounts and dates from saved catalogue; duplicate stale save refused
+PASS catalogue change preserves old quote and marks stale; exact re-quote captures new price
+PASS regular free tier can be planned, clear retains version and does not delete membership
+PASS plan-only changes preserve exact membership, profiles and website; other creator isolated
+PASS membership transition changes revision and marks old quote stale; suspended owner cannot read or write
+PASS 8 native isolated membership planning cases.

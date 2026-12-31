@@ -1,0 +1,14 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm warn reify Removing non-directory /workspace/scratch/1d97b53a6d5c/v11-header-work/standalone-rename282/node_modules
+
+added 15 packages in 10s
+waiting for server to start.... done
+server started
+Disposable native PostgreSQL 16.16, loopback only
+Fixture SQL ./base/supabase-migrations/20261225210429_sb_v11_private_playlist_metadata_core.sql d19676fa4e308246ef273ff7a1d63ec4c0f098c1ff034cfc1b20cd0a65af3815
+Fixture SQL ./migration.sql d08099ebb0df3cb37e77f42f20ecc49f9ad51c3261e788e56f7498aef9745538
+PASS rename wins; stale title order cannot overwrite
+PASS order wins; stale rename refuses
+PASS concurrent case-insensitive duplicate name only one wins
+PASS exact capture share lock and rename serialize; before snapshot untouched
+Four native lock race cases PASS.

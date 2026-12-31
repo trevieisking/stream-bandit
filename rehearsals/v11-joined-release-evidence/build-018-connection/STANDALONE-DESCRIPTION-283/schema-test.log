@@ -1,0 +1,3 @@
+PASS standalone rename exact scope/order/revision/name/duplicate checks, placement read reflects current name, frozen old labels and all other records unchanged
+PASS standalone description CAS, own scope, reopen/clear, no legacy/order/placement/frozen writes
+PASS mixed immutable private capture: exact frozen labels/order/private audience and registry, idempotent retry, group drift creates new immutable copy, foreign/forgery/mutation denied, two stale draft links detach separately, frozen dependencies block discard until exact old candidates discarded, ordinary legacy capture and release unchanged.

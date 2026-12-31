@@ -1,0 +1,41 @@
+--- ../host-recovery-20261228/.sites-checkout/dist/server/index.js	2026-12-29 09:43:07.408141726 +0000
++++ candidate/dist/server/index.js	2026-12-29 10:37:31.613744719 +0000
+@@ -356,4 +356,6 @@
+ import {mountExternalDraft713} from "./private-external-draft713.mjs";
+ export const beforeExternalDraftPlayback714=mountExternalDraft713(beforeExternalDraft713);
+ import {mountExternalDraftPlayback714} from "./private-external-playback714.mjs";
+-export default mountExternalDraftPlayback714(beforeExternalDraftPlayback714);
++export const beforePolicyHeader716=mountExternalDraftPlayback714(beforeExternalDraftPlayback714);
++import {mountPolicyHeaderRow716} from "./policy-header-row716.mjs";
++export default mountPolicyHeaderRow716(beforePolicyHeader716);
+--- /dev/null	2026-12-28 15:06:09.954555393 +0000
++++ candidate/dist/server/policy-header-row716.mjs	2026-12-29 10:37:31.407213554 +0000
+@@ -0,0 +1,5 @@
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',path='/v11/connected/stream-bandit-policy-centre-v11.0.001-build-018-test.html';
++// Only the standalone Policy Centre header. Its policy navigation is intentionally vertical;
++// the general nav rule must not stack the creator shortcuts. Phone bottom dock remains untouched.
++export const policyHeaderRowStyle='<style data-policy-header-row716>@media(min-width:721px){header:has(> .sb-bespoke-shortcuts){display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}header:has(> .sb-bespoke-shortcuts)>a{flex:0 0 auto}header>.sb-bespoke-shortcuts{display:flex;flex-direction:row;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:.35rem;margin:0;min-width:0;max-width:100%}}</style>';
++export function mountPolicyHeaderRow716(worker){return {async fetch(req,env,ctx){const r=await worker.fetch(req,env,ctx),u=new URL(req.url);if(req.method!=='GET'||u.origin!==origin||u.pathname!==path||r.status!==200||!r.headers.get('content-type')?.includes('text/html')||!env?.V11_PLAYLIST_DB||['sample','legacy','visitor'].includes(u.searchParams.get('mode')))return r;const html=await r.text(),header=html.match(/<header(?:\s[^>]*)?>[\s\S]*?<\/header>/);if(!header||!header[0].includes('<nav class="sb-bespoke-shortcuts"')||!header[0].includes('← About Stream Bandit')||html.split('</head>').length!==2||html.includes('data-policy-header-row716'))return new Response(html,r);const h=new Headers(r.headers);h.delete('content-length');h.delete('etag');return new Response(html.replace('</head>',()=>policyHeaderRowStyle+'</head>'),{status:r.status,headers:h});}};}
+--- ../host-recovery-20261228/.sites-checkout/tests/offline-policy-reader712.test.mjs	2026-12-29 08:27:19.367342100 +0000
++++ candidate/tests/offline-policy-reader712.test.mjs	2026-12-29 10:37:32.013808209 +0000
+@@ -1,4 +1,4 @@
+-import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import w,{beforeOfflinePolicyReader712 as prior} from '../dist/server/index.js';import {patchPolicyReader} from '../dist/server/offline-policy-reader712.mjs';
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import {beforePolicyHeader716 as w,beforeOfflinePolicyReader712 as prior} from '../dist/server/index.js';import {patchPolicyReader} from '../dist/server/offline-policy-reader712.mjs';
+ const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',base='/v11/connected/',policy=base+'stream-bandit-policy-centre-v11.0.001-build-018-test.html',asset=base+'private-policy-reader-712-',env={V11_PLAYLIST_DB:{prepare(){throw Error('unexpected db')}}};
+ const req=(path,signed=true,method='GET',o=origin)=>new Request(o+path,{method,headers:signed?{'oai-authenticated-user-id':'fictional'}:{}});
+ const hash=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
+--- ../host-recovery-20261228/.sites-checkout/tests/offline-policy-gbp715.test.mjs	2026-12-29 10:10:53.591414657 +0000
++++ candidate/tests/offline-policy-gbp715.test.mjs	2026-12-29 10:37:32.014081753 +0000
+@@ -1,4 +1,4 @@
+-import test from 'node:test';import assert from 'node:assert/strict';import worker,{beforeOfflinePolicyReader712 as prior} from '../dist/server/index.js';import {patchPolicyReader} from '../dist/server/offline-policy-reader712.mjs';
++import test from 'node:test';import assert from 'node:assert/strict';import {beforePolicyHeader716 as worker,beforeOfflinePolicyReader712 as prior} from '../dist/server/index.js';import {patchPolicyReader} from '../dist/server/offline-policy-reader712.mjs';
+ test('exact injected offline reader expands only clear GBP amounts, leaving original policy text/reauthorization and USD unchanged',async()=>{
+  const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',p='/v11/connected/stream-bandit-policy-centre-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('unexpected DB')}}},req=new Request(o+p,{headers:{'oai-authenticated-user-id':'fixture'}});const source=await (await prior.fetch(req.clone(),env)).text();const src=[...source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).find(x=>patchPolicyReader(x));const next=patchPolicyReader(src);assert(next);assert.equal(await(await worker.fetch(req,env)).text(),source.replace(src,()=>next));const a=next.indexOf('function spokenGBP('),b=next.indexOf('function offlinePolicyParts(',a),c=next.indexOf('const offlineMessageExact',b);assert(a>=0&&b>a&&c>b);const convert=new Function(next.slice(a,b)+';return spokenGBP;')();const parts=new Function(next.slice(a,c)+';return offlinePolicyParts;')();const raw='Price £7.50, then £1.01, not $20.00.';assert.equal(convert(raw),'Price 7 pounds and 50 pence, then 1 pound and 1 penny, not $20.00.');assert.deepEqual(parts(raw),[convert(raw)]);for(const [x,y] of [['£0.01','1 penny'],['£0.50','50 pence'],['£1,250.75','1250 pounds and 75 pence'],['£20','20 pounds'],['£7.5','7 pounds and 50 pence'],['£0.00','0 pounds']])assert.equal(convert(x),y);for(const x of ['£1.234','£1,23','£01','£15k','GBP 42.50','€8','invoiceA£3','1.01','$7.50'])assert.equal(convert(x),x);assert.equal(raw,'Price £7.50, then £1.01, not $20.00.');assert(next.includes('r.parts=offlinePolicyParts(r.body)'));assert(!next.includes('speechSynthesis'));
+ });
+--- /dev/null	2026-12-28 15:06:09.954555393 +0000
++++ candidate/tests/policy-header-row716.test.mjs	2026-12-29 10:37:32.079213060 +0000
+@@ -0,0 +1,4 @@
++import test from 'node:test';import assert from 'node:assert/strict';
++import worker,{beforePolicyHeader716 as prior} from '../dist/server/index.js';import {policyHeaderRowStyle} from '../dist/server/policy-header-row716.mjs';
++const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',base='/v11/connected/',p=n=>base+'stream-bandit-'+n+'-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},req=(q,s=true)=>new Request(o+q,{headers:s?{'oai-authenticated-user-id':'fixture'}:{}});
++test('only exact private Policy Centre header CSS changes; policy selector, scripts, CSP, and all other routes remain exact',async()=>{for(const suffix of ['', '?policy=terms','?policy=privacy','?policy=copyright']){const a=await worker.fetch(req(p('policy-centre')+suffix),env),b=await prior.fetch(req(p('policy-centre')+suffix),env);assert.equal(a.status,200);assert.equal(await a.text(),(await b.text()).replace('</head>',()=>policyHeaderRowStyle+'</head>'));assert.equal(a.headers.get('content-security-policy'),b.headers.get('content-security-policy'));}for(const u of [p('policy-centre')+'?mode=sample',p('about'),p('library'),p('creator-admin'),p('tools'),p('future-pricing')]){const a=await worker.fetch(req(u),env),b=await prior.fetch(req(u),env);assert.equal(await a.text(),await b.text());assert.equal(a.headers.get('content-security-policy'),b.headers.get('content-security-policy'));}assert.equal((await worker.fetch(req(p('policy-centre'),false),env)).status,401);});

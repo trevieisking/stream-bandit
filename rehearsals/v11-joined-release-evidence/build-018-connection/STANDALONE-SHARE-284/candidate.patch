@@ -1,0 +1,59 @@
+diff --git a/dist/server/private-mixed-playlist-editor018.mjs b/dist/server/private-mixed-playlist-editor018.mjs
+--- a/dist/server/private-mixed-playlist-editor018.mjs
++++ b/dist/server/private-mixed-playlist-editor018.mjs
+@@ -55,2 +55,6 @@
+  }catch(e){return groupFailure(e);}};
++}
++export function standalonePrivateShareUrl(id){
++ if(typeof id!=='string'||! /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id))return null;
++ return 'https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site/v11/connected/stream-bandit-playlists-v11.0.001-build-018-test.html?'+new URLSearchParams({privateDraft:id});
+ }
+@@ -124,2 +128,19 @@
+   };
++  const sharePanel=make('div');sharePanel.className='panel sidefield';
++  const showShare=r=>{
++   out.replaceChildren();form.replaceChildren();
++   const heading=make('h3','Share preview'),preview=make('section');preview.className='panel v11-share-preview';preview.append(make('strong','Stream Bandit'),make('h3',r.name),make('p',r.description||'No description has been added.'),make('p','Private playlist · '+r.ordered.length+' saved titles'),make('p','No separate playlist artwork has been assigned.'));
++   const link=make('input'),label=make('label','Private link');link.id='standalonePrivateShareUrl';label.htmlFor=link.id;link.readOnly=true;link.value=standalonePrivateShareUrl(r.draftId);if(!link.value)throw Error('Invalid private link');
++   const copy=button('Copy private link',()=>void run(async n=>{
++    const v={action:'standalone-description-read',draftId:r.draftId,revision:r.revision,name:r.name,order:[...r.ordered]},fresh=await call(v,n);
++    if(!descValid(fresh,v)||fresh.description!==r.description)throw Error('Share draft changed');
++    const url=standalonePrivateShareUrl(fresh.draftId);if(!url||url!==link.value)throw Error('Private link changed');try{await navigator.clipboard.writeText(url);if(same(n)){showShare(fresh);status.textContent='Private link copied. No access has been granted.';}}catch{if(same(n)){showShare(fresh);const selected=q('standalonePrivateShareUrl');selected.focus();selected.select();status.textContent='Select and copy the private link above.';}}
++   }));
++   out.append(heading,preview,make('p','This link opens the saved private playlist. Copying it does not grant access. Public sharing is unavailable until publication and audience checks.'),label,link);
++   form.append(button('Back to playlist',()=>renderRecord(r)),copy,button('Share publicly',()=>{},true));
++  };
++  sharePanel.append(button('Share private playlist',()=>void run(async n=>{
++   const v={action:'standalone-description-read',draftId:record.draftId,revision:record.revision,name:d.name,order:[...record.ordered]},r=await call(v,n);
++   if(!descValid(r,v))throw Error('Unverified share preview');showShare(r);status.textContent='Saved private playlist checked.';
++  }),changed));out.append(sharePanel);
+   descriptionPanel.append(button('View or edit playlist description',()=>void run(async n=>{
+@@ -132,7 +153,7 @@
+  async function run(fn){if(busy||!session)return;busy=true;const n=seq;close.disabled=true;for(const b of [...out.querySelectorAll('button'),...form.querySelectorAll('button')])b.disabled=true;status.textContent='Checking private draft…';try{await fn(n);}catch{if(same(n)){out.replaceChildren();form.replaceChildren();status.textContent='Unable to confirm the change. Close and reopen the private drafts before retrying.';}}finally{if(same(n)){busy=false;close.disabled=false;}}}
+- open.onclick=()=>{clear();dlg.showModal();session=current();if(!session){status.textContent='Sign in through Library first.';return;}controller=new AbortController();timer=setTimeout(()=>{clear();if(dlg.open)dlg.close();},Math.max(0,Math.min(2147483647,session.until-Date.now())));void run(async n=>{choices=await call({action:'choices'},n);renderChoices();status.textContent='Create a new private playlist or start from your own existing private playlist.';const target=returnDraft;returnDraft=null;if(target){const d=choices.drafts.find(x=>x.id===target&&x.parentAvailable);if(!d){status.textContent='That saved playlist is no longer available.';return;}const opened=await call(d.legacyId===null?{action:'standalone-read',draftId:d.id}:{action:'read',legacyId:d.legacyId},n);if(opened.draftId!==target)throw Error('Wrong draft');record=opened;order=[...record.ordered];renderRecord();status.textContent='Returned to your saved private playlist.';}});};close.onclick=()=>{if(!busy)dlg.close();};dlg.addEventListener('cancel',e=>{if(busy)e.preventDefault();});dlg.addEventListener('close',clear);document.addEventListener('visibilitychange',()=>{if(document.hidden){clear();if(dlg.open)dlg.close();}});window.addEventListener('pagehide',clear);
++ open.onclick=()=>{clear();dlg.showModal();session=current();if(!session){status.textContent='Sign in through Library first.';return;}controller=new AbortController();timer=setTimeout(()=>{clear();if(dlg.open)dlg.close();},Math.max(0,Math.min(2147483647,session.until-Date.now())));void run(async n=>{choices=await call({action:'choices'},n);renderChoices();status.textContent='Create a new private playlist or start from your own existing private playlist.';const target=returnDraft;returnDraft=null;if(target){const d=choices.drafts.find(x=>x.id===target&&x.parentAvailable);if(!d){out.replaceChildren(make('p','That saved playlist is no longer available to this account.'),button('Back to private playlists',()=>renderChoices()));form.replaceChildren();status.textContent='That saved playlist is no longer available.';return;}const opened=await call(d.legacyId===null?{action:'standalone-read',draftId:d.id}:{action:'read',legacyId:d.legacyId},n);if(opened.draftId!==target)throw Error('Wrong draft');record=opened;order=[...record.ordered];renderRecord();status.textContent='Returned to your saved private playlist.';}});};close.onclick=()=>{if(!busy)dlg.close();};dlg.addEventListener('cancel',e=>{if(busy)e.preventDefault();});dlg.addEventListener('close',clear);document.addEventListener('visibilitychange',()=>{if(document.hidden){clear();if(dlg.open)dlg.close();}});window.addEventListener('pagehide',clear);
+  if(returnDraft)open.click();
+ }
+-export const mixedScript='('+client.toString()+')();';
+-export const mixedHash="'sha256-SD+CpBnua7zjfqWyJllNHepCardW6OpVxzfrnjy0m8g='";
++export const mixedScript='(()=>{'+standalonePrivateShareUrl.toString()+';('+client.toString()+')();})();';
++export const mixedHash="'sha256-/wwJ00YgYDvcdyTo7XIBz3bHH+c07h/tsmPj37x4A28='";
+ export const mixedToolbar='<section class="panel" aria-label="Private mixed playlist drafts"><button type="button" class="action" id="mixedPlaylistOpen">Private playlist drafts</button><p>Create a new private playlist from your uploads, or copy an existing private playlist without changing the original. Place saved playlists in Creator Studio, or check their saved order for private playback.</p></section>';
+diff --git a/tests/standalone-playlist245.test.mjs b/tests/standalone-playlist245.test.mjs
+--- a/tests/standalone-playlist245.test.mjs
++++ b/tests/standalone-playlist245.test.mjs
+@@ -1,3 +1,3 @@
+ import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
+-import {makeMixedHandler,mixedPath,mixedScript,mixedHash,mixedToolbar} from '../dist/server/private-mixed-playlist-editor018.mjs';
++import {makeMixedHandler,mixedPath,mixedScript,mixedHash,mixedToolbar,standalonePrivateShareUrl} from '../dist/server/private-mixed-playlist-editor018.mjs';
+ const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',a='11111111-1111-4111-8111-111111111111',draft='22222222-2222-4222-8222-222222222222',episode='33333333-3333-4333-8333-333333333333',second='44444444-4444-4444-8444-444444444444';
+@@ -47 +47,9 @@
+ });
++
++test('standalone share link is an exact private draft locator only; fresh metadata required on open and copy',()=>{
++ assert.equal(standalonePrivateShareUrl(draft),o+'/v11/connected/stream-bandit-playlists-v11.0.001-build-018-test.html?privateDraft='+draft);
++ for(const bad of [null,'pilot',draft+'&token=x',draft+'#bad','https://stream.mux.com/fictional',draft.toUpperCase()+'Q'])assert.equal(standalonePrivateShareUrl(bad),null);
++ assert.match(mixedScript,/Share private playlist/);assert.match(mixedScript,/fresh.description!==r.description/);assert.match(mixedScript,/Private link copied. No access has been granted/);assert.match(mixedScript,/Share publicly',\(\)=>\{\},true/);
++ assert.match(mixedScript,/That saved playlist is no longer available to this account/);
++ assert.equal(mixedHash,"'sha256-"+createHash('sha256').update(mixedScript).digest('base64')+"'");
++});

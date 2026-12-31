@@ -1,0 +1,4 @@
+waiting for server to start.... done
+server started
+PASS destination delete/recreate same UUID denies stale fingerprint; concurrent source retirement cannot leave live direct assignments
+PASS separate direct typed assignment: owned destinations, foreign/unsigned/raw denial, exact revision and destination fingerprint, idempotent retry, concurrent CAS, stale edit/reselect, clear, terminal retirement scrub, prior movie/external/group rows unchanged; no provider or hosted calls

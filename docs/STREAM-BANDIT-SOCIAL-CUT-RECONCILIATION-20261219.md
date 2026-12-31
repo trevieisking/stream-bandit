@@ -1,0 +1,22 @@
+# Stream Bandit Social cut · combined audit and first private test
+
+19 December 2026. [Sativa’s independent audit](https://github.com/trevieisking/stream-bandit/blob/325a11b84e4abd62c381f3748c739f9fd5a4c9db/STREAM-BANDIT-MASTER-MUST-FOLLOW-PLAN.md#independent-stream-bandit-social-cut-audit) and [Buddy’s separate audit](https://github.com/trevieisking/stream-bandit/blob/7dc8c1f2b8694766bf7d11e7838ef99a05cf408c/docs/STREAM-BANDIT-SOCIAL-CUT-BUDDY-AUDIT-20261219.md) both cite main `cbbcf17313506e3b8d580f8443e3e60f5f9cdd1d`. The delta from Buddy’s checkpoint `7dc8c1f2b8694766bf7d11e7838ef99a05cf408c` to the reviewed #595 head `325a11b84e4abd62c381f3748c739f9fd5a4c9db` is **one changed planning file, +42 lines, no removals**. #595 is a draft. Independent source findings now agree; there has not been a private combined browser test or live deployment.
+
+## What Sativa added
+
+The cut cannot be done through the main menu alone. Include the Stream Bandit landing-page tiles, Manic Records and Studio shortcuts, helper search and rewrites, and the **second** Social Profile shortcut injected by the Account Settings fallback. Preserve ordinary account/export/delete-request, appearance, playback, Studio and music tools. Admin inventory and the old Social upgrade checklist can retain historical evidence without being clickable Social launchers. Only retire the Stream Bandit Social entry points from the Manic pages, not Manic’s independent music features.
+
+Feed `-003` is a real separate HTML page, not only an alias. The pinned tree has no `-002` HTML, so verify how the actual host responds rather than claiming it will redirect. Preserve old bookmarks for testing, including fictional group/profile IDs and old Social share query strings. Feed/My Gallery drafts #594 and #596 remain history, not promotion candidates for the retirement; a later merge must not bring back a retired route.
+
+## What Buddy added
+
+The shared footer starts Social reads in the background and couples them to the Builder submissions loader. Removing only UI links leaves those reads; deleting or blocking the whole bundle can stop legitimate host replies. Separate general Social from exact-site, owner-scoped contact and forms. Preserve the Form Inbox, messages tied to that exact site, ordinary account tools, save counts and working likes/favourites/watchlist logic. The existing detached-button Library finding and the Pricing Matrix/Owner entitlement concern are separately tracked, not redesign or billing changes bundled into this cut.
+
+## First private candidate and what to verify
+
+1. **Entrance cleanup:** independently test menu, header/full search, quick icons, index, music, account success/error/fallback, and the archived checklist. Existing Watch, Details, Builder and Settings still reachable. This can be reviewed first but cannot go live as the complete retirement.
+2. **Footer/Builder split:** normal Watch makes no Social reads or writes, including at startup; two fictional site owners and a visitor verify own-site contact, form inbox, status and replies without cross-site records. Do not remove shared tables, permission helpers or host contact to achieve this.
+3. **Direct retirement:** serve the four canonical Social pages and verified old Feed paths as neutral unavailable states with a Stream Bandit return link, not a blind redirect to Chatternet. Test direct URLs, Back, reload, exact bookmarked addresses and already-open sessions. The service must deny retired access, and previously displayed Social data must not flash back. Use fictional accounts. Do not count the separately passed Chatternet cached-Back fixture as Stream Bandit proof.
+4. **Preservation and rollback:** exact candidate against old baseline: sign-in, account & themes, Watch/Library/playback/saves/public-title Share, Builder gate/host tools, admin roles, phone/desktop and keyboard. Pin and rehearse rollback of the complete previous page and asset bundle and report separately any role/data changes; none are authorised by this plan. Do not re-enable live Social during rollback without owner direction.
+
+**Status: SOURCE PASS for dependency inventory; combined private behavior NOT RUN; live HOLD.** The source-audit hold and exact-release checks remain. When the retirement passes, Chatternet connection and Stream Bandit visual cleanup may progress independently. Record an exact source head, test proof and remaining questions before crossing each boundary.

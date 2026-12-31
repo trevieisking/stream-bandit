@@ -1,0 +1,200 @@
+diff --git a/dist/server/index.js b/dist/server/index.js
+index 66027ca..5ab5065 100644
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -1,3 +1,4 @@
++import {mountUploadImpact} from './upload-removal-impact018.mjs';
+ import {mountRestoreMediaSummary} from './restore-media-summary018.mjs';
+ import {mountReadinessMap} from './readiness-map018.mjs';
+ import {mountHeaderPrivateUpload} from './header-private-upload018.mjs';
+@@ -76,4 +77,5 @@ export const beforeOwnUploadSearch=mountPrivateSearchDirectory(beforePrivateSear
+ export const beforeHeaderPrivateUpload=mountOwnUploadSearch(beforeOwnUploadSearch);
+ export const beforeReadinessMap=mountHeaderPrivateUpload(beforeHeaderPrivateUpload);
+ export const beforeRestoreMediaSummary=mountReadinessMap(beforeReadinessMap);
+-export default mountRestoreMediaSummary(beforeRestoreMediaSummary);
++export const beforeUploadImpact=mountRestoreMediaSummary(beforeRestoreMediaSummary);
++export default mountUploadImpact(beforeUploadImpact);
+diff --git a/dist/server/upload-removal-impact018.mjs b/dist/server/upload-removal-impact018.mjs
+new file mode 100644
+index 0000000..14eb897
+--- /dev/null
++++ b/dist/server/upload-removal-impact018.mjs
+@@ -0,0 +1,83 @@
++import {createHash} from 'node:crypto';
++import {parseGroupRequest,GroupError,groupFailure,jsonResponse,isUuid} from './group-membership018.mjs';
++import {actorFor} from './private-accessibility018.mjs';
++import {mixedUploadVariants,mixedUploadHashes} from './upload-private-playlist-append018.mjs';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',projectUrl='https://xzxqfrvqdgkzwujbkdbk.supabase.co',publishableKey='sb_publishable_1wHhSq2xo0XBwsKXO_64HQ_xyVY9xRN';
++const page='/v11/connected/stream-bandit-media-library-v11.0.001-build-018-test.html',cutoff=Date.UTC(2027,0,24);
++export const uploadImpactPath='/v11/api/private-upload-impact';
++export function validUploadImpact(value,id){
++ const counts=['customGenres','directWebsitePlacements','groupWebsitePlacements','legacyChannels','legacyCollections','legacyPlaylists','ownFavourites','ownLikes','ownWatchProgress','ownWatchlist','privateChannels','privateCollections','privatePlaylists','savedReleaseCopies'];
++ return !!value&&Object.keys(value).sort().join(',')===[...counts,'movieId'].sort().join(',')&&value.movieId===id&&counts.every(k=>Number.isSafeInteger(value[k])&&value[k]>=0);
++}
++export function makeUploadImpactHandler({fetcher=fetch,isVisitor=r=>!!r.headers.get('oai-authenticated-user-id'),verifyActor=actorFor,now=Date.now}={}){
++ return async request=>{try{
++  const {auth,value:v}=await parseGroupRequest(request,{origin,path:uploadImpactPath,isVisitor,maxBytes:256});
++  if(now()>=cutoff)throw new GroupError(403);
++  if(v.action!=='read'||Object.keys(v).sort().join(',')!=='action,movieId'||!isUuid(v.movieId))throw new GroupError(400);
++  const opts={projectUrl,publishableKey,fetcher},a=await verifyActor(auth,opts);
++  const r=await fetcher(projectUrl+'/rest/v1/rpc/sb_v11_own_private_upload_impact',{method:'POST',headers:{authorization:auth,apikey:publishableKey,accept:'application/json','content-type':'application/json'},body:JSON.stringify({p_movie:v.movieId}),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000)});
++  if(!r.ok)throw new GroupError([401,403,429].includes(r.status)?r.status:503);
++  const d=await r.json();if(!validUploadImpact(d,v.movieId))throw new GroupError(d===null?403:503);
++  if(await verifyActor(auth,opts)!==a||now()>=cutoff)throw new GroupError(403);
++  return jsonResponse(200,{ok:true,...d});
++ }catch(e){return groupFailure(e);}};
++}
++// Same existing remove confirmation, no new destructive operation. An
++// unsuccessful non-auth report doesn't invent zero counts or trap removal.
++export function showUploadImpact({editor,panel,confirmRemoval,videoId,token,active,signal,validate}){
++ const make=(tag,text)=>{const el=document.createElement(tag);if(text)el.textContent=text;return el;};
++ panel.className='panel sidefield';panel.setAttribute('aria-label','Recorded upload dependencies');
++ const heading=make('h3','Review where this upload is used'),intro=make('p','These are recorded links, not copies of the video. Removing this upload can make linked playlists, groups and website placements unavailable until it is restored. Saved website copies cannot recover a deleted video.');
++ const status=make('p'),rows=make('div'),refresh=make('button','Refresh dependency check');status.setAttribute('role','status');refresh.type='button';refresh.className='action';
++ panel.append(heading,intro,status,rows,refresh);
++ const lifetime=new AbortController();signal.addEventListener('abort',()=>lifetime.abort(),{once:true});editor.addEventListener('close',()=>lifetime.abort(),{once:true});
++ let seq=0,request=null,expiry=null;
++ const current=n=>n===seq&&active()&&editor.open&&panel.isConnected&&!document.hidden&&!lifetime.signal.aborted;
++ function clear(message,enable=false){seq++;request?.abort();clearTimeout(expiry);rows.replaceChildren();status.textContent=message;confirmRemoval.disabled=!enable;refresh.disabled=false;}
++ async function read(){
++  if(!active()||document.hidden||!editor.open||!panel.isConnected||lifetime.signal.aborted)return;
++  clear('Checking recorded dependencies…');const n=seq;request=new AbortController();refresh.disabled=true;confirmRemoval.disabled=true;
++  try{
++   const response=await fetch('/v11/api/private-upload-impact',{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify({action:'read',movieId:videoId}),credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([lifetime.signal,request.signal,AbortSignal.timeout(15000)])});
++   if(!current(n))return;
++   if(response.status===401||response.status===403){status.textContent='This upload or your account access could not be verified. Reopen My uploads before removing it.';return;}
++   if(!response.ok)throw Error('unverified');
++   const d=await response.json();if(!current(n))return;if(d?.ok!==true)throw Error('unverified');const {ok,...values}=d;if(!validate(values,videoId))throw Error('unverified');
++   const sections=[['Saved groups and genres',[['Private playlists',values.privatePlaylists],['Private channels',values.privateChannels],['Private collections',values.privateCollections],['Custom genres',values.customGenres],['Original playlists',values.legacyPlaylists],['Original channels',values.legacyChannels],['Original collections',values.legacyCollections]]],['Website references',[['Direct website placements',values.directWebsitePlacements],['Private group placements containing this upload',values.groupWebsitePlacements],['Saved release copies',values.savedReleaseCopies]]],['Your saved and viewing records',[['Likes',values.ownLikes],['Favourites',values.ownFavourites],['Watchlist entries',values.ownWatchlist],['Watch progress records',values.ownWatchProgress]]]];
++   for(const [label,items] of sections){const list=make('ul'),section=make('section');section.append(make('h4',label));for(const [name,count] of items)list.append(make('li',name+': '+count));section.append(list);rows.append(section);}
++   status.textContent='Recorded dependencies checked just now. This read does not change anything. Counts may change before removal.';
++   confirmRemoval.disabled=false;expiry=setTimeout(()=>{if(current(n))clear('These counts have expired. Refresh the check or go back before removing.');},60000);
++  }catch{if(current(n)){rows.replaceChildren();status.textContent='Could not confirm the recorded dependencies. Removing may make linked placements unavailable. No counts assumed; nothing has changed.';confirmRemoval.disabled=false;}}
++  finally{if(current(n))refresh.disabled=false;}
++ }
++ refresh.onclick=()=>void read();
++ document.addEventListener('visibilitychange',()=>{if(document.hidden)clear('Recheck recorded dependencies before removing.');else if(editor.open&&panel.isConnected&&active())void read();},{signal:lifetime.signal});
++ window.addEventListener('pagehide',()=>{clear('Recheck recorded dependencies before removing.');lifetime.abort();},{once:true,signal:lifetime.signal});
++ lifetime.signal.addEventListener('abort',()=>{request?.abort();clearTimeout(expiry);rows.replaceChildren();confirmRemoval.disabled=true;},{once:true});
++ void read();
++}
++const old=String.raw`const remove=button('Remove from My uploads…',()=>{
++    showEditor('Remove private upload?', [make('p','This hides the upload and stops new playback links. You can restore it later.'),button('Yes, remove from My uploads',()=>void run(async()=>{
++     editor.close();const r=await call({action:'remove-private',id,revision:m.revision});
++     if(!r.ok){report('Removal was not confirmed. Reopen to check this upload.');return;}
++     result.hidden=true;result.replaceChildren();await list();report('Removed from My uploads. You can restore it from Removed uploads.');
++    }),'button'),button('Back to edit',()=>void run(()=>manage(id)),'button')]);
++   },'button');`;
++const replacement=String.raw`const remove=button('Remove from My uploads…',()=>{
++    const impact=make('section'),confirmRemoval=button('Yes, remove from My uploads',()=>void run(async()=>{
++     editor.close();const r=await call({action:'remove-private',id,revision:m.revision});
++     if(!r.ok){report('Removal was not confirmed. Reopen to check this upload.');return;}
++     result.hidden=true;result.replaceChildren();await list();report('Removed from My uploads. You can restore it from Removed uploads.');
++    }),'button');
++    confirmRemoval.disabled=true;
++    showEditor('Remove private upload?', [make('p','This hides the upload and stops new playback links. You can restore it later.'),impact,confirmRemoval,button('Back to edit',()=>void run(()=>manage(id)),'button')]);
++    (`+showUploadImpact.toString()+`)({editor,panel:impact,confirmRemoval,videoId:id,token:session.token,active,signal,validate:`+validUploadImpact.toString()+`});
++   },'button');`;
++export const uploadImpactVariants=mixedUploadVariants.map((v,i)=>{if(v.script.split(old).length!==2)throw Error('Upload removal confirmation moved');const script=v.script.replace(old,()=>replacement);return {prior:v.script,priorHash:mixedUploadHashes[i],script,hash:"'sha256-"+createHash('sha256').update(script).digest('base64')+"'"};});
++export function mountUploadImpact(worker,opts={}){const handler=makeUploadImpactHandler(opts);return {async fetch(req,env,ctx){
++ const u=new URL(req.url);if(u.pathname===uploadImpactPath){if(!env?.V11_PLAYLIST_DB)return jsonResponse(404,{ok:false});return handler(req);}
++ const r=await worker.fetch(req,env,ctx);
++ if(req.method!=='GET'||u.origin!==origin||u.pathname!==page||u.searchParams.has('mode')||r.status!==200||!env?.V11_PLAYLIST_DB||Date.now()>=cutoff||!r.headers.get('content-type')?.includes('text/html'))return r;
++ const h=new Headers(r.headers),html=await r.text(),csp=h.get('content-security-policy')??'',v=uploadImpactVariants.find(x=>html.includes('<script>'+x.prior+'</script>')&&csp.includes(x.priorHash));if(!v)return new Response(html,r);
++ h.delete('content-length');h.delete('etag');h.set('content-security-policy',csp.replace(v.priorHash,v.hash));return new Response(html.replace('<script>'+v.prior+'</script>',()=>'<script>'+v.script+'</script>'),{status:r.status,headers:h});
++}};}
+diff --git a/supabase-migrations/20261226104448_sb_v11_own_private_upload_impact.sql b/supabase-migrations/20261226104448_sb_v11_own_private_upload_impact.sql
+new file mode 100644
+index 0000000..00ead55
+--- /dev/null
++++ b/supabase-migrations/20261226104448_sb_v11_own_private_upload_impact.sql
+@@ -0,0 +1,58 @@
++-- Read-only recorded dependencies of one exact owner-private upload. No
++-- removal, publishing, media fetch, source URL, asset ID, or other-user counts.
++begin;
++create function public.sb_v11_own_private_upload_impact(p_movie uuid)
++returns jsonb language plpgsql stable security definer set search_path='' as $$
++declare a uuid:=auth.uid();channel uuid;direct_count bigint;group_count bigint;copies bigint;
++begin
++ if a is null or p_movie is null or (auth.jwt()->>'is_anonymous') is distinct from 'false'
++ or public.sb_is_owner() is distinct from true
++ or not exists(select 1 from public.sb_profiles p where p.id=a and p.account_status='active') then return null;end if;
++ select m.channel_id into channel from public.sb_movies m where m.id=p_movie and m.owner_id=a and m.status='draft'
++ and m.source_type='mux' and '__sb_v11_owner_upload_v1'=any(m.tags)
++ and not ('__sb_v11_private_removed_v1'=any(m.tags));
++ if not found then return null;end if;
++ -- An unexpected current document shape cannot be reported as zero.
++ if exists(select 1 from public.sb_site_pages s where s.owner_id=a and s.page_type='v11_account_draft' and s.status='draft'
++ and s.slug='v11-account-draft-'||a::text and
++ (jsonb_typeof(s.settings_json) is distinct from 'object' or jsonb_typeof(s.settings_json->'pages') is distinct from 'array'
++ or case when jsonb_typeof(s.settings_json->'pages')='array' then jsonb_array_length(s.settings_json->'pages')>12 or exists(
++ select from jsonb_array_elements(s.settings_json->'pages') p where jsonb_typeof(p) is distinct from 'object'
++ or case when p?'blocks' then jsonb_typeof(p->'blocks') is distinct from 'array' or case when jsonb_typeof(p->'blocks')='array' then jsonb_array_length(p->'blocks')>30 or exists(select from jsonb_array_elements(p->'blocks') b where jsonb_typeof(b) is distinct from 'object' or (b->>'type' in ('draft-video','draft-playlist','draft-channel','draft-collection') and coalesce(b->>'sourceId','') !~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$')) else false end else false end) else false end)) then return null;end if;
++ with blocks as (
++  select b from public.sb_site_pages s cross join lateral jsonb_path_query(s.settings_json,'$.pages[*].blocks[*]') b
++  where s.owner_id=a and s.page_type='v11_account_draft' and s.status='draft' and s.slug='v11-account-draft-'||a::text
++ )
++ select count(*) filter(where b->>'type'='draft-video' and b->>'sourceId'=p_movie::text),
++ count(*) filter(where (b->>'type'='draft-playlist' and exists(select from public.sb_v11_private_playlist_drafts p
++ where p.owner_id=a and p.id::text=b->>'sourceId' and p_movie=any(p.ordered_ids))) or
++ (b->>'type' in ('draft-channel','draft-collection') and exists(select from public.sb_v11_creator_groups g
++ join public.sb_v11_creator_group_titles l on l.group_id=g.id and l.owner_id=g.owner_id
++ where g.owner_id=a and g.id::text=b->>'sourceId' and g.kind=substring(b->>'type' from 7) and l.movie_id=p_movie)))
++ into direct_count,group_count from blocks;
++ -- Count distinct owned immutable candidates, including the exact frozen
++ -- title identities inside groups, not a substring of a label or a title.
++ if exists(select from public.sb_v11_release_candidates c where c.owner_id=a and c.group_manifest is not null
++ and (jsonb_typeof(c.group_manifest) is distinct from 'object' or jsonb_typeof(c.group_manifest->'groups') is distinct from 'array'
++ or case when jsonb_typeof(c.group_manifest->'groups')='array' then exists(select from jsonb_array_elements(c.group_manifest->'groups') g
++ where jsonb_typeof(g) is distinct from 'object' or jsonb_typeof(g->'titles') is distinct from 'array' or case when jsonb_typeof(g->'titles')='array' then exists(select from jsonb_array_elements(g->'titles') t where jsonb_typeof(t) is distinct from 'object' or coalesce(t->>'titleId','') !~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$') else false end) else false end)) then return null;end if;
++ select count(*) into copies from public.sb_v11_release_candidates c where c.owner_id=a and
++ (coalesce(jsonb_path_exists(c.snapshot,'$.pages[*].blocks[*] ? (@.type == "draft-video" && @.sourceId == $movie)',jsonb_build_object('movie',p_movie::text)),false)
++ or coalesce(jsonb_path_exists(c.group_manifest,'$.groups[*].titles[*] ? (@.titleId == $movie)',jsonb_build_object('movie',p_movie::text)),false));
++ return jsonb_build_object('movieId',p_movie,
++ 'privatePlaylists',(select count(*) from public.sb_v11_private_playlist_drafts p where p.owner_id=a and p_movie=any(p.ordered_ids)),
++ 'privateChannels',(select count(distinct g.id) from public.sb_v11_creator_groups g join public.sb_v11_creator_group_titles l on l.group_id=g.id and l.owner_id=g.owner_id where g.owner_id=a and g.kind='channel' and l.movie_id=p_movie),
++ 'privateCollections',(select count(distinct g.id) from public.sb_v11_creator_groups g join public.sb_v11_creator_group_titles l on l.group_id=g.id and l.owner_id=g.owner_id where g.owner_id=a and g.kind='collection' and l.movie_id=p_movie),
++ 'customGenres',(select count(distinct g.id) from public.sb_v11_creator_genres g join public.sb_v11_genre_title_links l on l.genre_id=g.id and l.owner_id=g.owner_id where g.owner_id=a and l.movie_id=p_movie),
++ 'legacyPlaylists',(select count(distinct p.id) from public.sb_playlists p join public.sb_playlist_movies l on l.playlist_id=p.id where p.owner_id=a and l.movie_id=p_movie),
++ 'legacyCollections',(select count(distinct c.id) from public.sb_collections c join public.sb_collection_movies l on l.collection_id=c.id where c.created_by=a and l.movie_id=p_movie),
++ 'legacyChannels',(select count(*) from public.sb_channels c where c.owner_id=a and c.id=channel),
++ 'directWebsitePlacements',direct_count,'groupWebsitePlacements',group_count,'savedReleaseCopies',copies,
++ 'ownLikes',(select count(*) from public.sb_likes where user_id=a and movie_id=p_movie),
++ 'ownFavourites',(select count(*) from public.sb_favourites where user_id=a and movie_id=p_movie),
++ 'ownWatchlist',(select count(*) from public.sb_watchlist where user_id=a and movie_id=p_movie),
++ 'ownWatchProgress',(select count(*) from public.sb_watch_progress where user_id=a and movie_id=p_movie));
++end $$;
++revoke all on function public.sb_v11_own_private_upload_impact(uuid) from public,anon,authenticated,service_role;
++grant execute on function public.sb_v11_own_private_upload_impact(uuid) to authenticated;
++commit;
+diff --git a/tests/upload-removal-impact018.test.mjs b/tests/upload-removal-impact018.test.mjs
+new file mode 100644
+index 0000000..b69da85
+--- /dev/null
++++ b/tests/upload-removal-impact018.test.mjs
+@@ -0,0 +1,25 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import {makeUploadImpactHandler,uploadImpactPath,validUploadImpact,uploadImpactVariants} from '../dist/server/upload-removal-impact018.mjs';import worker,{beforeUploadImpact as base} from '../dist/server/index.js';
++const o='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',id='11111111-1111-4111-8111-111111111111',actor='22222222-2222-4222-8222-222222222222',other='33333333-3333-4333-8333-333333333333';
++const req=(v,head={},path=uploadImpactPath)=>new Request(o+path,{method:'POST',headers:{origin:o,'oai-authenticated-user-id':'fictional',authorization:'Bearer a.b.c','content-type':'application/json',...head},body:JSON.stringify(v)});
++const counts={customGenres:1,directWebsitePlacements:2,groupWebsitePlacements:3,legacyChannels:0,legacyCollections:0,legacyPlaylists:1,ownFavourites:1,ownLikes:1,ownWatchProgress:1,ownWatchlist:1,privateChannels:1,privateCollections:2,privatePlaylists:1,savedReleaseCopies:2};
++test('exact owner read token and projection only; no remove/provider or arbitrary owner field',async()=>{
++ let calls=[],actorCalls=0;const h=makeUploadImpactHandler({verifyActor:async()=>{actorCalls++;return actor;},fetcher:async(url,opts)=>{calls.push(url);assert.match(url,/rpc\/sb_v11_own_private_upload_impact$/);assert.deepEqual(JSON.parse(opts.body),{p_movie:id});assert.equal(opts.headers.authorization,'Bearer a.b.c');return Response.json({movieId:id,...counts});}});
++ for(const v of [{action:'remove',movieId:id},{action:'read',movieId:id,ownerId:actor},{action:'read',movieId:'pilot'}])assert.equal((await h(req(v))).status,400);
++ assert.equal((await h(req({action:'read',movieId:id},{authorization:''}))).status,401);assert.equal(calls.length,0);
++ const r=await h(req({action:'read',movieId:id}));assert.equal(r.status,200);assert.deepEqual(await r.json(),{ok:true,movieId:id,...counts});assert.equal(actorCalls,2);assert.equal(calls.length,1);assert.match(r.headers.get('cache-control'),/no-store/);
++});
++test('malformed and foreign responses, denied actor after read, cutoff refused; no false zero counts',async()=>{
++ for(const bad of [null,{movieId:other,...counts},{movieId:id,...counts,source:'secret'},{movieId:id,...counts,privatePlaylists:-1},{movieId:id,...counts,privateChannels:'1'}]){
++  const h=makeUploadImpactHandler({verifyActor:async()=>actor,fetcher:async()=>Response.json(bad)});assert.equal((await h(req({action:'read',movieId:id}))).status,bad===null?403:503);
++ }
++ let n=0;const h=makeUploadImpactHandler({verifyActor:async()=>++n===1?actor:other,fetcher:async()=>Response.json({movieId:id,...counts})});assert.equal((await h(req({action:'read',movieId:id}))).status,403);
++ const cutoff=makeUploadImpactHandler({now:()=>Date.UTC(2027,0,24),verifyActor:()=>assert.fail('actor called'),fetcher:()=>assert.fail('rpc called')});assert.equal((await cutoff(req({action:'read',movieId:id}))).status,403);
++ assert.equal(validUploadImpact({movieId:id,...counts},id),true);
++});
++test('existing explicit remove revision and restore remain, only exact upload route changes, CSP matches; unsigned rejected',async()=>{
++ const env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},path='/v11/connected/stream-bandit-media-library-v11.0.001-build-018-test.html',get=(p,s=true)=>new Request(o+p,{headers:s?{'oai-authenticated-user-id':'fixture'}:{}});
++ const a=await worker.fetch(get(path),env),b=await base.fetch(get(path),env),x=await a.text(),y=await b.text(),v=uploadImpactVariants.find(v=>y.includes('<script>'+v.prior+'</script>'));assert.ok(v);assert.equal(x,y.replace(v.prior,()=>v.script));assert.equal(a.headers.get('content-security-policy'),b.headers.get('content-security-policy').replace(v.priorHash,v.hash));
++ for(const v of uploadImpactVariants){assert.equal(v.hash,"'sha256-"+createHash('sha256').update(v.script).digest('base64')+"'");assert.doesNotThrow(()=>new Function(v.script));assert.match(v.script,/action:'remove-private',id,revision:m.revision/);assert.match(v.script,/action:'restore-private',id,revision:m.revision/);assert.match(v.script,/No counts assumed/);}
++ assert.equal((await worker.fetch(get(path,false),env)).status,401);assert.equal((await worker.fetch(req({action:'read',movieId:id},{authorization:''}),env)).status,401);
++ for(const p of [path+'?mode=sample','/v11/connected/stream-bandit-studio-v11.0.001-build-018-test.html','/v11/connected/stream-bandit-library-v11.0.001-build-018-test.html'])assert.equal(await(await worker.fetch(get(p),env)).text(),await(await base.fetch(get(p),env)).text());
++});

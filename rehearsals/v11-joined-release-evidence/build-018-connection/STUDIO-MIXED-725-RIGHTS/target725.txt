@@ -1,0 +1,16 @@
+✔ strict owner metadata projection does not return media IDs, publication permissions or stale labels (9.906105ms)
+✔ only exact caller bearer and read scope, twice current actor checked, bounded no-store response (125.327752ms)
+✔ new route only, no fallback or private DB binding bypass (12.763795ms)
+✔ exact main Studio patch preserves every approved control and CSP except the specific readiness script (2016.655233ms)
+✔ strict owner metadata projection does not return media IDs, publication permissions or stale labels (6.44577ms)
+✔ only exact caller bearer and read scope, twice current actor checked, bounded no-store response (58.547493ms)
+✔ new route only, no fallback or private DB binding bypass (1.400764ms)
+✔ exact main Studio patch preserves every approved control and CSP except the specific readiness script (2722.895068ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5215.129633

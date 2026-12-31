@@ -1,0 +1,6 @@
+waiting for server to start.... done
+server started
+REPRODUCED: existing Studio mixed release review unchanged/current after direct assignment, only original native entry shown.
+PASS real native Studio direct binding via exact Pages editor; lost-response retry, refresh, removed-block summary/detach, foreign denied, old editor retained width 320
+PASS real native Studio direct binding via exact Pages editor; lost-response retry, refresh, removed-block summary/detach, foreign denied, old editor retained width 390
+PASS real native Studio direct binding via exact Pages editor; lost-response retry, refresh, removed-block summary/detach, foreign denied, old editor retained width 1366

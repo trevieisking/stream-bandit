@@ -1,0 +1,12 @@
+✔ exact private child route, no unsigned or query, CSP header sandbox + frame ancestors and exact script hash (19.294361ms)
+✔ parent only exact Media Library changed, existing source UI preserved and only exact child frame CSP added (389.343516ms)
+✔ HLS child exact owner gate and narrow static sandbox headers (36.60112ms)
+✔ only saved direct source UI adds HLS child, earlier child unchanged (517.060936ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2287.950456

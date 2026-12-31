@@ -1,0 +1,13 @@
+✔ private directory projection reuses owner scoped metadata, routes and bounded caps without source identifiers (3.336859ms)
+✔ fresh scoped reads, identity loss clears suggestions and existing cached title rows unchanged (0.378356ms)
+✔ only prior header script and CSP changed, unsigned route denied (2016.118945ms)
+✔ exact private saved-link locator contains only id and revision, never provider ID; stale/foreign/extra fields denied (8.99195ms)
+✔ both current media routes only add approved Private link overlay and exact CSP, unsigned gate unchanged (1269.330772ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2747.032927

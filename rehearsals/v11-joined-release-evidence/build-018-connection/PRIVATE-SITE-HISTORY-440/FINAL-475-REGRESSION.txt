@@ -1,0 +1,10 @@
+✔ priority queue covers all original add-ons once; access first and paid activation/public launch last (8.410241ms)
+✔ connection order and access placeholders only change three private routes; original script and CSP unchanged (247.985079ms)
+ℹ tests 475
+ℹ suites 0
+ℹ pass 475
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 53557.380468

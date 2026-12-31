@@ -1,0 +1,59 @@
+{
+  "task": "SB702",
+  "baseline": "7967dd5deca88cc068a451f685d72aa4e350601b",
+  "source": "6f236a8a57935ac93ee3197400c28d51f6efe5a6",
+  "module": "0cceb3d7f6ccbda3fb8f364b19d5faa70d7ca777946eb18366a6c10a3c7f0ad0",
+  "deployment": {
+    "id": "appgdep_6b3346ae60e481918a489c413d4b11ea",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_ac76013b05288191af3f57f4e1d1608d",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2026-12-29T05:35:55.386521+00:00"
+  },
+  "readback": {
+    "version": {
+      "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_ac76013b05288191af3f57f4e1d1608d",
+      "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+      "version_number": 417,
+      "source": {
+        "commit_sha": "6f236a8a57935ac93ee3197400c28d51f6efe5a6"
+      },
+      "archive_storage": {
+        "archive_format": "tar",
+        "sediment_file_id": "file_000000009c809210b0b3fb62ee2b967d",
+        "content_hash": "sha256:2b46e67e6e4628b71710df244505d1e9233c1af3e9f0bfa6f93461b3e245c798",
+        "size_bytes": 12072960,
+        "file_count": 333
+      },
+      "screenshot_url": null,
+      "deployment_id": "appgdep_6b3346ae60e481918a489c413d4b11ea"
+    },
+    "latest": 417,
+    "audience": [
+      1,
+      0,
+      0
+    ],
+    "unsigned": "401 page; 401 existing event API independently rechecked"
+  },
+  "tests": {
+    "full": "586/586",
+    "nativeBrowser": [
+      320,
+      390,
+      1366
+    ],
+    "checks": "exact two fresh read owner event RPC in native fixture; UTC dates optional end, UTF8 RFC line folding, escaped text, private tentative calendar, no attendees/provider; stale and revoked denial, other account, no writes",
+    "routeAudit": "44/45 unchanged only My Channel, exact CSP,86 unsigned401+2 prior404"
+  },
+  "db": "unchanged existing event RPC hash34fe05b5dc10e51bfdb5f60a25195ad5, no actual events or invitations changed",
+  "rollback": 416
+}

@@ -1,0 +1,121 @@
+diff --git a/dist/server/account-viewing-export018.mjs b/dist/server/account-viewing-export018.mjs
+new file mode 100644
+--- /dev/null
++++ b/dist/server/account-viewing-export018.mjs
+@@ -0,0 +1,58 @@
++import {parseGroupRequest,GroupError,groupFailure,jsonResponse} from './group-membership018.mjs';
++import {actorFor} from './private-accessibility018.mjs';
++export const viewingExportPath='/v11/api/account-viewing-export';
++export function validViewingExport(d){
++ const keys=x=>Object.keys(x).sort().join(',');
++ if(!d||keys(d)!=='count,records,tooLarge'||!Number.isSafeInteger(d.count)||d.count<0||typeof d.tooLarge!=='boolean'||!Array.isArray(d.records))return false;
++ if(d.tooLarge)return d.count>2000&&d.records.length===0;
++ return d.count<=2000&&d.records.length===d.count&&d.records.every(r=>r&&keys(r)==='finished,kind,progressSeconds,recordedAt,title,year'&&['like','favourite','watchlist','progress'].includes(r.kind)&&(r.title===null||typeof r.title==='string'&&r.title.length>0&&r.title.length<=480)&&(r.year===null||r.title!==null&&typeof r.year==='string'&&r.year.length<=48)&&typeof r.recordedAt==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$/.test(r.recordedAt)&&Number.isFinite(Date.parse(r.recordedAt))&&(r.kind==='progress'?typeof r.finished==='boolean'&&(r.progressSeconds===null||typeof r.progressSeconds==='string'&&/^[0-9]{1,24}(\.[0-9]{1,24})?$/.test(r.progressSeconds)):r.finished===null&&r.progressSeconds===null));
++}
++export function buildViewingExport(d){
++ if(!validViewingExport(d)||d.tooLarge)throw Error('Unverified viewing records');
++ return {scope:'Stream Bandit saved viewing records only',notes:'Title and year are included only for catalogue entries owned by this account where metadata is usable. Null title or progress means unavailable or unverified. No media URLs, other account records or full personal data export.',recordCount:d.count,records:d.records.map(r=>({kind:r.kind,title:r.title,year:r.year,recordedAt:r.recordedAt,progressSeconds:r.progressSeconds,finished:r.finished}))};
++}
++export function makeViewingExportHandler(opts){
++ return async request=>{
++  try{
++   const {auth,value}=await parseGroupRequest(request,{...opts,path:viewingExportPath,maxBytes:256});
++   if(value.action!=='read'||Object.keys(value).length!==1)throw new GroupError(400);
++   const actor=await actorFor(auth,opts);
++   const r=await (opts.fetcher??fetch)(opts.projectUrl+'/rest/v1/rpc/sb_v11_own_viewing_export',{method:'POST',headers:{authorization:auth,apikey:opts.publishableKey,accept:'application/json','content-type':'application/json'},body:'{}',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000)});
++   if(!r.ok)throw new GroupError([401,403,429].includes(r.status)?r.status:503);
++   const d=await r.json();if(!validViewingExport(d))throw new GroupError(d===null?403:503);
++   if(await actorFor(auth,opts)!==actor)throw new GroupError(403);
++   return jsonResponse(200,{ok:true,...d});
++  }catch(e){return groupFailure(e);}
++ };
++}
++function exportClient(validate,build){
++ const area=document.getElementById('v11PreferenceExport');if(!area||document.getElementById('v11ViewingExport'))return;
++ const section=document.createElement('section');section.id='v11ViewingExport';section.className='panel sidefield';
++ const heading=document.createElement('h3');heading.textContent='Your saved viewing records';
++ const note=document.createElement('p');note.textContent='Download your likes, favourites, watchlist and saved progress as a JSON file. Titles from outside your own catalogue are not included; their viewing records are retained without title details. This is not a full account data export.';
++ const button=document.createElement('button');button.type='button';button.className='action';button.textContent='Download viewing records';const status=document.createElement('p');status.setAttribute('role','status');section.append(heading,note,button,status);area.after(section);
++ let seq=0,controller,timer;
++ const session=()=>{try{const s=JSON.parse(sessionStorage.getItem('sb-v11-build018-tab-session-v1')||'null');return typeof s?.token==='string'&&s.token.length<=8185&&/^[\w-]+\.[\w-]+\.[\w-]+$/.test(s.token)&&Number.isFinite(s.until)&&s.until>Date.now()?s:null;}catch{return null;}};
++ const clear=()=>{seq++;controller?.abort();clearTimeout(timer);button.disabled=false;status.textContent='';};
++ const same=(s,n)=>{const a=session();return n===seq&&!document.hidden&&section.isConnected&&a?.token===s.token&&a.until===s.until;};
++ button.onclick=async()=>{clear();const s=session();if(!s||document.hidden){status.textContent='Sign in through Library first.';return;}const n=seq;controller=new AbortController();button.disabled=true;status.textContent='Reading saved viewing records…';timer=setTimeout(clear,Math.min(20000,s.until-Date.now()));
++ try{const r=await fetch('/v11/api/account-viewing-export',{method:'POST',headers:{authorization:'Bearer '+s.token,'content-type':'application/json'},body:'{"action":"read"}',credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([controller.signal,AbortSignal.timeout(15000)])});if(!r.ok||!same(s,n))throw Error('unverified');const d=await r.json();if(!same(s,n)||d?.ok!==true)throw Error('unverified');const {ok,...v}=d;if(!validate(v))throw Error('invalid');
++  if(v.tooLarge){status.textContent='There are '+v.count+' saved records. The current download limit is 2,000; no partial file was prepared.';return;}
++  const download=build(v),url=URL.createObjectURL(new Blob([JSON.stringify(download,null,2)+'\n'],{type:'application/json'})),link=document.createElement('a');
++  try{link.href=url;link.download='stream-bandit-viewing-records.json';link.click();status.textContent=v.count+' viewing records prepared. Keep your downloaded copy private.';}finally{setTimeout(()=>URL.revokeObjectURL(url),1000);}
++ }catch{if(same(s,n))status.textContent='Could not verify the viewing records. No file was prepared.';}finally{clearTimeout(timer);if(n===seq)button.disabled=false;}
++ };
++ document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();});window.addEventListener('pagehide',clear);window.addEventListener('pageshow',e=>{if(e.persisted)clear();});
++}
++export const viewingExportScript=';(()=>{const validViewingExport='+validViewingExport.toString()+';('+exportClient.toString()+')(validViewingExport,'+buildViewingExport.toString()+');})();';
++export const viewingExportHash="'sha256-IOVCH4T9E7SaWOHV4aDlQdfvuy2QvX5Zpz60PjVIPDw='";
++export function mountViewingExport(worker){
++ return {async fetch(request,env,ctx){
++  const r=await worker.fetch(request,env,ctx),u=new URL(request.url);
++  if(request.method!=='GET'||u.origin!=='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site'||u.pathname!=='/v11/connected/stream-bandit-settings-v11.0.001-build-018-test.html'||u.searchParams.get('tab')!=='privacy'||u.searchParams.get('mode')==='sample'||r.status!==200||!env?.V11_PLAYLIST_DB||Date.now()>=Date.UTC(2027,0,24))return r;
++  const h=new Headers(r.headers),html=await r.text(),csp=h.get('content-security-policy')??'';
++  if(!html.includes('v11PreferenceExport')||!csp.includes("connect-src 'self'")||!csp.includes('; style-src'))return new Response(html,r);
++  h.set('content-security-policy',csp.replace('; style-src',' '+viewingExportHash+'; style-src'));h.delete('content-length');h.delete('etag');
++  return new Response(html.replace('</body>',()=>'<script>'+viewingExportScript+'</script></body>'),{status:r.status,headers:h});
++ }};
++}
+diff --git a/dist/server/connected018.mjs b/dist/server/connected018.mjs
+--- a/dist/server/connected018.mjs
++++ b/dist/server/connected018.mjs
+@@ -1 +1,2 @@
++import {viewingExportPath,makeViewingExportHandler} from './account-viewing-export018.mjs';
+ import {closureImpactPath,makeClosureImpactHandler} from './account-closure-impact018.mjs';
+@@ -135,2 +136,3 @@
+  const creatorActivity=makeCreatorActivityHandler({origin,projectUrl,publishableKey,fetcher,isVisitor:visitor});
++ const viewingExport=makeViewingExportHandler({origin,projectUrl,publishableKey,fetcher,isVisitor:visitor});
+  const closureImpact=makeClosureImpactHandler({origin,projectUrl,publishableKey,fetcher,isVisitor:visitor});
+@@ -177,2 +179,3 @@
+   if(u.pathname===creatorActivityPath)return groupDraft?creatorActivity(request):reject(404);
++  if(u.pathname===viewingExportPath)return groupDraft?viewingExport(request):reject(404);
+   if(u.pathname===closureImpactPath)return groupDraft?closureImpact(request):reject(404);
+diff --git a/dist/server/index.js b/dist/server/index.js
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -1 +1,2 @@
++import {mountViewingExport} from './account-viewing-export018.mjs';
+ import {mountClosureImpact} from './account-closure-impact018.mjs';
+@@ -66,2 +67,3 @@
+ export const beforeClosureImpact=mountCreatorActivity(beforeCreatorActivity);
+-export default mountClosureImpact(beforeClosureImpact);
++export const beforeViewingExport=mountClosureImpact(beforeClosureImpact);
++export default mountViewingExport(beforeViewingExport);
+diff --git a/tests/account-viewing-export018.test.mjs b/tests/account-viewing-export018.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/tests/account-viewing-export018.test.mjs
+@@ -0,0 +1,20 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import {makeViewingExportHandler,viewingExportPath,viewingExportScript,viewingExportHash,validViewingExport,buildViewingExport} from '../dist/server/account-viewing-export018.mjs';import worker,{beforeViewingExport as base} from '../dist/server/index.js';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',projectUrl='https://xzxqfrvqdgkzwujbkdbk.supabase.co',a='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',b='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
++const row={kind:'progress',title:'Fictional own clip',year:'2026',recordedAt:'2026-12-25T10:00:00.000000Z',progressSeconds:'12.345',finished:false},empty={count:0,tooLarge:false,records:[]},data={count:1,tooLarge:false,records:[row]};
++test('viewing export: exact own read only, no other metadata or source, no partial download',async()=>{
++ let active=true,calls=0,reply=data;
++ const h=makeViewingExportHandler({origin,projectUrl,publishableKey:'sb_publishable_fixture',isVisitor:r=>!!r.headers.get('oai-authenticated-user-id'),fetcher:async(raw,o)=>{const u=new URL(raw),actor=o.headers.authorization==='Bearer a.b.c'?a:b;if(u.pathname==='/auth/v1/user')return Response.json({id:actor,is_anonymous:false});if(u.pathname.endsWith('/sb_is_owner'))return Response.json(active);if(u.pathname.endsWith('/sb_profiles'))return Response.json([{id:actor,account_status:'active'}]);calls++;assert.equal(u.pathname,'/rest/v1/rpc/sb_v11_own_viewing_export');assert.equal(o.body,'{}');return Response.json(actor===a?reply:empty);}});
++ const req=(v,t='a.b.c')=>new Request(origin+viewingExportPath,{method:'POST',headers:{origin,authorization:'Bearer '+t,'content-type':'application/json','oai-authenticated-user-id':'fixture'},body:JSON.stringify(v)});
++ for(const bad of [{action:'delete'},{action:'read',owner:b},{action:'read',includeSources:true}])assert.equal((await h(req(bad))).status,400);
++ assert.equal(calls,0);assert.deepEqual(await(await h(req({action:'read'}))).json(),{ok:true,...data});assert.deepEqual(await(await h(req({action:'read'},'d.e.f'))).json(),{ok:true,...empty});
++ for(const bad of [{...data,count:2},{...data,owner:a},{...data,records:[{...row,progressSeconds:'NaN'}]},{...data,records:[{...row,video_url:'http://example.com'}]},{...data,records:[{...row,title:null,year:'2026'}]},{...data,records:[{...row,recordedAt:'junk'}]},{...data,records:[{...row,kind:'like'}]}]){reply=bad;assert.equal((await h(req({action:'read'}))).status,503);assert.throws(()=>buildViewingExport(bad));}
++ const large={count:2001,tooLarge:true,records:[]};assert.equal(validViewingExport(large),true);assert.throws(()=>buildViewingExport(large));reply=large;assert.deepEqual(await(await h(req({action:'read'}))).json(),{ok:true,...large});
++ assert.deepEqual(buildViewingExport(data).records,[row]);assert.equal(buildViewingExport(empty).recordCount,0);active=false;assert.equal((await h(req({action:'read'}))).status,403);
++});
++test('viewing export only extends privacy and keeps previous exact closure controls',async()=>{
++ const env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},path=n=>'/v11/connected/stream-bandit-'+n+'-v11.0.001-build-018-test.html',get=p=>new Request(origin+p,{headers:{'oai-authenticated-user-id':'fixture'}});
++ assert.equal(viewingExportHash,"'sha256-"+createHash('sha256').update(viewingExportScript).digest('base64')+"'");assert.doesNotThrow(()=>new Function(viewingExportScript));assert.match(viewingExportScript,/no partial file was prepared/);
++ let p=path('settings')+'?tab=privacy',a=await worker.fetch(get(p),env),b=await base.fetch(get(p),env);assert.equal((await a.text()).replace('<script>'+viewingExportScript+'</script>',''),await b.text());assert.equal(a.headers.get('content-security-policy').replace(' '+viewingExportHash,''),b.headers.get('content-security-policy'));
++ for(const p of [path('library'),path('studio'),path('settings'),path('settings')+'?tab=privacy&mode=sample']){const a=await worker.fetch(get(p),env),b=await base.fetch(get(p),env);assert.equal(await a.text(),await b.text());}
++ assert.equal((await worker.fetch(new Request(origin+viewingExportPath,{method:'POST',body:'{}'}),env)).status,401);
++});
+diff --git a/tests/account-closure-impact018.test.mjs b/tests/account-closure-impact018.test.mjs
+--- a/tests/account-closure-impact018.test.mjs
++++ b/tests/account-closure-impact018.test.mjs
+@@ -1,3 +1,3 @@
+ import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
+-import {makeClosureImpactHandler,closureImpactPath,closureImpactScript,closureImpactHash} from '../dist/server/account-closure-impact018.mjs';import worker,{beforeClosureImpact as base} from '../dist/server/index.js';
++import {makeClosureImpactHandler,closureImpactPath,closureImpactScript,closureImpactHash} from '../dist/server/account-closure-impact018.mjs';import {beforeViewingExport as worker,beforeClosureImpact as base} from '../dist/server/index.js';
+ const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',projectUrl='https://xzxqfrvqdgkzwujbkdbk.supabase.co',a='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',b='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';

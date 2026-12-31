@@ -1,0 +1,3 @@
+PASS 320: owned collections exact IDs, foreign isolation, cover update, prior groups, retry/malformed and changed session
+PASS 390: owned collections exact IDs, foreign isolation, cover update, prior groups, retry/malformed and changed session
+PASS 1366: owned collections exact IDs, foreign isolation, cover update, prior groups, retry/malformed and changed session

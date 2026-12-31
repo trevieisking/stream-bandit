@@ -1,0 +1,32 @@
+{
+  "stage": "SB792",
+  "verified_at": "2026-12-31T12:07:16Z",
+  "site": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+  "snapshot": 471,
+  "source": "0ea8c3d97a8c4e67b30421a509b12b5ae02779e9",
+  "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_2a46f98e69a88191906fa4b088053d20",
+  "deployment_id": "appgdep_6b364558f28c819182a4b2aad25a07bd",
+  "deployment_status": "succeeded",
+  "native_archive_hash": "sha256:1d40b90a5c104331098a45d657aea665fb8d074629b466f997462202949af14d",
+  "local_archive_sha256": "5ed275358edd7b430ac70b07ea811b5fe6c52884b43ed06328e5bd958aa242c7",
+  "rollback_snapshot": 470,
+  "rollback_source": "d60aa4355ec785f06bdafa8687f3812e6484db5b",
+  "audience": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "unsigned_http": 401,
+  "full": 710,
+  "target": 4,
+  "browser_widths": [
+    320,
+    390,
+    1366
+  ],
+  "target_proof": "5c9541440aa3da653edf36d93d97170dea805e8b",
+  "full_proof": "160e94e0bb794764398599c27e487ac733f0263a",
+  "scope": "existing My Privacy only, active saved link metadata; no actual accounts, closure, provider/DB/Edge/billing/public change",
+  "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site/v11/connected/stream-bandit-settings-v11.0.001-build-018-test.html?tab=privacy"
+}

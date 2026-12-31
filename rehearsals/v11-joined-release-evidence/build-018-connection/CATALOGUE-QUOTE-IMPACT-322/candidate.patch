@@ -1,0 +1,12 @@
+Only in candidate/dist/server: catalogue-quote-impact018.mjs
+diff -ru base/dist/server/index.js candidate/dist/server/index.js
+--- base/dist/server/index.js	2026-12-26 18:04:30.000000000 +0000
++++ candidate/dist/server/index.js	2026-12-26 18:33:40.070709623 +0000
+@@ -100,4 +100,6 @@
+ export const beforeFormUsageReview=mountCoverUsage(beforeCoverUsage);
+ import {mountReceiptHistoryClarity} from './receipt-history-clarity018.mjs';
+ export const beforeReceiptHistory=mountFormUsageReview(beforeFormUsageReview);
+-export default mountReceiptHistoryClarity(beforeReceiptHistory);
++import {mountCatalogueImpact} from './catalogue-quote-impact018.mjs';
++export const beforeCatalogueImpact=mountReceiptHistoryClarity(beforeReceiptHistory);
++export default mountCatalogueImpact(beforeCatalogueImpact);

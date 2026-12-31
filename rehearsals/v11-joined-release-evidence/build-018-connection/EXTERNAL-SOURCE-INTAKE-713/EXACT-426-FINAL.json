@@ -1,0 +1,36 @@
+{
+  "actual": 426,
+  "source": "86d93402c257fd4bc7deee56ad78671528b5b145",
+  "rollback": 425,
+  "rollbackSource": "410c6c00831787cee03f777a4e7a982d975e746f",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_6ae955c5d53c8191a213bad496f5d071",
+  "deployment": "appgdep_6b337a8d69288191917e5cbff3bb2044",
+  "status": "succeeded 09:17:14",
+  "ownerAudience": [
+    1,
+    0,
+    0
+  ],
+  "archiveSha": "4370f483e5e975f01e0b2c7d3aa1fd7697c594c6929f69c6b406b8d3452b82cb",
+  "regression": "600/600; full exact local evidence 647b969e631382d7ee5dabde22e8e000bbf6942e",
+  "migration": {
+    "name": "sb_v11_private_external_source_drafts",
+    "sqlSha": "b3c01dc2a459e1d25d895e3f615d778cab921d87f9fc1e1549593b4fdf9da610",
+    "installed": true,
+    "records": 0,
+    "rls": true,
+    "rawRoleReadWrite": false,
+    "helper": "authenticated execute only, security definer, exact current active owner",
+    "wrapper": "authenticated execute only, invoker"
+  },
+  "unsigned": {
+    "uploadVideo": 401,
+    "api": 401
+  },
+  "limitations": [
+    "no real signed-in owner entry created by assistant",
+    "no provider network or actual playback verification",
+    "external link draft playback, group/review/Studio direct links and approved HLS/file origins remain pending",
+    "V7, billing, permissions of existing tables and Chatternet unchanged"
+  ]
+}

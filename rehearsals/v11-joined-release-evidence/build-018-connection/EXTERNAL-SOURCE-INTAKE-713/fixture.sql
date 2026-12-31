@@ -1,0 +1,11 @@
+create role anon;create role authenticated;create role service_role;
+create schema auth;
+create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('test.actor',true),'')::uuid$$;
+create function auth.jwt() returns jsonb language sql stable as $$select jsonb_build_object('role',coalesce(nullif(current_setting('test.role',true),''),'authenticated'),'is_anonymous',coalesce(nullif(current_setting('test.anonymous',true),''),'false'),'session_id',current_setting('test.session',true),'email',current_setting('test.email',true))$$;
+grant usage on schema auth to authenticated,anon,service_role;
+create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,deleted_at timestamptz,banned_until timestamptz,is_anonymous boolean not null default false);
+create table auth.sessions(id uuid primary key,user_id uuid not null,not_after timestamptz);
+create table public.sb_profiles(id uuid primary key,account_status text,owner boolean);
+create function public.sb_is_owner() returns boolean language sql stable security definer set search_path='' as $$select coalesce((select owner from public.sb_profiles where id=auth.uid()),false)$$;
+create table public.sb_movies(id uuid primary key,owner_id uuid,status text,title text);
+insert into public.sb_movies values ('99999999-9999-4999-8999-999999999999','00000000-0000-4000-8000-000000000001','published','Legacy untouched');

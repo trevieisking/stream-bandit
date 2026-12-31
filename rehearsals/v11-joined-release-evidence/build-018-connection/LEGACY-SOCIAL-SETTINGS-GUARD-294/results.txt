@@ -1,0 +1,10 @@
+waiting for server to start.... done
+server started
+PASS Exact legacy RLS admits all synthetic settings to signed-out role, including private-labelled fields
+PASS Owner-only restrictive candidate keeps existing rules and denies signed-out and foreign settings, own read works
+PASS Exact TCG projection/search and gallery visibility helper are unchanged by read guard
+PASS Exact security-definer TCG refresh trigger preserves own settings changes and withdraws private profile immediately
+PASS Existing V7 Profile loader on missing/error row falls back to public, not safe for direct guard deployment
+PASS Existing V7 Friends loader on missing/error row falls back to discovery allowed and accepted activity allowed
+PASS Rollback exact restrictive policy restores prior synthetic behavior without changing any other policy
+PASS 7 native database and exact legacy client checks (synthetic only); owner-only candidate must not deploy while old fallbacks remain.

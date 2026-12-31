@@ -1,0 +1,6 @@
+PASS 320 header old/new height 57 57 shortcut direction column phone dock unchanged
+PASS 390 header old/new height 57 57 shortcut direction column phone dock unchanged
+PASS 720 header old/new height 57 57 shortcut direction column phone dock unchanged
+PASS 721 header old/new height 263 77 shortcut direction row desktop row aligned
+PASS 1366 header old/new height 263 77 shortcut direction row desktop row aligned
+PASS 1526 header old/new height 263 77 shortcut direction row desktop row aligned

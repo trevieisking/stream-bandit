@@ -1,0 +1,84 @@
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -400,4 +400,6 @@
+ import {mountStudioMixedCandidateUI732} from "./studio-mixed-candidate-ui-732.mjs";
+ export const beforeHeaderPrivateDirectory736 = mountStudioMixedCandidateUI732(beforeStudioMixedCandidateUI732);
+ import {mountHeaderPrivateDirectory736} from "./header-private-directory736.mjs";
+-export default mountHeaderPrivateDirectory736(beforeHeaderPrivateDirectory736);
++export const beforePrivateExternalLocator737 = mountHeaderPrivateDirectory736(beforeHeaderPrivateDirectory736);
++import {mountPrivateExternalLocator737} from "./private-external-locator737.mjs";
++export default mountPrivateExternalLocator737(beforePrivateExternalLocator737);
+--- /dev/null
++++ b/dist/server/private-external-locator737.mjs
+@@ -0,0 +1,42 @@
++import {createHash} from 'node:crypto';
++import {externalGroupScript} from './private-external-group-assignment717.mjs';
++import {externalSelectedMediaScript,parseSavedLinkSelection} from './private-external-search733.mjs';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',path='/v11/connected/stream-bandit-media-library-v11.0.001-build-018-test.html',cutoff=Date.UTC(2027,0,24);
++const sha=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
++const once=(s,a,b)=>{if(s.split(a).length!==2)throw Error('Saved link locator anchor changed');return s.replace(a,()=>b);};
++export function privateSavedLinkLocator(x){
++ if(!x||typeof x.id!=='string'||!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(x.id)||!Number.isSafeInteger(x.revision)||x.revision<1||x.revision>=9007199254740990)return null;
++ return 'https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site/v11/connected/stream-bandit-media-library-v11.0.001-build-018-test.html?'+new URLSearchParams({savedLink:x.id,revision:String(x.revision)});
++}
++export function sameSavedLinkSummary(a,b){
++ const valid=x=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).sort().join(',')==='description,id,provider,revision,title,updatedAt'&&typeof x.title==='string'&&x.title===x.title.trim()&&x.title.length>=1&&x.title.length<=120&&typeof x.description==='string'&&x.description.length<=2000&&['youtube','vimeo'].includes(x.provider)&&typeof x.updatedAt==='string'&&Number.isFinite(Date.parse(x.updatedAt))&&!!privateSavedLinkLocator(x);
++ return valid(a)&&valid(b)&&['id','revision','provider','title','description','updatedAt'].every(k=>a[k]===b[k]);
++}
++function patch(s){
++ s=once(s," function privateProviderFrame(provider,id){",privateSavedLinkLocator.toString()+'\n'+sameSavedLinkSummary.toString()+'\n'+String.raw` async function openPrivateLocator(row,trigger){
++ const url=privateSavedLinkLocator(row);if(!url)return;const ctx=start();if(!ctx)return;const {s,n}=ctx;close();if(!good(row))return;
++ const d=node('dialog','','panel');dialog=d;d.setAttribute('aria-label','Copy private saved video link');
++ for(const [k,v] of Object.entries({position:'fixed',inset:'0',width:'100vw',height:'100dvh','max-width':'none','max-height':'none',margin:'0','border-radius':'0','box-sizing':'border-box','overflow-y':'auto'}))d.style.setProperty(k,v,'important');
++ const note=node('p','Checking your exact saved link…'),field=node('input'),label=node('label','Private Stream Bandit link'),foot=node('div','','actions');
++ field.id='v11PrivateSavedLinkLocator';field.readOnly=true;label.htmlFor=field.id;field.style.width='100%';note.setAttribute('role','status');
++ const done=button('Close',()=>{close();if(trigger?.isConnected)trigger.focus({preventScroll:true});}),copy=button('Copy private link',()=>void verify(true));copy.disabled=true;foot.append(done,copy);
++ d.append(node('h2','Copy private saved video link'),node('p',row.title+' · '+provider(row.provider)),node('p','This opens your exact saved entry in your own Stream Bandit account. Copying does not grant access, publish, open the provider or download the video.'),label,field,note,foot);document.body.append(d);d.addEventListener('cancel',e=>{e.preventDefault();done.click();});d.showModal();done.focus();
++ const still=()=>same(s,n)&&dialog===d&&d.open;let busy=false;
++ async function verify(write){if(!still()||busy)return;busy=true;copy.disabled=true;field.value='';note.textContent='Checking your exact saved link…';
++  try{const r=await call({action:'list'},s,n);if(!still()||!Array.isArray(r.drafts)||r.drafts.length>100||!r.drafts.every(x=>sameSavedLinkSummary(x,x))||new Set(r.drafts.map(x=>x.id)).size!==r.drafts.length||!r.drafts.some(x=>sameSavedLinkSummary(x,row)))throw Error();field.value=url;
++   if(write){try{await navigator.clipboard.writeText(url);if(still())note.textContent='Private link copied. No access has been granted.';}catch{if(still()){field.focus();field.select();note.textContent='Select and copy this private link.';}}}else note.textContent='Only your own current account can open this saved link.';if(still())copy.disabled=false;
++  }catch{if(still()){field.value='';note.textContent='This saved link changed or is no longer available. Close and refresh your links.';}}finally{busy=false;}
++ }
++ void verify(false);
++ }
++ function privateProviderFrame(provider,id){`);
++ s=once(s,"button('Add to groups',()=>void openLinkGroups(x.id,groupSummary)),button('Remove link',()=>void open('remove',x.id)));", "button('Add to groups',()=>void openLinkGroups(x.id,groupSummary)),button('Remove link',()=>void open('remove',x.id)));const share=button('Copy private link',()=>void openPrivateLocator(x,share));a.append(share);");
++ return s;
++}
++export const privateLocatorMediaScript=patch(externalGroupScript),privateLocatorSelectedScript=patch(externalSelectedMediaScript);
++export function mountPrivateExternalLocator737(inner){return{async fetch(req,env,ctx){const r=await inner.fetch(req,env,ctx),u=new URL(req.url);if(req.method!=='GET'||u.origin!==origin||u.pathname!==path||u.searchParams.has('mode')||r.status!==200||!env?.V11_PLAYLIST_DB||Date.now()>=cutoff||!r.headers.get('content-type')?.includes('text/html'))return r;
++ const selected=parseSavedLinkSelection(u.searchParams),before=selected?externalSelectedMediaScript:externalGroupScript,after=selected?privateLocatorSelectedScript:privateLocatorMediaScript;
++ const html=await r.text(),h=new Headers(r.headers),csp=h.get('content-security-policy')??'',needle='<script>'+before+'</script>',oldHash=sha(before);
++ if(html.split(needle).length!==2||csp.split(oldHash).length!==2)return new Response(html,r);
++ h.set('content-security-policy',csp.replace(oldHash,sha(after)));h.delete('content-length');h.delete('etag');return new Response(html.replace(needle,()=>'<script>'+after+'</script>'),{status:r.status,headers:h});
++ }};}
+--- /dev/null
++++ b/tests/private-external-locator737.test.mjs
+@@ -0,0 +1,17 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
++import worker,{beforePrivateExternalLocator737 as previous} from '../dist/server/index.js';
++import {privateSavedLinkLocator,sameSavedLinkSummary,privateLocatorMediaScript,privateLocatorSelectedScript} from '../dist/server/private-external-locator737.mjs';
++import {externalGroupScript} from '../dist/server/private-external-group-assignment717.mjs';
++import {externalSelectedMediaScript} from '../dist/server/private-external-search733.mjs';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',path='/v11/connected/stream-bandit-media-library-v11.0.001-build-018-test.html',id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',row={id,revision:2,title:'Fictional video',description:'Private description',provider:'youtube',updatedAt:'2026-12-30T00:00:00Z'};
++test('exact private saved-link locator contains only id and revision, never provider ID; stale/foreign/extra fields denied',()=>{
++ assert.equal(privateSavedLinkLocator(row),origin+path+'?savedLink='+id+'&revision=2');
++ assert.equal(privateSavedLinkLocator({...row,revision:0}),null);assert.equal(privateSavedLinkLocator({...row,id:'https://example.invalid/'}),null);
++ assert(sameSavedLinkSummary(row,{...row}));assert(!sameSavedLinkSummary({...row,providerId:'secret'},row));assert(!sameSavedLinkSummary(row,{...row,revision:3}));assert(!sameSavedLinkSummary(row,{...row,title:'Changed'}));
++ assert.doesNotThrow(()=>new Function(privateLocatorMediaScript));assert.doesNotThrow(()=>new Function(privateLocatorSelectedScript));
++});
++test('both current media routes only add approved Private link overlay and exact CSP, unsigned gate unchanged',async()=>{
++ const hash=x=>"'sha256-"+createHash('sha256').update(x).digest('base64')+"'",env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},get=(u,a=true)=>new Request(origin+u,{headers:a?{'oai-authenticated-user-id':'fixture'}:{}});
++ for(const [q,old,next] of [['',externalGroupScript,privateLocatorMediaScript],['?savedLink='+id+'&revision=2',externalSelectedMediaScript,privateLocatorSelectedScript],['?savedLink='+id+'&revision=2&revision=2',externalGroupScript,privateLocatorMediaScript]]){const a=await worker.fetch(get(path+q),env),b=await previous.fetch(get(path+q),env);assert.equal(await a.text(),(await b.text()).replace('<script>'+old+'</script>',()=>'<script>'+next+'</script>'));assert.equal(a.headers.get('content-security-policy'),b.headers.get('content-security-policy').replace(hash(old),hash(next)));assert.equal((await worker.fetch(get(path+q,false),env)).status,401);}
++ const a=await worker.fetch(get('/v11/connected/stream-bandit-library-v11.0.001-build-018-test.html'),env),b=await previous.fetch(get('/v11/connected/stream-bandit-library-v11.0.001-build-018-test.html'),env);assert.equal(await a.text(),await b.text());
++});
+--- a/tests/header-private-directory736.test.mjs
++++ b/tests/header-private-directory736.test.mjs
+@@ -1,5 +1,5 @@
+ import test from 'node:test';import assert from 'node:assert/strict';
+-import worker,{beforeHeaderPrivateDirectory736 as previous} from '../dist/server/index.js';
++import {beforePrivateExternalLocator737 as worker,beforeHeaderPrivateDirectory736 as previous} from '../dist/server/index.js';
+ import {headerPrivateDirectory736,headerPrivateDirectory736Hash,projectQuickPrivateDirectory} from '../dist/server/header-private-directory736.mjs';
+ import {headerExternalSearch,headerExternalSearchHash} from '../dist/server/header-external-search734.mjs';
+ const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',scheme='stream-bandit-',suffix='-v11.0.001-build-018-test.html';
