@@ -1,0 +1,54 @@
+{
+  "result": "ACTUAL same owner-only private preview snapshot480. No authenticated real account/media writes, no audience change, no public publishing or provider/DB/extra cost.",
+  "target": "82e71cce5d9e0f613ddf6f9d638e05d8f0fe4ad1",
+  "full": "c69174e50ead77dc5baaa576598a24570208d8c2",
+  "deployment": {
+    "id": "appgdep_6b36aa0c776481919ab39b884a3febbb",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_c7c91957cea88191b4d79e6a0ed37fc7",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2026-12-31T19:16:42.853086+00:00"
+  },
+  "readback": {
+    "latest": 480,
+    "role": "owner",
+    "access": "custom",
+    "users": 1,
+    "editors": 0,
+    "groups": 0,
+    "external": 0,
+    "current_live_url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "source": {
+      "commit_sha": "319465398634bcf92f40b10e0fe18c550d220de0"
+    },
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_c7c91957cea88191b4d79e6a0ed37fc7",
+    "deployment_id": "appgdep_6b36aa0c776481919ab39b884a3febbb"
+  },
+  "rollback": 479,
+  "archiveSHA256": "d7b650c8cb4d793cfc583f657cfbe0e5ee15cd96abfdcbae7067e1e0596acacd",
+  "archiveVerified": {
+    "index": "8230e6fcd46c32a1c2c14342259bc306946d41576d6f1eac8e78556233b60519",
+    "module": "026e57f547cc83a53995b03f03b59c23a184592134363291c6df7a4bab9765fc"
+  },
+  "verifiedUnsigned": {
+    "mediaNormal": 401,
+    "mediaTracked": 401,
+    "library": 401,
+    "permissions": 401,
+    "rights": 401
+  },
+  "sourceFiles": [
+    "dist/server/index.js",
+    "dist/server/private-upload-privacy-readiness801.mjs",
+    "tests/private-upload-privacy-readiness801.test.mjs",
+    "tests/private-upload-privacy-shortcut800.test.mjs"
+  ]
+}
