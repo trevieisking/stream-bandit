@@ -1,0 +1,37 @@
+{
+  "source": "169dab99860e5c17d1960bfdf88a967dfc4bf4c1",
+  "priorSource": "3615d6246a6b940419f996499c61877d1c8e0b44",
+  "snapshot": 484,
+  "rollback": 483,
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_cf3944f19bf881919a39a00810ab0bdb",
+  "deployment": "appgdep_6b36db8bbaa08191a2867e58615f326b",
+  "status": "succeeded",
+  "ownerOnly": {
+    "owners": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "archiveSha256": "a3800590f5f82b601e23cc9bb0e36967e08b02ee6bd5b2e5f3181d921669d24c",
+  "regression": {
+    "passed": 746,
+    "total": 746,
+    "failed": 0,
+    "sha256": "536dfb9229a723ba504e645468cd501dea644034bcc283f7449b40f77496a366",
+    "retained804TestBlob": "e3e3efc224ad2317a3a385ba26cb1be59ac66313",
+    "retained804TestNote": "only import changed to exact pre805 worker; final wrapper independently reversible across routes"
+  },
+  "browser": {
+    "responsive": 4,
+    "sparseMixed": 1,
+    "sha256": "399ff90e80d0f188fc84b19a70d199135f00bff7d0297231ae7594dde91bd6f1",
+    "sparseSha256": "e4bbc09b26a0b1fe7e615a80bbf56734aaf29abdf7adea93199f22d443c29629",
+    "sparse": "ordinary film with full metadata + private upload without runtime/rating; no fabricated attributes; correct owner-upload locator and shared-genre group"
+  },
+  "actualUnsigned": {
+    "library": 401,
+    "search": 401
+  },
+  "realAccountWrites": 0,
+  "publicRelease": false
+}
