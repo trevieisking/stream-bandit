@@ -9,13 +9,14 @@ export function projectedMixedOrder782(c,expected,prior,after,cmd,direct){
  return{format:'stream-bandit-private-ordered-title-metadata-v1',groupKind:cmd.kind,orderKind:direct?'direct-inclusive':'mixed',titles};
 }
 function patchOne(s,direct){
- const label=direct?'direct-inclusive':'mixed';
- const buttons="edit.disabled=remove.disabled=true;actions.append(edit,remove,refresh);";
+ const label=direct?'direct-inclusive':'mixed',start=direct?'startDirect':'startMixed';
+ const buttons='edit.disabled=remove.disabled=true;actions.append(edit,remove,refresh,'+start+');';
  s=once(s,buttons,buttons+String.raw`
  const exportOrder=button('Download saved ${label} order',()=>void download782()),exportStatus=el('p');exportStatus.setAttribute('role','status');exportOrder.disabled=true;actions.append(exportOrder);section.append(exportStatus);
  `);
  s=once(s,"snapshot=null;close();rows.replaceChildren();edit.disabled=true;remove.disabled=true;","snapshot=null;close();rows.replaceChildren();edit.disabled=true;remove.disabled=true;exportOrder.disabled=true;exportStatus.textContent='';");
- s=once(s,"remove.disabled=d.state==='not-started';refresh.disabled=false;","remove.disabled=d.state==='not-started';refresh.disabled=false;exportOrder.disabled=d.state!=='saved'||!!(d.staleCount||d.missingNativeCount);exportStatus.textContent='';");
+ const renderAnchor="remove.disabled=d.state==='not-started';"+start+".disabled=d.state!=='saved';refresh.disabled=false;";
+ s=once(s,renderAnchor,renderAnchor+"exportOrder.disabled=d.state!=='saved'||!!(d.staleCount||d.missingNativeCount);exportStatus.textContent='';");
  const anchor=" async function load(){if(!active()||writing)return;";
  return once(s,anchor,projectedMixedOrder782.toString()+String.raw`
  async function download782(){
