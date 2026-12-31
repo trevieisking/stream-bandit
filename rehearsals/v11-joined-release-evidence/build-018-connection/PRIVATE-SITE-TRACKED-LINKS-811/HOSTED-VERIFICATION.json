@@ -1,0 +1,37 @@
+{
+  "checkpoint": "SB811",
+  "stage": "actual owner-only private preview verified",
+  "rootCause": "Original exact private Contact/Inbox/saved page routes accepted mode and optional page but their decorated links returned alternate Contact page or 503 for Inbox and saved preview. Only known single tracking value normalizes three exact GET routes after canonical access/feature gate; same fixed origin and private mode, exact validated UUID preserved, no arbitrary destination or object access.",
+  "actual": {
+    "version": 490,
+    "source": "287f818f2a6526ef67057fe78c18eab9db8927e0",
+    "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_f3bec49bda1081919bf50392e4e70905",
+    "deployment": "appgdep_6b36eafbd4488191889541b79f34ed6b",
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "baseline": "2828f59d2dfb124bf517747a4857f6f77badd22e",
+  "rollback": 489,
+  "full": {
+    "pass": 755,
+    "fail": 0,
+    "log": "b9896cfbca7b0a5176914141199d46d0162b9af4fb19f1f41bb2e30059c9066d"
+  },
+  "browser": {
+    "passes": 3,
+    "scope": "real worker 302 followed by Chromium via loopback adapter validating exact original absolute redirect and rewriting only local network origin, preserving page selector. Real canonical Contact/Inbox/saved page HTML/CSP byte identity, no actual account or data access.",
+    "fixture": "9bdaa06b7a4214c95191bf6dc4c11f982a190fa24d196272c938e0aec1ce5e73",
+    "browser": "f2a1955183d9276b77ef727593ad261abbdb9462119d193f4e2e62cf12870d28",
+    "log": "5a94423285212952575496bdad9d7eb8323f6220712e6e451ade02aa962ed3e3"
+  },
+  "archive": "87d9a0186510684a1208be7b62eddd46ba2df0176206c55f6f3a6961a03fbd07",
+  "module": "b75a0f498175358462153ebbaa5e9296830b01c8aaddc34a8e94f4aff69a81ad",
+  "index": "57f53af4dc65617ac04f9b47aa09484bd6c1dffcedbd0adc04bd8f41316686bb",
+  "test": "9d622ad3025a5bd0f3051c5068ba8c19f2c440f3df8ffdee589a0f36e2f29388",
+  "unsignedContact": 401,
+  "unsignedInbox": 401,
+  "unsignedSavedPreview": 401,
+  "noChanges": "No table, account, submission, provider, cost, domain, new signup or public promotion changes."
+}
