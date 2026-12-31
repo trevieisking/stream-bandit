@@ -1,0 +1,34 @@
+{
+  "verifiedAt": "2026-12-31T10:43:46Z",
+  "scope": "Same private owner-only Site; no public release",
+  "latest": 468,
+  "access": "custom",
+  "owners": 1,
+  "other": 0,
+  "groups": 0,
+  "editors": 0,
+  "version": {
+    "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_6a4201fca5b4819196b555e269f6d3d6",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "version_number": 468,
+    "source": {
+      "commit_sha": "7983b097521a0a3254956e95d1161859527c2aa7"
+    },
+    "archive_storage": {
+      "archive_format": "tar",
+      "sediment_file_id": "file_0000000030ac91f498d6194e3eae15d4",
+      "content_hash": "sha256:c1952113bb76cb814f84bbe5a5a66fe0f4b06e590fdab31dd9e44a848593aa40",
+      "size_bytes": 17817600,
+      "file_count": 404
+    },
+    "screenshot_url": null,
+    "deployment_id": "appgdep_6b3631be0d408191975006e0931cff62"
+  },
+  "deploy": "succeeded",
+  "unsignedMediaLibrary": 401,
+  "localArchiveSHA256": "1c88717029ef0eb66f135fe0651010ac4b7180143cc3b6072de251d326d08427",
+  "regression": "704/704",
+  "fullProof": "c7e55cfd41a87e7d2b73cd9523bb7b38944bc84f",
+  "rollback": 467,
+  "notes": "No real signed-in data access, DB, Edge, provider or billing changes. Owner-only exact source deployed. Current private lists filtered locally over verified metadata with original actions and scope."
+}
