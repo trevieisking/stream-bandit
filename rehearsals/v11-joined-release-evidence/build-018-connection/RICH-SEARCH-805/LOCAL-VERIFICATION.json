@@ -1,0 +1,31 @@
+{
+  "baseline": {
+    "siteSnapshot": 483,
+    "source": "3615d6246a6b940419f996499c61877d1c8e0b44",
+    "ownerOnly": true
+  },
+  "request": [
+    "rich header search result metadata",
+    "related genres without extra reads"
+  ],
+  "implementation": {
+    "moduleBlob": "e32674e3364ec8aa14145fc7fa4c974083d46f2c",
+    "moduleSha256": "1e0cf48920b6c277621596477f71dded2657606d436cb8d71eadf3a7ab1f2994",
+    "indexBlob": "86facc902af9a446f6beb7e31f4ec63f233508ea",
+    "testBlob": "5891c5d25215c85c9644bb5d12698ec462493707",
+    "behavior": "Existing signed-in header data, available art, age rating, runtime, genres and tags, bounded 190 Unicode-character synopsis, up to three other films sharing exact genres ranked by overlap; no additional fetch, access, provider or account mutations. Nonmovie rows intact."
+  },
+  "tests": {
+    "target": "3/3 exact source, source variants, full route reversibility/CSP and unsigned gates",
+    "targetSha256": "b9e074e1399958e6ce4cb26d75104313c8537723b16205365728ae2c4054ddc0",
+    "browser": "4/4 exact mounted header on 320/390/900/1366 with fictional thumbnails, metadata, tags, synopsis, matching recommendations, distinct group, keyboard, no overflow, no-match and auth loss",
+    "browserLogSha256": "399ff90e80d0f188fc84b19a70d199135f00bff7d0297231ae7594dde91bd6f1",
+    "full": "running; no hosted deployment yet"
+  },
+  "safety": {
+    "realRowsWritten": 0,
+    "paidCalls": 0,
+    "publicLaunch": false,
+    "rollback": 483
+  }
+}
