@@ -1,0 +1,35 @@
+{
+  "checkpoint": "SB810",
+  "stage": "verified actual owner-only preview",
+  "rootCause": "Original connected018 account-tool exact query required mode,tool; chat links appended utm_source=chatgpt.com causing 400. Only exact known tracking value on four allowed GET tool routes is normalized after independently checking canonical owner/access gates. No arbitrary redirect or user-supplied destination; all unknown/duplicate mode/tool/param values retain old response.",
+  "actual": {
+    "version": 489,
+    "source": "2828f59d2dfb124bf517747a4857f6f77badd22e",
+    "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_4bfaba4b590881919459de2387fc9173",
+    "deployment": "appgdep_6b36e89f65788191a193f810be1bcbc5",
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "rollback": 488,
+  "base": "f6a874e891a9e7a16f841042ac85e3137fe052b7",
+  "tests": {
+    "fullPass": 753,
+    "fullFail": 0,
+    "fullLog": "df47cdb1aa01ab1321d591c545e4f750008849ed2b59e43e2bf9c04557d5751d",
+    "browserCanonical": "6 mounted canonical destination checks 320/390/1366 Pages/Forms, exact template import/download/review/cancel/discard, no writes, no overflow",
+    "browserFile": "f4ff89ee19a507ef1af4f99a143eb13d1d0440e967268e884839e459d7e87dda",
+    "browserLog": "e820963165398d2e57cbbb5c11c671ea564655725d68b387a22fdf974f47bd0c",
+    "redirectBrowser": "4 actual worker 302s followed using local loopback adapter which explicitly verified original absolute location and rewrote only network origin to fixture; Pages, Forms, Library, Groups all 200 final canonical paths",
+    "redirectFixture": "da0001cb889a0ba9b90d782e622f1da777825b62144b8641cd152d2533d0af69",
+    "redirectBrowserFile": "324f2326a93922db778ed2b109456105c1e50490a3de568f6bc1a7129436aae1",
+    "redirectLog": "671f0927fb0f6e0b514c8048a84e9d67b2ab599795936d112dd2eeedd4a4f930",
+    "note": "Initial browser interceptor could not follow synthesized 302, resolved by genuine local worker HTTP fixture. Authenticated actual browser account not exercised; actual all four decorated URLs unsigned401."
+  },
+  "archive": "b4d65e955da660bd29d69805e436b7ce3132ef09d088b1dfde04998c10456bce",
+  "module": "e2e07529c11df3fec2aed7f0d6fc55f89db002d9c652a0c93591df76bf6a705a",
+  "index": "f331bcc4267d43d606fa27d79144660de37f6fdf88d8b3b9592e6cf274519dfe",
+  "test": "59e13f1c8ef725869baf94d2db714d40eda2c7de13beadba2c4d543321a7cd7a",
+  "noChanges": "No DB/account/project data/provider/cost/public launch; old route scripts/CSP unchanged."
+}
