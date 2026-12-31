@@ -1,0 +1,34 @@
+{
+  "status": "LOCAL_FULL_PASS_NOT_DEPLOYED",
+  "date": "2026-12-31",
+  "baseline": "7ab082e5a31194a919401cb2dc657e74353c5dcc",
+  "snapshot": 473,
+  "checks": {
+    "target": 8,
+    "full": 721,
+    "browserWidths": [
+      320,
+      390,
+      1366
+    ],
+    "routes": 75,
+    "unchanged": 72,
+    "intended": 3,
+    "unsigned": 105,
+    "failed": 0,
+    "stderrBytes": 0
+  },
+  "artifacts": {
+    "target": "b5d3ebb0e61e9c0ce7c5a3aabf785905cd38f28644fd86911e238f2d9debb980",
+    "browser": "24ba4110b70d04f1443c521c8669aa14543ccc9a4c3ae937e2f916858109813a",
+    "audit": "cfc7a2e6309e367b2d288fd00cb444b02e9bf91178c5cd9cf43e8e493d67dd5e",
+    "full": "b15532eab2ba018e4c663cc8dd6eecac4985b2c8464d32783494d65108ee6b00"
+  },
+  "files": {
+    "dist/server/event-draft-locator795.mjs": "862dae35544d19340ee2d8a01c29c325ecf48e164b31cb4725d53e27b6686088",
+    "dist/server/index.js": "db88343ece848c497d26fb8f8dbbfed179183ad2c079f882726c3677d9ee4421",
+    "tests/event-draft-locator795.test.mjs": "0afaef0623951e3523942e77ee66a6b92627120653d767a3dec73d90c06989bd",
+    "tests/closure-event-inventory794.test.mjs": "c23566f816960253d3cf2fb6e16114078289da32b0adbf25eeb015ec81d8771c"
+  },
+  "scope": "Opaque exact current own draft locator, stale and foreign denied, no mutation or access grant; historical test pinned only. No DB/Edge/data/public changes. Deployment pending."
+}
