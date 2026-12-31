@@ -1,0 +1,14 @@
+{
+  "result": "PASS 736/736, exit 0 stderr 0, duration 103531ms; original 735/736 failure expected prior SB800 final script equality after new SB801. No application changes, preserved SB800 exact intermediate, final checked with exact SB801 patch, old transfer and CSP unchanged; dedicated 5/5. No deployment yet.",
+  "target": "82e71cce5d9e0f613ddf6f9d638e05d8f0fe4ad1",
+  "retainedDelta": "70863111b85c3d80e7b9c443d0a180c74dbffff6",
+  "initialLog": "268a9735c1dee401a0319b5a98b6c6d9b133a04a13c1b86354dd4218e0f48d6a",
+  "finalLog": "cde8a5961954e7307826dd06d45a8dd5dc94de72b371e505d057af2a403d3f67",
+  "retainedTarget": "e5ba2a9c84cf24539e575c5a8d2bf2133438ff0ceaded62ad4cf95bf1120d50d",
+  "files": {
+    "index": "8230e6fcd46c32a1c2c14342259bc306946d41576d6f1eac8e78556233b60519",
+    "module": "026e57f547cc83a53995b03f03b59c23a184592134363291c6df7a4bab9765fc",
+    "newUnit": "c80e04144dd6fc27b7d17ebea9370ec676fca53b7311b5099d299f8485ec741f",
+    "retainedUnit": "7b407c4daf231a363c884502eebdecc49c11df77963d2eb54dff32b80d70abff"
+  }
+}
