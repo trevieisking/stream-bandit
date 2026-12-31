@@ -1,0 +1,61 @@
+{
+  "stage": "SB778",
+  "status": "ACTUAL_OWNER_ONLY_PREVIEW",
+  "baseline": 457,
+  "rollbackSource": "de03754ff523826b6a2a5e79ae38e51404ea85fe",
+  "source": "3e62e97916949614e9b28af51fb01d36389b1418",
+  "version": {
+    "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_21c6158e9a44819185dbbe7aa0059ce9",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "version_number": 458,
+    "source": {
+      "commit_sha": "3e62e97916949614e9b28af51fb01d36389b1418"
+    },
+    "archive_storage": {
+      "archive_format": "tar",
+      "sediment_file_id": "file_000000007d54921085c0d445eefc5088",
+      "content_hash": "sha256:81ced12feaace6c3bb5f1a796f806d35177684f15180128437ae0b6f60ab18e2",
+      "size_bytes": 17745920,
+      "file_count": 394
+    },
+    "screenshot_url": null,
+    "deployment_id": "appgdep_6b35d39879c4819193214d5122bf8c17"
+  },
+  "deployment": {
+    "id": "appgdep_6b35d39879c4819193214d5122bf8c17",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_21c6158e9a44819185dbbe7aa0059ce9",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2026-12-31T04:01:42.654105+00:00"
+  },
+  "audience": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "test": {
+    "total": 688,
+    "pass": 688,
+    "fail": 0,
+    "skip": 0,
+    "stderr": 0,
+    "exit": 0,
+    "fullSha": "d36203859820685789fd17f7c46962211861ad8efd4ed6d6d8f9a84a42c7bc9e",
+    "auditSha": "c1f4cd5dbd8fd58ec20e6c25210ba8a34204ac74086272caec2c1528cc344857",
+    "routes": 53,
+    "unchanged": 47,
+    "expected6": true,
+    "unsignedDenials": 103,
+    "threeWidths": true
+  },
+  "scope": "Exact existing saved YouTube/Vimeo reference group navigation; verified current assignment and scope, separate mixed vs direct-inclusive orders. No video fetched, no new DB, account, permission, billing, V7 or public release changes."
+}
