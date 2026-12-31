@@ -1,0 +1,12 @@
+{
+  "pre": "d1f15806067aad0b0c2c24a735022a55e78d827d",
+  "source": "d500ef09716cb4ab021d4b03c568e4d3fa9cfe6c",
+  "base": "f676bda68a38c26d893873733e0c4e240437189c",
+  "archiveSha": "aa99ed361de16a6cb04f134acb649144fc93d4017e34fdd917caf9ca2e4f3908",
+  "fullLogSha": "1f46af0caf89fef5a63c04bb099319b7a4bf8635813e8fe839a0e59bc73976d2",
+  "assertions": "740/740, 0 fail, 0 skipped; exact latest accessible CSS, 95253.833523ms",
+  "browserLogSha": "e25a7eaa3fa1d420eb5e0e1019710b98b6f658bc9f4dbeb48c0876aa67f0a3c0",
+  "browser": "6/6 actual card route checks 320/390/1366, exact names including hovered tooltip, 44px, edit/readback, safety warning cancel, group placement options, private locator, filter and no horizontal overflow. Direct isolated sandbox shown and closed, no actual provider fetched/played. Previous sandbox instrumentation denial expected and no other page errors.",
+  "package": "aa99ed361de16a6cb04f134acb649144fc93d4017e34fdd917caf9ca2e4f3908  sb803.tar.gz\ndist/.openai/hosting.json\ndist/server/compact-media-actions803.mjs\ndist/server/index.js\nd500ef0 Update Site source\n dist/server/compact-media-actions803.mjs          | 44 +++++++++++++++++++++++\n dist/server/index.js                              |  4 ++-\n tests/compact-media-actions803.test.mjs           | 17 +++++++++\n tests/private-upload-privacy-shortcut800.test.mjs |  3 +-\n 4 files changed, 66 insertions(+), 2 deletions(-)\n✔ connection order and access placeholders only change three private routes; original script and CSP unchanged (511.604257ms)\nℹ tests 740\nℹ suites 0\nℹ pass 740\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 95253.833523\n",
+  "status": "No deployment yet. Only exact owner-private Site."
+}
