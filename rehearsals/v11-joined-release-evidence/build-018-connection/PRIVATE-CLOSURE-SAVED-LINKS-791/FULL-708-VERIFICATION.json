@@ -1,0 +1,33 @@
+{
+  "stage": "SB791",
+  "base_snapshot": 469,
+  "base_commit": "6e39226f8419af484da48baa385f82a605bfe1d7",
+  "full": {
+    "passed": 708,
+    "failed": 0,
+    "skipped": 0,
+    "stderr_bytes": 0,
+    "sha256": "7f58efc01b6ac63cf413b05b38539046e6de93eb3766de44b2ed2c8dec220ba0"
+  },
+  "target": 2,
+  "browser_widths": [
+    320,
+    390,
+    1366
+  ],
+  "routes": {
+    "tested": 65,
+    "unchanged": 64,
+    "changed": [
+      "settings?tab=privacy"
+    ],
+    "csp_errors": 0,
+    "unsigned_api": 104
+  },
+  "source": {
+    "module": "4e572f720787ccfb475de04fa32e0383576ad1f24cf01d546ffc023e09167362",
+    "index": "4740f0f955140c29c002aec47ebd39ea880827f1a8836d763d937b7f98060f78",
+    "test": "955b97da07b25c418867c9ecc8f6a023d56ef8642a4ce0fb6235f14b604a37a8"
+  },
+  "scope": "owner-only private preview, closure locked, pre-existing reads only; no real accounts, DB mutation or external provider"
+}
