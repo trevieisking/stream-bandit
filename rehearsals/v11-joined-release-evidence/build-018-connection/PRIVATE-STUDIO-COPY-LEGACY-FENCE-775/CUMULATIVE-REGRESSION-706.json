@@ -1,0 +1,17 @@
+{
+  "stage": "clean exact candidate local JS suite",
+  "tests": 706,
+  "pass": 706,
+  "fail": 0,
+  "skipped": 0,
+  "cancelled": 0,
+  "stderr_bytes": 0,
+  "log_sha256": "f7fdb9d7aed728ca5a23f655ec13d3e7989f70a07de4f1d905660cff851b4301",
+  "duration_ms": 225313,
+  "historical_wrapper_test_sha256": "285333a48d698b8c23949726c560a8304bbdc5f90b8c0346b9f273ca79933b02",
+  "baseline_env": "base119 and explicit historical 120,135,145,146,154,160,173,241",
+  "first_failed": "695/705, nine missing fixture SQL and historical SB749 test wrong current wrapper; corrections exact, all checks rerun",
+  "native_pass": 32,
+  "website_route_audit": "53 route variants, 50 identical, only 3 Media Library variants changed; 108 unsigned denials",
+  "hosted": "unchanged SB455; atomic bundle pending additional proof"
+}
