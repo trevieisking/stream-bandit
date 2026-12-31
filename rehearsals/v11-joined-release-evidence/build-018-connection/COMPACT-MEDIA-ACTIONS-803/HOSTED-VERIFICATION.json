@@ -1,0 +1,50 @@
+{
+  "previousProof": "e9d89780e89cfc31d169a3960313e6d663811285",
+  "site": {
+    "version": 482,
+    "role": "owner",
+    "owners": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0,
+    "metadata": {
+      "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_0d1b4b7716388191834c0c3754b31dd8",
+      "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+      "version_number": 482,
+      "source": {
+        "commit_sha": "d500ef09716cb4ab021d4b03c568e4d3fa9cfe6c"
+      },
+      "archive_storage": {
+        "archive_format": "tar",
+        "sediment_file_id": "file_00000000f88092439d91ea7d53ff2139",
+        "content_hash": "sha256:738e03284329c86a3da1afc75c5859f994d453dec8d0ae295f4822c86c536336",
+        "size_bytes": 17909760,
+        "file_count": 418
+      },
+      "screenshot_url": null,
+      "deployment_id": "appgdep_6b36d1d8fb40819192f6dbcde9136abb"
+    }
+  },
+  "deployment": {
+    "id": "appgdep_6b36d1d8fb40819192f6dbcde9136abb",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_0d1b4b7716388191834c0c3754b31dd8",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2026-12-31T22:06:31.910262+00:00"
+  },
+  "normalHTTPS": {
+    "ordinary": 401,
+    "tracked": 401,
+    "directLocator": 401
+  },
+  "rollback": "snapshot481",
+  "realRecords": 0
+}
