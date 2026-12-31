@@ -1,0 +1,42 @@
+{
+  "status": "LOCAL_TARGET_PASS_FULL_RUNNING",
+  "baseline": {
+    "snapshot": 477,
+    "source": "87788f89b2ebe764eae102323a3c57dfbf3a0deb",
+    "edge": "sb-v11-owner-upload v7 active, unchanged",
+    "ownerGuard": "1c339730d3133f20f2444129b840a370",
+    "internalGuard": "a7b6308ce39992a61952c39488bee17b",
+    "preflight": "new schema/rpc absent; existing sb_movies owner/source/status/row revision/marker columns and policies confirmed read-only; one legacy updated_at trigger unchanged"
+  },
+  "sql": {
+    "sha256": "bcaa61ad61f087315a7367c5997c2b62be14560ed39a1a9ea24046b91a1b1065",
+    "commit": "fd8260092916191d8b34f40330bbd217ace21183",
+    "nativeGroups": 8,
+    "nativeLog": "62c54e63de9005fbc8a3c8ada384f57c5d0150fbfaf09f12e992c3d3a496cdb9",
+    "fixture": "9327d902f270811d8900f774ef6489087f43deca",
+    "nativeTest": "dc0110bf5f8e2007c2b55e54fea7b8c9ca8912b1",
+    "exit": 0,
+    "stderr": 0
+  },
+  "worker": {
+    "sourceSha": "cb90ae9a1c593d587998f8bb0997a9224ea0267f94d2a920dcc3c12089dd3970",
+    "sourceCommit": "c4311c2353a27609c4495dae2a667845849db3fe",
+    "indexSha": "ed9eb9e0501a5614ebcd53659ff19eaf5e9b3f173f2984dcc622dd12f7ff3ee0",
+    "unitInitial": 3,
+    "testsCommit": "448093950ae89ae7e91f1cddcec524b741ca5594",
+    "browserCommit": "bd64561fab09523618868f170bc6c97bfedf9c66",
+    "browserLog": "733593c7d4c38e6f3d6b4f23d44b676824939f66f7378f1cffee0da7655d9bd1",
+    "browserWidths": [
+      320,
+      390,
+      1366
+    ],
+    "routeAudit": "70967c65330ca08afa4e7b780d127219e02102c0",
+    "routeCount": 81,
+    "routeChanged": 2,
+    "routeUnchanged": 79,
+    "unsignedEndpoints": 106,
+    "CSPIssues": 0
+  },
+  "limits": "Actual saved private uploaded Mux pilot only. No publishing, comments availability, share grant, embeds, download preference, Mux operation, payment, source/metadata writes or real records. No hosted migration, no actual deployment. Existing video privacy audience read and edit remain separate. Additional audience options and visitor behavior subsequent steps."
+}
