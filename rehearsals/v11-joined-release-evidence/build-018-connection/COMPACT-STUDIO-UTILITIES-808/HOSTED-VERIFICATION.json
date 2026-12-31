@@ -1,0 +1,31 @@
+{
+  "source": "35168ba4d54f1d048ee18248761b490702c0a6b0",
+  "priorSource": "61b1b3ec156af237d77cd1cd20ccbca7a48a1cdc",
+  "snapshot": 487,
+  "rollback": 486,
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_06ef26e88e5881918a2d26127ff0b335",
+  "deployment": "appgdep_6b36e34d0b3c8191bc57aa34ae78cade",
+  "status": "succeeded",
+  "ownerOnly": {
+    "owners": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "archiveSha256": "d785a9a1c0a32bfb3d995e4a53027fdcc716cd5e71d720f4dc482116eb9f111a",
+  "full": {
+    "passed": 750,
+    "total": 750,
+    "logSha256": "7506a59bb8b56a693b1c13cc2d59fe1f38c6b8e05898f1af10c0459335fb9d67"
+  },
+  "browser": {
+    "passed": 6,
+    "logSha256": "7b459fb50f69f75886097d72631724bd95e0970e5ddb35baa06a2949d33a1bb3"
+  },
+  "unsigned": {
+    "pages": 401,
+    "forms": 401
+  },
+  "realWrites": 0,
+  "publicRelease": false
+}
