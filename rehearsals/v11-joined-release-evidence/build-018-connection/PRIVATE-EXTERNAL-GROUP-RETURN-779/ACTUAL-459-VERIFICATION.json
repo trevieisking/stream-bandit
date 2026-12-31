@@ -1,0 +1,30 @@
+{
+  "stage": "SB779",
+  "actual": {
+    "version": 459,
+    "source": "cb0cfef2ef885b4f2dbc5fdbb426ea1e01caf73f",
+    "deployment": "appgdep_6b35ea5e91008191bd1dfe5319913284",
+    "archiveHash": "sha256:36c6e6221bd100d747556d1a65ac88e238d5473d84922013807a0b7370a76f8b",
+    "users": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_abca7e7dd62481919c0eef42051de223",
+  "deploymentStatus": "succeeded",
+  "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+  "rollback": 458,
+  "archiveSHA": "623a3979408902a60ef123bc063d87c179898703bde8966f50208cbf28187557",
+  "full": 690,
+  "exit": 0,
+  "stdoutSHA": "4891b8ef770dec83eaf526ac492d7c11c105b6cef00b8fa5c1e3ab5440c660ea",
+  "stderrBytes": 0,
+  "audit": {
+    "routes": 56,
+    "unchanged": 50,
+    "expected": 6,
+    "unsigned": 103
+  },
+  "browser": "3 widths all 3 group routes native fictional",
+  "noChanges": "No DB/Edge/permissions/provider/public changes; native audience checked owner-only, fresh ordinary unsigned smoke pending separately."
+}
