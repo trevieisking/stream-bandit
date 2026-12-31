@@ -1,0 +1,28 @@
+{
+  "status": "local only",
+  "actualPreview": 455,
+  "module": "f9bdb43e4f41619bd46e1f073e34f96c958585ffb5e3553348ac3dadc5e7c39d",
+  "index": "625be055352002faf98626016d4ca82d10f9451126d91e0a8aae4cbe0440992a",
+  "sqlCorrection": "4a40c2209c56c345b0fdf376e90d31ba0cbf00bb19c5f41329c23788a1851cdd",
+  "installedSiteV2Digest": "41fa2cc618f4b7c4cbdca8b1e576d439",
+  "native": {
+    "session": 40746,
+    "pass": 28,
+    "exit": 0,
+    "sha256": "b2d6bb855b4208de22808c474c6e20924775765abb69dfefc899f29304188c9a"
+  },
+  "target": {
+    "pass": 8,
+    "sha256": "8b78b8532131f59a9fce7a48044719f5cbcbb3bdd93d23586ad0b6abc7582ab3"
+  },
+  "audit": {
+    "session": 12068,
+    "exit": 0,
+    "routes": 53,
+    "unchanged": 53,
+    "cspProblems": 0,
+    "unsignedDenials": 108,
+    "sha256": "411b3843f3f5466f19e81ebab844f522d2569b6d4e4d890896da7cf4fd5cd3b7"
+  },
+  "scope": "Eight exact native owner-only impact scopes, full current original count contract vs explicitly partial direct/external; V1 site helper correction to exact installed V2 preserves policy and invitation counts, only V3 savedReleaseCopies added. Legacy fixture too-short bytes denied; valid-size fictional inventory accepted. No deletion, publish, playback, real media, user or DB/host changes."
+}
