@@ -1,0 +1,34 @@
+{
+  "verifiedAt": "2026-12-31T11:06:35Z",
+  "scope": "Exact existing owner-only Site",
+  "latest": 469,
+  "access": "custom",
+  "owners": 1,
+  "other": 0,
+  "groups": 0,
+  "editors": 0,
+  "version": {
+    "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_f5681c2235e081919c8d5f778416ea7a",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "version_number": 469,
+    "source": {
+      "commit_sha": "6e39226f8419af484da48baa385f82a605bfe1d7"
+    },
+    "archive_storage": {
+      "archive_format": "tar",
+      "sediment_file_id": "file_00000000dfe892109f4134a882918401",
+      "content_hash": "sha256:887a5a0c17318e874a1db0febbab2761c3ce5f6f138210ed2b071b538bfff6d4",
+      "size_bytes": 17817600,
+      "file_count": 404
+    },
+    "screenshot_url": null,
+    "deployment_id": "appgdep_6b36371b951081919986ff052158e5f0"
+  },
+  "deploy": "succeeded",
+  "unsignedTrackedMediaLibrary": 401,
+  "localArchiveSHA256": "6be1d126beb9e1ca3127e892acf67952a28ffc2883799a75fd0bc1fd99890bd5",
+  "regression": "706/706",
+  "fullProof": "6efe37ffa845748e511df6d0867f70c6c476cfab",
+  "rollback": 468,
+  "notes": "Only two verified paths changed; one ordinary tracking tag permitted, deep/alternate queries unchanged. No DB/Edge, provider, billing, public or real user data change."
+}
