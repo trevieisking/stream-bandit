@@ -1,0 +1,27 @@
+{
+  "status": "local pass only",
+  "native": 6,
+  "targeted": 2,
+  "browser": 3,
+  "audit": {
+    "routes": 61,
+    "unchanged": 58,
+    "intended": 3,
+    "unsigned": 104,
+    "hashIssues": 0
+  },
+  "full": {
+    "total": 702,
+    "passed": 702,
+    "fail": 0,
+    "skipped": 0,
+    "stderrBytes": 0,
+    "sha256": "86d7545b65fa81602ff4fc55aedaefd008d34b301d6e78a03961468d21cac6ac"
+  },
+  "sql": "a0f832f1e22b5cfd05ab8dc93fd43ae877641160bb9a8219f77b705066a23823",
+  "currentActualSnapshot": 466,
+  "dbApplied": false,
+  "existingCommandDigestsUnchanged": true,
+  "exactSqlGit": "4bc5adb8e1dd0bf6e2148fe8f2455286305187b7",
+  "targetProof": "9f19a2d3de36a24243208d65d81afbbf1a5c9d8b"
+}
