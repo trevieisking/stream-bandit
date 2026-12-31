@@ -1,0 +1,14 @@
+{
+  "scope": "local only; fictional disposable PostgreSQL and Chromium 320/390/1366",
+  "module_sha256": "a110432c69658be3fe4ed42144012e52b8b6c4786d90444d46f45858cc69ed23",
+  "index_sha256": "cbf6835cad3cb94f81f1f27fd0e539b4ee53acee0aa48e607b045657cb869e24",
+  "native_browser": 31,
+  "native_sha256": "42570a80145041d94035652e7f91daf4809b64923905939ce776657eac656b44",
+  "target": 5,
+  "target_sha256": "6ded4f243adc1eb0df8509dc1944b832a2ab4f70ab58b0d25a3159b90c6a575d",
+  "routes": 53,
+  "byte_identical": 50,
+  "unsigned_denials": 108,
+  "audit_sha256": "28c349f2c16ff6d43c843c13a24a856215159fdaf960e01497072d511ef88196",
+  "hosted": "unchanged snapshot455"
+}
