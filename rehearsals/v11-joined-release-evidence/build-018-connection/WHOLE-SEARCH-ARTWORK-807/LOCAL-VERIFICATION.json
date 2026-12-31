@@ -1,0 +1,31 @@
+{
+  "baseline": {
+    "snapshot": 485,
+    "source": "e6eb48e2da9d61e35bf9830ee4773022884a82f7"
+  },
+  "candidate": {
+    "moduleBlob": "48427c0803f8fcbf2e734723da2031e1b0d32538",
+    "moduleSha256": "a487df8af038bc471e63b52d0e5bbb21d78a1fa1d8d7b4c8968f179553957b8b",
+    "indexSha256": "de6eea3afd84e6e41a62ea1fdbe1db56e58c9b17ca64d4cd9bfc42d171928189",
+    "testSha256": "52130e503803bf4344e8fa7de9146eb96bfaf8c2ff055d8dd61323e57ea9fe7e"
+  },
+  "scope": "Original artwork source unchanged; adaptive aspect ratio and contain only in existing header search overlay, no cropping or stretching, no additional upload or requests. All other cards, data and scripts untouched.",
+  "target": {
+    "passed": 1,
+    "log": "3b16f568d5ceebaa3b4d6b2467517ae817e286009003cdcd527e39bf5bf7c71a"
+  },
+  "browser": {
+    "passed": 4,
+    "widths": [
+      320,
+      390,
+      900,
+      1366
+    ],
+    "fixtures": "synthetic landscape, square and portrait with pixel-checked four colored corners, source URL and metadata unchanged",
+    "logSha256": "b538a9a37d5045ec1cd1c4fad92f81cc8d21cebd1d467a1c4f48fef605939626"
+  },
+  "status": "local target passed, final regression before private deployment",
+  "realWrites": 0,
+  "publicRelease": false
+}
