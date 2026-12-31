@@ -1,0 +1,39 @@
+{
+  "checkpoint": "SB809",
+  "stage": "actual private preview verified",
+  "baseline": "35168ba4d54f1d048ee18248761b490702c0a6b0",
+  "source": "f6a874e891a9e7a16f841042ac85e3137fe052b7",
+  "snapshotRollback": 487,
+  "tests": {
+    "fullPass": 751,
+    "failed": 0,
+    "fullSha": "9c15e8aaf58517e8209e76211359881e94a8d8f9cedba66ed3851708e2a49363",
+    "browser": "6 actual mounted browser fixture passes at 320/390/1366 Pages and Forms; page layout template download verified JSON title/blocks/no IDs, import preview and cancel; form import review and discard unsaved warning, existing download and usage, no writes, no overflow, no page errors. Initial fixture checks corrected to real field value and discard overlay; full initial stopped after missing parent red.webp fixture, final exact regression pass.",
+    "fixtureSha": "b19bd8faf0ef65648cc744c5120d98397041b4aa7758b862fffb3a6650409da4",
+    "browserSha": "7b459fb50f69f75886097d72631724bd95e0970e5ddb35baa06a2949d33a1bb3",
+    "screenshotHashes": "b19bd8faf0ef65648cc744c5120d98397041b4aa7758b862fffb3a6650409da4  browser809.py\nce5820fbca8573c50649e77925a19a34dcf5106eb912a929c5c8128e23af4966  pages-809-320.png\nd4c802921548e5ff21f2132169beb1db1bf38307576b04c8e3fb78d49ceaff24  forms-809-320.png\n81bbbf5e970227235d38ec2a34640b7a96ba3aae850514ba3a4229a8c3b9e4c9  pages-809-1366.png\ne0099755e0b1c45602924fe44b5729b36ae03bca222e811c5b8de12a863157eb  forms-809-1366.png\n"
+  },
+  "files": {
+    "module": "053ddef004991fce7ff148d662cae29333a693edb5665028a496ef77f13a1305",
+    "index": "36e1794f5d178d935af6424138ecec0c9055208671cdb22907f09dc1962d71aa",
+    "newTest": "1a7373f56ec2bc0265aebe2376676fd6181e2b553c83c8175fb4e39a179b57ea",
+    "retained808Test": "3665d48ee175f6a03f21d0dfd392bd97e5713d1bb826b3a74754d378d5d8b236"
+  },
+  "archive": "ad19f6fd6097303f9f164836ddcbc98b5d1aebbfe44eee558d96e0113083d0d2",
+  "scope": "Only exact native toolbar insertion points; preserved button handler/body/primary actions and overlay labels. CSP recalculated solely for exact original script with IDs, accessible title and labels; other routes unchanged including tracked variant where preexisting portability layer unavailable. No DB/products/cost or public launch.",
+  "actual": {
+    "version": 488,
+    "source": "f6a874e891a9e7a16f841042ac85e3137fe052b7",
+    "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_d50177cc755481919007e64780817a2a",
+    "deployment": "appgdep_6b36e6d30e748191b4bcaaee63d37d01",
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "unsigned": {
+    "pages": 401,
+    "forms": 401
+  },
+  "localEvidence": "259ebacb8a6d10d985f70cb193101002ad14cb55"
+}
