@@ -1,0 +1,22 @@
+{
+  "version": 465,
+  "source": "a1c698b217683a57f7bf893edc6dd0e47e6bd77e",
+  "archive": "sha256:0c1a09dab4d1a1fc297924879aa297980bde2d1eb91c7bfaad10f2e1c417d979",
+  "shell_archive": "6dca56659d2b5682b907e19fb32106d91170a7133a35df8a59cec5ba326373a5",
+  "deployment": "appgdep_6b360b350edc8191a22697ab889d1308",
+  "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_0d9a698f1c608191b5acab716843a1b2",
+  "status": "succeeded",
+  "rollback": 464,
+  "owner": 1,
+  "groups": 0,
+  "editors": 0,
+  "external": 0,
+  "ordinary_unsigned": 401,
+  "full": "699/699 zero fail/skip/stderr",
+  "full_sha": "7281cd6a008d5436644eb76727a3c4b22327d08a52c5d7d93665a4a87378f1e8",
+  "target": "5/5 retained/new",
+  "browser": "3 widths actual worker with fictional scoped API",
+  "route_audit": "58/54 unchanged/4 intended/103 unsigned",
+  "user_update": "Sentinel_40b4939d1898819188069c3d401b9526"
+}
+Exact five files delta, two historical test imports pinned only, no permission or public change. Private website review history/locator; not unread alert or external delivery. Actual current service projection matched fictional fixture. No real user login or mutations; existing Preview gate verified.
