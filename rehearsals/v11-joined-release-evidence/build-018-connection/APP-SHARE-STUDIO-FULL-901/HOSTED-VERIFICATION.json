@@ -1,0 +1,62 @@
+{
+  "step": "SB901",
+  "source": "b6754416efbfbd0b8f723a59f5b2bea392ba2f86",
+  "previous": "f65cd4b09f9e89948652a275c900e37373bdc4a7",
+  "snapshot": 577,
+  "rollback": 576,
+  "deploy": {
+    "id": "appgdep_6b380337eac08191aeb46220365236e5",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_293e9e52f61c81918cf8cd32a15acc51",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-01T19:49:26.388565+00:00"
+  },
+  "actual": {
+    "version": 577,
+    "role": "owner",
+    "access": "custom",
+    "users": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0,
+    "source": {
+      "commit_sha": "b6754416efbfbd0b8f723a59f5b2bea392ba2f86"
+    },
+    "versionNumber": 577,
+    "deployment": "appgdep_6b380337eac08191aeb46220365236e5"
+  },
+  "archiveSha256": "05a0b05502446894169fa91d62fb4e3ec385c2a52b2e831660395e398e07e95d",
+  "full": {
+    "passed": 887,
+    "failed": 0,
+    "skipped": 0,
+    "sha": "4be80c1df9e9e68908de530743910cd1bf34a46729033993c293e9747ed752da"
+  },
+  "routeVariants": {
+    "total": 45,
+    "changed": 4,
+    "unchanged": 41,
+    "cspUnchanged": 45,
+    "unsigned": 45
+  },
+  "browser": {
+    "widths": [
+      320,
+      390,
+      1366
+    ],
+    "eachPassed": 42,
+    "sha": "7f5bab93907c0bdebcdb9b37dcbf325e0e2c58a0178fd24dfcab5935d5469264"
+  },
+  "normalHttpsUnsigned": 401,
+  "privatePreviewOnly": true,
+  "noDbOrProviderChanges": true
+}
