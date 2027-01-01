@@ -6013,3 +6013,6 @@ The current incremental polish/connection log for SB802–820 is maintained in t
 
 
 - 1 Jan 2027 03:18 UTC: [SB823 current default-branch master](https://github.com/trevieisking/stream-bandit/blob/6acc14a7fe7be39229696199f41b2e2499dd6ef3/STREAM-BANDIT-MASTER-MUST-FOLLOW-PLAN.md) records actual owner-only snapshot502 (rollback501), 771/771, My Channel private event title/date filters. [Hosted evidence](https://github.com/trevieisking/stream-bandit/blob/0db85826ad0ac2bbfe93b62e7e433412d95d691d/rehearsals/v11-joined-release-evidence/build-018-connection/EVENT-FILTER-823/HOSTED-VERIFICATION.json). CT220 verified own legacy visibility choices read-only. Existing legacy social-setting table broad anonymous SELECT policy observed through metadata; prelaunch privilege review required without unapproved V7 edits or actual record inspection. No public launch/extra costs.
+
+
+- 1 Jan 2027 03:25 UTC: [SB824 current default-branch master](https://github.com/trevieisking/stream-bandit/blob/9bcc03b57ce39b646035b6e4a7deb891dd67f871/STREAM-BANDIT-MASTER-MUST-FOLLOW-PLAN.md) records actual private snapshot503 (rollback502), 772/772, compact My Channel event draft actions on ordinary/tracked/exact pages. Private Chatternet review advanced; existing previews, no public launch or extra costs.
