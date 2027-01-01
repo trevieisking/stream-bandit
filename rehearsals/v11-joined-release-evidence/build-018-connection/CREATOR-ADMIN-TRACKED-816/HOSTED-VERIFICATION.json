@@ -1,0 +1,55 @@
+{
+  "checkpoint": "SB816",
+  "stage": "actual private Site verified",
+  "baseSnapshot": 494,
+  "baseSource": "234f635ca9cff91b03a35d960be1912ee2b3a2ac",
+  "cause": "SB815 intentionally scoped canonical queryless route; prior ordinary and exact utm_source=chatgpt.com HTML/CSP byte identical, tracked path missed only icon wrapper.",
+  "scope": "Exact harmless decoration only, same ordinary UI and CSP, no changes to other parameters/duplicates/sample/permissions, fixture 3 widths visible icons, reload and prev/next, exact member overlay/cancel and no writes.",
+  "moduleSha": "3fe2c5c468e3cef4aa149aa3759db351712c2b571e450bcf8ba0ffa6c2a38a47",
+  "browserLogSha": "b3bc62eeaf4ddd89d89aa761f1b254d957acd7e7f2396fdaac745a00be0e5bcf",
+  "targetLogSha": "bcfc5092b0a2a844d232899b5e9a3a4c726dd65513489cac5e65a367bd30d7b2",
+  "fullLogSha": "b6fc41cb4605a1a20dd1c6d2871fac5d306d672a413732e50e16cdf0e644a9ba",
+  "full": "760/760 pass",
+  "source": "bf3560754f2e26df42f6735dafeb6ae44d1bbb28",
+  "localProof": "464f468bfb599bd10d915d067e28c8bd86a02012",
+  "deployment": {
+    "id": "appgdep_6b36f9b5c6b88191b3f7b1fe6f37efaf",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_196bb9ec45f08191b9d38a025ff6b39c",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-01T00:56:35.637580+00:00"
+  },
+  "site": {
+    "version": 495,
+    "owners": [
+      "owner"
+    ],
+    "groups": 0,
+    "editors": 0,
+    "external": 0,
+    "versions": [
+      {
+        "version": 495,
+        "sha": "bf3560754f2e26df42f6735dafeb6ae44d1bbb28",
+        "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_196bb9ec45f08191b9d38a025ff6b39c",
+        "dep": "appgdep_6b36f9b5c6b88191b3f7b1fe6f37efaf"
+      },
+      {
+        "version": 494,
+        "sha": "234f635ca9cff91b03a35d960be1912ee2b3a2ac",
+        "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_afe68ffe05788191aa8ba5807df76789",
+        "dep": "appgdep_6b36f7ab3474819184093f201f492ec5"
+      }
+    ]
+  },
+  "actualHttps": "normal and tracked unsigned401; ordinary/tracked mounted exact HTML/CSP and three visual browser fixture tests passed",
+  "noRealRecordsOrPublicLaunch": true
+}
