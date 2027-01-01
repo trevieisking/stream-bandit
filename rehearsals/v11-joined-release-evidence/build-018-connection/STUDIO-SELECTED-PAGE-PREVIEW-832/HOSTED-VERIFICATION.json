@@ -1,0 +1,33 @@
+{
+  "milestone": "SB832",
+  "source": "b6ec74bdfc2119b8347b3bd1c1d41c746874aded",
+  "version": 511,
+  "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_1c5afdd2ce108191910af0be61e40bdd",
+  "deployment": "appgdep_6b372f5a618c8191ae155b311a4340f8",
+  "rollback": 510,
+  "local_archive_sha256": "6155f0ac585c2fd9c138c19d003d8e507fb19a28912987e659d58b57e7d3f2b9",
+  "hosted_archive_sha256": "sha256:a5c686c46c7a460af50578dc64223fd5a8ce3a321c1317a6c5300b3763680ae0",
+  "scope": "existing private Creator Studio Pages current selected saved-page preview shortcut",
+  "automated": "784/784",
+  "browser": {
+    "fictional_widths": [
+      320,
+      390,
+      1366
+    ],
+    "checks": "select second saved page, exact canonical private locator, top navigation into existing authorized page-view, correct fictional content and existing Share, denied page no content/share, pagehide clears link, no write or JS errors/overflow"
+  },
+  "safety": {
+    "owner": 1,
+    "editors": 0,
+    "groups": 0,
+    "external": 0,
+    "canonical_tracked_destination_API_unsigned": [
+      401,
+      401,
+      401,
+      401
+    ]
+  },
+  "no_changes": "No real pages, records, billing, permissions, providers or public release. No new backend endpoint or new preview site."
+}
