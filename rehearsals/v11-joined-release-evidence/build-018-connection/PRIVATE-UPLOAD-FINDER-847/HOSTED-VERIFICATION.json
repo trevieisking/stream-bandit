@@ -1,0 +1,16 @@
+{
+  "feature": "SB847 private upload title/status finder",
+  "source": "d9ddd3597e564f4fc6402994de7d824807d84c05",
+  "version": 526,
+  "deployment": "appgdep_6b3752ec9438819190dd744cbaa24a32",
+  "versionId": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_03803bbe79148191a0432cea09266ad8",
+  "rollback": 525,
+  "checks": "815/815 final automated; fictional browser 320/390/1366 compact SVG controls, accent-insensitive reordered title terms, correct pending status output guidance, clear/cancel preserves controls, no writes; retained SB846 exact declaration and SB821 capacity all three widths; exact only Media Library route with CSP; unsigned ordinary/tracked/API 401",
+  "audience": {
+    "owners": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "noChanges": "No account records, DB, provider, billing, public launch or V7 changes."
+}
