@@ -1,0 +1,23 @@
+{
+  "feature": "SB876",
+  "snapshot": 553,
+  "rollback": 552,
+  "source": "328754218ae3ac2eaf8df754d2e2a52e1310f087",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_ba0b6d4600148191904c04dfd8478766",
+  "deployment": "appgdep_6b37964f28a48191a2d53a71daac345b",
+  "status": "succeeded",
+  "rootCause": "Same existing iframe CSS blanket-hid navigation when Pages, Forms, Library tool opened directly. Fix only standalone exact modes; embedded tools remain unchanged; Forms keeps other page panels hidden while showing intro and Back to Studio.",
+  "tests": "852/852; mounted 320/390/1366 all three direct menus and icons, mobile open and Escape close, desktop collapse/expand, Back to Studio, exact Forms-only and Pages/Library controls, nested shell-free, visual screenshots inspected. 875 exact historical assertion pinned to prior wrapper.",
+  "audience": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "unsigned": {
+    "pages": 401,
+    "forms": 401,
+    "library": 401
+  },
+  "limitations": "No real account writes, public deployment or permission changes. Group shell 875 and main Studio unchanged."
+}
