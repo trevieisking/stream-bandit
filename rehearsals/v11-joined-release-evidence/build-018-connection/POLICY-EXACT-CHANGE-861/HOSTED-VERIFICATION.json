@@ -1,0 +1,21 @@
+{
+  "id": "SB861",
+  "status": "Hosted private preview verified",
+  "snapshot": 538,
+  "rollback": 537,
+  "source": "3ce707f506307981d98d2a155abf3e8c50c9fa93",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_1d755119c4248191998f94f2c3ca8241",
+  "deployment": "appgdep_6b3772e20078819192ade2842bc2508b",
+  "checks": "837/837",
+  "change": "Existing exact archived-versus-private-draft comparison adds bounded changed-only line ranges with original and new line numbers and exact wording. Full exact copies remain available, no legal conclusions. 200-line cap and first 12 ranges with total; larger documents retain original full comparison. Current revision check and Clear preserved.",
+  "browser": "Fictional Chromium 320/390/1366: changed, removed and added ranges, omit unchanged, full text unchanged, stale denies, close clears, zero writes; retained860 finder and834 offline speech all widths.",
+  "signedOut": [
+    401,
+    401,
+    401,
+    401
+  ],
+  "audience": "owner1 group0 editor0 external0",
+  "publicPromotion": false,
+  "realRecordsChanged": false
+}
