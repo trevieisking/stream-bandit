@@ -1,0 +1,12 @@
+{
+  "checkpoint": "SB887",
+  "snapshot": 563,
+  "source": "a8029bec6635dc6acd6a22252795104531940e82",
+  "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_f9d1fb919494819190b71606825f06eb",
+  "deployment_id": "appgdep_6b37d1737a5081918436e07ac11581a5",
+  "status": "succeeded",
+  "rollback": 562,
+  "checked_at": "2027-01-01T16:18:34Z",
+  "checks": "867/867 full native, three widths 320/390/1366 exact contact link and wrong site/removal deny, retained form receipt link all three widths. No unrelated receipts rendered on exact locator. Unsigned hosted401, one owner/0 groups/editors/external. No DB or actual data writes; no permissions or public changes.",
+  "scope": "Private immutable contact receipt locator binds exact current saved site and receipt IDs, fresh account/site readback matching full saved record before copying. No body, email, screenshot or access grant in URL."
+}
