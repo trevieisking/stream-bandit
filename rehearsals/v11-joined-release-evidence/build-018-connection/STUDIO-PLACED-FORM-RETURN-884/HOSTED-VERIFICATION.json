@@ -1,0 +1,29 @@
+{
+  "step": "SB884",
+  "snapshot": 560,
+  "rollback": 559,
+  "source": "65d59de7317227a897e5636d10868124235bb9c6",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_e4cc77850630819193713a26bb2c461b",
+  "deployment": "appgdep_6b37c3edd51481919a4eeb82cf8c54e5",
+  "tests": {
+    "node": "862/862",
+    "browser": [
+      320,
+      390,
+      1366
+    ],
+    "staleDenied": true,
+    "exactReturn": true,
+    "cancelNoWrites": true,
+    "unsignedActual": [
+      401,
+      401
+    ]
+  },
+  "audience": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  }
+}
