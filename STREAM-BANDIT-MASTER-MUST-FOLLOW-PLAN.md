@@ -6034,3 +6034,6 @@ The current incremental polish/connection log for SB802–820 is maintained in t
 
 
 - 1 Jan 2027 04:25 UTC: [SB830 current default-branch master](https://github.com/trevieisking/stream-bandit/blob/574dcf0c1b13938a259fbc4202d9a4ca87c92519/STREAM-BANDIT-MASTER-MUST-FOLLOW-PLAN.md) records actual owner-only snapshot509 (rollback508), 780/780, Build a page compact block icons and full edit/replace overlays. [Hosted proof](https://github.com/trevieisking/stream-bandit/blob/e0081756aca357682d536bcabcdd263f6d4a191b/rehearsals/v11-joined-release-evidence/build-018-connection/STUDIO-COMPOSE-BLOCK-ICONS-830/HOSTED-VERIFICATION.json). CT227 managed group finder verified on original Chatternet. No public launch or extra costs.
+
+
+- 1 Jan 2027 04:35 UTC: [SB831 default branch master](https://github.com/trevieisking/stream-bandit/blob/18510f6c300b4dfeb81a2793ad2528c03c20f411/STREAM-BANDIT-MASTER-MUST-FOLLOW-PLAN.md) records actual owner-only snapshot510 (rollback509), 782/782, form editor icons and numbered field ordering with saved/unsaved guards. [Hosted proof](https://github.com/trevieisking/stream-bandit/blob/1cf8cb16a649546abbfaea0695ab52499acbb9af/rehearsals/v11-joined-release-evidence/build-018-connection/STUDIO-FORM-FIELD-ORDER-831/HOSTED-VERIFICATION.json). CT228 original Chatternet join requests finder verified. No public launch or extra costs.
