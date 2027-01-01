@@ -1,0 +1,68 @@
+{
+  "feature": "SB910 factual review update",
+  "candidate": "510cf16d1b97fffc1dbfadb0f5a153c43c389608",
+  "native": {
+    "tests": 902,
+    "pass": 902,
+    "fail": 0,
+    "duration_ms": 56556.043769
+  },
+  "browser": {
+    "widths": [
+      320,
+      390,
+      1366
+    ],
+    "checks": "actual local downloaded plain original review pack unchanged; combined and proposal-only addendum include 3 new private implementation facts; stale draft revision denies, no writes; no overflow"
+  },
+  "deployment": {
+    "id": "appgdep_6b3820f6243c8191821a218373991e2e",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_387f2e1268608191995d29e706e7b69b",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-01T21:56:20.631244+00:00"
+  },
+  "verification": {
+    "d": {
+      "version": 586,
+      "mode": "custom",
+      "roles": [
+        "owner"
+      ],
+      "groups": 0,
+      "editors": 0,
+      "external": 0
+    },
+    "v": {
+      "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_387f2e1268608191995d29e706e7b69b",
+      "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+      "version_number": 586,
+      "source": {
+        "commit_sha": "510cf16d1b97fffc1dbfadb0f5a153c43c389608"
+      },
+      "archive_storage": {
+        "archive_format": "tar",
+        "sediment_file_id": "file_000000009008921099c3759fb995fb06",
+        "content_hash": "sha256:4f0da0d5e7c444a51d27c9669a636d189a1f7cf9bdfbe6869e0a69e8d6346bea",
+        "size_bytes": 20572160,
+        "file_count": 520
+      },
+      "screenshot_url": null,
+      "deployment_id": "appgdep_6b3820f6243c8191821a218373991e2e"
+    },
+    "h": "401\nbb5fa851093a0a838c4c3d556fa15db828129b41aa765ecbcc71dbb601c9d83b  sb818-saved-links-icons-20270101/sb910.tar.gz\n"
+  },
+  "rollback": {
+    "snapshot": 585,
+    "source": "1bd05f6f59ae112265bff1fd34d4a3976d6656c2"
+  },
+  "boundary": "Factual draft for solicitor review only, not legal advice, no effective policy, agreement consent, publishing, real records, DB/provider/permissions, V7, billing or public deployment."
+}
