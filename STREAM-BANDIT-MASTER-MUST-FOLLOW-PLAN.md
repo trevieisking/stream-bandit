@@ -6052,3 +6052,6 @@ The current incremental polish/connection log for SB802–820 is maintained in t
 
 
 - 1 Jan 2027 05:25 UTC: [SB836 default master](https://github.com/trevieisking/stream-bandit/blob/1850868b3cafbd1c54ff2680a6984834cc42aa79/STREAM-BANDIT-MASTER-MUST-FOLLOW-PLAN.md) records actual owner-only snapshot515 (rollback514), 792/792, Channel/Collection search Clear and frozen title editing while saving. [Hosted proof](https://github.com/trevieisking/stream-bandit/blob/a57b70032721b7578205f1265837e23716b14896/rehearsals/v11-joined-release-evidence/build-018-connection/GROUP-PICKER-GUARD-836/HOSTED-VERIFICATION.json). No public launch or extra costs.
+
+
+- 1 Jan 2027 05:36 UTC: [SB837 default master](https://github.com/trevieisking/stream-bandit/blob/a97541669effc55621e1ae5e26d4d0c5f48ab241/STREAM-BANDIT-MASTER-MUST-FOLLOW-PLAN.md) records actual owner-only snapshot516 (rollback515), 795/795, verified unread notification-to-Inbox shortcut and current filter. [Hosted proof](https://github.com/trevieisking/stream-bandit/blob/c99b645d9dc6baa967ff1e42f74369411ddd6560/rehearsals/v11-joined-release-evidence/build-018-connection/NOTIFICATION-UNREAD-LINK-837/HOSTED-VERIFICATION.json). No public launch or extra costs.
