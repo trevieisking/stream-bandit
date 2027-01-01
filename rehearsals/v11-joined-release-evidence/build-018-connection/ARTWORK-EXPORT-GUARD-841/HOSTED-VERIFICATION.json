@@ -1,0 +1,26 @@
+{
+  "feature": "SB841 artwork export lifecycle guard",
+  "snapshot": 520,
+  "rollback": 519,
+  "source": "72941d903ae85ab0e8a4873af97101b656cc1ce8",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_b1750ecb0a5c8191847ffc8400deb303",
+  "deployment": "appgdep_6b37442e1b808191932c51f2f5c945c1",
+  "ownerOnly": {
+    "owners": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "normalAndTrackedUnsigned": [
+    401,
+    401
+  ],
+  "cause": "Preparation could render a previous image while a newly selected source was decoding; editing controls remained active during export.",
+  "fix": "Refuse export during source/project validation; freeze editing inputs until exact current output is ready; Cancel remains available and invalidates in-flight export; closing clears pending source check.",
+  "checks": [
+    "803/803 full local suite, including exact route/CSP preservation and unsigned denial; SB840 tests pinned to its historical exact wrapper.",
+    "Mounted fictional 320,390,1366: delayed source check blocks premature export, actual export locks inputs, Cancel invalidates stale output, re-open and actual PNG download confirms correct 80×60 source.",
+    "Retained SB840 mounted invalid/declined replacement and editable project download at all widths."
+  ],
+  "boundary": "Local fictional image only; no real user records, cloud upload, source providers, publishing, billing, permission or V7 changes. Native owner-only version verified; actual signed-in functionality tested using mounted fictional browser."
+}
