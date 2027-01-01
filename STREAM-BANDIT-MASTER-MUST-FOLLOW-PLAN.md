@@ -6058,3 +6058,6 @@ The current incremental polish/connection log for SB802–820 is maintained in t
 
 
 - 1 Jan 2027 05:46 UTC: [SB838 default master](https://github.com/trevieisking/stream-bandit/blob/c24b7e2bbb46b2e82da09500777a0f0947deb030/STREAM-BANDIT-MASTER-MUST-FOLLOW-PLAN.md) records actual owner-only snapshot517 (rollback516), 797/797, functional local form preview and no response sent. [Hosted proof](https://github.com/trevieisking/stream-bandit/blob/4fdf73b72ea64983e51f0ab13681431ca92b0cae/rehearsals/v11-joined-release-evidence/build-018-connection/FORM-INTERACTIVE-PREVIEW-838/HOSTED-VERIFICATION.json). No public launch or extra costs.
+
+
+- 1 Jan 2027 05:56 UTC: [SB839 default master](https://github.com/trevieisking/stream-bandit/blob/80eee28fe34d391c3c4eae4e157483ac8ac70595/STREAM-BANDIT-MASTER-MUST-FOLLOW-PLAN.md) records actual owner-only snapshot518 (rollback517), 799/799, exact current Studio group management shortcuts. [Hosted proof](https://github.com/trevieisking/stream-bandit/blob/39d3a0dff8663519d84f73f48cab3ac1a6b3b79c/rehearsals/v11-joined-release-evidence/build-018-connection/STUDIO-GROUP-MANAGE-LINK-839/HOSTED-VERIFICATION.json). No public launch or extra costs.
