@@ -1,0 +1,25 @@
+{
+  "step": "SB886",
+  "snapshot": 562,
+  "rollback": 561,
+  "source": "770d61131305e3b8be9d15442a149467eaacbbbc",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_2db6ec6da0848191b8dbbe919485f02f",
+  "deployment": "appgdep_6b37c968f7888191916ff077f1fbfda5",
+  "tests": {
+    "node": "865/865",
+    "browserWidths": [
+      320,
+      390,
+      1366
+    ],
+    "exactCopySingleReceiptBackStale": true,
+    "unsignedActual": 401
+  },
+  "audience": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "scope": "Owner account-pages inbox only, strict fragment ID and receipt revision, current exact fresh receipt readback, copy private address, not a public grant. No data writes."
+}
