@@ -1,0 +1,26 @@
+{
+  "feature": "SB844 copy private decided website review receipt link",
+  "snapshot": 523,
+  "rollback": 522,
+  "source": "a5301bbe870eb638c9cce294e899e8bafd5bafd3",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_6b7e159c47e081918315af8155d00dd7",
+  "deployment": "appgdep_6b374b7f1f7081919eb7273b2fed907a",
+  "ownerOnly": {
+    "owners": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "normalTrackedLocatorAndAPIUnsigned": [
+    401,
+    401,
+    401,
+    401
+  ],
+  "change": "Compact copy icon for approved and declined own private review decisions only; fresh exact saved receipt and revision checked before opening and again before copying. The existing exact revision-bound private receipt route does not grant access. No provider/media URL or token in link.",
+  "checks": [
+    "809/809 full automated checks; exact ordinary review route script/CSP; locator, other routes and unsigned unchanged.",
+    "Mounted fictional 320/390/1366 actual clipboard contains exact approved receipt locator, no Pending copy icon, stale revision prevents copying, explicit Close then existing locator opens exact decision not other pending receipt; no mutations, console errors or horizontal overflow."
+  ],
+  "boundary": "No real creator/receipt reads or writes; signed-in interactions use mounted fictional browser; native owner-only host and unsigned request denials verified. No publication, email, permissions, DB, billing, V7/provider changes."
+}
