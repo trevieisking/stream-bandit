@@ -1,0 +1,48 @@
+{
+  "checkpoint": "SB838",
+  "verifiedAt": "2027-01-01T05:46:00Z",
+  "site": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+  "source": "c682c3b9ffb38376fa1c326145c8f1e0b4b2324e",
+  "snapshot": 517,
+  "rollback": 516,
+  "rollbackSource": "02f1b1c922fd6e49ebefeab971f413b79685adeb",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_ff443ffd087c81918f735fc48480d13f",
+  "deployment": "appgdep_6b373d901b3881919df85b67c09f819d",
+  "archiveHash": "sha256:5897068b1d86ce76cbb0cad2e8af4434ab13e927922c49f1e2624d0de921578d",
+  "audience": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "externalVisitors": 0
+  },
+  "automated": {
+    "tests": 797,
+    "pass": 797,
+    "failed": 0,
+    "historical833PinnedToPreviousWrapper": true
+  },
+  "browser": {
+    "fictional": true,
+    "widths": [
+      320,
+      390,
+      1366
+    ],
+    "results": [
+      "interactive current unsaved form, required text/email and multi-choice",
+      "invalid non-HTTPS website denied",
+      "file type/size metadata only; no file contents read or uploaded",
+      "local validation no submission",
+      "clear/close/reopen removes responses, draft unchanged",
+      "external link disabled, pagehide clears, no writes or errors"
+    ]
+  },
+  "unsigned": {
+    "forms": 401,
+    "trackedForms": 401,
+    "studioApi": 401
+  },
+  "noRealRecords": true,
+  "noDbChanges": true,
+  "noPublicRelease": true
+}
