@@ -1,0 +1,23 @@
+{
+  "feature": "SB873",
+  "snapshot": 550,
+  "rollback": 549,
+  "source": "d8a67d5f1ba3d63e6d167c1cf052b6d76b5b64b9",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_d58f5339bd6081918c529bea965560ff",
+  "deployment": "appgdep_6b378feb3e588191b21094618b0095d7",
+  "status": "succeeded",
+  "tests": "849/849; mounted 320/390/1366 all three private group source handoffs, exact target via current authorized choices; unsaved playlist order blocks route, saved order opens same tab, foreign and ambiguous locators denied, no actual writes",
+  "audience": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "unsigned": {
+    "playlists": 401,
+    "channels": 401,
+    "collections": 401,
+    "studio": 401
+  },
+  "limitations": "No placement created. Current existing Studio block picker still requires explicit selection and Save. No live account or pricing changes."
+}
