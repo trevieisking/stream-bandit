@@ -1,0 +1,42 @@
+{
+  "checkpoint": "SB812",
+  "stage": "actual owner-only private preview verified",
+  "actual": {
+    "version": 491,
+    "source": "dad8c3c00a4fdf35db3bb17ba5460c709fe2e968",
+    "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_0930992451248191b31af2fc9a23ec58",
+    "deployment": "appgdep_6b36edbf8b2c81918685356bc44a0428",
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "baseline": "287f818f2a6526ef67057fe78c18eab9db8927e0",
+  "rollback": 490,
+  "full": {
+    "pass": 756,
+    "fail": 0,
+    "log": "2a7943bf0092b274aef8d6a006d0f0eedbabc40149ac4d7359b165217a4045c9"
+  },
+  "browser": {
+    "passes": 3,
+    "widths": [
+      320,
+      390,
+      1366
+    ],
+    "fixture": "984e268139cc8412a549c0b8f721f9005a6efbbbde3b7b042923d528048a4fe8",
+    "log": "d1731be227114d893d381afc74028bb46cb2f263c5ca109d787057ed1404c761",
+    "checks": "Actual mounted fictional inbox filter/clear, response JSON and CSV actual downloads verified, contact note download and check/reload, original destructive controls untouched, no writes/overflow/page errors."
+  },
+  "archive": "62a5c2ff0c7861b4b821179c29f5a2b7f1a7f4848fd72491f16965e61303dcf3",
+  "module": "b9f7dfa544f821a9346780daf709dc237c0b0b078f3ab19af169c56200bacc9b",
+  "index": "1af4420cd1e9b155883541633cd419e82a6ddf8186223fa4c203a78683c0816b",
+  "test": "655093302560515dc6e33eb4178c02f4cdbed393ad3d6e666ac9b1822332b06a",
+  "retained811": "4fa3b93866ad71ba1c075b3f22057648dca47b4293d555f28213fd433f45b484",
+  "unsigned": [
+    401,
+    401
+  ],
+  "scope": "Only exact account Inbox utility selectors; 44px compact glyphs, original accessible names, keyboard hints, hidden states and exact scripts/CSP preserved. No actual data, submissions, deletion, costs, or launch."
+}
