@@ -1,0 +1,21 @@
+{
+  "id": "SB860",
+  "status": "Hosted private preview verified",
+  "snapshot": 537,
+  "rollback": 536,
+  "source": "3885efc1b17abb5e271588f31b607165c4a1d6a5",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_d6a1b03b67348191be59a08fe17b4b8c",
+  "deployment": "appgdep_6b3770c722808191bb76350d03eb6cfd",
+  "checks": "835/835",
+  "change": "Exact displayed policy wording finder attached to existing reading controls; full-page input overlay, bounded exact passage matches shown separately under document; word/accents, no policy edits. Current account, document, displayed text and saved draft revision checked; stale denies, hide/signout clears.",
+  "browser": "Fictional Chromium 320/390/1366 original and saved draft, Cancel/Clear, stale draft denies, hidden output cleared, original text untouched; retained834 offline speech speeds all widths. Exact route CSP and unsigned 4x401. No real legal text or record changes.",
+  "signedOut": [
+    401,
+    401,
+    401,
+    401
+  ],
+  "audience": "owner1 group0 editor0 external0",
+  "publicPromotion": false,
+  "realRecordsChanged": false
+}
