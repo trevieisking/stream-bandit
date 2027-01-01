@@ -6028,3 +6028,6 @@ The current incremental polish/connection log for SB802–820 is maintained in t
 
 
 - 1 Jan 2027 04:04 UTC: [SB828 current default-branch master](https://github.com/trevieisking/stream-bandit/blob/28b4cd9b3169ab691b485217939f5e171c24a4d9/STREAM-BANDIT-MASTER-MUST-FOLLOW-PLAN.md) records actual private snapshot507 (rollback506), 777/777; genre title search preserves selection. CT225 private profile hobbies finder hosted. No public launch or extra costs.
+
+
+- 1 Jan 2027 04:16 UTC: [SB829 current default-branch master](https://github.com/trevieisking/stream-bandit/blob/d4994f66c1e7776c2a6106cd01d7cbd9d152e73d/STREAM-BANDIT-MASTER-MUST-FOLLOW-PLAN.md) records actual private snapshot508 (rollback507), 779/779; Studio Pages direct numbered menu positions retain SEO and hidden flags. CT226 group designer exact position hosted. No public launch or extra costs.
