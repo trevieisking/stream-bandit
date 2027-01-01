@@ -1,0 +1,40 @@
+{
+  "checkpoint": "SB827 owner-only snapshot506",
+  "source": "4ac0f03bed0b490909f2f0a4c0450d7a53d18d29",
+  "rollback": 505,
+  "verifiedAt": "2027-01-01T03:55Z",
+  "actual": {
+    "version": 506,
+    "mode": "custom",
+    "owner": 1,
+    "ownerRole": "owner",
+    "editors": 0,
+    "groups": 0,
+    "external": 0,
+    "versionRecord": {
+      "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_ce495c7244108191a9b44af6546b9d2a",
+      "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+      "version_number": 506,
+      "source": {
+        "commit_sha": "4ac0f03bed0b490909f2f0a4c0450d7a53d18d29"
+      },
+      "archive_storage": {
+        "archive_format": "tar",
+        "sediment_file_id": "file_0000000048c091f493e730ffe8d387b6",
+        "content_hash": "sha256:b87c685556391c0e5693f251e46bbc5448509d45d8ae43c16891c97d47de61d5",
+        "size_bytes": 18042880,
+        "file_count": 441
+      },
+      "screenshot_url": null,
+      "deployment_id": "appgdep_6b3723723aa48191b548579db622c630"
+    }
+  },
+  "archiveTransportSha256": "d8b9df65940a6e9a84cb088404ed1249b5f34036ed78f57ecf6bfc60c42000ff",
+  "tests": {
+    "full": "775/775 (historical 815 comparison pinned to unchanged intermediate; 827 exact own route controls separately)",
+    "mounted": "320,390,1366 fictional Chromium at 650px height",
+    "actions": "Full-page price, tier and deal overlays independently scroll content with non-scrolling bottom action row; row edit icons, existing discard guard, add/cancel, no writes, pagehide clear, no overflow.",
+    "unsigned": "normal, tracked, pricing and catalogue APIs all 401"
+  },
+  "scope": "Only exact private ordinary/tracked pricing route; no pricing or payments, no changes to actual records, activation or publication. All catalogue guard behavior and fictional sample remain."
+}
