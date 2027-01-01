@@ -1,0 +1,57 @@
+{
+  "feature": "SB895 saved audio boost refresh",
+  "source": "ae400634ebd3b1a24c69e7fc71557975cfdac25c",
+  "scope": "Explicit Apply preference reads fresh saved account setting and rejects denial, stale source/account, manual selection race, and changes while AudioContext resumes. Existing manual gain, volume and player unchanged.",
+  "tests": {
+    "fullPassed": 883,
+    "fullFailed": 0,
+    "hash": "1da03bbd4a38d0b377a2c305ff1a595183d1b093d545b245750ad01fbaa1bb9c",
+    "routeVariants": 45,
+    "exactCsp": true,
+    "browser": "Three widths 320/390/1366 genuine isolated HLS silent clip, real WebAudio 150% fresh, denial retains prior, delayed 400% fails to override manual 200%. No real provider requests.",
+    "browserHash": "6930934d60319e8899acd39cc83891e465208fa56a42aafd6f44d4a929bacfbb"
+  },
+  "moduleHash": "9df860bd640a68f366bd4fa3ca61c03eec68d65c5f375854555ae03c70aa1b12",
+  "hosting": {
+    "version": 573,
+    "role": "owner",
+    "users": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0,
+    "source": {
+      "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_9e4ae121e1a08191aafe6073e72bfcf2",
+      "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+      "version_number": 573,
+      "source": {
+        "commit_sha": "ae400634ebd3b1a24c69e7fc71557975cfdac25c"
+      },
+      "archive_storage": {
+        "archive_format": "tar",
+        "sediment_file_id": "file_0000000044b8921090d05a1c347fdb5c",
+        "content_hash": "sha256:d30206beb3237fc807346d76a6e8919c99313d33a05fb3e7b6e844091f424ef1",
+        "size_bytes": 20500480,
+        "file_count": 507
+      },
+      "screenshot_url": null,
+      "deployment_id": "appgdep_6b37f989adbc81918f4252dd68872fc8"
+    },
+    "https": "401\n8b48aa5a0a5395d20946b715eb71b9626d32c7cd752f6aa6fd2fdc08161dcb97  sb818-saved-links-icons-20270101/sb895-current.tar.gz\n"
+  },
+  "deployment": {
+    "id": "appgdep_6b37f989adbc81918f4252dd68872fc8",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_9e4ae121e1a08191aafe6073e72bfcf2",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-01T19:08:08.674219+00:00"
+  },
+  "rollback": 572
+}
