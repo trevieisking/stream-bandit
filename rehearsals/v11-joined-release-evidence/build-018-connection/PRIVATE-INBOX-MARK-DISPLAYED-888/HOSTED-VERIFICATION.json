@@ -1,0 +1,11 @@
+{
+  "checkpoint": "SB888",
+  "snapshot": 564,
+  "source": "99dd19f1239947efe78c9647f9c3d16ae44ff2ec",
+  "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_2e4bd754384c819182db8c1ea88594a1",
+  "deployment_id": "appgdep_6b37d69719308191b5514bcca90b19ed",
+  "status": "succeeded",
+  "rollback": 563,
+  "checks": "868/868 full suite; mounted browser 320/390/1366 cancel, explicit confirmed only displayed unread active form and contact, archived and filtered-out left unchanged, stale before first write refused, partial first completed second failed exact count and stop. Existing marker RPC and actor/current site/revision/readback reuse; no bulk new DB RPC. Actual hosted owner1/groups0/editors0/external0 unsigned401. No actual user records, billing, V7, public changes.",
+  "scope": "Existing private Creator inbox archive panel adds Mark displayed unread as read, explicit modal confirmation and Stop after current receipt; no automatic mark on view."
+}
