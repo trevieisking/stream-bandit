@@ -1,0 +1,18 @@
+{
+  "status": "HOSTED VERIFIED",
+  "snapshot": 549,
+  "rollback": 548,
+  "source": "c76640c38165aff9937bb1398b9ef8a2dcf68ff4",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_1fd83dfa1f808191965984f79b9994a8",
+  "deployment": "appgdep_6b378d6eb508819187225512dd2b3c34",
+  "archive_sha": "sha256:83f246757e4ade8f6ef6e6173c827024233f64fd6636689259264369e93a5340",
+  "tests": "848/848 final; historical 869/870 exact comparison pinned to intermediate, not weakened; 320/390/1366 both mounted fictional link assignment filters, accent and independent words, hidden choice retained, exact save, frozen identical retry after failure, no real writes.",
+  "access": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0,
+    "unsigned": "4×401"
+  },
+  "scope": "Private Media Library ordinary/utm tracking only; existing both assignment dialogs, checked source and current authorized groups, save payload unchanged, deep routes unchanged, no providers/permissions/costs/launch."
+}
