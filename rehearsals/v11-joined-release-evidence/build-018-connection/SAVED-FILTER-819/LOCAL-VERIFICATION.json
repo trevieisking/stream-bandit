@@ -1,0 +1,22 @@
+{
+  "base_snapshot": 497,
+  "source_commit": "a895a2975eb00c0e8820cec257bbfea6ee346b04",
+  "module_sha256": "9a35d4d2de23f247dce63a8ad884bad5a3753c800cc885a580f30abc2c9c3892",
+  "scope": "Filter currently loaded private saved video references by title, description and exact provider via full-page input overlay; clear, count, disabled until validated list; no new data calls, links unchanged, no persistent criteria, wipes upon session loss.",
+  "full": {
+    "passed": 764,
+    "failed": 0,
+    "sha256": "7ebc7d1bff1aaec1227dfde34889acff7079f3bce0b38943f665bd05361a5119"
+  },
+  "target_sha256": "e3787f302a3760483f0d122bec7603c88ddc510c98de8c33a08ef2d36f89dc4b",
+  "browser": {
+    "widths": [
+      320,
+      390,
+      1366
+    ],
+    "sha256": "d445a3ab139a74d563fb2a31c7d69e92960db6fd3907a65d2b8d25ffc8bc5d6c",
+    "checks": "Actual mounted source fixture: filter, provider, cancel, zero, clear, no new list calls, icon pixels, exact locator, sign-out clears visible results and modal, no overflow."
+  },
+  "hosted": "not yet verified"
+}
