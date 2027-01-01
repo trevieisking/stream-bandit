@@ -1,0 +1,39 @@
+{
+  "snapshot": 568,
+  "source": "7b928068bd36446fa83e234926200475d030021e",
+  "deployment": {
+    "id": "appgdep_6b37e5ecee04819192854bb8b22aab73",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_cf1ed4756b6c81918e5a4da1cf76174d",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-01T17:44:27.678940+00:00"
+  },
+  "rollback": 567,
+  "tests": {
+    "suite": "872/872",
+    "mounted": [
+      "320 exact edited card selected",
+      "390 wrong readback held",
+      "1366 exact edited card selected"
+    ],
+    "actualUnsigned": [
+      401,
+      401
+    ]
+  },
+  "audience": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "scope": "Exact saved YouTube/Vimeo link locator advances after receipt and two current scoped identical reads; other routes unchanged. No actual account or provider or database changes."
+}
