@@ -1,0 +1,21 @@
+{
+  "snapshot": 502,
+  "rollback_snapshot": 501,
+  "source_commit": "4f5c2397d527bb539f20415c7db8167a4390795a",
+  "deployment": "appgdep_6b371ac7a74081919eed4c1749150ec7",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_11d1499acc2c819196379bb01acea3c0",
+  "archive_sha256": "7474961ac5b789ac0385483c30acc25504019693641e8588b3f9e305e27a3775",
+  "access": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "unsigned_http": [
+    401,
+    401,
+    401
+  ],
+  "local_proof": "a609ed55e469ea9ea6a4631a4b3128acd42cfaed",
+  "checks": "771/771 and three mounted fictional browser widths, exact event locator/previous controls retained. No actual signed-in account tested or new event/permissions."
+}
