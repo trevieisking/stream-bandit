@@ -1,0 +1,16 @@
+{
+  "feature": "SB849 empty page readiness correction link",
+  "source": "0761fe23f791ece50a91a4c38446e9e74dc19225",
+  "version": 528,
+  "deployment": "appgdep_6b37577f16208191ad7436462c03fca7",
+  "versionId": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_38175f294f8881918d545bfd217b8d5b",
+  "rollback": 527,
+  "checks": "819/819 final automated; fictional Chromium 320/390/1366 ordinary and tracked Studio, exact visible/hidden empty saved pages, stale draft refuses navigation, exact selected hidden page editor opens without writes. Retained 833 exact return and 837 notifications all widths. Historical 841/837/848 route comparison tests pinned pre849 wrapper, not weakened. Normal/tracked/page/API unsigned 401.",
+  "audience": {
+    "owners": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "noChanges": "No real draft/account records, DB, provider, billing, public launch or V7 changes."
+}
