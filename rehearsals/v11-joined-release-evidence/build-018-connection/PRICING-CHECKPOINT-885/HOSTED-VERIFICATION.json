@@ -1,0 +1,28 @@
+{
+  "step": "SB885",
+  "snapshot": 561,
+  "rollback": 560,
+  "source": "6572d286da596cfe766916620bff6c34b2297302",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_6b9a4a2aff0c819180f1ff3f946e86ce",
+  "deployment": "appgdep_6b37c61a00f481918c080a729b5c641b",
+  "tests": {
+    "node": "863/863",
+    "browserWidths": [
+      320,
+      390,
+      1366
+    ],
+    "unsignedActual": [
+      401,
+      401
+    ],
+    "reverseExactOriginalHTML": true
+  },
+  "audience": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "status": "Latest actual evidence through SB560 and CT307; prices, policy, activation and public release gates unchanged."
+}
