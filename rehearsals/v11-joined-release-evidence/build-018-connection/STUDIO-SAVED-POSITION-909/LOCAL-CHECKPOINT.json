@@ -1,0 +1,22 @@
+{
+  "feature": "Direct position of current saved page block with explicit save and exact revision/readback",
+  "baselineSnapshot": 584,
+  "baselineSource": "8221e3cbb41770d227f06c9a8098a40aeb2b2555",
+  "candidateLocalCommit": "1bd05f6f59ae112265bff1fd34d4a3976d6656c2",
+  "status": "local targeted and browser pass; cumulative exact-head retest running; not deployed",
+  "browserWidths": [
+    320,
+    390,
+    1366
+  ],
+  "checks": [
+    "Existing valid form IDs (form-hex), UUID ordinary/media, exact identity permutation, original retained",
+    "Both Pages and Groups saved block editor full-page confirmation, no move before explicit save, stale revision and denied read refuse write, exact after-save readback and reopen, keyboard focus follows",
+    "Original full suite 900/901: only 908 exact prior worker comparison intentionally changed on same routes; pinned prior import, no assertion change; combined target 4/4 passed"
+  ],
+  "finalSuite": "full909-pinned.log pending end; check exact result before deployment",
+  "rollback": 584,
+  "actualRecords": "none; fictional fixtures",
+  "database": "unchanged",
+  "provider": "none"
+}
