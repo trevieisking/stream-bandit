@@ -1,0 +1,13 @@
+{
+  "checkpoint": "SB816",
+  "stage": "exact local full and browser pass",
+  "baseSnapshot": 494,
+  "baseSource": "234f635ca9cff91b03a35d960be1912ee2b3a2ac",
+  "cause": "SB815 intentionally scoped canonical queryless route; prior ordinary and exact utm_source=chatgpt.com HTML/CSP byte identical, tracked path missed only icon wrapper.",
+  "scope": "Exact harmless decoration only, same ordinary UI and CSP, no changes to other parameters/duplicates/sample/permissions, fixture 3 widths visible icons, reload and prev/next, exact member overlay/cancel and no writes.",
+  "moduleSha": "3fe2c5c468e3cef4aa149aa3759db351712c2b571e450bcf8ba0ffa6c2a38a47",
+  "browserLogSha": "b3bc62eeaf4ddd89d89aa761f1b254d957acd7e7f2396fdaac745a00be0e5bcf",
+  "targetLogSha": "bcfc5092b0a2a844d232899b5e9a3a4c726dd65513489cac5e65a367bd30d7b2",
+  "fullLogSha": "b6fc41cb4605a1a20dd1c6d2871fac5d306d672a413732e50e16cdf0e644a9ba",
+  "full": "760/760 pass"
+}
