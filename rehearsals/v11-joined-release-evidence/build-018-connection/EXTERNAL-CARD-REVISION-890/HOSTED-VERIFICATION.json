@@ -1,0 +1,28 @@
+{
+  "feature": "External link displayed-revision fence",
+  "snapshot": 566,
+  "rollback": 565,
+  "source": "abf15984a6c1800af44a47396996b7a9e8d5a67c",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_7f72329866448191b260b5dfbd10a342",
+  "deployment": "appgdep_6b37dffb0a008191ad884097c6781516",
+  "status": "succeeded",
+  "owner": 1,
+  "groups": 0,
+  "editors": 0,
+  "external": 0,
+  "unsigned": [
+    401,
+    401
+  ],
+  "suite": "870/870",
+  "browser": {
+    "widths": [
+      320,
+      390,
+      1366
+    ],
+    "normalAndExact": "all four stale actions denied, current actions open",
+    "retainedGroupAssignments": "passed"
+  },
+  "scope": "No provider playback, real user data, DB, permission, public or V7 change."
+}
