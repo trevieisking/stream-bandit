@@ -1,0 +1,16 @@
+{
+  "feature": "SB850 release readiness URL/menu issues navigation",
+  "source": "6ca7857b366dd17393b5e713761dc29f2a9b20f2",
+  "version": 529,
+  "deployment": "appgdep_6b375965ad988191ba6eb27b31f280f8",
+  "versionId": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_ab44a5ff12f88191985ba3ed29f668f3",
+  "rollback": 528,
+  "checks": "821/821 final automated; fictional Chromium 320/390/1366 ordinary/tracked exact missing/duplicate paths (including hidden), duplicate visible menu labels, stale revision denied, exact page editor selected, no writes. Unit reserved/invalid paths; retained SB849 and SB837 all widths; prior SB849 byte comparison pinned pre850 wrapper; normal/tracked/page/API unsigned401.",
+  "audience": {
+    "owners": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "noChanges": "No real draft/account records, DB, provider, billing, public launch or V7 changes."
+}
