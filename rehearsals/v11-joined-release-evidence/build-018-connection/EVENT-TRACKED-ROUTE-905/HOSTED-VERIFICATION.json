@@ -1,0 +1,27 @@
+{
+  "feature": "Event edit precision and canonical private locator on narrowly recognized ChatGPT tracking parameter",
+  "baseline": 580,
+  "source": "d4284c36ea8ef99287907cae32416493c6623888",
+  "snapshot": 581,
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_6d69271fd5508191bf1b2c6247ff12a8",
+  "deployment": "appgdep_6b3810ef61d08191af92a49461d30599",
+  "actual": "succeeded; owner-only audience confirmed; unsigned tracked normal HTTPS 401",
+  "native": 893,
+  "passed": 893,
+  "browser": [
+    320,
+    390,
+    1366
+  ],
+  "checks": [
+    "Exact single utm_source=chatgpt.com on list retains event time precision and filters",
+    "Valid exact private locator plus same single tracking parameter redirects to canonical opaque id+revision",
+    "Actual local worker HTTP redirect followed by mounted Chromium across widths; exact selected draft only",
+    "Malformed/multiple/unknown params and unrelated HTML unchanged; unsigned tracked list and locator 401; valid canonical CSP"
+  ],
+  "rollback": 580,
+  "realRecords": "none",
+  "database": "unchanged",
+  "provider": "none",
+  "cost": "no new provider/billing changes"
+}
