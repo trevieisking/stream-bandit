@@ -1,0 +1,26 @@
+{
+  "feature": "SB845 page URL path and SEO live draft validation",
+  "snapshot": 524,
+  "rollback": 523,
+  "source": "1c556d095f7fb4a993e9e23dd9afa05af7ec7aa6",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_9b4993492fc08191b28655f6ac9f0bca",
+  "deployment": "appgdep_6b374ddf42108191ba2dea1432d56482",
+  "ownerOnly": {
+    "owners": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "normalTrackedAndAPIUnsigned": [
+    401,
+    401,
+    401
+  ],
+  "change": "Page/menu editor shows whether each normalized URL path is unique among current draft pages including hidden pages, reserved/invalid path warning and per-field character count. Invalid save opens and focuses conflicting path; preview uses lowercase actual saved path. Existing server validator, draft revision save, reorder and hidden state retained.",
+  "checks": [
+    "811/811 full automated tests current exact candidate, historical SB843 test pinned exact prior wrapper. Path validation matches existing server validator; current Pages script/CSP and unrelated routes/unsigned access checked.",
+    "Mounted fictional 320/390/1366 hidden duplicate, reserved api, invalid repeated hyphen, valid normalized path and title count, invalid save no write, exact reorder, valid save/reopen normalized path, no overflow/error.",
+    "Retained SB829 numbered page order, hidden page and SEO same, Cancel no write all three widths."
+  ],
+  "boundary": "No real page, form or account writes; no domain availability claim, publishing, DB/billing/provider/permission/V7 changes; actual owner-only Site verified."
+}
