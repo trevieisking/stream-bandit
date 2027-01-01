@@ -1,0 +1,22 @@
+{
+  "id": "SB859",
+  "status": "Hosted private preview verified",
+  "snapshot": 536,
+  "rollback": 535,
+  "source": "7b7ab4ffb1558ecc97141ab865d93bc55d408af5",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_72bc5603bdec81919c7262c2c79ee880",
+  "deployment": "appgdep_6b376e79ec84819183b50240f1f38f68",
+  "checks": "833/833",
+  "change": "Both verified existing composer/media picker search helpers now use accent and reordered-word matching within the same authorized title. Exact existing selected option/duplicate/session guards unchanged.",
+  "browser": "Fictional Chromium 320/390/1366 pages composer saved form and video picker, Library and Groups media pickers, no-match prevents save, Cancel no writes; retained858 all widths. Four route CSP and tracked canonical redirects verified.",
+  "signedOut": [
+    401,
+    401,
+    401,
+    401,
+    401
+  ],
+  "audience": "owner1 group0 editors0 external0",
+  "publicPromotion": false,
+  "realRecordsChanged": false
+}
