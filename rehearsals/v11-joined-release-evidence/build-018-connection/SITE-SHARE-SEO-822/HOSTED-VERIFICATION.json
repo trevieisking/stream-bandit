@@ -1,0 +1,20 @@
+{
+  "snapshot": 501,
+  "rollback_snapshot": 500,
+  "source_commit": "766eb54062bbf8f5d5353a6caa4e6bab9ae38f75",
+  "deployment": "appgdep_6b371837b5f4819192ab21b10975496e",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_68585311fa1c8191930a9722e5044a93",
+  "archive_sha256": "195c1e84075dd9ab8dba972e8793a1c3cb8b6ab327a688c3cb5a57a548224871",
+  "access": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "unsigned_http": [
+    401,
+    401
+  ],
+  "local_proof": "92bc6aedc79c612100819de398e934b9f6c565ad",
+  "checks": "769/769, mounted fictional three widths exact SEO and synthetic logo, fallback, canonical clipboard, noindex, public disabled, pagehide clears. No actual signed-in account tested or page data changed."
+}
