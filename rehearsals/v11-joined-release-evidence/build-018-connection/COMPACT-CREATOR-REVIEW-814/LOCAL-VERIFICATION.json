@@ -1,0 +1,13 @@
+{
+  "checkpoint": "SB814",
+  "stage": "exact target and browser verified; full suite pending",
+  "baseSnapshot": 492,
+  "baseSource": "d91e56a6dd53efab43b81ee635692c5415867b7f",
+  "moduleSha": "1089990382501b38f2281a63eded1464295b18c3550ff7d0ddfe6e5d80bf90e6",
+  "targetLogSha": "605f80ca7057c8f07cb585738e8a880deab96d2294c3b0ae458d1ba3fb23f010",
+  "browserLogSha": "50fe7318723974f3271ee20b3664fed88eeff859832134a2b229c9618b841734",
+  "routes": "Exact existing owner-private Creator Review and valid receipt locator only; malformed, unrelated, sample and unsigned unchanged.",
+  "change": "Refresh, filter, clear, load and private receipt download compact icons; existing callbacks, input overlays, primary creation and destructive actions retained. Initial CSS data mask did not render under existing CSP; final native inline SVG without new CSP permissions. Exact fixture and screenshot-pixel checks confirm visible glyphs on all six mounted variants (320/390/1366 ordinary and locator); actual private JSON fixture downloaded, query filter/clear and archive cancel, no writes.",
+  "full": "pending",
+  "deployed": false
+}
