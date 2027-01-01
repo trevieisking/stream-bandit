@@ -1,0 +1,68 @@
+{
+  "feature": "SB898 direct live Resize and Save image to device",
+  "userMessage": "Sentinel_8fa6f0cd94208191a470b81d9cf4160a",
+  "source": "80be0ec0e2294fa24ec31336b702f4edbc61622f",
+  "cause": "Old exact size settings hid in Export toolbar, project download confused with image file. Distinct Resize toolbar, live preview, normal file format upfront, direct image save while staying in editor; editable project visibly named .sbart; original Prepare copy and other tools retained.",
+  "full": {
+    "passed": 884,
+    "failed": 0,
+    "hash": "18bc78ea9589cd7867e69c00a9e56f7d0b50f1dcf9b1f34c8ae20566f52cf775",
+    "routeVariants": 45,
+    "other44Unchanged": true,
+    "exactCsp": true
+  },
+  "browser": {
+    "widths": [
+      320,
+      390,
+      1366
+    ],
+    "result": "Resize opens exact immediately, typed 4:3 previews 1200×900, HD1920×1080 preview, one click downloads actual PNG and JPEG extensions, exact pixel dimensions and transparent/white padding, original corners, editor stays open, .sbart explicit separate, original Prepare copy remains; prior pending image/cancel/reopen guarded",
+    "hash": "b96597ca923c0ee3230265aac116fd048c2a7fddee9dcf80c3a76f6296b34b28",
+    "retained841": "22c6c05e634ff2be43dbdd10bea9407cd3ff82c04c5510f703a50b984a5f0e63"
+  },
+  "moduleHash": "041ca9284d846cc1e7ffa26e749a1bfe46c8448f25d3210c31f63cdf6c0766cf",
+  "hosting": {
+    "version": 574,
+    "role": "owner",
+    "users": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0,
+    "source": {
+      "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_524356d6c46c81919e75be4c6a9a5005",
+      "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+      "version_number": 574,
+      "source": {
+        "commit_sha": "80be0ec0e2294fa24ec31336b702f4edbc61622f"
+      },
+      "archive_storage": {
+        "archive_format": "tar",
+        "sediment_file_id": "file_00000000a1c491f4bdae81fa21168343",
+        "content_hash": "sha256:5436d18b1d5fd3122cd6cbe0a9106fbe6a19d0b2decee2826186bc01960a1b10",
+        "size_bytes": 20510720,
+        "file_count": 508
+      },
+      "screenshot_url": null,
+      "deployment_id": "appgdep_6b37fad5fef88191ae286d5b7abc22d0"
+    },
+    "https": "401\n0279e4623bd811fe2f2adc2dc84fd4fc2d39efb9f000bb24627a017bff73af40  sb818-saved-links-icons-20270101/sb898.tar.gz\n"
+  },
+  "deployment": {
+    "id": "appgdep_6b37fad5fef88191ae286d5b7abc22d0",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_524356d6c46c81919e75be4c6a9a5005",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-01T19:13:39.813713+00:00"
+  },
+  "rollback": 573,
+  "boundary": "Original source unchanged, browser local processing only; no real user data/upload, V7, public access or billing change."
+}
