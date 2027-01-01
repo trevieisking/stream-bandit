@@ -1,0 +1,40 @@
+{
+  "checkpoint": "SB825 owner-only snapshot504",
+  "source": "a07c9e373728b3dbd74857cf23aa0ebc566c697a",
+  "rollback": 503,
+  "verifiedAt": "2027-01-01T03:35Z",
+  "actual": {
+    "version": 504,
+    "mode": "custom",
+    "owner": 1,
+    "ownerRole": "owner",
+    "editors": 0,
+    "groups": 0,
+    "external": 0,
+    "versionRecord": {
+      "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_107912fd03108191940260eceb592215",
+      "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+      "version_number": 504,
+      "source": {
+        "commit_sha": "a07c9e373728b3dbd74857cf23aa0ebc566c697a"
+      },
+      "archive_storage": {
+        "archive_format": "tar",
+        "sediment_file_id": "file_000000003cd49210b790bdc0948a2a40",
+        "content_hash": "sha256:f037d2a7098a07183971ccb8c4ce0c89d1d557bc271051c55f3c953cd3cceb63",
+        "size_bytes": 18032640,
+        "file_count": 439
+      },
+      "screenshot_url": null,
+      "deployment_id": "appgdep_6b371ee14a308191869f0a565d7e573c"
+    }
+  },
+  "archiveTransportSha256": "c3ba3dbcfbcd1ab95b9168cddfceaa87f13a94789ce49619cb78b76e9aad307c",
+  "tests": {
+    "full": "773/773",
+    "mounted": "320,390,1366 fictional Chromium",
+    "actions": "All seven actual downloads: preferences, viewing, profile, private avatar/banner WebP, saved link metadata, event metadata; no IDs in exports, denied event download, pagehide status clears, no writes or overflow.",
+    "unsigned": "normal, tracked, profile export, viewing export, event drafts all 401"
+  },
+  "scope": "Only exact My Privacy normal/tracked route, seven previously connected downloads get compact labelled SVG icons, no change to handlers/data, no real account test, DB or public promotion."
+}
