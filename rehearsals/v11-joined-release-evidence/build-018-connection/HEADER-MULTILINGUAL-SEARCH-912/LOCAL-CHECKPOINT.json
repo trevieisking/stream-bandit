@@ -1,6 +1,6 @@
 {
   "feature": "SB912 header quick-search multilingual precision",
-  "stage": "LOCAL ONLY, final cumulative suite running; do not deploy before exact suite passes",
+  "stage": "LOCAL ONLY exact final cumulative suite passed; deployment pending",
   "candidate": "90ddfc4e32e6cf51fc81bec4ada5bebfb1bebd98",
   "baseline": "34826888fbe6527a347530298b7c9753093483da",
   "target": {
@@ -22,6 +22,13 @@
     "fail": 6,
     "reason": "historical 904/905/907/909/910/911 full-byte comparisons on now intentionally changed header routes"
   },
-  "final": "full912-final.log running",
+  "final": {
+    "tests": 904,
+    "pass": 904,
+    "fail": 0,
+    "duration_ms": 60160.576371,
+    "log": "full912-final.log",
+    "clean_head": "90ddfc4e32e6cf51fc81bec4ada5bebfb1bebd98"
+  },
   "boundary": "No live push or deployment, V7, database, permissions, real records or public release."
 }
