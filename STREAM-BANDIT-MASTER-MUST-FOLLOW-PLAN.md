@@ -6064,3 +6064,6 @@ The current incremental polish/connection log for SB802–820 is maintained in t
 
 
 - 1 Jan 2027 06:05 UTC: [SB840 default master](https://github.com/trevieisking/stream-bandit/blob/05f44a10f975f713cc0434eabf2ed53f59956f93/STREAM-BANDIT-MASTER-MUST-FOLLOW-PLAN.md) records actual owner-only snapshot519 (rollback518), 801/801, artwork image replacement now validates and confirms prior to clearing current edit. [Hosted proof](https://github.com/trevieisking/stream-bandit/blob/cfb393a14e5eab44296232d6da89979784f7025b/rehearsals/v11-joined-release-evidence/build-018-connection/ARTWORK-SAFE-REPLACE-840/HOSTED-VERIFICATION.json). No public launch or extra costs.
+
+
+- 1 Jan 2027 06:14 UTC: [SB841 default master](https://github.com/trevieisking/stream-bandit/blob/76441b9e2dbcc32b0f27c9c872e90236cdfc5afc/STREAM-BANDIT-MASTER-MUST-FOLLOW-PLAN.md) records actual owner-only snapshot520 (rollback519), 803/803, artwork export waits for source checks and freezes inputs until render or Cancel. [Hosted proof](https://github.com/trevieisking/stream-bandit/blob/06a38ad52a4a64fa062f975ce4957e8dd7ef8f2e/rehearsals/v11-joined-release-evidence/build-018-connection/ARTWORK-EXPORT-GUARD-841/HOSTED-VERIFICATION.json). No public launch or added cost.
