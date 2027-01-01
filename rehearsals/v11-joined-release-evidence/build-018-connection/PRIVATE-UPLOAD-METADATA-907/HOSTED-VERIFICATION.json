@@ -1,0 +1,27 @@
+{
+  "feature": "Download current saved private upload metadata catalogue only",
+  "baseline": 582,
+  "source": "dbc8cbcbf198a26749a83a0d99b40d94d7a5accd",
+  "snapshot": 583,
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_4d2cc24248908191bda3b4c296fae8e2",
+  "deployment": "appgdep_6b3815a1b6d48191bddeb06c1a2a07ef",
+  "actual": "succeeded; owner-only audience confirmed; unsigned Media Library HTTPS 401",
+  "native": 897,
+  "passed": 897,
+  "browser": [
+    320,
+    390,
+    1366
+  ],
+  "checks": [
+    "Explicit compact 44px named icon in current Media Library private uploads, two fresh authorized list-private-search-cards reads with current generation/session and exact metadata projection",
+    "JSON title description year genre rating runtime seconds created date; saved items only; no IDs playback fields cover or video files; cap disclosed",
+    "Fictional browser real download/readback, changed second read and denied read refuse file, no additional provider or writes",
+    "Exact current Media Library script and CSP; normal/tracked, unrelated and unsigned unchanged"
+  ],
+  "rollback": 582,
+  "realRecords": "none",
+  "database": "unchanged",
+  "provider": "no Mux or other provider calls",
+  "cost": "no new service, billing or video downloads"
+}
