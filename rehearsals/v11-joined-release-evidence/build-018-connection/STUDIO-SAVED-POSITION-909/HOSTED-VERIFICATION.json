@@ -1,0 +1,74 @@
+{
+  "feature": "SB909 saved page block direct position",
+  "checked_at": "2027-01-01T21:41:26.066608+00:00",
+  "local_checkpoint": "dc5c022f93dfb9728f28652669463d5f12c36ab9",
+  "candidate": "1bd05f6f59ae112265bff1fd34d4a3976d6656c2",
+  "native": {
+    "tests": 901,
+    "pass": 901,
+    "fail": 0,
+    "duration_ms": 57480.530383
+  },
+  "browser": {
+    "widths": [
+      320,
+      390,
+      1366
+    ],
+    "routes": [
+      "Pages",
+      "Groups"
+    ],
+    "result": "cancel, stale, denied no write; exact mixed block references saved/reopened; focus returned"
+  },
+  "deployment": {
+    "id": "appgdep_6b381d77620481919371a102fdebfa6d",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_d8f540e4b2e081919d0f38dc9a56f94c",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-01T21:41:26.066608+00:00"
+  },
+  "verification": {
+    "d": {
+      "version": 585,
+      "mode": "custom",
+      "roles": [
+        "owner"
+      ],
+      "groups": 0,
+      "editors": 0,
+      "external": 0
+    },
+    "v": {
+      "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_d8f540e4b2e081919d0f38dc9a56f94c",
+      "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+      "version_number": 585,
+      "source": {
+        "commit_sha": "1bd05f6f59ae112265bff1fd34d4a3976d6656c2"
+      },
+      "archive_storage": {
+        "archive_format": "tar",
+        "sediment_file_id": "file_00000000ed9091f4951a512ca6c8b83b",
+        "content_hash": "sha256:0feb00e3032664e07c14a4bd16bf0cf6a5d503177d125e2c61e0eaebf802dc3e",
+        "size_bytes": 20572160,
+        "file_count": 519
+      },
+      "screenshot_url": null,
+      "deployment_id": "appgdep_6b381d77620481919371a102fdebfa6d"
+    },
+    "h": "401\ncebcdd7c5d9cfa542a128e14d9405a867973928fe67d54751e7e948f0d574c53  sb818-saved-links-icons-20270101/sb909.tar.gz\n"
+  },
+  "rollback": {
+    "snapshot": 584,
+    "source": "8221e3cbb41770d227f06c9a8098a40aeb2b2555"
+  },
+  "boundaries": "No real data writes, DB/provider changes, public registration, V7 or public cutover."
+}
