@@ -1,0 +1,27 @@
+{
+  "feature": "SB912 header quick-search multilingual precision",
+  "stage": "LOCAL ONLY, final cumulative suite running; do not deploy before exact suite passes",
+  "candidate": "90ddfc4e32e6cf51fc81bec4ada5bebfb1bebd98",
+  "baseline": "34826888fbe6527a347530298b7c9753093483da",
+  "target": {
+    "pass": 11,
+    "fail": 0,
+    "checks": "private header exact three normalization expressions only on matching admitted routes; exact CSP, unrelated and unsigned gate unchanged; six historical exact comparisons pinned to their own immutable wrappers without changing assertions"
+  },
+  "browser": {
+    "widths": [
+      320,
+      390,
+      1366
+    ],
+    "pass": true,
+    "checks": "distinct Japanese names and genre recommendations, NFC canonical and Latin accents, accurate private Details links, no provider, current denied directory closes results, full overlay close focus"
+  },
+  "full_before_pin": {
+    "pass": 898,
+    "fail": 6,
+    "reason": "historical 904/905/907/909/910/911 full-byte comparisons on now intentionally changed header routes"
+  },
+  "final": "full912-final.log running",
+  "boundary": "No live push or deployment, V7, database, permissions, real records or public release."
+}
