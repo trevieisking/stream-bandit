@@ -1,0 +1,57 @@
+{
+  "checkpoint": "SB836",
+  "verifiedAt": "2027-01-01T05:25:00Z",
+  "site": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+  "source": "af969fc331d8a0fb1c6e4c211a6443d53dd8834e",
+  "snapshot": 515,
+  "rollback": 514,
+  "rollbackSource": "1841a4cc8fdb47eb6f5378f65a9202a1d3c49cfb",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_51b8061be100819189ba424ddae0d047",
+  "deployment": "appgdep_6b373898db1c8191bc59a541c1ff3f91",
+  "archiveHash": "sha256:ba6f56a4ca6943663f4fe7f5515c7a45fcaec97bdcc6fd526ecc01296ad6df8f",
+  "audience": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "externalVisitors": 0
+  },
+  "automated": {
+    "tests": 792,
+    "pass": 792,
+    "failed": 0,
+    "prior835ComparisonPinnedToExactIntermediate": true
+  },
+  "browser": {
+    "fictional": true,
+    "widths": [
+      320,
+      390,
+      1366
+    ],
+    "routes": [
+      "channels",
+      "collections"
+    ],
+    "results": [
+      "existing filter preserves order",
+      "clear search accessible",
+      "selection, direct position, recovery and move controls frozen during save",
+      "synthetic attempted change rejected",
+      "failed save permits fresh title edit/retry",
+      "exact fictional write and readback",
+      "create and cancel unchanged",
+      "no errors or document overflow"
+    ]
+  },
+  "unsigned": {
+    "channel": 401,
+    "trackedChannel": 401,
+    "collection": 401,
+    "trackedCollection": 401,
+    "api": 401
+  },
+  "noRealRecords": true,
+  "noDbChanges": true,
+  "noPublicRelease": true,
+  "preview": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site/v11/connected/stream-bandit-channels-v11.0.001-build-018-test.html"
+}
