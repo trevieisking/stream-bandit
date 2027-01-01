@@ -1,0 +1,15 @@
+{
+  "status": "Actual existing private Site snapshot558",
+  "source": "645618b0ed0bb4ccaaf796eefcd3ba370426f7fd",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_0b033f66d2388191b58524b12e99a251",
+  "deployment": "appgdep_6b37b9895858819181e0e57df777f848",
+  "rollback": 557,
+  "audience": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "tests": "860/860 full suite; 320/390/1366 each channel, collection, playlist x direct-inclusive and YouTube/Vimeo order; fresh order and queue recheck on explicit click, stale deny, mounted exact Player 2 with deliberate Load control, no provider contact or writes; tracked route and CSP; unsigned four 401 (normal initial timed out, isolated retry returned 401)",
+  "scope": "Owner-only preview, no DB, public publishing, real media or cost change."
+}
