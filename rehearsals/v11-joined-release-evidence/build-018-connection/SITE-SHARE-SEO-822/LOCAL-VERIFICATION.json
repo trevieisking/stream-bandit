@@ -1,0 +1,21 @@
+{
+  "base_snapshot": 500,
+  "source_commit": "766eb54062bbf8f5d5353a6caa4e6bab9ae38f75",
+  "module_sha256": "f045bfd40dac49d384c57b17731f2d381687c5c9dd72400f46f6edb1f106ed23",
+  "scope": "Existing private website share uses exact validated current page SEO title/description when chosen; fallback saved page/design, existing creator logo, canonical private link and public share locked. Exact two CSP hashes only, normal private page; existing tracked canonical redirect remains. No new data/api or permissions.",
+  "full": {
+    "passed": 769,
+    "failed": 0,
+    "sha256": "ee9e7e2bf585cdfa9bb50cc0ac42748d018b63d2d17ad1f75acee6badf656092"
+  },
+  "target_sha256": "7d061a7112cf56860d0150922d5c73314e107c190400e60f7cb5a9da82f84b0e",
+  "browser": {
+    "widths": [
+      320,
+      390,
+      1366
+    ],
+    "sha256": "9f69394697fdb3e77a9603051207416729a3feebd9a1615cc58a2408e1e6639c",
+    "checks": "Mounted full source fictional saved page: exact SEO and synthetic logo, empty SEO fallback, real local clipboard only canonical private link, public disabled, noindex, pagehide clears, no writes or overflow. No actual account details or media used."
+  }
+}
