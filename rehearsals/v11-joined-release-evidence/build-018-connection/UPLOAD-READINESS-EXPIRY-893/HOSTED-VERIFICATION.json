@@ -1,0 +1,37 @@
+{
+  "snapshot": 569,
+  "source": "7b7073e254f448ea0b76fb2dafd72a018a0c64e4",
+  "deployment": {
+    "id": "appgdep_6b37e9f6e21081918df195f28a507885",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_2ad2b067b4148191a3f6c14340eddf35",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-01T18:01:41.394111+00:00"
+  },
+  "rollback": 568,
+  "tests": {
+    "suite": "873/873",
+    "mounted": [
+      320,
+      390,
+      1366
+    ],
+    "scenario": "Snapshot expires, old facts and declaration shortcut clear; explicit recheck returns current settings. Historical exact declaration open and changed-source denial retained.",
+    "actualUnsigned": 401
+  },
+  "audience": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "scope": "Explicit readiness snapshot limited to 30 seconds without automatic provider/database polling. No actual user record changes."
+}
