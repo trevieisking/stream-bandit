@@ -1,0 +1,33 @@
+{
+  "milestone": "SB834",
+  "source": "ed2764a4ee66684c6219a86ceebefdfa727dfd97",
+  "version": 513,
+  "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_0f26186f0f288191af7baeb8e4366d83",
+  "deployment": "appgdep_6b37344423fc8191a580e1ec2dc9f2bb",
+  "rollback": 512,
+  "local_archive_sha256": "e79ce13116ecc8de261225706f2ca79287581bbe081a9c62490516b5dc9b9565",
+  "hosted_archive_sha256": "sha256:36fd01b2b49ba0fdfe52ae5d236fec4d45a179ab1c7b756162fd2eca1a11a9bb",
+  "scope": "existing offline authorized Policy Centre saved draft and archived original reading speed; no policy content change",
+  "automated": "788/788",
+  "browser": {
+    "fictional_widths": [
+      320,
+      390,
+      1366
+    ],
+    "checks": "existing exact WASM/isolated offline audio generated for fictional wording, rate .75x, change while playing 1.5x, pause/resume 1.25x, stop and pagehide clear source, separate original and draft selector, network routes mocked, no external speech or writes, no errors or overflow"
+  },
+  "safety": {
+    "owner": 1,
+    "editors": 0,
+    "groups": 0,
+    "external": 0,
+    "policy_tracked_WASM_API_unsigned": [
+      401,
+      401,
+      401,
+      401
+    ]
+  },
+  "no_changes": "No real policy records read or changed, legal wording, billing, permissions, providers, public release, or media playback altered."
+}
