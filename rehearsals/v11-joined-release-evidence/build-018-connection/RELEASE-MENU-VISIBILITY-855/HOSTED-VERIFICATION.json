@@ -1,0 +1,22 @@
+{
+  "id": "SB855",
+  "status": "Hosted private preview verified",
+  "snapshot": 532,
+  "rollback": 531,
+  "source": "afa21a7ae6473d38defb855b4cba702c1ee402d0",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_be9733cc83c0819181a37a4ffc5fd50b",
+  "deployment": "appgdep_6b3764c4d9748191a26f73c130ee3250",
+  "checks": "827/827",
+  "cause": "Release readiness reported no visible menu pages but provided no exact correction route for this case.",
+  "change": "Only when all saved pages are hidden, display compact review menu visibility icons for each exact saved page; recheck owner session, saved site, revision, visibility projection. Does not change visibility.",
+  "browser": "Fictional Chromium 320/390/1366 ordinary and tracked, icons only no visible pages, stale changed visibility denied, exact hidden saved page opens, zero writes; retained 854 three widths.",
+  "signedOut": [
+    401,
+    401,
+    401,
+    401
+  ],
+  "audience": "one owner, zero groups/editors/external",
+  "publicPromotion": false,
+  "realRecordsChanged": false
+}
