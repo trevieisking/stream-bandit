@@ -1,0 +1,26 @@
+{
+  "feature": "SB842 form Where used opens exact private saved page",
+  "snapshot": 521,
+  "rollback": 520,
+  "source": "8ddeeb25665d6b5b4cb9ff94a4760bed4e7dadaa",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_03368816ac9481918623adbf7e0ad65e",
+  "deployment": "appgdep_6b3746ceb024819184c4c71607966ede",
+  "ownerOnly": {
+    "owners": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "normalTrackedAndAPIUnsigned": [
+    401,
+    401,
+    401
+  ],
+  "change": "Each page in existing Where used overlay gains accessible 44px open icon. Recheck current site/revision/form signature/current page before using existing #saved-page selection in Studio Pages. Delete review remains unchanged without navigation icons.",
+  "checks": [
+    "805/805 full automated suite; historical SB839 exact comparison pinned to its own pre840 output; current SB842 exact route/CSP and others unchanged, unsigned denied.",
+    "Mounted fictional 320/390/1366: exact hidden page listed with block number, stale revision denied, Delete form review contains no new links, Cancel no write, fresh click selects actual exact saved page in existing Pages route (aria-pressed=true), no save/delete/overflow/errors.",
+    "Retained SB838 interactive local form answers/clear, draft preservation and pagehide all widths."
+  ],
+  "boundary": "No real form/page/account writes, new permission, actual publish, provider, billing or V7 changes. Actual native owner-only Site deployment verified; signed-in interactions are mounted fictional fixture."
+}
