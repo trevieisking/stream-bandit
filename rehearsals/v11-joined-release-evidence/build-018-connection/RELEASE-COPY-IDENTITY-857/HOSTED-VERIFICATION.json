@@ -1,0 +1,21 @@
+{
+  "id": "SB857",
+  "status": "Hosted private preview verified",
+  "snapshot": 534,
+  "rollback": 533,
+  "source": "dc6d3107ebc346b69e7a34c62f675d011fb9d05a",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_69f9cfab85e48191bf34d1e8426d466c",
+  "deployment": "appgdep_6b3769768c708191a9dd29a3964664e7",
+  "checks": "830/830",
+  "change": "Earlier copy inspection client now validates exact saved candidate identity, site, date, revision and current revision, evidence shape and comparison semantics rather than only matching revision; no stored data changes.",
+  "browser": "Fictional Chromium 320/390/1366 normal/tracked, wrong-site denies, valid v1 and v2 inspect/download exact selected copies; retained855 all widths; no writes.",
+  "signedOut": [
+    401,
+    401,
+    401,
+    401
+  ],
+  "audience": "owner1 group0 editors0 external0",
+  "publicPromotion": false,
+  "realRecordsChanged": false
+}
