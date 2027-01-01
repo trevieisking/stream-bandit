@@ -1,0 +1,72 @@
+{
+  "feature": "SB897 Artwork Prep exact size and typed ratio",
+  "source": "0eeaa0d2cf73dbff4503603a2abe85c9a5f97052",
+  "userMessages": [
+    "Sentinel_53956fe8a3408191a14608a9c733e5ae",
+    "Sentinel_d8af4e484b18819190c053df362425ed"
+  ],
+  "scope": "Export exact dimensions with typed numeric ratio, 1920×1080, Fit whole image transparent/white padding or Fill centred crop; preview matches output; original source unmodified; 1–4096px per side, ≤12MP for browser memory; edit layers and project source preserved; v1 legacy supported and v2 exact output fields; local only.",
+  "full": {
+    "passed": 878,
+    "failed": 0,
+    "hash": "7d95ab02785ce6fbf6a0c6f0c8873a35a491ed3683581da8f43aae59ff97f9f1",
+    "routeVariants": 45,
+    "changedOne": true,
+    "other44Unchanged": true,
+    "exactCSP": true
+  },
+  "browser": {
+    "widths": [
+      320,
+      390,
+      1366
+    ],
+    "result": "typed 4:3/1:1, invalid ratio no change, HD 1920x1080 actual PNG with all corner pixels and transparent pad, square crop, JPEG white padding, v2 exact project reopen and v1 legacy reopen; old render cancellation race retained",
+    "logHash": "f204f886cd310dea63733ea32fd95331e543453ecf0e50a21f86c8b71792f1c6",
+    "retained841": "22c6c05e634ff2be43dbdd10bea9407cd3ff82c04c5510f703a50b984a5f0e63"
+  },
+  "moduleHash": "b3882cc4c130eb0517033e93f9021740459f93a6dad01d5ac8fb76d1a9ac867b",
+  "hosting": {
+    "version": 572,
+    "role": "owner",
+    "users": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0,
+    "source": {
+      "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_88aefa9009008191b4b15e8f97d976ea",
+      "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+      "version_number": 572,
+      "source": {
+        "commit_sha": "0eeaa0d2cf73dbff4503603a2abe85c9a5f97052"
+      },
+      "archive_storage": {
+        "archive_format": "tar",
+        "sediment_file_id": "file_0000000049189210beaf7ad59c519217",
+        "content_hash": "sha256:b07ca10f3d7d95c42e529d111fccee1b24b442b5d97a2cc18e9a06dc9e907717",
+        "size_bytes": 20500480,
+        "file_count": 506
+      },
+      "screenshot_url": null,
+      "deployment_id": "appgdep_6b37f74c02f481919fb3815df923147f"
+    },
+    "https": "401\nb9f574b6de77cab7e29e74de609feea3c248214000a9a2b1947f78fc8c7b6339  sb818-saved-links-icons-20270101/sb897.tar.gz\n"
+  },
+  "deployment": {
+    "id": "appgdep_6b37f74c02f481919fb3815df923147f",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_88aefa9009008191b4b15e8f97d976ea",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-01T18:58:36.090358+00:00"
+  },
+  "rollback": 571,
+  "boundary": "No uploaded user content accessed or modified, no DB/provider/billing/public/V7 changes."
+}
