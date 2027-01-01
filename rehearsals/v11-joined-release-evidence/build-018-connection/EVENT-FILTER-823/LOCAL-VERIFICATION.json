@@ -1,0 +1,21 @@
+{
+  "base_snapshot": 501,
+  "source_commit": "4f5c2397d527bb539f20415c7db8167a4390795a",
+  "module_sha256": "29512424d905459b45e8cf08463e270d61a252073f91d02c6cd485cb594cc579",
+  "scope": "Filter only already verified loaded current private event drafts by title/description and inclusive UTC start date bounds. Compact filter/clear icons, full screen filter overlay with bottom actions. Exact existing create/edit/delete/copy/download and locator routes retained; no new queries or writes.",
+  "full": {
+    "passed": 771,
+    "failed": 0,
+    "sha256": "0bb81fa7c62f9e0bb8ed967a039ee29119a61f2d37ca5f6b012e9489261792b1"
+  },
+  "target_sha256": "3a4dca95c0819f6d7713dc03c9e3114bbdac8d4620129767b918dee415d7f2e9",
+  "browser": {
+    "widths": [
+      320,
+      390,
+      1366
+    ],
+    "sha256": "788d19d29172f595a979b2ae1fa365160a7e6cda363598b9e2ca7744c0e2e8cb",
+    "checks": "Title/date inclusive, invalid range and cancel, no match/reset, prior create/cancel and exact private copy, session loss clears, no new writes/overflow, footer bottom after layout correction."
+  }
+}
