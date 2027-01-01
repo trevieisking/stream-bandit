@@ -1,0 +1,21 @@
+{
+  "id": "SB862",
+  "status": "Hosted private preview verified",
+  "snapshot": 539,
+  "rollback": 538,
+  "source": "55e806655f42fe528e03f759255b9767d57611c9",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_07aabf2479048191b80ef8d19b4946fd",
+  "deployment": "appgdep_6b37754d25ec8191aba9ee843142b73e",
+  "checks": "838/838",
+  "change": "Existing account Site Inbox local current form response/contact note search now matches accents/reordered query terms across same authorized row's existing text fields. Date, page, form, reason, marker, attachment and access constraints remain; no new payload, network search or records.",
+  "browser": "Fictional Chromium 320/390/1366 both form/contact filter, date restriction, Clear, zero writes; retained837 fresh unread navigation all widths. Exact route CSP, unsigned 4x401.",
+  "signedOut": [
+    401,
+    401,
+    401,
+    401
+  ],
+  "audience": "owner1 group0 editor0 external0",
+  "publicPromotion": false,
+  "realRecordsChanged": false
+}
