@@ -1,0 +1,45 @@
+{
+  "checkpoint": "SB840",
+  "verifiedAt": "2027-01-01T06:05:00Z",
+  "site": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+  "source": "5be790d212b864313453ccb6503e90226f2040b3",
+  "snapshot": 519,
+  "rollback": 518,
+  "rollbackSource": "36b866ed1a8ad3d19b4b88ebca74c87e86ce73da",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_e3733bee7c048191b6bdc52044e3da5d",
+  "deployment": "appgdep_6b3741f78ce88191a58909a51e10a322",
+  "archiveHash": "sha256:3f1c0bea0ce21befc30e16ed28c0fd03602b87cbad2a760af4bd512b272d8e94",
+  "audience": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "externalVisitors": 0
+  },
+  "automated": {
+    "tests": 801,
+    "pass": 801,
+    "failed": 0
+  },
+  "browser": {
+    "fictional": true,
+    "widths": [
+      320,
+      390,
+      1366
+    ],
+    "results": [
+      "decode-before-replace, invalid image preserves original",
+      "decline valid replacement and sample retains original crop/text/interactive buttons",
+      "actual editable project downloaded",
+      "accepted valid replacement resets old layers/cover only after decode and explicit confirmation",
+      "no external requests or upload, no errors/overflow"
+    ]
+  },
+  "unsigned": {
+    "artwork": 401,
+    "trackedArtwork": 401
+  },
+  "noRealRecords": true,
+  "noDbChanges": true,
+  "noPublicRelease": true
+}
