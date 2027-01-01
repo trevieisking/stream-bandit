@@ -1,0 +1,33 @@
+{
+  "milestone": "SB833",
+  "source": "64d1ac9a3d93dcc6f83c0a41abcc5d20a0d4193c",
+  "version": 512,
+  "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_5da45f106ea48191b7689e7f16ca8300",
+  "deployment": "appgdep_6b3731f2541081918a0a34442e87ade1",
+  "rollback": 511,
+  "local_archive_sha256": "beda08b88e49e6706038f4dc4c21ce9b3d8791be12b037bab1e8a9074c08d08d",
+  "hosted_archive_sha256": "sha256:ca3b29d3dc34c97200ea690acad6912ee43fac54365cf061fee6db2b3e565629",
+  "scope": "existing private visitor preview Back to this page in Studio, exact authorized selected-page fragment",
+  "automated": "786/786",
+  "browser": {
+    "fictional_widths": [
+      320,
+      390,
+      1366
+    ],
+    "checks": "preview second page, exact return select same page, refresh stable, manual selected page updates fragment, missing page fails closed no different page substituted; explicit Browse my saved pages works; no writes or overflow/errors"
+  },
+  "safety": {
+    "owner": 1,
+    "editors": 0,
+    "groups": 0,
+    "external": 0,
+    "return_destination_tracked_API_unsigned": [
+      401,
+      401,
+      401,
+      401
+    ]
+  },
+  "no_changes": "No real pages, records, billing, permissions, providers or public release."
+}
