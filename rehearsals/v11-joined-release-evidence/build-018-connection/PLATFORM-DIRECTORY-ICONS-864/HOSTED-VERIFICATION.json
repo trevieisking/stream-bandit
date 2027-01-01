@@ -1,0 +1,44 @@
+{
+  "milestone": "SB864",
+  "status": "HOSTED VERIFIED",
+  "snapshot": 541,
+  "rollback": 540,
+  "source": "a7f774edd6475680ed586ed6c619dd6700c818fa",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_36c2454476008191aff33c9d1330ccd9",
+  "deployment": "appgdep_6b377a7f0a4481918db03fb8588b7869",
+  "route": "/v11/connected/stream-bandit-platform-owner-admin-v11.0.001-build-018-test.html",
+  "change": "Compact 44px labelled SVG icons for existing read-only account directory load/filter/clear/previous/next; actual scripts/CSP and locked account changes untouched.",
+  "tests": {
+    "automated": {
+      "passed": 840,
+      "failed": 0
+    },
+    "fictionalWidths": [
+      320,
+      390,
+      1366
+    ],
+    "directoryLoad": true,
+    "filter": true,
+    "pagination": true,
+    "clear": true,
+    "deniedNoRecords": true,
+    "noWrites": true,
+    "exactScriptsAndCSP": true,
+    "unsigned": [
+      401,
+      401,
+      401,
+      401
+    ]
+  },
+  "access": {
+    "owners": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "actualAccountWrites": false,
+  "publicPromotion": false,
+  "newCosts": false
+}
