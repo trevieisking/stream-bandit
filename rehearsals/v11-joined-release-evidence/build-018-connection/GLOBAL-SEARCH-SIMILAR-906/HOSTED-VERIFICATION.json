@@ -1,0 +1,27 @@
+{
+  "feature": "Bring approved header genre recommendations to full Global Search",
+  "baseline": 581,
+  "source": "70b463aa7c796d939ed21a45b3412b0c569fe3f0",
+  "snapshot": 582,
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_8d0a60e57e148191b6fe5e4c73dd12a1",
+  "deployment": "appgdep_6b38130ac728819190e5e02629940266",
+  "actual": "succeeded; owner-only audience confirmed; unsigned search HTTPS 401",
+  "native": 895,
+  "passed": 895,
+  "browser": [
+    320,
+    390,
+    1366
+  ],
+  "checks": [
+    "Uses current authorized film inventory only; shared genre ordering and dedupe from existing header helper, up to three, excludes matches and unrelated/retired titles",
+    "Separate recommendation output and exact search result count; no recommendations for non-film or cleared query/tag-filter",
+    "Existing private owner upload card Details link includes exact search origin; explicit existing action only, no provider call or auto play",
+    "Fictional 3 widths current results, case-folded matching, clear, type change, read denial hides output; exact CSP and unrelated/unsigned unchanged"
+  ],
+  "rollback": 581,
+  "realRecords": "none",
+  "database": "unchanged",
+  "provider": "none",
+  "cost": "no new provider/billing changes"
+}
