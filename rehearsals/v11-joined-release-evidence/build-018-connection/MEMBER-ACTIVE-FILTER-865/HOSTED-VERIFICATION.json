@@ -1,0 +1,44 @@
+{
+  "milestone": "SB865",
+  "status": "HOSTED VERIFIED",
+  "snapshot": 542,
+  "rollback": 541,
+  "source": "bf42915d7df26c2da69b796d33af619a61b74200",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_39085dfc3678819191fab964046e7768",
+  "deployment": "appgdep_6b377c79c25c8191a88d6de3a73a2c91",
+  "route": "/v11/connected/stream-bandit-creator-admin-v11.0.001-build-018-test.html",
+  "change": "Actual applied name/status criteria shown in scoped directory results and compact accessible Clear icon resets existing filter; review-only selection preserved, wrong site denied, no new API or mutation.",
+  "tests": {
+    "automated": {
+      "passed": 841,
+      "failed": 0
+    },
+    "fictionalWidths": [
+      320,
+      390,
+      1366
+    ],
+    "nameStatusSummary": true,
+    "clear": true,
+    "reviewOnlyRetained": true,
+    "foreignSiteCleared": true,
+    "noWrites": true,
+    "exactCSP": true,
+    "canonicalTrackedOnly": true,
+    "unsigned": [
+      401,
+      401,
+      401,
+      401
+    ]
+  },
+  "access": {
+    "owners": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "actualAccountWrites": false,
+  "publicPromotion": false,
+  "newCosts": false
+}
