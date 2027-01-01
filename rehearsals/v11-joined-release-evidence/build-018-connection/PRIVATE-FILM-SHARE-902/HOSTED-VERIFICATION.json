@@ -1,0 +1,69 @@
+{
+  "step": "SB902",
+  "source": "bb1751bf75b4124df3f24ac972339e0a4b41b99f",
+  "previous": "b6754416efbfbd0b8f723a59f5b2bea392ba2f86",
+  "snapshot": 578,
+  "rollback": 577,
+  "deploy": {
+    "id": "appgdep_6b3807ad5dfc81918a010352d31c910d",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_3dae0926014c8191ac24846ef262bedc",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-01T20:08:28.533524+00:00"
+  },
+  "actual": {
+    "version": 578,
+    "role": "owner",
+    "access": "custom",
+    "users": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0,
+    "source": {
+      "commit_sha": "bb1751bf75b4124df3f24ac972339e0a4b41b99f"
+    },
+    "versionNumber": 578,
+    "deployment": "appgdep_6b3807ad5dfc81918a010352d31c910d"
+  },
+  "archiveSha256": "c0913f2679a42fb63b32340dd919c195b6d4957bbf79027812ce5651c35702db",
+  "full": {
+    "passed": 888,
+    "failed": 0,
+    "skipped": 0,
+    "sha": "277070a4eec5bc1fb8bb37e1e4e2aa1f22d53975fd1a280e5b6460492007811c"
+  },
+  "routeVariants": {
+    "total": 51,
+    "changed": 3,
+    "unchanged": 48,
+    "unsigned": 51,
+    "exactCsp": true
+  },
+  "browser": {
+    "widths": [
+      320,
+      390,
+      1366
+    ],
+    "freshOpenAndCopy": true,
+    "denyBeforeOpen": true,
+    "changedRevisionClears": true,
+    "autoShareEntry": true,
+    "lateSessionAndPriorCopyAfterCloseReopenDenied": true,
+    "sha": [
+      "906e63db21f2dac787e5f068633bb98631b93e32724765d7461734d246c2a47f",
+      "61a50b2ace3c277eeecf0e7fbd4ad22e48bc07dad8bb4ec28ea17972a4d146e4"
+    ]
+  },
+  "normalHttpsUnsigned": 401,
+  "privatePreviewOnly": true,
+  "noDbOrProviderChanges": true
+}
