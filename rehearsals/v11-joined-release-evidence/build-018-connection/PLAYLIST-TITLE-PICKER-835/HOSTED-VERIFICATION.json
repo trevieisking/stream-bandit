@@ -1,0 +1,32 @@
+{
+  "milestone": "SB835",
+  "source": "1841a4cc8fdb47eb6f5378f65a9202a1d3c49cfb",
+  "version": 514,
+  "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_52c032cee0ac819181023d69b3af101f",
+  "deployment": "appgdep_6b3736af91888191b9ff708b1f1d88a8",
+  "rollback": 513,
+  "local_archive_sha256": "bc748142a53ad0f512948d4fb4b612603989ea2a8fe4d6fc935a7e12debfbee6",
+  "hosted_archive_sha256": "sha256:0ebba470dfd461e4d88584a3da14f0f02fd242360bd76ea5e697bcb9a3180cc2",
+  "scope": "existing private Create playlist/Add titles editor; search existing eligible titles only",
+  "automated": "790/790",
+  "browser": {
+    "fictional_widths": [
+      320,
+      390,
+      1366
+    ],
+    "checks": "accent insensitive title/year, count and no-match, checked results retain selection/order when hidden; existing titles excluded; exact fixture append and reopen, create works, reorder mode unaffected, close no additional writes; stale/busy search guard; no browser errors/overflow."
+  },
+  "safety": {
+    "owner": 1,
+    "editors": 0,
+    "groups": 0,
+    "external": 0,
+    "policy_tracked_API_unsigned": [
+      401,
+      401,
+      401
+    ]
+  },
+  "no_changes": "No real records, playback, upload, pricing, billing, permissions, providers or public release."
+}
