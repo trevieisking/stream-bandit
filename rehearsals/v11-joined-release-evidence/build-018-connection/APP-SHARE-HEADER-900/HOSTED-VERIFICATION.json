@@ -1,0 +1,73 @@
+{
+  "step": "SB900",
+  "request": "Sentinel_5fcd8111b624819198e63edcffac5c0a",
+  "source": "f65cd4b09f9e89948652a275c900e37373bdc4a7",
+  "previous": "6aeb74dd4e6f5475e381d7d7c944e1f30cda5b2f",
+  "snapshot": 576,
+  "rollback": 575,
+  "deploy": {
+    "id": "appgdep_6b38016e7f108191ba5e7864f48b6cb9",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_6650c13b11a4819186d1e1943ade0f02",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-01T19:41:50.245187+00:00"
+  },
+  "actual": {
+    "version": 576,
+    "role": "owner",
+    "access": "custom",
+    "users": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0,
+    "source": {
+      "commit_sha": "f65cd4b09f9e89948652a275c900e37373bdc4a7"
+    },
+    "versionNumber": 576,
+    "deployment": "appgdep_6b38016e7f108191ba5e7864f48b6cb9"
+  },
+  "archiveSha256": "64aae62abc61c676536d8091f637e36951a0814d3bd1c2f92d21f445190ba7ac",
+  "full": {
+    "passed": 886,
+    "failed": 0,
+    "skipped": 0,
+    "sha": "0e8b6b6ecf276f6d6eeaafb6d3ecaceaf36b1573660d4f7cc5e4a06ec177f77e"
+  },
+  "routeVariants": {
+    "total": 45,
+    "changed": 42,
+    "unchanged": [
+      "sample",
+      "legacy",
+      "existing302"
+    ],
+    "unsigned": 45
+  },
+  "browser": {
+    "widths": [
+      320,
+      390,
+      1366
+    ],
+    "routes": [
+      "library",
+      "about",
+      "studio",
+      "artwork-prep",
+      "settings"
+    ],
+    "pass": "one 44px header icon, original brand and exact fixed generic private URL, actual copy, full viewport overlay/close/focus, no overflow/no console errors",
+    "sha": "c4354d7530a08f8458ae49771f2eeedcaad0e31aacc3877fd79dcfea17c64ace"
+  },
+  "normalHttpsUnsigned": 401,
+  "privatePreviewOnly": true,
+  "noDbOrProviderChanges": true
+}
