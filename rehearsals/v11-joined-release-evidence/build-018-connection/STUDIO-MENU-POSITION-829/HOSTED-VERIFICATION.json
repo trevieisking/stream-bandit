@@ -1,0 +1,40 @@
+{
+  "checkpoint": "SB829 owner-only snapshot508",
+  "source": "36dc7c01e75ead04f17d8b9c029eb00d2f9d1570",
+  "rollback": 507,
+  "verifiedAt": "2027-01-01T04:16Z",
+  "actual": {
+    "version": 508,
+    "mode": "custom",
+    "owner": 1,
+    "ownerRole": "owner",
+    "editors": 0,
+    "groups": 0,
+    "external": 0,
+    "versionRecord": {
+      "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_c674d1be95f881919e5044d3513a6322",
+      "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+      "version_number": 508,
+      "source": {
+        "commit_sha": "36dc7c01e75ead04f17d8b9c029eb00d2f9d1570"
+      },
+      "archive_storage": {
+        "archive_format": "tar",
+        "sediment_file_id": "file_00000000983c9210a7ca32f161c666ef",
+        "content_hash": "sha256:3b4bd7f0fd6c920302c69c8b7b40a3ffaeffd2ffa4d22379fb90a6175c3f33a0",
+        "size_bytes": 18053120,
+        "file_count": 443
+      },
+      "screenshot_url": null,
+      "deployment_id": "appgdep_6b37289862408191a9f2d1aea27f6e61"
+    }
+  },
+  "archiveTransportSha256": "50b46ca8651e1fe370655358c23e37ca8ab1b8aabb460952dccad8cddb8a9b45",
+  "tests": {
+    "full": "779/779; historical 810 compare pinned exact predecessor",
+    "mounted": "320,390,1366 fictional Chromium",
+    "actions": "Direct numbered position move in existing Studio menu overlay; hidden page and SEO values kept, cancel no writes, exact fictional save payload and reopened order; no overflow. No real account records changed.",
+    "unsigned": "canonical, decorated, private Studio API all 401"
+  },
+  "scope": "Only exact canonical owner-only Studio Pages tool route, decorated tracking redirect unchanged. Existing account save-menu checks, content, SEO/visibility, and publish lock retained. No new DB/real account writes or public promotion."
+}
