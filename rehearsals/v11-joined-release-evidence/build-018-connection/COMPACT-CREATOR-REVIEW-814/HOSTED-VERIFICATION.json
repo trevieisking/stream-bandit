@@ -1,0 +1,55 @@
+{
+  "checkpoint": "SB814",
+  "stage": "actual private preview verified",
+  "localProof": "8b38d7a408560a3dd17c7e9f3e7c58558e1563cd",
+  "source": "c0fc066310e88006ffcee0a5424ae18a973b87a6",
+  "base": "d91e56a6dd53efab43b81ee635692c5415867b7f",
+  "moduleSha": "1089990382501b38f2281a63eded1464295b18c3550ff7d0ddfe6e5d80bf90e6",
+  "fullLogSha": "2dc8030a34a0dcea39e4c0e7eefc7ba88c0cbfdd298245605d11b11ef264a02d",
+  "full": "758/758 pass, zero failures",
+  "browserLogSha": "50fe7318723974f3271ee20b3664fed88eeff859832134a2b229c9618b841734",
+  "browser": "6 mounted fictional checks, 320/390/1366 ordinary and receipt locator, glyph pixel verification, filter/clear, real download, archive cancel, no writes",
+  "deployment": {
+    "id": "appgdep_6b36f3de51ac819180bb9c00fd7de2ed",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_c9c73c5ab00481918475cbf1beabe518",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-01T00:31:40.276134+00:00"
+  },
+  "site": {
+    "version": 493,
+    "role": "owner",
+    "mode": "custom",
+    "owners": [
+      "owner"
+    ],
+    "editors": 0,
+    "groups": 0,
+    "external": 0,
+    "versions": [
+      {
+        "version": 493,
+        "sha": "c0fc066310e88006ffcee0a5424ae18a973b87a6",
+        "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_c9c73c5ab00481918475cbf1beabe518",
+        "dep": "appgdep_6b36f3de51ac819180bb9c00fd7de2ed"
+      },
+      {
+        "version": 492,
+        "sha": "d91e56a6dd53efab43b81ee635692c5415867b7f",
+        "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_d95f8fb639088191a9940383ed71f5b9",
+        "dep": "appgdep_6b36f06cc9e48191831555ba5156818f"
+      }
+    ]
+  },
+  "actualHttps": "ordinary and exact fictional locator 401 unsigned, verified 00:31:51 UTC",
+  "noRealRecords": true,
+  "noDbProviderCostAccessChanges": true
+}
