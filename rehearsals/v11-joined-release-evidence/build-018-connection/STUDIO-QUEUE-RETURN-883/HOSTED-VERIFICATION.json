@@ -1,0 +1,40 @@
+{
+  "step": "SB883",
+  "snapshot": 559,
+  "rollback": 558,
+  "source": "80b8bd0b94be925a1ab2cce09fdddb7b3fb885a0",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_af9d1ac4bc80819194f27d3c7d6dac92",
+  "deployment": "appgdep_6b37c163fc0881919ce633c1c4aa8ae8",
+  "validation": {
+    "node": "861/861",
+    "browserWidths": [
+      320,
+      390,
+      1366
+    ],
+    "groupKinds": [
+      "playlist",
+      "channel",
+      "collection"
+    ],
+    "queues": [
+      "private-direct-mixed-group",
+      "private-mixed-group"
+    ],
+    "exactBackToSelectedStudioGroup": true,
+    "noProviderLoad": true,
+    "staleOrderDenied": true,
+    "actualUnsigned": [
+      401,
+      401,
+      401
+    ]
+  },
+  "audience": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "scope": "Exact Studio queue launch hash only, existing strict query remains unchanged, no arbitrary return URL, safe exact savedGroup locator and no DB writes, no public launch."
+}
