@@ -1,0 +1,21 @@
+{
+  "snapshot": 499,
+  "rollback_snapshot": 498,
+  "source_commit": "0e60e7963d2e79a414fab2e86a96d5408367dfd5",
+  "deployment": "appgdep_6b3713855ddc8191a8887eb4a5320960",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_024ac01b7e888191a088804b884b9319",
+  "archive_sha256": "dd75a5730e87ae5397f913a5d89eff18bf963e70d12bb4b81e7534fdd41a596e",
+  "access": {
+    "owner": 1,
+    "editors": 0,
+    "groups": 0,
+    "external": 0
+  },
+  "unsigned_http": [
+    401,
+    401,
+    401
+  ],
+  "local_proof": "69d952cd17f9f328b07404415b173a434c4b9430",
+  "checks": "766/766 full and three mounted fictional browser widths. No actual signed-in account tested or raw record changes. Existing capacity reader endpoint retained."
+}
