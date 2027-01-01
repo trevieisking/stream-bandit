@@ -1,0 +1,28 @@
+{
+  "feature": "SB843 placed form to exact existing editor",
+  "snapshot": 522,
+  "rollback": 521,
+  "source": "ca07e6fb405a33daa9618d02b712651dfc830a60",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_fc6e28a0808c81919ff1498f8557884e",
+  "deployment": "appgdep_6b374930a1108191b7ad7aa69ad6b137",
+  "ownerOnly": {
+    "owners": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "normalTrackedAndAPIUnsigned": [
+    401,
+    401,
+    401,
+    401,
+    401
+  ],
+  "change": "Current placed form receives compact Edit saved form icon beside Replace. Exact current page/site/revision/form placement signature rechecked before navigating; destination independently reads exact current site, page, revision, form and membership before opening existing editor. Invalid stale handoff visible and discarded; no replacement/save on navigation.",
+  "checks": [
+    "807/807 full automated checks, historical SB834 and SB842 exact comparison pinned to their original wrappers; current SB843 both exact scripts and CSP and unrelated tools/unsigned denied.",
+    "Mounted fictional 320/390/1366: stale source denies, fresh button opens existing form definition editor with exact form title, Cancel no write, stale destination refuses with visible status, no overflow/errors.",
+    "Retained SB842 Where used exact hidden page navigation, stale denial, Delete review unchanged all widths."
+  ],
+  "boundary": "No real form/page/account writes, new permission, publication, provider, billing or V7 changes. Native owner-only Site deployment verified; signed-in behavior is mounted fictional browser."
+}
