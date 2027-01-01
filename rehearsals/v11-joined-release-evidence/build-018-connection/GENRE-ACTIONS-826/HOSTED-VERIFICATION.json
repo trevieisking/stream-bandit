@@ -1,0 +1,40 @@
+{
+  "checkpoint": "SB826 owner-only snapshot505",
+  "source": "fe195f0ac7c57545d29b37ab77eefd76d60f05eb",
+  "rollback": 504,
+  "verifiedAt": "2027-01-01T03:44Z",
+  "actual": {
+    "version": 505,
+    "mode": "custom",
+    "owner": 1,
+    "ownerRole": "owner",
+    "editors": 0,
+    "groups": 0,
+    "external": 0,
+    "versionRecord": {
+      "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_9516dc8b660881918f455723bef2a1db",
+      "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+      "version_number": 505,
+      "source": {
+        "commit_sha": "fe195f0ac7c57545d29b37ab77eefd76d60f05eb"
+      },
+      "archive_storage": {
+        "archive_format": "tar",
+        "sediment_file_id": "file_00000000438892109329a3e313ef1103",
+        "content_hash": "sha256:18c3a61cb065ed50b6c7aba2fed249f5246cc5267064bb3c6cb3149c3ff2c954",
+        "size_bytes": 18032640,
+        "file_count": 440
+      },
+      "screenshot_url": null,
+      "deployment_id": "appgdep_6b372108a36c819192696ba6e95291d0"
+    }
+  },
+  "archiveTransportSha256": "4fb5d3a4a9c711f748d57261549e332988632443d2a43d2d1fca2c1f6a7df52d",
+  "tests": {
+    "full": "774/774",
+    "mounted": "320,390,1366 fictional Chromium",
+    "actions": "Six per-row icon controls; exact View, Browse private Library, Manage title checkbox, Edit/Cancel, empty-only Delete/Cancel, Share private locator, Add/Cancel; assigned removal remains disabled and warning preserved, pagehide clears, no writes or overflow.",
+    "unsigned": "normal, tracked and private genres API all 401"
+  },
+  "scope": "Only ordinary/tracked Genres routes, original private list and actions remain. No actual account read, database changes, publishing or extra cost."
+}
