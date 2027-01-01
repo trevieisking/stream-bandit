@@ -1,0 +1,40 @@
+{
+  "snapshot": 557,
+  "rollback": 556,
+  "source": "ff7aa7fcb4a6caa662ae1da4addf1fe715549d90",
+  "deployment": {
+    "id": "appgdep_6b37a3d11ca08191bf84b853741a801e",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_5a0df329a968819194afbab356f18934",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-01T13:02:24.341497+00:00"
+  },
+  "audience": {
+    "version": 557,
+    "role": "owner",
+    "users": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "tests": {
+    "automated": "858/858",
+    "browser": "320/390/1366 all 3 group types, explicit independent external mixed order and exact queue metadata twice; stale reorder/needs-review/denied clears; no provider load or writes",
+    "prior879": "historical exact wrapper pinned; final exact new CSP/route check"
+  },
+  "unsigned": [
+    401,
+    401,
+    401,
+    401
+  ],
+  "scope": "private metadata only, YouTube/Vimeo mixed playback order separate from direct group order. No public or playback/provider changes"
+}
