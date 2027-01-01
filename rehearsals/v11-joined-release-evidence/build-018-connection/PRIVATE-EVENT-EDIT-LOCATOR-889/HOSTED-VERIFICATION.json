@@ -1,0 +1,29 @@
+{
+  "feature": "Private schedule event exact edit return",
+  "snapshot": 565,
+  "rollback": 564,
+  "commit": "ac5f14fbe6a69b56d4a0862c770989b6ac38a564",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_0ee5838605448191b155f9a2ef9d7841",
+  "deployment": "appgdep_6b37dd22c9208191a38ce0fdc57c711c",
+  "status": "succeeded",
+  "owner": 1,
+  "groups": 0,
+  "editors": 0,
+  "external": 0,
+  "unsigned": {
+    "normal": 401,
+    "exact": 401
+  },
+  "suite": "869/869",
+  "browser": {
+    "widths": [
+      320,
+      390,
+      1366
+    ],
+    "positive": "confirmed edit advances exact locator after two identical saved readbacks; deletion verified absence and explicit show all",
+    "adverse": "mismatched receipt refuses advancing locator; reload denies stale link"
+  },
+  "scope": "Existing private event mutation API, no DB or actual event writes, no provider/public/V7 changes.",
+  "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site/v11/connected/stream-bandit-my-channel-v11.0.001-build-018-test.html"
+}
