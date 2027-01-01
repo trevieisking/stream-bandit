@@ -1,0 +1,40 @@
+{
+  "checkpoint": "SB828 owner-only snapshot507",
+  "source": "e7c7223669e5eafe2dc265cff87fc9ecccd50018",
+  "rollback": 506,
+  "verifiedAt": "2027-01-01T04:04Z",
+  "actual": {
+    "version": 507,
+    "mode": "custom",
+    "owner": 1,
+    "ownerRole": "owner",
+    "editors": 0,
+    "groups": 0,
+    "external": 0,
+    "versionRecord": {
+      "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_db9d7a5ba3c88191a765b40eb9f0777c",
+      "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+      "version_number": 507,
+      "source": {
+        "commit_sha": "e7c7223669e5eafe2dc265cff87fc9ecccd50018"
+      },
+      "archive_storage": {
+        "archive_format": "tar",
+        "sediment_file_id": "file_0000000058449210b4d421789df242bc",
+        "content_hash": "sha256:e18149ba64a205387dd03b3abf0909ad2137fa2787842504ddc66383fb348981",
+        "size_bytes": 18042880,
+        "file_count": 442
+      },
+      "screenshot_url": null,
+      "deployment_id": "appgdep_6b3725a1f20c8191b0258ec4f52cb481"
+    }
+  },
+  "archiveTransportSha256": "b941a08f9b1fa78da5b313383d0fb66ba3dc742137e4d978dd5f73eb84c96781",
+  "tests": {
+    "full": "777/777; historical 826 comparison pinned to exact intermediate",
+    "mounted": "320,390,1366 fictional Chromium",
+    "actions": "Search title and year accent-insensitively after verified genre title choices load, hidden checked selections retained, reset and zero matches, accurate count, exact fictional save payload and reopen, cancel and pagehide reset, no overflow. Only fixture writes, no actual account changes.",
+    "unsigned": "normal/tracked/private-creator-genres API all 401"
+  },
+  "scope": "Only exact private normal/tracked Genres routes, existing title membership save contract and permissions untouched; no live data or public promotion."
+}
