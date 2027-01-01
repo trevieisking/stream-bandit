@@ -1,0 +1,55 @@
+{
+  "checkpoint": "SB817",
+  "stage": "actual private preview verified",
+  "baseSnapshot": 495,
+  "baseSource": "bf3560754f2e26df42f6735dafeb6ae44d1bbb28",
+  "moduleSha": "d94e7aeff85fbabdcd25610bdc1257e17d8de26a210e11ed2a7ac056bf7726be",
+  "browserLogSha": "645c69190e5f693e25899662e9aebc9e4f9261f36a70fe811d869835443709b0",
+  "targetLogSha": "692a54adf18a76a8d621cd28b6399c2f76688ee02da120d38a6a54804c3d02ca",
+  "scope": "Static native SVG precisely seven existing policy copy/download utility controls (six Copyright without archived original), all eight exact private policy routes, canonical and exact known tracking. Existing scripts, CSP, wording, legally review-only status, primary pack, compare, discard and edit controls unchanged. Target comparisons and three actual visual mounted 320/390/1366 tested clipboard content and exact proposed/annex downloads, disabled pack, glyph pixels, no draft writes/overflow.",
+  "full": "761/761 pass",
+  "deployed": false,
+  "source": "b676c0de4f24bed11d88f2efb048be93e1f454c3",
+  "localProof": "c4722f102cc8844ad55a9bcb8c89336afc92ad38",
+  "fullLogSha": "00231ad47985b439626fa25247e77453dbee767e1d4d4b40bbdce3b231bb6910",
+  "site": {
+    "version": 496,
+    "owner": [
+      "owner"
+    ],
+    "groups": 0,
+    "editors": 0,
+    "external": 0,
+    "versions": [
+      {
+        "version": 496,
+        "sha": "b676c0de4f24bed11d88f2efb048be93e1f454c3",
+        "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_859f4e75f16881919dd164a77386ae32",
+        "dep": "appgdep_6b36fcb973b48191b7b3ec6d4277c376"
+      },
+      {
+        "version": 495,
+        "sha": "bf3560754f2e26df42f6735dafeb6ae44d1bbb28",
+        "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_196bb9ec45f08191b9d38a025ff6b39c",
+        "dep": "appgdep_6b36f9b5c6b88191b3f7b1fe6f37efaf"
+      }
+    ]
+  },
+  "deployment": {
+    "id": "appgdep_6b36fcb973b48191b7b3ec6d4277c376",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_859f4e75f16881919dd164a77386ae32",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-01T01:09:28.487035+00:00"
+  },
+  "actualHttps": "terms and exact tracked unsigned401",
+  "noRealRecordsOrPublicLaunch": true
+}
