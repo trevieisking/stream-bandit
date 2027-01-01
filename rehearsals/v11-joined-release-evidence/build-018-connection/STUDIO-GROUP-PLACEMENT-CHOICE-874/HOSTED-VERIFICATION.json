@@ -1,0 +1,22 @@
+{
+  "feature": "SB874",
+  "snapshot": 551,
+  "rollback": 550,
+  "source": "d079a7c4691fca8012c94df94266693bae3c0198",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_9630dc0dfcd4819195e6d686c7f2fa28",
+  "deployment": "appgdep_6b37922237708191a3b899431b028f74",
+  "status": "succeeded",
+  "tests": "850/850 full; mounted fictional 320/390/1366 explicit Add media preselects exactly eligible saved playlist/channel/collection, missing and ambiguous deny, search and cancel no write; separate explicit fictional Save block one exact group, refresh duplicate blocks. Old 873 and 859 exact-byte checks pinned to their exact historical intermediate wrappers without relaxing assertions.",
+  "audience": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "unsigned": {
+    "studio": 401,
+    "trackedStudio": 401,
+    "privateStudioSites": 401
+  },
+  "limitations": "Private existing Website + Video page picker only; new-page composer unchanged. Explicit Save block remains required; no real write, publishing or new expenses."
+}
