@@ -1,0 +1,23 @@
+{
+  "feature": "SB875",
+  "snapshot": 552,
+  "rollback": 551,
+  "source": "cc2863398edc3abec7e37b69ae0866ec8f80ccff",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_d8eec427b3248191b03912a59951f4d4",
+  "deployment": "appgdep_6b37943aa7848191b290fee020b9d5f5",
+  "status": "succeeded",
+  "rootCause": "Direct group handoff opens the account-tool Groups panel, whose existing iframe CSS unconditionally hid rail/header/scrim/skip even when opened as top-level URL. Scoped selector to nested frames, top-level conditional script restores original full header/sidebar, menu state, and Back to Studio intro while retaining Groups data/placement actions.",
+  "tests": "851/851; mounted 320/390/1366 original desktop collapse/expand, mobile open and Escape/scrim close, rail icons, header and Back to Studio visible; exact group choice and Cancel unchanged, nested iframe hides duplicate shell. Visual screenshots inspected. 874 historical exact assertion pinned to its actual intermediate, no weakening.",
+  "audience": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "unsigned": {
+    "studio": 401,
+    "trackedStudio": 401,
+    "privateStudioSites": 401
+  },
+  "limitations": "Fictional browser fixtures; real owner-only preview deployment and access verified, no authenticated real writes. Other tools and full Studio unmodified."
+}
