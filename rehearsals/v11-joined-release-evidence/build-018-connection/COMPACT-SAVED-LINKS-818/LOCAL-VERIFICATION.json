@@ -1,0 +1,22 @@
+{
+  "base_site_version": 496,
+  "source_commit": "59608a2b4e10d39a7059dbe89d3bc3b2da2c9980",
+  "module_sha256": "cf18b98c44e1b20b3873f088ac32c02984de47c29f22a52726e2f5985240c13d",
+  "scope": "Saved private links only; reload and per-row exact existing private locator icons, 44px SVG with title/aria label, scoped card alignment. No API or permissions changes.",
+  "full": {
+    "passed": 762,
+    "failed": 0,
+    "sha256": "e67f6c759cfeae3c9d01735a453bb5c4c44f7a4114ab0fed8d9b0da16be58f62"
+  },
+  "target_sha256": "ac4edb7d9b2c9ae3f1a3db53cf91fb79c9b8411bb8ad830f835db6a6e640f1b9",
+  "browser": {
+    "widths": [
+      320,
+      390,
+      1366
+    ],
+    "log_sha256": "a9e3e82fd25bce852e089ede91ad05f9df4245527ed22081d6334d75c3fd63dd",
+    "verified": "Actual mounted candidate with fictional fixtures, visible glyphs, exact locator, session-loss clear, only list requests, no overflow."
+  },
+  "hosted": "not yet verified"
+}
