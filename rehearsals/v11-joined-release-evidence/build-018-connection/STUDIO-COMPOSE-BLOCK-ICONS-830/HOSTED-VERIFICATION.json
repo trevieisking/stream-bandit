@@ -1,0 +1,32 @@
+{
+  "milestone": "SB830",
+  "source": "8556359104b38db7ab9428d2fcc04e72b108efd3",
+  "version": 509,
+  "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_93507e8f6e28819198f56a5146ddd323",
+  "deployment": "appgdep_6b372aa36f888191ba4118bb623ddbce",
+  "rollback": 508,
+  "local_archive_sha256": "331e3ee6eb82ec5926896263c37d766e2bdd1f01a2284652832b375259b03974",
+  "hosted_archive_sha256": "sha256:dcdcb0bf8af4d0c0a0b44af01975b05c6dbb73a23328497bbe903db6823d88e2",
+  "scope": "existing Creator Studio Pages Build a page overlay, ordinary and replace nested editor",
+  "automated": "780/780",
+  "browser": {
+    "fictional_widths": [
+      320,
+      390,
+      1366
+    ],
+    "checks": "44px compact move/remove/duplicate/edit/replace icons; original edit and replace full viewport; Cancel preserves heading, edit updates only unsaved block, duplicate and remove, replace exact owned form, fixture compose save confirmed; no overflow or JS errors."
+  },
+  "safety": {
+    "owner": 1,
+    "editors": 0,
+    "groups": 0,
+    "external": 0,
+    "canonical_and_tracked_and_API_unsigned": [
+      401,
+      401,
+      401
+    ]
+  },
+  "no_changes": "No real records, billing, permissions, providers or public release. Existing revision/owner checks and previous menu position kept."
+}
