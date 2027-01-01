@@ -1,0 +1,20 @@
+{
+  "snapshot": 498,
+  "rollback_snapshot": 497,
+  "source_commit": "a895a2975eb00c0e8820cec257bbfea6ee346b04",
+  "deployment": "appgdep_6b37109f3100819191b750c57b1f1fc3",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_bf9d89888f1c8191b8761a44e4436fd6",
+  "archive_sha256": "1dfdef145d610e52bfb3112f4f405fa9792c6521f3dba9070e8954505b1cc1e3",
+  "access": {
+    "owner": 1,
+    "editors": 0,
+    "groups": 0,
+    "external": 0
+  },
+  "unsigned_http": [
+    401,
+    401
+  ],
+  "local_proof": "d62ff076a7968262e4698171ec1353209fc51951",
+  "checks": "764/764 and three mounted fictional browser widths; no actual account tested. Existing owner-only preview succeeded, no DB or public promotion."
+}
