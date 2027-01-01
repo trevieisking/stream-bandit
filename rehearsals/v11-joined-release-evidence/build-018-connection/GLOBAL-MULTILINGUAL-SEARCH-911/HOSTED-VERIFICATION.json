@@ -1,0 +1,68 @@
+{
+  "feature": "SB911 Global Search multilingual precision",
+  "candidate": "34826888fbe6527a347530298b7c9753093483da",
+  "native": {
+    "tests": 903,
+    "pass": 903,
+    "fail": 0,
+    "duration_ms": 57752.736799
+  },
+  "browser": {
+    "widths": [
+      320,
+      390,
+      1366
+    ],
+    "checks": "Previous shared genre Japanese distinct markers false matched; exact current Global Search accent/canonical distinction, Latin Café, Greek accented and unaccented distinct, decomposed equivalent, Japanese similar genre exact, prior private links/count/no provider/denial retained"
+  },
+  "deployment": {
+    "id": "appgdep_6b3823b3d7b88191a55e5d71407f958f",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_d6eafae0cb188191b661cfa20156bd8b",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-01T22:08:02.308740+00:00"
+  },
+  "verification": {
+    "d": {
+      "version": 587,
+      "mode": "custom",
+      "roles": [
+        "owner"
+      ],
+      "groups": 0,
+      "editors": 0,
+      "external": 0
+    },
+    "v": {
+      "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_d6eafae0cb188191b661cfa20156bd8b",
+      "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+      "version_number": 587,
+      "source": {
+        "commit_sha": "34826888fbe6527a347530298b7c9753093483da"
+      },
+      "archive_storage": {
+        "archive_format": "tar",
+        "sediment_file_id": "file_00000000ac0092109823fcaa458b4eaa",
+        "content_hash": "sha256:9ffb3bc88eac96033ab10a5c50d00bfca93a889349a1300a278359725eb671f0",
+        "size_bytes": 20572160,
+        "file_count": 521
+      },
+      "screenshot_url": null,
+      "deployment_id": "appgdep_6b3823b3d7b88191a55e5d71407f958f"
+    },
+    "h": "401\n1a314d3fa4e6aa91c7fbc7dfa19b1e19dcae90ac540d5cc1fdedcef6e3c21dc0  sb818-saved-links-icons-20270101/sb911.tar.gz\n"
+  },
+  "rollback": {
+    "snapshot": 586,
+    "source": "510cf16d1b97fffc1dbfadb0f5a153c43c389608"
+  },
+  "boundary": "Global Search only, no header change, real records or provider, DB, permissions, billing, public signup or V7."
+}
