@@ -6049,3 +6049,6 @@ The current incremental polish/connection log for SB802–820 is maintained in t
 
 
 - 1 Jan 2027 05:16 UTC: [SB835 default master](https://github.com/trevieisking/stream-bandit/blob/c2829a1a0c4897996afdbd0075faf5139419053f/STREAM-BANDIT-MASTER-MUST-FOLLOW-PLAN.md) records actual owner-only snapshot514 (rollback513), 790/790, title/year finder for create/append playlists preserves checked order. [Hosted proof](https://github.com/trevieisking/stream-bandit/blob/dceaf49cf018ae673362231cca78ef6fd8ca0119/rehearsals/v11-joined-release-evidence/build-018-connection/PLAYLIST-TITLE-PICKER-835/HOSTED-VERIFICATION.json). CT232 Music Manage tracks finder hosted. No public launch or extra costs.
+
+
+- 1 Jan 2027 05:25 UTC: [SB836 default master](https://github.com/trevieisking/stream-bandit/blob/1850868b3cafbd1c54ff2680a6984834cc42aa79/STREAM-BANDIT-MASTER-MUST-FOLLOW-PLAN.md) records actual owner-only snapshot515 (rollback514), 792/792, Channel/Collection search Clear and frozen title editing while saving. [Hosted proof](https://github.com/trevieisking/stream-bandit/blob/a57b70032721b7578205f1265837e23716b14896/rehearsals/v11-joined-release-evidence/build-018-connection/GROUP-PICKER-GUARD-836/HOSTED-VERIFICATION.json). No public launch or extra costs.
