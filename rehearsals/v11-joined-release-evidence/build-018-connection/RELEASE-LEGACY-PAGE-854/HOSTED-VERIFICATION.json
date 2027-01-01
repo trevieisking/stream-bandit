@@ -1,0 +1,22 @@
+{
+  "id": "SB854",
+  "status": "Hosted private preview verified",
+  "snapshot": 531,
+  "rollback": 530,
+  "source": "573cbb72595867e91767b989c314951932163a70",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_379ccdc197dc819180b414cd269750ac",
+  "deployment": "appgdep_6b376287beb48191b9f2245f71e0dd2f",
+  "checks": "825/825",
+  "cause": "Legacy saved page records legitimately lack inMenu, meaning visible by default. Prior release empty/menu/SEO detail helpers rejected entire record.",
+  "change": "Normalize only absent inMenu to visible; explicit malformed value still denied. Existing hidden pages stay hidden and actionable. No changes to storage or saved records.",
+  "browser": "Fictional Chromium 320,390,1366 ordinary + tracked; exact existing release correction icons including hidden empty, missing/duplicate SEO and menu labels, stale denial; retained 853 placement map at all three widths.",
+  "signedOut": [
+    401,
+    401,
+    401,
+    401
+  ],
+  "audience": "one owner, no editors/groups/external",
+  "publicPromotion": false,
+  "realRecordsChanged": false
+}
