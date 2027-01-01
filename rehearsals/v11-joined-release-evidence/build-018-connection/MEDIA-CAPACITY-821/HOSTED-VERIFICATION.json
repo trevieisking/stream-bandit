@@ -1,0 +1,21 @@
+{
+  "snapshot": 500,
+  "rollback_snapshot": 499,
+  "source_commit": "fdb5a85e1786843aa692c5cad40fe0880e4de59a",
+  "deployment": "appgdep_6b3715c7de408191b8cdb0cd42ed7c7b",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_01603aeee2708191af0b00e97262c1f7",
+  "archive_sha256": "24d19a39c6a227a0fc04be214fc447c03c13dc8344ff8238171e85e875af6720",
+  "access": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "unsigned_http": [
+    401,
+    401,
+    401
+  ],
+  "local_proof": "d0f418159bf275a679e71154b7e170883d09fcfb",
+  "checks": "767/767 and three mounted fictional browser widths. Exact prior API reused; actual signed-in account not tested. No data, provider, access or public changes."
+}
