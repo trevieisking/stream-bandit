@@ -1,0 +1,45 @@
+{
+  "milestone": "SB867",
+  "status": "HOSTED VERIFIED",
+  "snapshot": 544,
+  "rollback": 543,
+  "source": "e5f0e9b222d5fad7e843df681a0f7d403b6b93f2",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_b751212dda788191a752eb3a982c1a98",
+  "deployment": "appgdep_6b37818c15988191abbbf594e27ecafb",
+  "route": "/v11/connected/stream-bandit-my-channel-v11.0.001-build-018-test.html",
+  "change": "Currently applied event draft title/description term and inclusive UTC bounds now visible beside exact current-page counts, clear restores unfiltered count; existing filters, create/copy and locator unchanged.",
+  "tests": {
+    "automated": {
+      "passed": 843,
+      "failed": 0
+    },
+    "fictionalWidths": [
+      320,
+      390,
+      1366
+    ],
+    "queryDateSummary": true,
+    "invalidDateRangeAndCancel": true,
+    "zeroAndClear": true,
+    "sessionLossClears": true,
+    "createAndPrivateCopyRetained": true,
+    "noWrites": true,
+    "exactCSP": true,
+    "canonicalTrackedOnly": true,
+    "unsigned": [
+      401,
+      401,
+      401,
+      401
+    ]
+  },
+  "access": {
+    "owners": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "actualAccountWrites": false,
+  "publicPromotion": false,
+  "newCosts": false
+}
