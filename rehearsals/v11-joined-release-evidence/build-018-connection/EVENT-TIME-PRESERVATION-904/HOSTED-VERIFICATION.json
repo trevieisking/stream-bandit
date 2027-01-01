@@ -1,0 +1,28 @@
+{
+  "feature": "Preserve exact private event schedule times during metadata edits",
+  "baseline": 579,
+  "source": "c10bcc566d5bd21ccec57fb5bfb0ea3443d60d54",
+  "snapshot": 580,
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_d5411105a6a88191a76ca6dd4e5a2caa",
+  "deployment": "appgdep_6b380e99d938819190b08ce658e8c849",
+  "actual": "succeeded; owner-only audience confirmed; unsigned normal HTTPS 401",
+  "native": 891,
+  "passed": 891,
+  "browser": [
+    320,
+    390,
+    1366
+  ],
+  "checks": [
+    "Existing unchanged displayed UTC minute preserves exact original date string including seconds/fractions",
+    "Same-minute valid start/end editable without truncating or failing validation",
+    "Intentional end-minute edit changes only that time",
+    "Existing exact saved draft edit receipt advances locator and deletion retained",
+    "Only actual My Channel list and exact locator script targeted, invalid/sample/unrelated and unsigned unchanged; CSP verified"
+  ],
+  "rollback": 579,
+  "realRecords": "none",
+  "database": "unchanged",
+  "provider": "none",
+  "cost": "no new provider/billing changes"
+}
