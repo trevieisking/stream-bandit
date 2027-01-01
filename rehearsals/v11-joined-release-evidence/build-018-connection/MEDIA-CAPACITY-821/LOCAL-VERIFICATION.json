@@ -1,0 +1,21 @@
+{
+  "base_snapshot": 499,
+  "source_commit": "fdb5a85e1786843aa692c5cad40fe0880e4de59a",
+  "module_sha256": "84cd0ed11d9ca1288428ef306d0c42d25324ee21afd3d70d7c846f8e0759624a",
+  "scope": "Existing verified account capacity reader used above both current Media Library link editors, prior dialogs, list actions, exact CSP, saved locator and other routes retained. Counts clear when list changes, after 30 seconds, or signout; no provider/paid/plan inference and no new writes.",
+  "full": {
+    "passed": 767,
+    "failed": 0,
+    "sha256": "a7a596623dcbf9d24fbec7e62441e323b6e259fc8f6f44c8938bb3c79c5988d1"
+  },
+  "target_sha256": "8b1c8de3dcdf2d9d103c369fccce85dbd9065a546d28ee703973b9fd5dc47776",
+  "browser": {
+    "widths": [
+      320,
+      390,
+      1366
+    ],
+    "sha256": "8ba6aa27fbb1307fdf3b86a7905641815c6e701e2d0b52b5361019617ef7eb48",
+    "checks": "Mounted full source fictional fixture: capacity above both editors; visible icon pixels after browser paint, exact read and limits; existing list, create overlay/cancel; list refresh invalidates; denial and signout clear, no writes/overflow. Initial screenshot before desktop paint was blank; final screenshot after render passed, source unchanged."
+  }
+}
