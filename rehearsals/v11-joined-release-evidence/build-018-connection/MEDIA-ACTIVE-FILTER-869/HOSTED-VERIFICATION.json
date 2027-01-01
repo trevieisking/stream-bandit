@@ -1,0 +1,18 @@
+{
+  "status": "HOSTED VERIFIED",
+  "snapshot": 546,
+  "rollback": 545,
+  "source": "f297a765692dd299bf6974df260b8f661c3d3b03",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_5a64ee61fe74819186072b813bfc282a",
+  "deployment": "appgdep_6b37860383b08191a4245af24091834f",
+  "archive_sha": "sha256:c0b5abbf740d237d3dd661da308b4ca0e51888f3956d3f6c24ab7f80abc18c4d",
+  "tests": "845/845 full automated; 320/390/1366 fictional browser external/direct source filters, applied text/provider, accent words, clear/cancel, existing capacity read, dialog and sign-out preserved; no actual account writes or protected media.",
+  "access": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0,
+    "unsigned": "4×401"
+  },
+  "scope": "ordinary Media Library, including canonical tracking query; direct locator, alternate routes, CSP and prior functionality preserved. No permission, public promotion, V7 or costs."
+}
