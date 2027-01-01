@@ -1,0 +1,27 @@
+{
+  "feature": "Direct position selection in existing account Pages and Groups new-page builder",
+  "baseline": 583,
+  "source": "8221e3cbb41770d227f06c9a8098a40aeb2b2555",
+  "snapshot": 584,
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_31a9fb9a856c8191a4394fd884fdf817",
+  "deployment": "appgdep_6b3817ae57508191ab75429a40c96585",
+  "actual": "succeeded; owner-only audience confirmed; unsigned Pages HTTPS 401",
+  "native": 899,
+  "passed": 899,
+  "browser": [
+    320,
+    390,
+    1366
+  ],
+  "checks": [
+    "Exact unsaved block identity and mixed reference preserved for arbitrary direct index, invalid/out-of-range no move",
+    "Only within existing full-page composer, available position count, 44px select, moved identity receives focus, existing up/down/remove preserved",
+    "Fictional two composer routes: forms, text, heading and saved private group blocks reorder preview and exact saved order, no write until explicit save, reopen clean/cancel no write",
+    "Exact current Pages/Groups scripts and CSP; unrelated and unsigned unchanged"
+  ],
+  "rollback": 583,
+  "realRecords": "none",
+  "database": "unchanged",
+  "provider": "none",
+  "cost": "no new services, billing or publication"
+}
