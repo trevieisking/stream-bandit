@@ -1,0 +1,14 @@
+{
+  "status": "LOCAL_REGRESSION_PASS_NO_CHANGE",
+  "date": "2027-01-01T13:16:00Z",
+  "snapshot": 557,
+  "source": "ff7aa7fcb4a6caa662ae1da4addf1fe715549d90",
+  "test": "tests/studio-groups-tracked-regression881.test.mjs",
+  "assertions": [
+    "exact UTM tracked route authenticated fictional request 302 to canonical Groups",
+    "canonical mounted route contains top-level shell, exact group locator, assigned links, direct-inclusive and YouTube/Vimeo checks, exact final CSP",
+    "unsigned both 401, malformed/duplicate tracking 400"
+  ],
+  "browser": "Existing 880 browser widths passed canonical route; extra tracked redirect browser fixture resulted ERR_EMPTY_RESPONSE in interception harness, no actual hosted authenticated browser assertion",
+  "deployment": "No changes/deployment; snapshot557 and rollback556 retained"
+}
