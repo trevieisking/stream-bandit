@@ -1,0 +1,39 @@
+{
+  "snapshot": 567,
+  "source": "bd66cb6e4c9154be08992e9809966ccc21d9ff45",
+  "deployment": {
+    "id": "appgdep_6b37e3d2c4348191a06d246d56f5e7ca",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_9ce95f20705481918b0bb9bb6c2e2aa9",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-01T17:35:29.759207+00:00"
+  },
+  "rollback": 566,
+  "tests": {
+    "suite": "871/871",
+    "mounted": [
+      "320 current edit advances",
+      "390 mismatched readback held",
+      "1366 current edit advances"
+    ],
+    "actualUnsigned": [
+      401,
+      401
+    ]
+  },
+  "audience": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "scope": "Exact saved direct link locator advances after receipt and two current scoped identical reads; duplicate receipt revision bound. No real account or DB/provider changes."
+}
