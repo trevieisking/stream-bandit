@@ -1,0 +1,60 @@
+{
+  "feature": "SB896 full original film artwork",
+  "source": "0947d60783a67ffbf2de3262ff70af134774ea7c",
+  "userMessage": "Sentinel_37dd165443c48191973f48462834ab39",
+  "affected": "Normal connected private viewing cards on Library, Watch, Media Library, Saved, Search, Genres, My Channel, Channels, Playlists, Collections. CSS only exact aligned movie card poster; no existing image edit or source replacement.",
+  "cause": "Private uploaded image intrinsic size inside fixed poster with padding and overflow; published film card object-fit cover",
+  "test": {
+    "fullPassed": 876,
+    "fullFailed": 0,
+    "fullHash": "9f8ab227906efab6edff9d99db36a0ece77947b09672e333f35b90395f89efa7",
+    "routeVariants": 45,
+    "unchangedCsp": true,
+    "exactCssOnly": true,
+    "browser": "Fictional landscape 1200x600, portrait 600x1200, square 800x800; all three widths 320/390/1366; Library and Media Library; original source equality, object-fit contain, unchanged frame, no-cover fallback, badge, Details and Play",
+    "browserLogHash": "e2ddc254670d8ec6f5f621fb4f8d5c1f017eb0454ecb72edacfd1835e2ddc479"
+  },
+  "hosting": {
+    "version": 571,
+    "role": "owner",
+    "users": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0,
+    "source": {
+      "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_d0a0b4c2d0348191b071c10d5849c608",
+      "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+      "version_number": 571,
+      "source": {
+        "commit_sha": "0947d60783a67ffbf2de3262ff70af134774ea7c"
+      },
+      "archive_storage": {
+        "archive_format": "tar",
+        "sediment_file_id": "file_00000000ceac9210aa03dc881ab45be2",
+        "content_hash": "sha256:d803b1b77ab659da91c83e4aec8eca00e503a22c6cc57932be2d3acca4e2d4a6",
+        "size_bytes": 20490240,
+        "file_count": 505
+      },
+      "screenshot_url": null,
+      "deployment_id": "appgdep_6b37f5561e2481919327d9223f5937ba"
+    },
+    "https": "401\naffb3f6a4c5ec77570336e9f6fdbe548e189779dcea6202174d02975f44f50d3  sb818-saved-links-icons-20270101/sb896.tar.gz\n"
+  },
+  "deployment": {
+    "id": "appgdep_6b37f5561e2481919327d9223f5937ba",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_d0a0b4c2d0348191b071c10d5849c608",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-01T18:50:14.690591+00:00"
+  },
+  "rollback": 570,
+  "noDataProviderPublicOrCostChange": true
+}
