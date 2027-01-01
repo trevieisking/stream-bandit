@@ -1,0 +1,26 @@
+{
+  "feature": "SB846 readiness to exact video distribution declaration",
+  "snapshot": 525,
+  "rollback": 524,
+  "source": "c60081755f28b31f50abc5a5750f2f6cdd16ae57",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_ed7e1932f9e481919c140f3dc44c3078",
+  "deployment": "appgdep_6b37507ec81c8191a9f08fed15a4afa2",
+  "ownerOnly": {
+    "owners": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "normalTrackedAndAPIUnsigned": [
+    401,
+    401,
+    401
+  ],
+  "change": "Existing per-upload readiness card opens only the exact current video declaration if its saved owner-scoped ID, title, intent, declaration state, revision and source version match a fresh authorized list. Stale denies, ordinary Check video declarations still lists all current authorized uploads. No declaration or permission changed by navigation.",
+  "checks": [
+    "813/813 full automated checks final exact candidate, historical SB821 comparison pinned to exact prior wrapper; current ordinary/tracked Media Library both script/CSP changes only and other routes unsigned unchanged.",
+    "Mounted fictional 320/390/1366 normal and tracked actual private upload/card readiness check, stale declaration revision denies, exact matching selected row, general Check all returns both, no writes or errors.",
+    "Retained SB821 Media Library capacity/search/creation/cancel/denial and sign-out all three widths; expected Pillow deprecation warning only."
+  ],
+  "boundary": "No real media retrieval or upload/record write, no DB/provider/billing/permission/publication/V7 changes. Actual owner-only deployment and unsigned denials verified."
+}
