@@ -1,0 +1,52 @@
+{
+  "checkpoint": "SB837",
+  "verifiedAt": "2027-01-01T05:36:00Z",
+  "site": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+  "source": "02f1b1c922fd6e49ebefeab971f413b79685adeb",
+  "snapshot": 516,
+  "rollback": 515,
+  "rollbackSource": "af969fc331d8a0fb1c6e4c211a6443d53dd8834e",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_197d39d759848191a6cdff036be0a8c6",
+  "deployment": "appgdep_6b373b2e6a00819196477ec7a9cf0fe2",
+  "archiveHash": "sha256:609a49de1d5cae5a20bf15977b8ea97363716ab926e323b8ddc6ced95b0ed5fe",
+  "audience": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "externalVisitors": 0
+  },
+  "automated": {
+    "tests": 795,
+    "pass": 795,
+    "failed": 0,
+    "historical814and836PinnedToExactPriorWrapper": true
+  },
+  "browser": {
+    "fictional": true,
+    "widths": [
+      320,
+      390,
+      1366
+    ],
+    "results": [
+      "verified notification summary shows fixed unread link",
+      "close invalidates link",
+      "target fresh read markers",
+      "unread list excludes read archived and unverified receipt",
+      "all view restores list",
+      "denied marker read explicitly shows ordinary inbox not unread view",
+      "no writes or errors"
+    ]
+  },
+  "unsigned": {
+    "studio": 401,
+    "trackedStudio": 401,
+    "inbox": 401,
+    "trackedInbox": 401,
+    "summaryApi": 401,
+    "markerApi": 401
+  },
+  "noRealRecords": true,
+  "noDbChanges": true,
+  "noPublicRelease": true
+}
