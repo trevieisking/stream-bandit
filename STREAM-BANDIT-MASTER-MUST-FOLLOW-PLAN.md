@@ -6040,3 +6040,6 @@ The current incremental polish/connection log for SB802–820 is maintained in t
 
 
 - 1 Jan 2027 04:45 UTC: [SB832 default-branch master](https://github.com/trevieisking/stream-bandit/blob/507e4a328d7f9ae029c545030610ab4bbbed7687/STREAM-BANDIT-MASTER-MUST-FOLLOW-PLAN.md) records actual owner-only snapshot511 (rollback510), 784/784, selected page shortcut to existing exact private preview and existing Share. [Hosted proof](https://github.com/trevieisking/stream-bandit/blob/1557005a78e2959e656d67e0fe708abc82a15b8a/rehearsals/v11-joined-release-evidence/build-018-connection/STUDIO-SELECTED-PAGE-PREVIEW-832/HOSTED-VERIFICATION.json). CT229 local Story 30-second preflight only; original CT228 unchanged. No public launch or extra costs.
+
+
+- 1 Jan 2027 04:56 UTC: [SB833 default master](https://github.com/trevieisking/stream-bandit/blob/36a3481a8137d7f636a5841972b6a6d7c5567550/STREAM-BANDIT-MASTER-MUST-FOLLOW-PLAN.md) records actual owner-only snapshot512 (rollback511), 786/786, private preview returns to exact authorized Studio page. [Hosted proof](https://github.com/trevieisking/stream-bandit/blob/7b9d2031a056f00066581196cc3004ea4e4779e5/rehearsals/v11-joined-release-evidence/build-018-connection/STUDIO-PREVIEW-RETURN-833/HOSTED-VERIFICATION.json). CT230 existence Story photo selection preview verified. No public launch or extra costs.
