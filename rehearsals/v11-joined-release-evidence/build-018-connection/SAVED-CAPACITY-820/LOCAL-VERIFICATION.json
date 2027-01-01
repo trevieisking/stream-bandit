@@ -1,0 +1,21 @@
+{
+  "base_snapshot": 498,
+  "source_commit": "0e60e7963d2e79a414fab2e86a96d5408367dfd5",
+  "module_sha256": "8c8e97975ec48f93ab25ec0ba3212784d11bf30369228110fc977437cdddbefe",
+  "scope": "Existing authenticated account-saved-link-capacity-788 read reused from exact Saved page. Compact capacity icon, private active and room-for-distinct links counts with retained-record limits; no billing/plan claims, no other routes/backend changes. Denial removes stale links; sign-out clears.",
+  "full": {
+    "passed": 766,
+    "failed": 0,
+    "sha256": "df6259d6f3932f30a799cea2a0fd92ae88a3bd884373e07e652560eecbeef5a0"
+  },
+  "target_sha256": "78d9f45be4e672552898db9933a695846232f9f9e4534ba7e41b190ea2385b7e",
+  "browser": {
+    "widths": [
+      320,
+      390,
+      1366
+    ],
+    "sha256": "c6e81c907bf1a33e70129c9ecb8191d1f020cd8f95dcfd9f203b78466f2bf95c",
+    "checks": "Mounted full source fictional fixture: exact read, distinct and retained capacity, filter retained, denial clears stale links, signout and no writes/overflow."
+  }
+}
