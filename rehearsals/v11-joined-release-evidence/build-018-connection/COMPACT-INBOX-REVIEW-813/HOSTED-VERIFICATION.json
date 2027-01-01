@@ -1,0 +1,42 @@
+{
+  "checkpoint": "SB813",
+  "stage": "actual owner-only private preview verified",
+  "actual": {
+    "version": 492,
+    "source": "d91e56a6dd53efab43b81ee635692c5415867b7f",
+    "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_d95f8fb639088191a9940383ed71f5b9",
+    "deployment": "appgdep_6b36f06cc9e48191831555ba5156818f",
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "baseline": "dad8c3c00a4fdf35db3bb17ba5460c709fe2e968",
+  "rollback": 491,
+  "full": {
+    "pass": 757,
+    "fail": 0,
+    "log": "18e6143b3ac21ff2a80eacb2c2834c25d2d9c72f033243a273d5db91e2407bf4"
+  },
+  "browser": {
+    "passes": 3,
+    "widths": [
+      320,
+      390,
+      1366
+    ],
+    "fixture": "f25dd06bbd1151e115055059f078314a3a621b5f4c02f4327a2f5d1cf20f583f",
+    "log": "dcff069eb839269969f2a9135eb3dd2d0eaf7157e8ba78516d9999c6c3660465",
+    "checks": "Final compact same-row icons, original archive and reply status check, original filters in full-page overlays and apply/clear, prior export/reload, no writes or overflow. Initial visual vertical buttons were grouped side by side; exact final full and browser tests rerun."
+  },
+  "archive": "838ab9f1ccf567ab34ab07b67122aeee5bab32a1fb859b42753ef4a640aee8ea",
+  "module": "3803a79f7ee0f986c3b4e5f832ca64898b334d4e986c907bc4c807af0d3e0245",
+  "index": "dee951a19730ded0b73f674d9f11a3a5833e55f8aa2520b39ccd2eef069c9e38",
+  "test": "649ff4a5a50e2f7728a3dce7e2f760d6e93388bb75e42e254a1be25da373cd3d",
+  "retained812": "03fd0cd2a72b97701f247fe10242b3a74602f78f4f4e86b1c8c2a0b96d98fbad",
+  "unsigned": [
+    401,
+    401
+  ],
+  "scope": "Only exact read-only archive and reply status/check/choose controls, stable identities, accessible labels, same-row 44px icon actions and matching original CSP recalculation; all original archive/restore/reply action handlers and warnings unchanged. No actual records/costs/launch."
+}
