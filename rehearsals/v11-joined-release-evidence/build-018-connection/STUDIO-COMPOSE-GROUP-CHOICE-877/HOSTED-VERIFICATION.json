@@ -1,0 +1,22 @@
+{
+  "feature": "SB877",
+  "snapshot": 554,
+  "rollback": 553,
+  "source": "a84a7f8410f1c86d5931424a367422f03e3e7052",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_d200067412208191ac0d42bb254db83b",
+  "deployment": "appgdep_6b37991eb7f481918f6dc99b1aa50ba7",
+  "status": "succeeded",
+  "tests": "853/853; mounted fictional 320/390/1366 Website Only default (no owned media query), explicit Website + Video selects exactly authorised requested private playlist/channel/collection; Add block separate, missing/ambiguous no selection, cancel no write; explicit Add and Save draft page one exact group block fixture, reopen retained. Backend candidate fixture includes actual bounded items and titleCount. Prior 876 exact-byte test pinned to its actual intermediate without relaxing.",
+  "audience": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "unsigned": {
+    "studio": 401,
+    "trackedStudio": 401,
+    "privateStudioSites": 401
+  },
+  "limitations": "No auto page or block saved, no real account writes, publication, permission or cost changes."
+}
