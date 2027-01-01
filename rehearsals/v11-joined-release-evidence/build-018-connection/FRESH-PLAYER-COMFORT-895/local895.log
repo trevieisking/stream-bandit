@@ -1,0 +1,11 @@
+✔ actual snapshot570 stale saved 400% boost reproduced; fresh source uses current preference or refuses (149.824122ms)
+✔ late explicit response does not overrule manual gain, source change or access loss (80.089424ms)
+✔ current worker exact account player variants patched, CSP exact, unsigned unchanged (476.477436ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1498.544234
