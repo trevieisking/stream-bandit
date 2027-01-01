@@ -1,0 +1,32 @@
+{
+  "milestone": "SB831",
+  "source": "c143e7825577fd4bd676c8231179450c217190bc",
+  "version": 510,
+  "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_1d20f05cec648191a23519388e3142e2",
+  "deployment": "appgdep_6b372d004b58819187705e8c3d3792f7",
+  "rollback": 509,
+  "local_archive_sha256": "8445840d10d372e979a8a359b1f6af7ace1313af1f2ad61bab54d6a21adb9a3d",
+  "hosted_archive_sha256": "sha256:ba3006130809da92875de53e33d706e4064adbb8996558cb4016dda7573e78af",
+  "scope": "existing private Creator Studio Forms editor",
+  "automated": "782/782",
+  "browser": {
+    "fictional_widths": [
+      320,
+      390,
+      1366
+    ],
+    "checks": "44px compact arrow/remove/duplicate icons; direct numbered field position; required/help preserved; duplicate/remove; one exact fictional form save and reopen; unsaved reorder discard no write and saved order restored. No overflow/errors."
+  },
+  "safety": {
+    "owner": 1,
+    "editors": 0,
+    "groups": 0,
+    "external": 0,
+    "canonical_and_tracked_and_API_unsigned": [
+      401,
+      401,
+      401
+    ]
+  },
+  "no_changes": "No real records, billing, permissions, providers or public release. Existing save/discard/field validation unchanged."
+}
