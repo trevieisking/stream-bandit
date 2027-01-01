@@ -1,0 +1,58 @@
+{
+  "feature": "SB899 private website share main brand art",
+  "source": "6aeb74dd4e6f5475e381d7d7c944e1f30cda5b2f",
+  "cause": "Actual site share modal showed creator saved logo only as small icon but defaulted its primary image to Stream Bandit app logo.",
+  "scope": "Exact existing authorized site preview page, use currently rendered saved site logo as main share artwork; no logo retains generic fallback. Existing exact SEO title/description and private locator/copy intact, no public share or arbitrary page media.",
+  "tests": {
+    "fullPassed": 885,
+    "fullFailed": 0,
+    "hash": "937c6eb7a9219ce8d11dffd8d352b4305f2b077c561c8ab2230a70a18c15ecf3",
+    "routeVariants": 45,
+    "exactCsp": true,
+    "browser": "Three widths 320/390/1366 original creator PNG main and small logo, missing-logo fallback, saved SEO fallback, copy exact URL, public disabled, pagehide clears and no writes.",
+    "browserHash": "c88843aa72d93132ddf297595ea30148d438d12ff2a7b2b83edf26e8e22eadb4"
+  },
+  "moduleHash": "e1be4a793767b20697c28023e39af3eb6567b4f23098aa33d0d2a72fe6fd63e1",
+  "hosting": {
+    "version": 575,
+    "role": "owner",
+    "users": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0,
+    "source": {
+      "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_9690c43cc2548191b3beeae984310cb3",
+      "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+      "version_number": 575,
+      "source": {
+        "commit_sha": "6aeb74dd4e6f5475e381d7d7c944e1f30cda5b2f"
+      },
+      "archive_storage": {
+        "archive_format": "tar",
+        "sediment_file_id": "file_00000000bcf49210bacb78e241766bbb",
+        "content_hash": "sha256:4565f0126754fe0f87c813c90c73aefd6c40af9ee16518fad73e07acc4ed966e",
+        "size_bytes": 20520960,
+        "file_count": 509
+      },
+      "screenshot_url": null,
+      "deployment_id": "appgdep_6b37fdc6c0008191823aafa2a240d3d3"
+    },
+    "https": "401\nee9e1872ae81652cc822eec2c256bb28bf54d7a765d5263bcefa8591d7ad6ce5  sb818-saved-links-icons-20270101/sb899.tar.gz\n"
+  },
+  "deployment": {
+    "id": "appgdep_6b37fdc6c0008191823aafa2a240d3d3",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_9690c43cc2548191b3beeae984310cb3",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-01T19:26:14.228368+00:00"
+  },
+  "rollback": 574
+}
