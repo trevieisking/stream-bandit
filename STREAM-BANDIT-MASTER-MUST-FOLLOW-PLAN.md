@@ -6046,3 +6046,6 @@ The current incremental polish/connection log for SB802–820 is maintained in t
 
 
 - 1 Jan 2027 05:06 UTC: [SB834 default master](https://github.com/trevieisking/stream-bandit/blob/bdfb474c95bb7c0ac2923923edb49f7a1cf2ccbc/STREAM-BANDIT-MASTER-MUST-FOLLOW-PLAN.md) records actual owner-only snapshot513 (rollback512), 788/788, Policy Centre 0.75×–1.5× offline reading speed with actual fictional WAV verified. [Hosted proof](https://github.com/trevieisking/stream-bandit/blob/149bdf9b175a967159079856733d3a9ce5950bc3/rehearsals/v11-joined-release-evidence/build-018-connection/POLICY-READING-SPEED-834/HOSTED-VERIFICATION.json). CT231 keep editing while previewing group layout verified. No public launch or extra costs.
+
+
+- 1 Jan 2027 05:16 UTC: [SB835 default master](https://github.com/trevieisking/stream-bandit/blob/c2829a1a0c4897996afdbd0075faf5139419053f/STREAM-BANDIT-MASTER-MUST-FOLLOW-PLAN.md) records actual owner-only snapshot514 (rollback513), 790/790, title/year finder for create/append playlists preserves checked order. [Hosted proof](https://github.com/trevieisking/stream-bandit/blob/dceaf49cf018ae673362231cca78ef6fd8ca0119/rehearsals/v11-joined-release-evidence/build-018-connection/PLAYLIST-TITLE-PICKER-835/HOSTED-VERIFICATION.json). CT232 Music Manage tracks finder hosted. No public launch or extra costs.
