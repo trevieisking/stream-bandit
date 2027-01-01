@@ -1,0 +1,47 @@
+{
+  "snapshot": 570,
+  "source": "a2d6f0448646beb76dc621e19f30023d9c583df5",
+  "deployment": {
+    "id": "appgdep_6b37edee9ad081919ca8ce6629af1cf7",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_aba48d9139888191bd330bcd75e49c06",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-01T18:18:41.549814+00:00"
+  },
+  "rollback": 569,
+  "ownerAsset": {
+    "libraryFileId": "libfile_5413477f76848191b9bef0685612f840",
+    "sha256": "cce65c610abf5f36db0de1ef1aceb1cb511e47884c8f4b8694ab6b6ad7680e6a",
+    "width": 1000,
+    "height": 666,
+    "bytes": 1211547
+  },
+  "tests": {
+    "suite": "875/875",
+    "routeVariants": 45,
+    "mounted": [
+      320,
+      390,
+      1366
+    ],
+    "actualUnsigned": [
+      401,
+      401
+    ]
+  },
+  "audience": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "scope": "Exact original full app logo; existing embedded crest resized for header/rail/favicon/app icons. Generic share dialog and metadata private, individual creator images preserved. Social crawler not tested and cannot presently access private Site."
+}
