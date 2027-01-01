@@ -1,0 +1,21 @@
+{
+  "id": "SB856",
+  "status": "Hosted private preview verified",
+  "snapshot": 533,
+  "rollback": 532,
+  "source": "305aeac1998e14ef8c7293f0f8187159b29c2e69",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_4b6e98d1c8988191bc3d912aeced0653",
+  "deployment": "appgdep_6b376732f7ec8191a6962da7668d14df",
+  "checks": "828/828",
+  "change": "Saved candidate check, download and read-only restore review use compact labeled 44px icons; existing exact candidate validation, discard text/confirmation and restore locks unchanged.",
+  "browser": "Fictional Chromium 320/390/1366 normal and tracked: v1 and v2 check and download correct selected candidate, inspect evidence, restore locked, discard text intact, no writes; retained855 three widths.",
+  "signedOut": [
+    401,
+    401,
+    401,
+    401
+  ],
+  "audience": "owner1 group0 editors0 external0",
+  "publicPromotion": false,
+  "realRecordsChanged": false
+}
