@@ -1,0 +1,21 @@
+{
+  "id": "SB858",
+  "status": "Hosted private preview verified",
+  "snapshot": 535,
+  "rollback": 534,
+  "source": "a9c97d9fc8b066bb15edfd824b8ba048d2718a95",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_4229b363f514819186e2f336401fda23",
+  "deployment": "appgdep_6b376c1421d0819190864ec0961f138b",
+  "checks": "832/832",
+  "change": "Existing exact Studio Pages/Forms searches and saved-form placement finder match accents and reordered query words within one currently authorized title; selected page, filter, placement allowlist and session checks remain unchanged.",
+  "browser": "Fictional Chromium 320/390/1366 both pages and forms, accent/order match, Clear, placement picker filters correct exact form and Cancel no writes; retained842 exact where-used all widths. Tracked canonical redirect retained; historical 845/857 comparisons pinned prior wrapper.",
+  "signedOut": [
+    401,
+    401,
+    401,
+    401
+  ],
+  "audience": "owner1 group0 editors0 external0",
+  "publicPromotion": false,
+  "realRecordsChanged": false
+}
