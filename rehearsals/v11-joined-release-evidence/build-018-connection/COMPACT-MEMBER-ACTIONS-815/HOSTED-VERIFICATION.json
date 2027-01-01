@@ -1,0 +1,55 @@
+{
+  "checkpoint": "SB815",
+  "stage": "actual owner-only preview verified",
+  "baseSnapshot": 493,
+  "baseSource": "c0fc066310e88006ffcee0a5424ae18a973b87a6",
+  "moduleSha": "c9bd558e2d6a9b0280cc198440dda60d2043d970ee8ed63a61aba07a2f47a650",
+  "targetLogSha": "c199330989189eca219ab3d960c9abf03ffe221ce18fa4618b37ac554ce0f4b8",
+  "browserLogSha": "04cd14b13d8a40ac32903c9b03612c3c36a165b5c3cac2a6b7442c1fccfaa016",
+  "scope": "Exact ordinary private Creator Admin route only. Existing load/reload, prev/next, per-member Actions as compact 44px native SVGs, aria accessible names, current callback and hidden states; no CSP permission broadening, no destructive/member access or billing changes.",
+  "tests": "Target exact scope and CSP; 3 actual mounted browser widths 320/390/1366, actual colored glyph pixels, reload, pagination, exact fixture member overlay/cancel, no writes/overflow, screenshot inspected. Full final pending, no deployment.",
+  "source": "234f635ca9cff91b03a35d960be1912ee2b3a2ac",
+  "localProof": "97b96fcdf004299893f3474f9e03f7ae95906f6c",
+  "fullLogSha": "e55b358a7fa395076f3823030dc2246aa007076743a93a7ea8a7158ba390b69b",
+  "full": "759/759 passed",
+  "site": {
+    "version": 494,
+    "ownerRoles": [
+      "owner"
+    ],
+    "groups": 0,
+    "editors": 0,
+    "external": 0,
+    "versions": [
+      {
+        "version": 494,
+        "sha": "234f635ca9cff91b03a35d960be1912ee2b3a2ac",
+        "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_afe68ffe05788191aa8ba5807df76789",
+        "dep": "appgdep_6b36f7ab3474819184093f201f492ec5"
+      },
+      {
+        "version": 493,
+        "sha": "c0fc066310e88006ffcee0a5424ae18a973b87a6",
+        "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_c9c73c5ab00481918475cbf1beabe518",
+        "dep": "appgdep_6b36f3de51ac819180bb9c00fd7de2ed"
+      }
+    ]
+  },
+  "deployment": {
+    "id": "appgdep_6b36f7ab3474819184093f201f492ec5",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_afe68ffe05788191aa8ba5807df76789",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-01T00:47:52.856041+00:00"
+  },
+  "actualHttps": "ordinary and tracked signed-out status401; ordinary route exact visual proof in local fictional mounted tests. Tracked and sample variants intentionally unchanged; canonical menu route works.",
+  "noRealDataOrPublicLaunch": true
+}
