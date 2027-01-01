@@ -1,0 +1,42 @@
+{
+  "snapshot": 555,
+  "rollback": 554,
+  "source": "a36c25176b82d912e12db5866d2a9e44a1eca37a",
+  "deployment": {
+    "id": "appgdep_6b379df42de48191957523a3b0ac404a",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_8d238b51cbe48191ac9a7b809a1c2bd3",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-01T12:37:22.268148+00:00"
+  },
+  "audience": {
+    "version": 555,
+    "role": "owner",
+    "mode": "custom",
+    "users": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "tests": {
+    "automated": "855/855",
+    "browser": "320/390/1366 three exact private group kinds, explicit two scoped reads of each source, reject changed/denied, existing route/CSP, no provider or writes",
+    "previous": "877 exact historical wrapper preserved, new final exact change test"
+  },
+  "unsigned": [
+    401,
+    401,
+    401,
+    401
+  ],
+  "scope": "read only owner-assigned external/direct current names and counts/stale warning; separate private group order and website readiness, no playback, placement, or release",
+  "public": false
+}
