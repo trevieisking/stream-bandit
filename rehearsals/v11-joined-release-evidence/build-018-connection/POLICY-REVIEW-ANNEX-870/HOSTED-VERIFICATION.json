@@ -1,0 +1,18 @@
+{
+  "status": "HOSTED VERIFIED",
+  "snapshot": 547,
+  "rollback": 546,
+  "source": "e2dceb62e88f6631a5fb5e59757890077196a4b3",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_35ca3169dec8819186c6e05e8d340a2d",
+  "deployment": "appgdep_6b3788d1d2e481918b6996ecf86d2f11",
+  "archive_sha": "sha256:2654b9a428e04cd582a9fbf7bbde855401183be71c3b71dd639640b09e879402",
+  "tests": "846/846 full; 320/390/1366 fictional browser exact original-only existing download and optional combined download, separately labelled exact V11-review-2 proposal, stale saved revision denied, no account writes. Eight policy route/CSP checks.",
+  "access": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0,
+    "unsigned": "4×401"
+  },
+  "scope": "Optional private review pack with separate unchanged V11 proposed draft from 31 December baseline 471. Not legally reviewed, effective, approved or sent; later features and prices require review before launch."
+}
