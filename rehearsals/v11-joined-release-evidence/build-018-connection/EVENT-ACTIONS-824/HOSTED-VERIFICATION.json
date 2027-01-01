@@ -1,0 +1,45 @@
+{
+  "checkpoint": "SB824 / owner-only snapshot503",
+  "source": "8cdd48110b93a564c28b8b56afc21de10db033aa",
+  "rollback": 502,
+  "verifiedAt": "2027-01-01T03:25Z",
+  "actual": {
+    "version": 503,
+    "mode": "custom",
+    "owner": 1,
+    "ownerRole": "owner",
+    "editors": 0,
+    "groups": 0,
+    "external": 0,
+    "versionRecord": {
+      "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_089c2da96e588191aa925f2d698f5a0a",
+      "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+      "version_number": 503,
+      "source": {
+        "commit_sha": "8cdd48110b93a564c28b8b56afc21de10db033aa"
+      },
+      "archive_storage": {
+        "archive_format": "tar",
+        "sediment_file_id": "file_0000000080349243b278a6b743c4d635",
+        "content_hash": "sha256:cad159b72d58c3ac737862af5ed61de4f63d10f6138e73fba32a0cb4c2d34a08",
+        "size_bytes": 18022400,
+        "file_count": 438
+      },
+      "screenshot_url": null,
+      "deployment_id": "appgdep_6b371c4fb2188191818385eba3ebb3f9"
+    }
+  },
+  "archiveTransportSha256": "e9c139f28c4f4beaeb42a6a1f48afd258243e6bc69dd98f2bb00869942640dba",
+  "tests": {
+    "full": "772/772",
+    "browser": "320,390,1366: mounted actual candidate, fictional records",
+    "actions": "Edit/Delete confirmation cancel, actual private ICS download, exact copy/reopen current draft, session loss clears, read-only fixture calls, no overflow",
+    "unsigned": [
+      "normal401",
+      "tracked401",
+      "exact locator401",
+      "API401"
+    ]
+  },
+  "scope": "Compact icon controls on My Channel event draft cards with 44px touch targets, accessible labels, hover/focus hints, exact routes including tracked and saved locator. Existing filter, current account guard, calendar warning, event save/delete logic and original other routes untouched. No hosted account signed in, no DB changes or public promotion."
+}
