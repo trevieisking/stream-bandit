@@ -1,0 +1,47 @@
+{
+  "checkpoint": "SB839",
+  "verifiedAt": "2027-01-01T05:56:00Z",
+  "site": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+  "source": "36b866ed1a8ad3d19b4b88ebca74c87e86ce73da",
+  "snapshot": 518,
+  "rollback": 517,
+  "rollbackSource": "c682c3b9ffb38376fa1c326145c8f1e0b4b2324e",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_dc04b5ec02a88191bd1e2fc162030003",
+  "deployment": "appgdep_6b373fd1e83c8191b25a3892bc2daf14",
+  "archiveHash": "sha256:07eca5a08638d7ea1f0182d1802a5ea82441ac59b22713af6e1570e05bf87561",
+  "audience": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "externalVisitors": 0
+  },
+  "automated": {
+    "tests": 799,
+    "pass": 799,
+    "failed": 0,
+    "historical838PinnedToExactPriorWrapper": true
+  },
+  "browser": {
+    "fictional": true,
+    "widths": [
+      320,
+      390,
+      1366
+    ],
+    "results": [
+      "exact selected Studio playlist/channel/collection management shortcut",
+      "fresh read denies changed group before navigation",
+      "three actual mounted destination locators and saved title readback",
+      "no playback provider, writes or browser errors"
+    ]
+  },
+  "unsigned": {
+    "groups": 401,
+    "trackedGroups": 401,
+    "groupApi": 401,
+    "playlistApi": 401
+  },
+  "noRealRecords": true,
+  "noDbChanges": true,
+  "noPublicRelease": true
+}
