@@ -1,0 +1,16 @@
+{
+  "feature": "SB853 release readiness exact placement map",
+  "source": "f61327075a0883487147c4b1ccaa667c65db6fc0",
+  "version": 530,
+  "deployment": "appgdep_6b376070fb94819185ba1cf89406ada6",
+  "versionId": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_4339db80428c81919b41aef55ed9d8f3",
+  "rollback": 529,
+  "checks": "823/823 final automated; fictional Chromium 320/390/1366 ordinary/tracked exact saved visitor forms/host links/draft video positions including hidden pages, stale revision/project denies, exact existing Pages editor selected, no writes; retained SB850/SB849 all widths. Legacy form-order projection unit verified. Old SB850 exact historical route comparison pinned pre853. Normal/tracked/pages/API unsigned401.",
+  "audience": {
+    "owners": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "noChanges": "No real draft/account records, DB, provider, billing, public launch or V7 changes."
+}
