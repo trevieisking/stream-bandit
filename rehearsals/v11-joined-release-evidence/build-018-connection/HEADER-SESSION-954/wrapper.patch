@@ -1,0 +1,22 @@
+diff --git a/dist/server/index.js b/dist/server/index.js
+index c6145a9..1bda78e 100644
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -764,4 +764,6 @@ export const beforeCaptionPreferenceSession952=mount951(beforeGroupCoverSession9
+ import {mount952} from "./caption-preference-session952.mjs";
+ export const beforeAppearanceSession953=mount952(beforeCaptionPreferenceSession952);
+ import {mount953} from "./appearance-session953.mjs";
+-export default mount953(beforeAppearanceSession953);
++export const beforeHeaderSession954=mount953(beforeAppearanceSession953);
++import {mount954} from "./header-session954.mjs";
++export default mount954(beforeHeaderSession954);
+diff --git a/tests/appearance-session953.test.mjs b/tests/appearance-session953.test.mjs
+index edf9cc2..36eaee4 100644
+--- a/tests/appearance-session953.test.mjs
++++ b/tests/appearance-session953.test.mjs
+@@ -1,4 +1,4 @@
+-import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import vm from 'node:vm';import w,{beforeAppearanceSession953 as prior} from '../dist/server/index.js';import {patch953} from '../dist/server/appearance-session953.mjs';
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import vm from 'node:vm';import {beforeHeaderSession954 as w,beforeAppearanceSession953 as prior} from '../dist/server/index.js';import {patch953} from '../dist/server/appearance-session953.mjs';
+ const O='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site/v11/connected/',p=k=>'stream-bandit-'+k+'-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},r=(v,a=true)=>new Request(O+v,{headers:a?{'oai-authenticated-user-id':'fixture'}:{}}),h=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
+ const session=t=>({token:'fictional953.'+t+'.test',until:Date.now()+600000}),res=(palette,revision)=>({ok:true,json:async()=>({ok:true,palette,revision})});
+ function fixture(s){let active=session('A'),watch=null;const requests=[],win={},doc={},values=new Map([['--accent',['#123456','important']]]),style={getPropertyValue:k=>values.get(k)?.[0]??'',getPropertyPriority:k=>values.get(k)?.[1]??'',setProperty:(k,v,p='')=>values.set(k,[v,p]),removeProperty:k=>values.delete(k)};const selector={isConnected:true,value:'harbour',disabled:false,onchange:()=>{}},label={textContent:'Sample palette'},pref={textContent:'Local'},intro={textContent:'Initial'},tag={textContent:'Initial tag'},header={textContent:'Initial header'},content={querySelector:q=>q.includes('eyebrow')?tag:intro};const context={Date,AbortController,AbortSignal,window:{addEventListener:(k,f)=>win[k]=f},document:{hidden:false,documentElement:{style},getElementById:k=>({palette:selector,pref,content})[k]??null,querySelector:q=>q.includes('palette')?label:header,addEventListener:(k,f)=>doc[k]=f},sessionStorage:{getItem:()=>active?JSON.stringify(active):null},MutationObserver:class{constructor(f){this.callback=f}observe(){}},fetch:(url,o)=>new Promise(resolve=>requests.push({url,token:o.headers.authorization,body:JSON.parse(o.body),signal:o.signal,resolve})),setTimeout:()=>1,clearTimeout(){},setInterval:(f,ms)=>{assert.equal(ms,250);watch=f;return 1},clearInterval:()=>{watch=null}};vm.runInNewContext(s,context);return{requests,values,selector,pref,label,win,doc,swap:t=>active=t?session(t):null,watch:()=>watch,flush:()=>new Promise(r=>setImmediate(r))};}
