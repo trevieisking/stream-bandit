@@ -1,0 +1,25 @@
+{
+  "step": "SB936",
+  "snapshot": 612,
+  "source": "e79a00db77dc4475c30eb09712e14b749d4b4fdf",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_c95bdc3bc8b8819198476f05f8a592f0",
+  "deployment": "appgdep_6b3906f1deac81919f90ce62f63b983e",
+  "deploymentStatus": "succeeded",
+  "archiveSha256": "65a9cbf930c113795d0a5e98edf02f19326cd51f847a9e0cbc480c2b8d4a7f47",
+  "rollbackSnapshot": 611,
+  "rollbackSource": "66bf1484a5ec8aa9c66b76e8ff499650a686da76",
+  "scope": "Existing private Settings artwork storage and video catalogue aggregate results: 500ms same-tab session fence, abort and clear old results, storage event only matching session. No new requests, writes or backend permission changes.",
+  "checks": {
+    "native": "936/936, 196539ms; historical SB935 exact assertion retained on its prior composed wrapper",
+    "target": "2/2: reproduced old stale display, current session swap clears, in-flight cancelled and late completion denied, unrelated storage ignored, exact normal/tracked/privacy/accessibility Settings scripts and CSP, other routes and unsigned unchanged.",
+    "browser": "Fictional desktop and 320/390 frames both rendered 3 artwork objects and 5 listings, then both cleared upon simulated same-tab session switch; narrow widths client305/375 match scroll.",
+    "hosted": "Exact version source and owner policy verified; unsigned normal and privacy Settings both 401."
+  },
+  "audience": {
+    "owners": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "noChanges": "No real account, raw records, provider or billing requests; no DB or V7 changes."
+}
