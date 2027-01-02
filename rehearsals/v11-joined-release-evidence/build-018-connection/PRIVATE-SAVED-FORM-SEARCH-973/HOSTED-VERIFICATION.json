@@ -1,0 +1,30 @@
+{
+  "snapshot": 648,
+  "source": "6133551c1c20840b984562f344bc5bc0514c5220",
+  "deployment": "appgdep_6b396248f6d8819192c8c6d3426428b9",
+  "versionId": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_64831875ed508191893cea9913700db2",
+  "rollback": 647,
+  "archiveSha256": "4418156d73e4651b56f2341426e742a25f8b16590aa6de1629b47b216aaad7f6",
+  "archiveStorageHash": "sha256:93904ff4cbf7faf9f3a0adfffcd616f8e6fc8eaaa944c99804d433c0c466d284",
+  "deploymentStatus": "succeeded",
+  "ownerOnly": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "unsigned": {
+    "search": 401,
+    "selectedFormSearch": 401,
+    "tracked": 401,
+    "projectionPost": 401,
+    "formsEditor": 401
+  },
+  "native": {
+    "passed": 1010,
+    "failed": 0,
+    "durationMs": 191438.404835
+  },
+  "exactSourceAndBrowserCommit": "eff24cd4ae7b4d66e20bdb3f0082b69c9ea1e8c7",
+  "boundaries": "Current scoped Studio read projection only, exact existing editor open on current site/revision, no real user data/write/provider/public/V7 changes."
+}
