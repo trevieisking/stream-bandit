@@ -1,0 +1,48 @@
+{
+  "build": "SB961",
+  "scope": "existing V11 Genres main browse, not separate custom genre manager",
+  "state": "HOSTED_PRIVATE_PASS",
+  "priorSource": "59a11f1ad70059e698eea9051f9e2f5f518df5e8",
+  "rollbackSnapshot": 635,
+  "priorObserved": "Fictional Mystery A genre and film remained after B replacement and session removal.",
+  "candidate": {
+    "scriptSHA256": "f68c8c6dbba864126893aaeacca2a282be8e55e7192a1b962626b86a1ffde16d",
+    "htmlSHA256": "ddb1580d8df3bf23f096fbd57c94b5d3e5bc766ee728b87e16ed8e02df6e906f",
+    "module": "cc30d350277ef76e7d12a1770ef519bda1b9964a",
+    "test": "ab868ebd0e96290564cfae4870c3bdaf6413dc84",
+    "wrapper": "dd99347db49a86331ebbfc34827fc709f267bba8"
+  },
+  "tests": [
+    "same-account A genre/title filter applied, A intact",
+    "A→B only Drama B/B film, filters blank",
+    "remove clears all genres and film, sign-in prompt",
+    "restored A shows Mystery A and A film",
+    "delayed A read after removal, B switch at 250ms; after 3.4s only B",
+    "deny B reads shows explicit account not authorized, no old/new title or genre",
+    "320/390 cross-frame B-only, remove both empty/sign-in, restore both A-only; widths 305/305, 375/375; mutations 0"
+  ],
+  "nativeTargeted": "2/2",
+  "boundary": "fictional mocked fetch only, no provider, saved mutations, real records, account writes, V7 or new services",
+  "next": "Filtered Genres URL's separate manager still lacks 946 direct same-tab watcher; reproduce and address separately without changing this browse guard.",
+  "source": "80e19a3cd5d58eab650dafb45f0136fd3ec9f69f",
+  "snapshot": 636,
+  "priorSnapshot": 635,
+  "native": "986/986 (226777ms); targeted 2/2",
+  "deployment": "appgdep_6b3943a1e98081919de913080c01ecc0",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_58f069650ec081918077f6b90f848ba3",
+  "archiveLocalSHA256": "da15559a0fdfbf8451f94600e2c69cf6cb8d5b57dca75f480b9f1de6d7fb9fe6",
+  "archiveStoredContentHash": "sha256:1603ae3facca75c3f9b9699a20b30f530b455830c9a264e748f5f278e5e356da",
+  "audience": {
+    "owners": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "unsigned": {
+    "genres": 401,
+    "filteredGenres": 401,
+    "library": 401,
+    "details": 401,
+    "mediaLibrary": 401
+  }
+}
