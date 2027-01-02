@@ -1,0 +1,29 @@
+{
+  "snapshot": 649,
+  "source": "f9d178ddb335fa8e6534ee468a72d8ea40613adb",
+  "deployment": "appgdep_6b39651a5af88191812f02bdfeaba5c4",
+  "versionId": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_3a42af736d108191854eedeb424cacf8",
+  "rollback": 648,
+  "archiveSha256": "78ad8b2c39bd097749f415e80b27482b4185d586da2e72ae7a5d2c172bab0360",
+  "archiveStorageHash": "sha256:47923d4f5e83075f0c03a18d87fb566add4ddeebc820e5c4ae5dfa61ce1b9d53",
+  "deploymentStatus": "succeeded",
+  "ownerOnly": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "unsigned": {
+    "selectedPageSearch": 401,
+    "selectedFormSearch": 401,
+    "formsEditor": 401,
+    "pagePreview": 401
+  },
+  "native": {
+    "passed": 1012,
+    "failed": 0,
+    "durationMs": 156766.126301
+  },
+  "exactSourceAndBrowserCommit": "5a7fa895cea8025d75f30d9e837725d195c211d7",
+  "boundaries": "Same-session return only, no query or bearer stored in marker, no real account/provider/data changes, no public or V7."
+}
