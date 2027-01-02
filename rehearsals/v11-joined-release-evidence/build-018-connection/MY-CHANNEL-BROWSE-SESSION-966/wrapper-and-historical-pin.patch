@@ -1,0 +1,22 @@
+diff --git a/dist/server/index.js b/dist/server/index.js
+index 06e3c2a..e665e8e 100644
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -788,4 +788,6 @@ export const beforePlaylistBrowse964=mount963(beforeCollectionBrowse963);
+ import {mount964} from "./playlist-browse-session964.mjs";
+ export const beforeChannelBrowse965=mount964(beforePlaylistBrowse964);
+ import {mount965} from "./channel-browse-session965.mjs";
+-export default mount965(beforeChannelBrowse965);
++export const beforeMyChannelBrowse966=mount965(beforeChannelBrowse965);
++import {mount966} from "./my-channel-browse-session966.mjs";
++export default mount966(beforeMyChannelBrowse966);
+diff --git a/tests/channel-browse-session965.test.mjs b/tests/channel-browse-session965.test.mjs
+index 25ed797..b043803 100644
+--- a/tests/channel-browse-session965.test.mjs
++++ b/tests/channel-browse-session965.test.mjs
+@@ -1,4 +1,4 @@
+-import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import vm from 'node:vm';import w,{beforeChannelBrowse965 as prior} from '../dist/server/index.js';import {patch965} from '../dist/server/channel-browse-session965.mjs';
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import vm from 'node:vm';import {beforeMyChannelBrowse966 as w,beforeChannelBrowse965 as prior} from '../dist/server/index.js';import {patch965} from '../dist/server/channel-browse-session965.mjs';
+ const O='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site/v11/connected/',p=k=>'stream-bandit-'+k+'-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},r=(v,a=true)=>new Request(O+v,{headers:a?{'oai-authenticated-user-id':'fixture'}:{}}),h=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
+ const script=html=>[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]).find(x=>x.includes("const cfg=document.getElementById('v11-browse-config')"));
+ test('965 actual Channels current account fence, old selection/search scrub, retained same identity route, stale callbacks rejected',async()=>{
