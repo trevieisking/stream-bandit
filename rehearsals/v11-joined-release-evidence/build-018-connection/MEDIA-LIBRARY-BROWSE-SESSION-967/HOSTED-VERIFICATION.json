@@ -1,0 +1,46 @@
+{
+  "build": "SB967",
+  "scope": "Media Library initial and mounted browse session fence, existing upload reservation/transfer/edit contracts untouched",
+  "state": "HOSTED_PRIVATE_PASS",
+  "priorSource": "278d0e557099f907a772c7c52fe3a7fb38766d2b",
+  "rollbackSnapshot": 641,
+  "source": "e52e5bc32d9c9e867160ec0206e6645070b8f306",
+  "priorObserved": [
+    "initial A delayed read→B left permanent Checking media-library, B session with initial reads1/no cards",
+    "settled A cards then B concealed root without current B read, reads1"
+  ],
+  "candidate": {
+    "scriptSHA256": "e877bee5120c9626b77f118101c488d5749194ee5ffea319cc84beecc2029d73",
+    "htmlSHA256": "5c9a66d0aeeb3f7ac1b3d0cf9c07b165ac1621f0dc3924c743b1fadc8a7cdf52",
+    "module": "2ebd68958c7e27ac7ebbc26e1867742ae35123ba",
+    "test": "edde137834b6bad4378f0042aaa43d503632280c",
+    "wrapper": "386336ce1a963d15a6d2d54d55b51515e5c530b8"
+  },
+  "browser": [
+    "initial delayed A→B B-only published/private rows, initial reads2, mutations0",
+    "same-account search published filters private out; B inside overlay removes old cards/fields, B fresh published/private",
+    "session removal clears/sign-in, A restores, denied B no cards and unauthorized",
+    "320/390 both open search overlays, switch B from 320 clears both dialogs and search fields, B-only published/private, remove from390 clears both sign-in, restore A from320 A-only; widths305/305 and375/375"
+  ],
+  "native": "998/998 (209738ms); targeted2/2",
+  "boundary": "fictional mocked fetch; check readiness false; no actual file, upload, provider, playback, writes, account records, DB, public or V7.",
+  "snapshot": 642,
+  "priorSnapshot": 641,
+  "deployment": "appgdep_6b3951f35f348191bbacc03679533659",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_a5603448d2848191a06656a52a8f0a95",
+  "archiveLocalSHA256": "76fd67794c15d123ec550e76d0dd6b8f1a5efbdccc052115485f4c32dc5a5ad4",
+  "archiveStoredContentHash": "sha256:36b2fa97f45e33f29d2baa0bc51e26f890aa8af17ac0c68c765a8e51ecad0eb4",
+  "audience": {
+    "owners": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "unsigned": {
+    "mediaLibrary": 401,
+    "selectedMedia": 401,
+    "myChannel": 401,
+    "queue": 401,
+    "library": 401
+  }
+}
