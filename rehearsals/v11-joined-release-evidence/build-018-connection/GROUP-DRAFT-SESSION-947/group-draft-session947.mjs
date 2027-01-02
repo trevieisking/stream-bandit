@@ -1,0 +1,14 @@
+import {createHash} from 'node:crypto';
+const O='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',routes=new Set(['channels','collections'].map(k=>'/v11/connected/stream-bandit-'+k+'-v11.0.001-build-018-test.html')),h=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
+export function patch947(s){
+ if(!s.includes('function resetChoiceFilter()')||!s.includes('function renderOrdered(data)')||!s.includes("const kind=q('v11DraftGroupPanel').dataset.kind"))return null;
+ const a="function clear(){q('v11NativeGroupMovePosition')?.remove();";
+ const scrub=String.raw`function scrubGroupDialog947(){q('v11DraftGroupDialogTitle').textContent='Create private '+kind;q('v11DraftGroupDeleteWarning').textContent='';q('v11DraftGroupDeleteWarning').hidden=true;q('v11DraftGroupAssignment').hidden=true;}
+ function clear(){scrubGroupDialog947();q('v11NativeGroupMovePosition')?.remove();`;
+ const b="dlg.addEventListener('close',()=>{q('v11NativeGroupMovePosition')?.remove();";
+ const c="dlg.addEventListener('close',()=>{scrubGroupDialog947();q('v11NativeGroupMovePosition')?.remove();";
+ const old="document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();});window.addEventListener('pagehide',clear);\n if(returnGroup)void show();";
+ const next="document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();});let groupWatch947;const startGroupWatch947=()=>{clearInterval(groupWatch947);groupWatch947=setInterval(()=>{if(active&&!same(seq))clear();},250);};startGroupWatch947();window.addEventListener('storage',e=>{if((e.key===null||e.key==='sb-v11-build018-tab-session-v1')&&active&&!same(seq))clear();});window.addEventListener('pagehide',()=>{clearInterval(groupWatch947);clear();});window.addEventListener('pageshow',e=>{if(e.persisted){clear();startGroupWatch947();}});\n if(returnGroup)void show();";
+ const edits=[[a,scrub],[b,c],[old,next]];if(edits.some(([x])=>s.split(x).length!==2))return null;return edits.reduce((v,[x,y])=>v.replace(x,()=>y),s);
+}
+export function mount947(inner){return{async fetch(req,env,ctx){const r=await inner.fetch(req,env,ctx),u=new URL(req.url);if(req.method!=='GET'||u.origin!==O||!routes.has(u.pathname)||u.searchParams.has('mode')||!env?.V11_PLAYLIST_DB||!req.headers.get('oai-authenticated-user-id')?.trim()||r.status!==200||!r.headers.get('content-type')?.includes('text/html'))return r;const html=await r.text(),headers=new Headers(r.headers);let csp=headers.get('content-security-policy')??'',count=0;const out=html.replace(/<script>([\s\S]*?)<\/script>/g,(full,s)=>{const n=patch947(s);if(!n||csp.split(h(s)).length!==2)return full;count++;csp=csp.replace(h(s),h(n));return '<script>'+n+'</script>';});if(count!==1)return new Response(html,r);headers.set('content-security-policy',csp);headers.delete('content-length');headers.delete('etag');return new Response(out,{status:r.status,headers});}}}
