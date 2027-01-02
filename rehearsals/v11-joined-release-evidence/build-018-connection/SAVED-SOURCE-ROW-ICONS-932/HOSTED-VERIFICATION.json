@@ -1,0 +1,44 @@
+{
+  "step": "SB932 saved video reference card actions",
+  "parentSnapshot": 607,
+  "snapshot": 608,
+  "sourceCommit": "3f57cdd82bc43b45243fd2069cafc78b083649f5",
+  "archiveSha256": "33093362ac7d57f803c2c12471856807259916aeb9ac8a80937c23fba38211cd",
+  "versionId": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_6caff816edac8191a6e3842dd93d66ba",
+  "deploymentId": "appgdep_6b38f996c84081918ced3af722acdbf3",
+  "deploymentStatus": "succeeded",
+  "nativeTests": {
+    "passed": 931,
+    "total": 931,
+    "durationMs": 302815.498653
+  },
+  "target": "Media Library saved external/direct row action bars only. Exact before source plus metadata and CSS; original action functions / provider / access / confirmation unchanged. Locator, tracked, sample, legacy, unrelated and unsigned tested.",
+  "fictionalBrowser": {
+    "desktop": "6 direct, 5 external, 44×44 with 22 glyphs; both editors opened exact fictional title and Cancel; existing guide describes every action without executing",
+    "narrow": [
+      {
+        "nominal": 320,
+        "client": 305,
+        "row": 269,
+        "scroll": 305
+      },
+      {
+        "nominal": 390,
+        "client": 375,
+        "row": 339,
+        "scroll": 375
+      }
+    ],
+    "noRealProviderRequests": true,
+    "noActualRecordMutations": true,
+    "physicalPhoneNotRun": true
+  },
+  "access": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0,
+    "unsignedMediaLibrary": 401
+  },
+  "rollbackSnapshot": 607
+}
