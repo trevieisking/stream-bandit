@@ -1,0 +1,27 @@
+{
+  "step": "SB933 artwork storage check wording",
+  "parentSnapshot": 608,
+  "snapshot": 609,
+  "sourceCommit": "82a864acbfb65ae7846338415f98a6cca2f11127",
+  "archiveSha256": "b5721c0b4f72453ce94e2ef1f1f9adc35de4e092f5f23b947189e8034e9ad26a",
+  "versionId": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_799d1db17068819187da0c333ba620f7",
+  "deploymentId": "appgdep_6b38ffabdd088191a834d2a66a154526",
+  "deploymentStatus": "succeeded",
+  "nativeTests": {
+    "passed": 932,
+    "total": 932,
+    "durationMs": 370274.813497
+  },
+  "scope": "Exact old user-facing Test artwork connection wording becomes Check artwork storage; note still truthfully says temporary 70-byte image, old one-time guard, existing account and no retry on unknown unchanged, original script byte-identical after reverse text replacements; no provider/permission changes.",
+  "fixture": "Desktop fake canary response indicated verified, button disabled afterward, original fictional card retained. No actual upload or actual storage check performed.",
+  "access": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0,
+    "unsignedLibrary": 401
+  },
+  "rollbackSnapshot": 608,
+  "wordingAudit": "86fc5a4ffb7883bf9f0ec1f66378ce8e6eea96c3",
+  "physicalPhoneNotRun": true
+}
