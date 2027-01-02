@@ -1,0 +1,52 @@
+{
+  "step": "SB957",
+  "status": "Private hosted snapshot 632 verified; actual fictional browser and native tests",
+  "source": "a928161ae9323467dd7df12df07e2798b13502f9",
+  "rollback_snapshot": 631,
+  "archive_sha256": "15920f4bbedea4b4fe7de0ae4bbae64f55f389aca2b4114f43ec83ccd95f052c",
+  "deployment": {
+    "id": "appgdep_6b3937c271c88191a3c3dc31229f2f31",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_77473e8cce048191b44335ed0f6679b3",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-02T17:45:53.609892+00:00"
+  },
+  "version": 632,
+  "access": {
+    "mode": "custom",
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "unsigned": {
+    "saved": 401,
+    "filtered": 401,
+    "tracked_likes": 401,
+    "watch": 401
+  },
+  "native": {
+    "passed": 978,
+    "total": 978,
+    "duration_ms": 165298.966382,
+    "targeted": "2/2",
+    "historical_exact_tests": "956 pinned to exact beforeSavedTitleSession957, unchanged assertions."
+  },
+  "root_cause": "Actual Saved titles kept old published/private cards, count, term and filtered URL after direct account switch.",
+  "fix": "Exact Saved route session fence every 250ms; existing conceal/abort and neutral Retry, clear prior query/filter, capture card/renderer session, initial and private-upload result guards, root capture stale clicks. Normal current account filters, counts, links and APIs unchanged, separate saved-link panel not modified.",
+  "browser": {
+    "prior": "1.15s after synthetic switch A title/private upload, count 2/2, Fictional filter and query URL remained.",
+    "next": "Swap clear, neutral, bare canonical Saved URL; Retry B published and private only Watchlist2, Favourites1 B published, Likes1 B private; filter private upload and Title Z–A 1/2 B private, normal URL q=private+upload&sort=za. 3s delayed read swapped, after3.3s neutral with no cards/term.",
+    "phone": "320/390 both A initially, cross-frame swap cleared both and params, Retry B-only blank term, widths305/305 and375/375.",
+    "writes": "No saves, real account/data, links or mutation."
+  },
+  "no_changes": "No DB/provider/V7/billing/public release or audience changes."
+}
