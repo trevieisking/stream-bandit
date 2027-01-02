@@ -1,0 +1,35 @@
+{
+  "step": "SB919",
+  "source": "a7697444269ef4acdddf3ed17dc92349b0780521",
+  "baseline": "a45212a4eb7a4b9fbff11ce8682454e3aa199109",
+  "snapshot": 595,
+  "rollback": 594,
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_e9eb94154e6c8191811f52ea1c825b8a",
+  "deployment": "appgdep_6b3856e67a5081918f2069c48b7b9d99",
+  "status": "succeeded",
+  "archiveSHA256": "062edbfa3e4cb5abd70e9469613e11c0e64ae71aacf9198e6950ae602eeff8b0",
+  "local": {
+    "nativePass": 915,
+    "nativeFail": 0,
+    "mounted": [
+      320,
+      390,
+      1366
+    ],
+    "focused": 3,
+    "retainedTitleFilter918": 3,
+    "retainedEvent867": 3,
+    "exactIdentityAndImageOverlayCancel": true,
+    "exactNavigation": true,
+    "noWrites": true
+  },
+  "hosted": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0,
+    "unsignedNormal": 401,
+    "unsignedTracked": 401
+  },
+  "scope": "My Channel profile and existing shortcut presentation only. Existing controls moved intact; no real save, backend, V7, public or permission changes."
+}
