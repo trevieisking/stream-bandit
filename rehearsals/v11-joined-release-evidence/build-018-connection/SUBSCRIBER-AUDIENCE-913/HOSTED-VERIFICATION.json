@@ -1,0 +1,49 @@
+{
+  "scope": "SB913 private V11 subscriber-only request, not actual audience access",
+  "approved_message": "Sentinel_ac1557a7f2788191b81c28bce2d6dc98",
+  "migration": "sb_v11_private_subscriber_audience913",
+  "sql_sha256": "69d8a9a05fe6272c5284e8c3d9aa1c066af82179e41ef2f9ce4daf6e6d071777",
+  "post_install": {
+    "rls": true,
+    "rows": 0,
+    "raw_grants": [
+      false,
+      false,
+      false
+    ],
+    "helper_exec": [
+      false,
+      true,
+      false
+    ],
+    "rpc_exec": [
+      false,
+      true,
+      false
+    ],
+    "unchanged_gate": "1fba6aac09cb31f121bc8eb93495b3bf"
+  },
+  "native_run": "https://github.com/trevieisking/stream-bandit/actions/runs/53222325998",
+  "local_checks": 907,
+  "local_browser_widths": [
+    320,
+    390,
+    1366
+  ],
+  "snapshot": 589,
+  "source": "c94bd5d5e990b3f4111a8ebf49a05865c7a5203e",
+  "deployment": "appgdep_6b384470a0b081919fadcc6ce5c94012",
+  "owner_only": {
+    "users": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "unsigned_http": [
+    401,
+    401
+  ],
+  "rollback": 588,
+  "actual_access": "private; subscriber access disabled",
+  "checked_at": "2027-01-02T00:28:00Z"
+}
