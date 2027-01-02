@@ -1,0 +1,45 @@
+name: SB913 private subscriber audience native concurrency
+on:
+  push:
+    branches: ['rehearsal/sb913-subscriber-audience-native-20270102']
+    paths: ['.github/workflows/sb913-subscriber-audience-native.yml']
+permissions:
+  contents: read
+concurrency:
+  group: sb913-disposable-native
+  cancel-in-progress: true
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: rehearsals/v11-subscriber-audience-913
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify exact local materials and pinned dependency lock
+        run: |
+          set -euo pipefail
+          echo 'dfd8f16b080ace7b635533eb20adf53380fc62feb5f105804ffe0c3654a3e39e  fixture913.sql' | sha256sum -c -
+          echo 'bcaa61ad61f087315a7367c5997c2b62be14560ed39a1a9ea24046b91a1b1065  base799.sql' | sha256sum -c -
+          echo '69d8a9a05fe6272c5284e8c3d9aa1c066af82179e41ef2f9ce4daf6e6d071777  SB913-subscriber-audience-local.sql' | sha256sum -c -
+          echo 'cc8fbfcf42c8d7bdf1565fe7082af8c11285dc922609cb6a1fdbd1acf3908381  concurrent913-runner.mjs' | sha256sum -c -
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Four disposable native Postgres 17.6 backends
+        run: |
+          set -euo pipefail
+          sock="$RUNNER_TEMP/sb913-fake-socket"
+          mkdir -p "$sock"
+          chmod 777 "$sock"
+          trap 'docker rm -f sb913-fixture >/dev/null 2>&1 || true' EXIT
+          docker run --rm -d --name sb913-fixture -e POSTGRES_USER=fixture_admin -e POSTGRES_DB=postgres -e POSTGRES_HOST_AUTH_METHOD=trust -v "$sock:/var/run/postgresql" postgres:17.6 -c listen_addresses='' -c port=57913
+          for n in $(seq 1 50); do
+            if docker exec sb913-fixture pg_isready -U fixture_admin -d postgres -p 57913 >/dev/null 2>&1; then
+              if test "$(docker exec sb913-fixture psql -U fixture_admin -d postgres -p 57913 -Atqc 'show server_version_num')" = 170006; then break; fi
+            fi
+            sleep 1
+          done
+          test "$(docker exec sb913-fixture psql -U fixture_admin -d postgres -p 57913 -Atqc 'show server_version_num')" = 170006
+          PGSOCKET="$sock" node concurrent913-runner.mjs
