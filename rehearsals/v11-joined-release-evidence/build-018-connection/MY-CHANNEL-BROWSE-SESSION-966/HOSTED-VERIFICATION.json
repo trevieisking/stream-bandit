@@ -1,0 +1,44 @@
+{
+  "build": "SB966",
+  "scope": "My Channel main browse/profile/identity overlay lifecycle only; separate image, event and other manager scripts unchanged; shared identity save not exercised",
+  "state": "HOSTED_PRIVATE_PASS",
+  "priorSource": "c2224abe3f66009ef55c39cd5b35817881767759",
+  "rollbackSnapshot": 640,
+  "source": "278d0e557099f907a772c7c52fe3a7fb38766d2b",
+  "priorObserved": "Fictional A profile/about/avatar/groups/cards and open identity dialog remained after B replacement; removal left A body visible.",
+  "candidate": {
+    "scriptSHA256": "fecaaeabf682bee18285b7e45278358876d21442d3156b2276fcdf023db60ae4",
+    "htmlSHA256": "dceaea283c026b1912be8060dbc9cadea7c7730f6ad5a3866579f8126a91713d",
+    "module": "ce356a848329e13bb853f53fe774357fdce9ae88",
+    "test": "fe0d7e09910c085bed29fce30fb68f9b06b84222",
+    "wrapper": "38673553bddfae71252bb4390b2015e3c416dff7"
+  },
+  "browser": [
+    "A identity dialog switches B: old body and hidden fields gone, dialog0, B avatar/name/about/groups/film",
+    "B identity read correct; Cancel, no save",
+    "A filter second displays second film; B clears filter and old list",
+    "removal clears and sign-in; A restoration; late A→B ignored; B denial explicitly unauthorized, no old rows",
+    "320/390 both open identity, switch B inside 320 closes both, old fields0, B-only profile/avatar, removal from 390 clears both, restore A auto both, widths305/305 and375/375"
+  ],
+  "native": "996/996 (158905ms); targeted2/2",
+  "boundary": "fictional mocked fetch, mutations0; never Save shared identity, no actual records, V7, playback, provider, DB, or public changes.",
+  "snapshot": 641,
+  "priorSnapshot": 640,
+  "deployment": "appgdep_6b394f65abe48191a3779c14c7a8c23f",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_3b3dcc44e7308191a69b17129cce2fb5",
+  "archiveLocalSHA256": "7b0884004a51b78914b69cc319332253eb52da649d9a83456fed8e9bfb01d869",
+  "archiveStoredContentHash": "sha256:69e59afe2068db0f61e05d4a34c8ad95ea0f86629836981e7f1bc39fb26f1f96",
+  "audience": {
+    "owners": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "unsigned": {
+    "myChannel": 401,
+    "channels": 401,
+    "collections": 401,
+    "playlists": 401,
+    "mediaLibrary": 401
+  }
+}
