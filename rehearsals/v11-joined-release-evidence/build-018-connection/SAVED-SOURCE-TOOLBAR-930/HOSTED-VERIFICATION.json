@@ -1,0 +1,62 @@
+{
+  "step": "SB930",
+  "status": "verified owner-only connected preview deployed",
+  "sourceCommit": "45b1a1f6c9d87112c431c534ba89ddf1d633c827",
+  "versionNumber": 606,
+  "versionId": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_c200b6766ba481918ad86c182c7e2da1",
+  "deploymentId": "appgdep_6b38f4cecfcc8191b721a0200038469d",
+  "updatedAt": "2027-01-02T13:00:13.943676+00:00",
+  "archiveSHA256": "5e60fea345645cf2c27371d4e3afe89fa95eec67f4005b01255eb3774a16ed4a",
+  "rollback": {
+    "versionNumber": 605,
+    "sourceCommit": "00248755d667a283aa44f23b059974b21bdf79ee",
+    "versionId": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_6decbf1384cc81918fb68063c6bf1aaf"
+  },
+  "access": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0,
+    "unsignedHTTP": 401
+  },
+  "native": {
+    "passed": 927,
+    "total": 927,
+    "failed": 0,
+    "duration_ms": 134711.747018,
+    "routeProof": "Seven variants incl ordinary, tracked, exact direct locator, sample/legacy and unchanged unrelated; CSP exact, previous endpoints and guards preserved."
+  },
+  "browser": {
+    "fixture": "fictional Media Library one direct and one YouTube link; no external playback",
+    "desktop": [
+      "Two source bars existing Add/Show/Filter/Clear measured 44x44 and 22px glyph; hidden Clear remains zero",
+      "Independent no-match direct filter, clear, external matched Beta, clear",
+      "Website Icon Key lists both distinct sections, no overflow"
+    ],
+    "narrowFrames": [
+      {
+        "frame": 320,
+        "client": 305,
+        "pageScroll": 305,
+        "bar": 271,
+        "barScroll": 271,
+        "visibleIconsEach": 3,
+        "controls": "44x44/22",
+        "overlayWidth": 320,
+        "overflow": false
+      },
+      {
+        "frame": 390,
+        "client": 375,
+        "pageScroll": 375,
+        "bar": 341,
+        "barScroll": 341,
+        "visibleIconsEach": 3,
+        "controls": "44x44/22",
+        "overlayWidth": 390,
+        "overflow": false
+      }
+    ],
+    "limitations": "Managed desktop and narrow frames only, not physical phone or real account. Existing actions/callbacks retained; no provider requests, actual writes, publication or cost."
+  }
+}
