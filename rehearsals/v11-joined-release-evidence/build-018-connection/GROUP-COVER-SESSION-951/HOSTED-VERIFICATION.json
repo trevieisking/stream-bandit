@@ -1,0 +1,52 @@
+{
+  "step": "SB951",
+  "status": "private hosted snapshot 626 verified; local fictional browser and native tests",
+  "source": "2e5e3e49b477e20e7432e32200a56b8d833330fa",
+  "rollback_snapshot": 625,
+  "archive_sha256": "86cd086ec8dcc07003dba2bdeb17b9822a900d11c917f0f69209f85920c6cbc9",
+  "deployment": {
+    "id": "appgdep_6b3929eba7748191be34e69a8e752561",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_8fa341e474208191844f00255d49fc30",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-02T16:46:50.245115+00:00"
+  },
+  "version": 626,
+  "access": {
+    "mode": "custom",
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "unsigned": {
+    "channels": 401,
+    "collections": 401,
+    "playlists": 401,
+    "my-channel": 401
+  },
+  "native": {
+    "passed": 966,
+    "total": 966,
+    "duration_ms": 190053,
+    "targeted": "4/4"
+  },
+  "root_cause": "Mounted cover clients watched DOM mutation, expiry, storage and visibility but no direct same-tab account swap; old image/editor persisted without DOM change.",
+  "fix": "250ms existing prune/cleanup and closeEditor; pagehide stops, bfcache resume restarts, retains existing API and CSP policy, only four exact connected owner routes.",
+  "browser": {
+    "prior": "Actual fictional A red WebP visible both hero and editor; same-tab switch inside modal retained old image, editor and Edit button.",
+    "next": "Same swap removes hero, old edit controls and modal; fresh B blue hero and editor opens, Cancel preserves B. No writes.",
+    "phone": "320 Channels and 390 My Channel; cross-frame swap removes both old views and controls, widths 305/305 and 375/375, fresh B editors opened/Cancelled.",
+    "delayed": "During 3s editor read, Save/Remove disabled; swap before result; stale modal, image, edit absent, reads2/writes0.",
+    "fixtures": "Only mock fixture positioning adjusted; real script unchanged; fictional A/B, no real accounts or provider data."
+  },
+  "no_changes": "No real covers saved/removed, account/DB/Mux/V7/payment/public access changes."
+}
