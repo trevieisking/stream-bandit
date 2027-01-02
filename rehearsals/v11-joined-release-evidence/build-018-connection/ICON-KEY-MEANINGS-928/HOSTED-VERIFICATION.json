@@ -1,0 +1,41 @@
+{
+  "step": "SB928",
+  "status": "verified owner-only connected preview deployed",
+  "sourceCommit": "4e8afd9e67ccaf94c568aeba8c9d7cce6ace725d",
+  "versionNumber": 604,
+  "versionId": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_0cb67f747728819193e42d7da4be1812",
+  "deploymentId": "appgdep_6b38ee6a886c81919e1bb07b46893052",
+  "updatedAt": "2027-01-02T12:32:56.563894+00:00",
+  "archiveSHA256": "f4be679964432bbc72dd94711dd78b6ed869f2ee6781cec041286cbb7b967f78",
+  "rollback": {
+    "versionNumber": 603,
+    "sourceCommit": "183d9c757329ca0a123f9c569b6c02c5e0263bd8",
+    "versionId": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_8943c96a3f888191ab394d0d35efd385"
+  },
+  "access": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0,
+    "unsignedHTTP": 401
+  },
+  "native": {
+    "passed": 925,
+    "total": 925,
+    "failed": 0,
+    "duration_ms": 224523.093754,
+    "routeProof": "42 exact authorized variants; only current guide script and exact CSP change; previous page UI, callbacks and unsigned gate preserved; sample/legacy unaffected; historical SB927 comparison pinned to its exact wrapper."
+  },
+  "browser": {
+    "fixture": "fictional Media Library one owner upload",
+    "results": [
+      "21 actual glyph entries, no horizontal overflow",
+      "Private title not reproduced in action label",
+      "Edit details/cover, Privacy and permissions, Check upload readiness, Add to Like and download metadata distinct and correct",
+      "Guide closes without writes"
+    ],
+    "limitations": "Managed desktop only; My Channel fixture denied current profile so no channel visual claim, no authenticated hosted browser or actual account/provider writes."
+  },
+  "change": "114 source-grounded action descriptions, dynamic labels normalized, selected/disabled state.",
+  "boundaries": "No provider, V7, payment, live account/DB/permission, public signup or public release changes."
+}
