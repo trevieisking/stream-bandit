@@ -1,0 +1,52 @@
+{
+  "step": "SB955",
+  "status": "Private hosted snapshot 630 verified; actual fictional browser and native tests",
+  "source": "6826862d383249caadafd1bb77a4e5d4d4d21c75",
+  "rollback_snapshot": 629,
+  "archive_sha256": "c87dc2e324811f09200ad3a648aed2ef46021ecce17887abeffe147737604048",
+  "deployment": {
+    "id": "appgdep_6b393340855c81919fb47ee49570e332",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_16863d8a28d88191bf7219c4a32b740a",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-02T17:26:38.435838+00:00"
+  },
+  "version": 630,
+  "access": {
+    "mode": "custom",
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "unsigned": {
+    "channels": 401,
+    "studio": 401,
+    "library": 401,
+    "search": 401
+  },
+  "native": {
+    "passed": 974,
+    "total": 974,
+    "duration_ms": 155681.401649,
+    "targeted": "2/2",
+    "historical_exact_tests": "954 pinned to immutable beforeQuickSearchSession955, unchanged assertions."
+  },
+  "root_cause": "Actual short matches existing guard hid rows on account switch but left open dialog and prior query value and global-search link. Ordinary collapse discarded guard while private term remained.",
+  "fix": "Track actual query session even when matches collapsed; same-tab 250ms check, stale result link/submit guard, clear term, hrefs, results/cache and dialog. Existing generations/abort, matcher, APIs and route behavior unchanged; exact 13 mounted quick-search pages and connected variants only.",
+  "browser": {
+    "prior": "A private title/synopsis and q=Fictional link; swap collapsed quick matches but open dialog retained previous term.",
+    "next": "Swap clears input, row links and full query link, closes dialog; reopen B title/synopsis only. Delayed query switched before response, after3.2s dialog closed, input blank, links0.",
+    "phone": "320 Channels and390 Studio cross-frame both query dialogs clear and close, reopen B both, widths305/305 and375/375.",
+    "writes": "No actual data, account/permissions, links clicked or writes."
+  },
+  "no_changes": "No DB, provider, billing, V7/public release or audience change."
+}
