@@ -1,0 +1,52 @@
+{
+  "step": "SB954",
+  "status": "Private hosted snapshot 629 verified; actual fictional browser and native tests",
+  "source": "ae490fe06267cc8b90abdb33fdb7de848eec8920",
+  "rollback_snapshot": 628,
+  "archive_sha256": "c964a719675daa0cd63e19cff10b196cb348ebded96b987b80d7d0a0e9fe2e60",
+  "deployment": {
+    "id": "appgdep_6b3930e640708191a9fbca386eb35d3d",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_b88e5fe6e77c8191a2f2bc0d4aa3666e",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-02T17:16:36.874943+00:00"
+  },
+  "version": 629,
+  "access": {
+    "mode": "custom",
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "unsigned": {
+    "settings": 401,
+    "channels": 401,
+    "studio": 401,
+    "library": 401
+  },
+  "native": {
+    "passed": 972,
+    "total": 972,
+    "duration_ms": 188418.212141,
+    "targeted": "2/2",
+    "historical_exact_tests": "953 pinned to immutable beforeHeaderSession954, assertion unchanged."
+  },
+  "root_cause": "Actual static header local session badge watched expiry and page return but missed direct same-tab/storage signin/out; green stale account badge remained.",
+  "fix": "250ms validated local session expiry comparison, only updates text if changed; storage/visibility and pagehide/resume. Existing green paint, link and same-route sign-in return unchanged; no new authorization claims or API calls. Exact existing 21 owner routes and connected variants only; sample/legacy/library unchanged.",
+  "browser": {
+    "prior": "Actual initial green Account · session active; sign out fictional then >1.1s stayed green and active.",
+    "next": "Active rgb(230,246,235), signout white inactive Sign in; sign-in green active, 1.8s expiry white inactive, valid restore then invalid token white inactive. Existing Library href unchanged.",
+    "phone": "320 Settings and390 Channels, both cross-frame signout inactive, sign-in active, expiry inactive, widths305/305 and375/375.",
+    "writes": "No actual login, account/permission changes or link navigation."
+  },
+  "no_changes": "No real accounts, DB, provider, payment/V7/public release or audience changes."
+}
