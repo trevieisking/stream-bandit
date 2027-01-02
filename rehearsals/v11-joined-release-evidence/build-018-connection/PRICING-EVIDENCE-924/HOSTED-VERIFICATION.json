@@ -1,0 +1,70 @@
+{
+  "step": "SB924",
+  "source": "cb10ce89ab01fc791d8495199fceac6cb3c96963",
+  "rollback": 599,
+  "version": {
+    "version": {
+      "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_1ca6d6a064a8819184d0a0025561ce00",
+      "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+      "version_number": 600,
+      "source": {
+        "commit_sha": "cb10ce89ab01fc791d8495199fceac6cb3c96963"
+      },
+      "archive_storage": {
+        "archive_format": "tar",
+        "sediment_file_id": "file_00000000efd491f4a3ec9d66f7cd0f12",
+        "content_hash": "sha256:7613f75f7c3f2eb65fef6cb30f0d1edc366755b5dbd43d1a490cdbba212a44fa",
+        "size_bytes": 20654080,
+        "file_count": 534
+      },
+      "screenshot_url": null,
+      "deployment_id": "appgdep_6b386241610c819193287e1d7e6e91f4"
+    },
+    "latest": 600,
+    "policy": {
+      "mode": "custom",
+      "owners": 1,
+      "groups": 0,
+      "editors": 0,
+      "external": 0
+    }
+  },
+  "deployment": {
+    "id": "appgdep_6b386241610c819193287e1d7e6e91f4",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_1ca6d6a064a8819184d0a0025561ce00",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-02T02:34:55.502447+00:00"
+  },
+  "archiveSha256": "818608a65f5606a5b358932276378d0a4a7d87ed1f761ea4c99845970bcadf80",
+  "tests": {
+    "native": "920/920",
+    "mountedBrowser": [
+      320,
+      390,
+      1366
+    ],
+    "unsigned": [
+      401,
+      401
+    ]
+  },
+  "sources": {
+    "ctMaster": "4a0c2a2bb191368a1e664256fe8cd85af688e410",
+    "sbMaster": "9da73f872c2e134b0f6c1bfdd65a46b689ba65e2",
+    "ct317": "30dec2beb6f81406a82a3510d2620aae0056f920",
+    "ct321": "9e11c8f4d53200dcdf8ca1818a30d852b1c69067",
+    "ct349": "ea5964c3cb17537a77c87be9d194cb8e1ab1ee80",
+    "ct351": "c8f2efb33bfcb7240aa48adb1b8694e6f78b9b04"
+  },
+  "change": "Exact Future Pricing factual checkpoint through snapshot599/CT369, correction of stale Group Events and group video claims; direct Messenger photo/reaction/delete and private subscriber request/readiness recorded. CT229 Story video trusted duration, original hosted audio, global events, Dating admission, buyer catalogue, public signup, SB775 direct-inclusive saved-copy and website placement remain held. Matrix prices, plan features, controls, CSP, existing locks and legal wording untouched, no providers, real entitlements or payment. Earlier SB915 historical comparison pinned to exact pre-SB924 wrapper; no weakened assertions.",
+  "boundary": "Private evidence only; no changes to prices, plans, legal agreements, paid activation, account/DB/provider/V7/public release."
+}
