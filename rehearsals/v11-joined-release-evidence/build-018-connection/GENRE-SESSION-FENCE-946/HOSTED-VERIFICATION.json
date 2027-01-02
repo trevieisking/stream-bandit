@@ -1,0 +1,87 @@
+{
+  "scope": "private creator-owned custom genres and eligible title editor",
+  "checkedAt": "2027-01-02T15:56:55Z",
+  "baseline": {
+    "snapshot": 620,
+    "commit": "404b5e2c2e577604c75c3f7f22caadc72436e2b6",
+    "rollbackVersion": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_75aa4e604be48191994b838b3ba236a9"
+  },
+  "cause": "Before this fix the 250ms interval only closed a share dialog. Other saved account A genre/title output and open Manage titles remained visible after direct same-tab session replacement; closed assignment dialog could retain hidden title DOM. Actual fictional mounted page reproduced.",
+  "fix": "250ms exact active session fence clears original list, tag output, controls, share and modal state on account switch, clears hidden chosen-title DOM, warning and heading on cancellation/session loss, restarts watcher after persisted page return, preserves all current requests/confirmations and permissions.",
+  "native": {
+    "tests": 956,
+    "passed": 956,
+    "failed": 0,
+    "durationMs": 150728.64219,
+    "targeted": 2,
+    "checks": [
+      "actual script session watch",
+      "scrub hidden title fields and warning",
+      "pagehide/persisted return",
+      "ordinary/tracked only",
+      "exact CSP",
+      "sample/library/unsigned unchanged",
+      "all existing mutations and share actions preserved"
+    ]
+  },
+  "browser": {
+    "scope": "actual mounted prior and candidate fictional local fixture; all fetches mocked",
+    "priorDesktop": "A genre and title remained visible, modal still open and one title choice after session change",
+    "nextDesktop": "A names absent from visible and hidden DOM, modal closed, titleChoices0, warning cleared; B list and B titles only; Cancel removed hidden choices; no writes",
+    "phone320": "old A absent, modal closed/choices0, B list reads, 305/305",
+    "phone390": "same including B→A while manage modal open, 375/375",
+    "delayedResponse": "fictional title request visibly loading/Save disabled, changed session, after >3s old genre/title absent, modal closed, choices0, writes0",
+    "noSaveOrDeleteClicks": true,
+    "actualWrites": 0
+  },
+  "sources": [
+    {
+      "name": "genre-session-fence946.mjs",
+      "result": {
+        "commit_sha": "7cb9cc18cf38557e911f22bf23cc90bd0f03e541"
+      }
+    },
+    {
+      "name": "genre-session-fence946.test.mjs",
+      "result": {
+        "commit_sha": "8d0db6bbbc6d45427bf5e63fb67acc18c10d5d5c"
+      }
+    },
+    {
+      "name": "wrapper.patch",
+      "result": {
+        "commit_sha": "4f09f38fdd9165c6d96f7536e7268c077034c76c"
+      }
+    }
+  ],
+  "localHashes": {
+    "module": "cd7f518d17485046ce5811ca76fcdcd592710dc1acf4794a2750b463b7b221e1",
+    "test": "27da3736f794b9250ffd086ec8df8744ca58c446c97e85e28de88ae33b935e46",
+    "index": "c2e6d8437658219833504d3baee44a3e9bd5630ecd51a3e660c6c082acfebec5",
+    "archive": "d9b0d6abcdd21f2539dbd66b22f25da788bf326b8f77ababb148eee78352481a"
+  },
+  "hosted": {
+    "source": {
+      "commit_sha": "278ef267fba256b0298e7b71abb0e782b680dbdd"
+    },
+    "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_85e271b589388191ae8351284b5e24aa",
+    "snapshot": 621,
+    "deployment": "appgdep_6b391e26f3d88191a027104d5f7b95da",
+    "status": "succeeded",
+    "audience": {
+      "mode": "custom",
+      "version": 621,
+      "users": 1,
+      "groups": 0,
+      "editors": 0,
+      "external": 0
+    },
+    "unsigned": {
+      "ordinary": 401,
+      "tracked": 401,
+      "library": 401
+    },
+    "realSignedInTest": "not run; fictional only"
+  },
+  "boundaries": "No actual account reads/writes, database/migration, provider, V7, payments, public signup/promotion or permission changes. SB943 separate approval remains pending."
+}
