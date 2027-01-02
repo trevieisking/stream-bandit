@@ -1,0 +1,23 @@
+diff --git a/dist/server/index.js b/dist/server/index.js
+index 42b1919..b7dfacb 100644
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -754,4 +754,6 @@ export const beforeGroupDraftSession947=mount946(beforeGenreSessionFence946);
+ import {mount947} from "./group-draft-session947.mjs";
+ export const beforePlaylistEditorSession948=mount947(beforeGroupDraftSession947);
+ import {mount948} from "./playlist-editor-session948.mjs";
+-export default mount948(beforePlaylistEditorSession948);
++export const beforeMixedPlaylistSession949=mount948(beforePlaylistEditorSession948);
++import {mount949} from "./mixed-playlist-session949.mjs";
++export default mount949(beforeMixedPlaylistSession949);
+diff --git a/tests/playlist-editor-session948.test.mjs b/tests/playlist-editor-session948.test.mjs
+index eb1dfea..ceea5fa 100644
+--- a/tests/playlist-editor-session948.test.mjs
++++ b/tests/playlist-editor-session948.test.mjs
+@@ -1,5 +1,5 @@
+ import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import vm from 'node:vm';
+-import w,{beforePlaylistEditorSession948 as prior} from '../dist/server/index.js';import {patch948} from '../dist/server/playlist-editor-session948.mjs';
++import {beforeMixedPlaylistSession949 as w,beforePlaylistEditorSession948 as prior} from '../dist/server/index.js';import {patch948} from '../dist/server/playlist-editor-session948.mjs';
+ const O='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site/v11/connected/',p='stream-bandit-playlists-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},r=(v,a=true)=>new Request(O+v,{headers:a?{'oai-authenticated-user-id':'fixture'}:{}}),h=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
+ test('948 actual mounted playlist modal scrubs hidden record details on close and active/results session watcher clears on change',async()=>{const html=await(await w.fetch(r(p),env)).text(),s=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(s=>s.includes('scrubPlaylistDialog948')&&s.includes('startPlaylistWatch948'));assert(s);const a=s.indexOf('function scrubPlaylistDialog948'),b=s.indexOf(' function clear(){',a),controls=new Map(),q=id=>{if(!controls.has(id))controls.set(id,{textContent:'PRIVATE',hidden:false,value:'PRIVATE',disabled:false});return controls.get(id);};vm.runInNewContext(s.slice(a,b)+'scrubPlaylistDialog948();',{q});assert.equal(q('v11PlaylistName').value,'');assert.equal(q('v11PlaylistDescription').value,'');assert.equal(q('v11PlaylistPrivateNotice').textContent,'');assert(q('v11PlaylistPrivateNotice').hidden);assert(q('v11PlaylistSave').disabled);assert.equal(q('v11PlaylistDialogTitle').textContent,'Create private playlist');assert(s.includes('clear(){scrubPlaylistDialog948();seq++'));assert(s.includes('if(messageSession948&&!playlistIdentity948(messageSession948))clearPlaylistSession948();clear();active=session();messageSession948=active'));
+  const start=s.indexOf('function playlistIdentity948'),end=s.indexOf('\n})();',start);let clears=0,active={token:'A',until:100},current=active,messageSession948=active,playlistWatch948,interval,delay,closed=0;const message={textContent:'Saved A'};const e={},d={};const ctx={q,clear:()=>{clears++;active=null},get active(){return active},get messageSession948(){return messageSession948},set messageSession948(x){messageSession948=x},get playlistWatch948(){return playlistWatch948},set playlistWatch948(x){playlistWatch948=x},session:()=>current,message,dlg:{open:true,close(){closed++;this.open=false},addEventListener:(k,f)=>d[k]=f},clearInterval:()=>{interval=null},setInterval:(fn,ms)=>{interval=fn;delay=ms;return 1},window:{addEventListener:(k,f)=>e[k]=f},document:{addEventListener(){}}};vm.runInNewContext(s.slice(start,end),ctx);assert.equal(delay,250);interval();assert.equal(clears,0);d.close();assert.equal(clears,1);interval();assert.equal(message.textContent,'Saved A');current={token:'B',until:101};interval();assert.equal(clears,2);assert.equal(closed,1);assert.equal(message.textContent,'');assert(q('v11PlaylistReload').hidden);active=current;messageSession948=current;ctx.dlg.open=true;current={token:'C',until:102};e.storage({key:'other'});assert.equal(clears,2);e.storage({key:'sb-v11-build018-tab-session-v1'});assert.equal(clears,3);e.pagehide();assert(!interval);e.pageshow({persisted:true});assert(interval);});
