@@ -1,0 +1,34 @@
+{
+  "step": "SB918",
+  "source": "a45212a4eb7a4b9fbff11ce8682454e3aa199109",
+  "baseline": "cda00caeaa55e31bd8b7548f071688f8f1c75fd2",
+  "snapshot": 594,
+  "rollback": 593,
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_93b84907e5a481918d2f6a1f89480b35",
+  "deployment": "appgdep_6b3854cc97f88191b24b787b153d77f6",
+  "status": "succeeded",
+  "archiveSHA256": "bbe2567257bbb04364cf476d4a1f1ef8f739a01dc4ecd00f6ce29b5fa46b9087",
+  "local": {
+    "nativePass": 914,
+    "nativeFail": 0,
+    "mounted": [
+      320,
+      390,
+      1366
+    ],
+    "focused": 3,
+    "retainedEvent867": 3,
+    "originalAndSortedOrder": true,
+    "filterCancelApplyReset": true,
+    "noWrites": true
+  },
+  "hosted": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0,
+    "unsignedNormal": 401,
+    "unsignedTracked": 401
+  },
+  "scope": "My Channel published title search and sort presentation; existing matcher, data and separate event filters unchanged."
+}
