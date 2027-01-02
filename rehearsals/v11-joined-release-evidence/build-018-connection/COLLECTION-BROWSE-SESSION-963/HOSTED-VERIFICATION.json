@@ -1,0 +1,44 @@
+{
+  "build": "SB963",
+  "scope": "Collections main browse only, existing cover/manager/share unchanged",
+  "state": "HOSTED_PRIVATE_PASS",
+  "priorSource": "4b8b028732f1314bd5ca0edd0c7ec8d769a87b8e",
+  "rollbackSnapshot": 637,
+  "source": "bf248e4210e463566081738085feae76d29381ad",
+  "priorObserved": "Fictional A collection description, film and queue group444 remained after B and session removal.",
+  "candidate": {
+    "scriptSHA256": "8e0460cc4bbb3fe71349681622dbc968fcbf4884c4e42e050b679c98fc3c730c",
+    "htmlSHA256": "1247c19682046825d7392448cd39fc13e8ad7dccc6facbe67b90a5dfd6b1e5f0",
+    "module": "4c5735167683e181003a49fd4909cd12cfc483e7",
+    "test": "088fa1c857371f065c9f7b754c914a21e6f1cf54",
+    "wrapper": "9da00ffeda80e9da36b9afe7a484001c341eccef"
+  },
+  "browser": [
+    "same-account A second selection/filter exact id555... and inside=second, queue group555... unchanged",
+    "B swap clears old description/title/options/filter and B-only group666...",
+    "remove no data or queue, sign-in; A restoration auto",
+    "delayed A completed after B ignored; denied B zero cards/options explicit unauthorized",
+    "320 second selection/390 filter, B cross-frame both B-only queue group666, remove clears both, A restore from 320 both A-only; widths305/305 and375/375"
+  ],
+  "native": "990/990 (156258ms); targeted2/2",
+  "boundary": "fictional mocked fetch; no playback, real account/data, saves, DB/provider/public/V7 or new service changes.",
+  "snapshot": 638,
+  "priorSnapshot": 637,
+  "deployment": "appgdep_6b39480652d8819192db8d53a6b380ae",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_ae89428745788191a387d130fcd96132",
+  "archiveLocalSHA256": "9a5b8858f3c48f7fee23fa3488f37c713a10fc8e17415f06f2996791250d8269",
+  "archiveStoredContentHash": "sha256:1f551138245c7f20b27f45864370ac0568c7909df3066759e2142e51f1f313b3",
+  "audience": {
+    "owners": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "unsigned": {
+    "collections": 401,
+    "selectedCollection": 401,
+    "genres": 401,
+    "library": 401,
+    "queue": 401
+  }
+}
