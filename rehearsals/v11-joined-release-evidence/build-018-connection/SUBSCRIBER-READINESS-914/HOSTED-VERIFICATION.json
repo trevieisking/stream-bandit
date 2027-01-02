@@ -1,0 +1,25 @@
+{
+  "scope": "SB914 read-only private upload readiness with existing subscriber intent",
+  "baseSnapshot": 589,
+  "snapshot": 590,
+  "source": "143e37079b3a4f044401091e95914fe0565d8b5c",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_4b6d6708e3c481919c71ae124f418844",
+  "deployment": "appgdep_6b3847fc16488191bc164c054c0e2f43",
+  "archiveSha256": "62d2b64b4a99e639b969ee19377a6220159b2a8a8189595885c8b108453dc086",
+  "moduleSha256": "92bab8079bfdf097d8f1a67e3bb7fac7fea2f030641c1e0ba85d8e3a0cc66d93",
+  "testSha256": "a1dce68a86abd12c02b5f8758bfaeee32bfba083b26f7e7259b9750bd9210b57",
+  "checks": "910/910 exact cumulative, 3 mounted widths 320/390/1366 verified current subscriber Yes/No, double exact read, denial and changed clears, expiry, zero writes; CSP and unaffected routes exact",
+  "ownerOnly": {
+    "users": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "unsignedHttp": [
+    401,
+    401
+  ],
+  "actualAccess": "Only me, subscriber entitlement disabled",
+  "rollback": 589,
+  "checkedAt": "2027-01-02T00:43:30Z"
+}
