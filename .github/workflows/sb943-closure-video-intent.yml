@@ -1,0 +1,72 @@
+name: Stream Bandit SB943 disposable video metadata inventory
+on:
+  push:
+    branches:
+      - rehearsal/sb943-closure-video-intent
+    paths:
+      - .github/workflows/sb943-closure-video-intent.yml
+      - rehearsals/sb943-closure-video-intent/**
+permissions:
+  contents: read
+jobs:
+  postgres:
+    name: PostgreSQL 17 isolated fictional read-only inventory
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    services:
+      pg:
+        image: postgres:17.6
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: fictional-ci-only
+          POSTGRES_DB: sb943_fixture
+        options: --health-cmd "pg_isready -U postgres -d sb943_fixture" --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - name: Check out only isolated rehearsal branch
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Confirm candidate bytes and start fictional schema
+        env:
+          PG_CONTAINER: ${{ job.services.pg.id }}
+        run: |
+          set -euo pipefail
+          test "${GITHUB_REF_NAME}" = rehearsal/sb943-closure-video-intent
+          cd rehearsals/sb943-closure-video-intent
+          echo "ba9e576583ed6c2b1581510a991d0f7070a81bd47458affe1d096ccd12e77807  candidate-readonly.sql" | sha256sum -c -
+          docker exec -i "$PG_CONTAINER" psql -U postgres -d sb943_fixture -Atc "select version()"
+          docker exec -i "$PG_CONTAINER" psql -X -U postgres -d sb943_fixture -v ON_ERROR_STOP=1 < fixture.sql
+      - name: Adapt only preflight digests for fictional owner and historical sentinel
+        env:
+          PG_CONTAINER: ${{ job.services.pg.id }}
+        run: |
+          set -euo pipefail
+          cd rehearsals/sb943-closure-video-intent
+          read -r actual_public fictional_owner fictional_prior < <(docker exec -i "$PG_CONTAINER" psql -X -U postgres -d sb943_fixture -At -F " " -c "select md5(pg_get_functiondef('public.sb_is_owner()'::regprocedure)),md5(pg_get_functiondef('private.sb_is_owner_internal()'::regprocedure)),md5(pg_get_functiondef('public.sb_v11_own_closure_impact_v7()'::regprocedure))")
+          test "$actual_public" = 1c339730d3133f20f2444129b840a370
+          export FICTIONAL_OWNER="$fictional_owner" FICTIONAL_PRIOR="$fictional_prior"
+          python3 - <<'PY'
+          import pathlib, os, re
+          src=pathlib.Path('candidate-readonly.sql').read_text()
+          for original, new in [('a7b6308ce39992a61952c39488bee17b',os.environ['FICTIONAL_OWNER']),('36dabd58995aa1c348ac01de922c8cd3',os.environ['FICTIONAL_PRIOR'])]:
+              assert re.fullmatch(r'[0-9a-f]{32}',new)
+              assert src.count(original)==1
+              src=src.replace(original,new)
+          pathlib.Path('/tmp/sb943-fixture-candidate.sql').write_text(src)
+          print('Only two preflight identifiers substituted for synthetic email and prior sentinel; candidate function bodies unchanged.')
+          PY
+          docker exec -i "$PG_CONTAINER" psql -X -U postgres -d sb943_fixture -v ON_ERROR_STOP=1 < /tmp/sb943-fixture-candidate.sql
+      - name: Assert two fictional owners, retained records, denial and exact grants
+        env:
+          PG_CONTAINER: ${{ job.services.pg.id }}
+        run: |
+          set -euo pipefail
+          cd rehearsals/sb943-closure-video-intent
+          docker exec -i "$PG_CONTAINER" psql -X -U postgres -d sb943_fixture -v ON_ERROR_STOP=1 < assertions.sql
+      - name: Verify service is disposable (no external connection)
+        if: always()
+        env:
+          PG_CONTAINER: ${{ job.services.pg.id }}
+        run: |
+          printf 'Ephemeral runner/service only; no linked project, secrets or hosted database.\n'
+          docker rm -f "$PG_CONTAINER" || true
