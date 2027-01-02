@@ -1,0 +1,87 @@
+{
+  "scope": "separate private mixed-source playlist draft editor",
+  "checkedAt": "2027-01-02T16:25:42Z",
+  "baseline": {
+    "snapshot": 623,
+    "commit": "ce46db596f559a88340540ec8f07db54816e6e86",
+    "rollbackVersion": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_4cdb3b5a69008191a25b5abdd8d335e1"
+  },
+  "cause": "Separate mixed/private playlist controller lacked immediate session watch. Prior actual mounted fictional A existing mixed draft retained open modal, private name, title order and 23 output children after same-tab session replacement.",
+  "fix": "250ms exact active session check, matching session-storage event, hidden/pagehide and persisted page-return restart. Calls existing clear/abort, closes nested unsaved-order gate and copy editor/impact surface, removes all dynamic private field/list/status data and original modal. Existing draft creation, save/order, playback, copied details, discard confirmations and scoped APIs unchanged.",
+  "native": {
+    "tests": 962,
+    "passed": 962,
+    "failed": 0,
+    "durationMs": 141474.910356,
+    "targeted": 2,
+    "checks": [
+      "actual mounted private editor lifecycle",
+      "session watcher and storage key",
+      "pagehide/persisted return",
+      "existing clear/abort/inner modal cleanup",
+      "normal/tracked/privateDraft locator only exact script/CSP",
+      "sample/Channels/native editor/unsigned intact"
+    ]
+  },
+  "browser": {
+    "scope": "actual mounted prior and candidate fictional local fixture, all fetch mocked",
+    "priorDesktop": "private A name and titles visible, modal open and output children23 after switch",
+    "nextDesktop": "old A absent even hidden text; dialog closed, output children0, private inputs0, status blank; B reopens correct draft and two titles; Done clears B",
+    "phone320": "A open, switch both frames removes old data, width305/305",
+    "phone390": "same, width375/375; B list reopens",
+    "delayed": "Loading private draft, Done disabled, switch while read delayed then >3sec no old response or modal, private inputs0",
+    "unsavedDiscard": "320 entered fictional initial name/added title, Done opened Discard unsaved playlist order, switched other 390 frame; original and nested dialogs closed, output/fields0; no confirm or save",
+    "actualWrites": 0,
+    "noSaveDiscardPlaybackClicks": true
+  },
+  "sources": [
+    {
+      "name": "mixed-playlist-session949.mjs",
+      "result": {
+        "commit_sha": "04ff7c221e0bc0a46a45ed78fa7c9a7e17648e32"
+      }
+    },
+    {
+      "name": "mixed-playlist-session949.test.mjs",
+      "result": {
+        "commit_sha": "e055ea0aaa65dbfa21169eedef03af034027a02e"
+      }
+    },
+    {
+      "name": "wrapper.patch",
+      "result": {
+        "commit_sha": "83f4726361aff2bbe93cf8b43ed801df75a68cef"
+      }
+    }
+  ],
+  "localHashes": {
+    "module": "368d45f3ffbf5ff2a84d891fe054458742af72255799be5b1f3f3b522b2cc4aa",
+    "test": "cdc29d5235785d1c5f6e95ed904147ce1a13ed2ac5c27479bc2ee6bb46f3267b",
+    "index": "5fc1515b84e190798028fe52d1a71d72dc20f8101afbb32eef6e9fa0508ce063",
+    "archive": "883854bbdde6b09f8d719b1bd3b29a26696c991fd07cc5c514d93dee144a67f0"
+  },
+  "hosted": {
+    "source": {
+      "commit_sha": "afdad1866019e665253b9ce8258e54fe4965933f"
+    },
+    "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_3173b0086b7081918475b530785920a5",
+    "snapshot": 624,
+    "deployment": "appgdep_6b3924debc7881918ae1d30b3e1f1a41",
+    "status": "succeeded",
+    "audience": {
+      "mode": "custom",
+      "version": 624,
+      "users": 1,
+      "groups": 0,
+      "editors": 0,
+      "external": 0
+    },
+    "unsigned": {
+      "playlist": 401,
+      "trackedPlaylist": 401,
+      "privateDraftLocator": 401
+    },
+    "realSignedInTest": "not run; fictional only"
+  },
+  "boundaries": "No actual account, database, provider, V7, payments, public signup/promotion or permissions changed. SB943 separate approval remains pending."
+}
