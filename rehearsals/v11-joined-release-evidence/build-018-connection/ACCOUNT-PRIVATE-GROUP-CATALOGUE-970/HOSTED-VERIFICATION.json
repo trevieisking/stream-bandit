@@ -1,0 +1,28 @@
+{
+  "snapshot": 645,
+  "source": "c02077e1695b47eeb1781cc799c6db8fa245d4af",
+  "deployment": "appgdep_6b395965a46881919813c496bfdbbcf9",
+  "versionId": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_15ff3c2342c48191bf91e57a4fbd9bdc",
+  "rollback": 644,
+  "archiveSha256": "fe1cf6011ecebc805d43d57a421f468e8d3cc9ad338841bc6007d6bbad83812b",
+  "archiveStorageHash": "sha256:82bb2fc98749a892f618f8edc95a57ee9a16e1efead59913e5738be26c1c16fd",
+  "deploymentStatus": "succeeded",
+  "ownerOnly": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "unsigned": {
+    "privacy": 401,
+    "trackedPrivacy": 401,
+    "settings": 401
+  },
+  "native": {
+    "passed": 1004,
+    "failed": 0,
+    "durationMs": 339903.065523
+  },
+  "exactSourceAndBrowserCommit": "efdf70864ee46045ec31b01b4d036d0ad71f1026",
+  "boundaries": "Three existing authenticated read-only endpoints, no new server or database capability. Synthetic file capture only, actual account data untouched, public/V7 unchanged."
+}
