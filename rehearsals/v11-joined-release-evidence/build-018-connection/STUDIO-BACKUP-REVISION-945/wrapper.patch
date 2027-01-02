@@ -1,0 +1,23 @@
+diff --git a/dist/server/index.js b/dist/server/index.js
+index e4fbee7..2c724ae 100644
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -746,4 +746,6 @@ export const beforeCompactAccountChecks942=mount941(beforePolicyPrivacyFacts941)
+ import {mount942} from "./compact-account-checks942.mjs";
+ export const beforeReleaseRevisionFence944=mount942(beforeCompactAccountChecks942);
+ import {mount944} from "./release-revision-fence944.mjs";
+-export default mount944(beforeReleaseRevisionFence944);
++export const beforeStudioBackupRevision945=mount944(beforeReleaseRevisionFence944);
++import {mount945} from "./studio-backup-revision945.mjs";
++export default mount945(beforeStudioBackupRevision945);
+diff --git a/tests/release-revision-fence944.test.mjs b/tests/release-revision-fence944.test.mjs
+index 1930055..3c281fb 100644
+--- a/tests/release-revision-fence944.test.mjs
++++ b/tests/release-revision-fence944.test.mjs
+@@ -1,5 +1,5 @@
+ import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import vm from 'node:vm';
+-import w,{beforeReleaseRevisionFence944 as prior} from '../dist/server/index.js';import {patch944,sameSavedRelease944} from '../dist/server/release-revision-fence944.mjs';
++import {beforeStudioBackupRevision945 as w,beforeReleaseRevisionFence944 as prior} from '../dist/server/index.js';import {patch944,sameSavedRelease944} from '../dist/server/release-revision-fence944.mjs';
+ const O='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site/v11/connected/',p='stream-bandit-studio-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},r=(q,a=true)=>new Request(O+q,{headers:a?{'oai-authenticated-user-id':'fixture'}:{}}),h=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
+ const id='11111111-1111-4111-8111-000000000001',base={ok:true,siteId:id,revision:3,state:{pages:[{id,title:'Home',placed:[]}],forms:[],design:{title:'Site'}}};
+ test('944 saved revision and full saved state must match; key order harmless, array order matters',()=>{assert(sameSavedRelease944(base,structuredClone(base)));const empty={ok:true,siteId:null,revision:0,state:{pages:[],forms:[],design:null}};assert(sameSavedRelease944(empty,structuredClone(empty)));assert(!sameSavedRelease944(empty,base));assert(sameSavedRelease944(base,{...base,state:{forms:[],design:{title:'Site'},pages:base.state.pages}}));for(const x of [null,{...base,revision:4},{...base,siteId:'22222222-2222-4222-8222-000000000002'},{...base,state:{...base.state,pages:[{...base.state.pages[0],title:'Changed'}]}},{...base,state:{...base.state,forms:[{}]}}])assert(!sameSavedRelease944(base,x));});
