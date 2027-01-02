@@ -1,0 +1,35 @@
+{
+  "step": "SB917",
+  "source": "cda00caeaa55e31bd8b7548f071688f8f1c75fd2",
+  "baseline": "f3c27340fee822d7ead4e0ccf284e472af0493ed",
+  "snapshot": 593,
+  "rollback": 592,
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_7900cacdf400819181bcd13ee4e4afb2",
+  "deployment": "appgdep_6b3852490b08819189bba4731204573c",
+  "status": "succeeded",
+  "archiveSHA256": "3677c15d9cbb6ec9087e2de97c93e4da3664242a4bc92b86b07f5fabe79bd703",
+  "local": {
+    "nativePass": 913,
+    "nativeFail": 0,
+    "mounted": [
+      320,
+      390,
+      1366
+    ],
+    "focusedSearchCases": 3,
+    "retained916": 3,
+    "retained913": 3,
+    "cancelAndReopen": true,
+    "independentUploadFilter": true,
+    "noWrites": true
+  },
+  "hosted": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0,
+    "unsignedNormal": 401,
+    "unsignedTracked": 401
+  },
+  "scope": "Only existing Media Library title search presentation. Existing matching, private upload status filter, labels, card controls, access and backend unchanged."
+}
