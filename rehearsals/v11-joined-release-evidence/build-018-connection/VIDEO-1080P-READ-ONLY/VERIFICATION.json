@@ -1,0 +1,44 @@
+{
+  "status": "read-only source and fictional quality selector check; actual provider asset verification outstanding",
+  "siteSnapshot": 604,
+  "siteCommit": "4e8afd9e67ccaf94c568aeba8c9d7cce6ace725d",
+  "edge": {
+    "slug": "sb-v11-owner-upload",
+    "version": 7,
+    "digest": "15e4bff8862dc31727f655cc1c50877697abdb504ff1cc994f9e949d77599dcf",
+    "settings": {
+      "playback_policies": [
+        "signed"
+      ],
+      "video_quality": "basic",
+      "max_resolution_tier": "1080p"
+    },
+    "sourceLine": 208,
+    "titlePlaybackVersion": 4,
+    "titlePlaybackDigest": "a77ccace612e8813ceddca9dd6ea4483bbab1800f0fe327a86ff9552b09a4929",
+    "noExplicit720CapInReadSource": true
+  },
+  "fixtures": {
+    "actualMountedRouteCallbacks": [
+      "owner upload",
+      "signed library title",
+      "library queue",
+      "private playlist draft queue",
+      "studio group queue"
+    ],
+    "cases": [
+      "fictional manifest with 270/720/1080: exact handler yields Auto,270p,720p,1080p",
+      "fictional manifest with 270/720 only: no invented 1080p",
+      "all unsigned routes refused401",
+      "no provider traffic or video content loaded"
+    ]
+  },
+  "officialDocs": [
+    "https://www.mux.com/docs/api-reference/video/direct-uploads",
+    "https://www.mux.com/docs/api-reference/video/assets",
+    "https://www.mux.com/docs/guides/control-playback-resolution",
+    "https://www.mux.com/docs/pricing/overview"
+  ],
+  "conclusion": "V11 owner uploader already requests signed Basic 1080p maximum. Player reflects actual manifest levels, so 720p observed could reflect asset source/processing/delivery, not a hard-coded V11 720p cap. Existing asset provider metadata and physical playback still unverified; higher resolution may affect storage/delivery rate. Do not change plan/upload/convert/resolution defaults or force 1080p; next safe check is one existing eligible Basic asset metadata if permitted.",
+  "changes": "None to site, Edge, provider, DB, pricing or account."
+}
