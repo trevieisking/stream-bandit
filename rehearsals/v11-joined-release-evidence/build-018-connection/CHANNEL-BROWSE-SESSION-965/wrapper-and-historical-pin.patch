@@ -1,0 +1,22 @@
+diff --git a/dist/server/index.js b/dist/server/index.js
+index de5417b..06e3c2a 100644
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -786,4 +786,6 @@ export const beforeCollectionBrowse963=mount962(beforeFilteredGenreManager962);
+ import {mount963} from "./collection-browse-session963.mjs";
+ export const beforePlaylistBrowse964=mount963(beforeCollectionBrowse963);
+ import {mount964} from "./playlist-browse-session964.mjs";
+-export default mount964(beforePlaylistBrowse964);
++export const beforeChannelBrowse965=mount964(beforePlaylistBrowse964);
++import {mount965} from "./channel-browse-session965.mjs";
++export default mount965(beforeChannelBrowse965);
+diff --git a/tests/playlist-browse-session964.test.mjs b/tests/playlist-browse-session964.test.mjs
+index d049eb6..d96867a 100644
+--- a/tests/playlist-browse-session964.test.mjs
++++ b/tests/playlist-browse-session964.test.mjs
+@@ -1,4 +1,4 @@
+-import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import vm from 'node:vm';import w,{beforePlaylistBrowse964 as prior} from '../dist/server/index.js';import {patch964} from '../dist/server/playlist-browse-session964.mjs';
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import vm from 'node:vm';import {beforeChannelBrowse965 as w,beforePlaylistBrowse964 as prior} from '../dist/server/index.js';import {patch964} from '../dist/server/playlist-browse-session964.mjs';
+ const O='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site/v11/connected/',p=k=>'stream-bandit-'+k+'-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},r=(v,a=true)=>new Request(O+v,{headers:a?{'oai-authenticated-user-id':'fixture'}:{}}),h=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
+ const script=html=>[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]).find(x=>x.includes("const cfg=document.getElementById('v11-browse-config')"));
+ test('964 actual Playlists current account fence, old selection/search scrub, retained same identity route, stale callbacks rejected',async()=>{
