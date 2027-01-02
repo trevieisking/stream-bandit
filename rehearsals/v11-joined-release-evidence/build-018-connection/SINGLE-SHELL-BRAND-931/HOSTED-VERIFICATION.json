@@ -1,0 +1,40 @@
+{
+  "step": "SB931 single shell brand",
+  "ownerRequest": "2 Jan 13:02:32 remove the second logo highlighted in Library header; retain the left menu logo",
+  "parentSnapshot": 606,
+  "snapshot": 607,
+  "sourceCommit": "f1e47d89139df287258cf098e0dd16ad39b1e465",
+  "archiveSha256": "59fa9eb92572c9c3aeb6fc84f20bc5c5025c92f63a69ed81e6e5e3d0ea0d2f03",
+  "versionId": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_e273679ccfbc8191ab9d9104436e11e1",
+  "deploymentId": "appgdep_6b38f6a6dacc819187f60d83d12fd274",
+  "deploymentStatus": "succeeded",
+  "nativeTests": {
+    "passed": 929,
+    "total": 929,
+    "durationMs": 147623.735879
+  },
+  "target": "22 shared branded rail routes; exact HTML except inert responsive CSS; all script hashes, favicon, share artwork, login and standalone branding unchanged",
+  "fictionalBrowser": {
+    "desktopWidth": 1348,
+    "desktopHeaderHidden": true,
+    "desktopRailVisible": true,
+    "desktopMenuTogglePass": true,
+    "phoneWidths": [
+      305,
+      375
+    ],
+    "phoneDrawerClosed": "header mark visible, rail mark hidden",
+    "phoneDrawerOpen": "header mark hidden, rail mark visible",
+    "overflow": false,
+    "physicalPhoneNotRun": true
+  },
+  "access": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0,
+    "unsignedLibrary": 401
+  },
+  "rollbackSnapshot": 606,
+  "changes": "presentation only; no database, provider, records, public signup or V7 changes"
+}
