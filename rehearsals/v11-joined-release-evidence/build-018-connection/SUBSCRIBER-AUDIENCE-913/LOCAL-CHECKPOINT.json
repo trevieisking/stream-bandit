@@ -1,0 +1,19 @@
+{
+  "step": "SB913",
+  "status": "LOCAL only, not deployed; exact owner approval required before additive shared database migration",
+  "source": "c94bd5d5e990b3f4111a8ebf49a05865c7a5203e",
+  "base": "90ddfc4e32e6cf51fc81bec4ada5bebfb1bebd98 snapshot588",
+  "archiveSHA": "9dd3ad13beffd89dc08cb36417a94385a9b16e495535846592d4db6706a926c4",
+  "sqlSHA": "69d8a9a05fe6272c5284e8c3d9aa1c066af82179e41ef2f9ce4daf6e6d071777",
+  "sqlBranch": "rehearsal/sb913-subscriber-audience-native-20270102",
+  "nativeRun": 53222325998,
+  "nativeJob": 164815697061,
+  "nativeCommit": "0f97f10049c3fb9f800c85e69bf2f0cb98f2f5fd",
+  "nativeRunnerSHA": "cc8fbfcf42c8d7bdf1565fe7082af8c11285dc922609cb6a1fdbd1acf3908381",
+  "actualBaseDigests": {
+    "command": "1fba6aac09cb31f121bc8eb93495b3bf",
+    "wrapper": "9d90c03344ea23d0f93a8f1fb7d64472"
+  },
+  "test": "PGlite and four independent PG17.6 backends: exact replay/CAS/source lock/owner-only/no access. 907/907 cumulative native; original header912 historical byte proof pinned to original immutable wrapper, assertions unchanged. 320/390/1366 actual mounted fictional nested overlay, explicit save/cancel, lost response retry, exact reopen/clear, stale/denied no writes, actual audience Only me. No actual records, DB/provider, V7, signup or cost changes.",
+  "scope": "separate subscriber-only audience request for existing private saved owner Mux videos; no legacy visibility change, no subscriber access/paid entitlement or publication. Existing public-intent video must be set Private first. No actual user records written."
+}
