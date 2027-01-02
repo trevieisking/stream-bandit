@@ -1,0 +1,34 @@
+{
+  "step": "SB916",
+  "source": "f3c27340fee822d7ead4e0ccf284e472af0493ed",
+  "baseline": "ed494e5191e61da3929d58eef98f5aee20fb61f9",
+  "snapshot": 592,
+  "rollback": 591,
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_2c6e0431fe3881918016b016b1da2313",
+  "deployment": "appgdep_6b38500176808191a8f621c33df68fec",
+  "status": "succeeded",
+  "archiveSHA256": "4663cf480195300c0858c896c04991702745be9ea21b291b7cda89dc6254c527",
+  "local": {
+    "nativePass": 912,
+    "nativeFail": 0,
+    "mounted": [
+      320,
+      390,
+      1366
+    ],
+    "focusedIconCases": 3,
+    "retainedSubscriberEditCases": 3,
+    "exactLinks": true,
+    "readinessExpiryAndDenial": true,
+    "zeroRealWrites": true
+  },
+  "hosted": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0,
+    "unsignedNormal": 401,
+    "unsignedTracked": 401
+  },
+  "scope": "Only private Media Library upload card actions. Existing exact callbacks/labels/rights/subscriber permissions remain; no real record, provider or public access changes."
+}
