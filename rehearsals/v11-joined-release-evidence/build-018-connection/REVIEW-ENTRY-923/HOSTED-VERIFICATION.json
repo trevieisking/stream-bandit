@@ -1,0 +1,63 @@
+{
+  "step": "SB923",
+  "source": "ccf95b05c4326ec21ed7b794b4f6c293be21094e",
+  "rollback": 598,
+  "version": {
+    "version": {
+      "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_58ea543c2c4081919a69af8b38b67444",
+      "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+      "version_number": 599,
+      "source": {
+        "commit_sha": "ccf95b05c4326ec21ed7b794b4f6c293be21094e"
+      },
+      "archive_storage": {
+        "archive_format": "tar",
+        "sediment_file_id": "file_0000000084e891f4b13c0206b213dc53",
+        "content_hash": "sha256:9fc7f1043d47a9d30603f394a26ac6fd6c6872ccedc6b91c9968675ae0aa8dda",
+        "size_bytes": 20643840,
+        "file_count": 533
+      },
+      "screenshot_url": null,
+      "deployment_id": "appgdep_6b385fcf45388191b5a5f997f26db800"
+    },
+    "latest": 599,
+    "policy": {
+      "mode": "custom",
+      "owners": 1,
+      "groups": 0,
+      "editors": 0,
+      "external": 0
+    }
+  },
+  "deployment": {
+    "id": "appgdep_6b385fcf45388191b5a5f997f26db800",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_58ea543c2c4081919a69af8b38b67444",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-02T02:24:29.750452+00:00"
+  },
+  "archiveSha256": "188d466fae0368bc80de179e9a9ae5b56f46a419d82dab7a01d8430b1d66bded",
+  "tests": {
+    "native": "919/919",
+    "mountedNormalAndTracked": [
+      320,
+      390,
+      1366
+    ],
+    "unsigned": [
+      401,
+      401,
+      401
+    ]
+  },
+  "change": "Exact protected root Review Queue previously defaulted to fictional rehearsal and linked to the real Review Queue without #review (opened Submit instead). Root now uses a compact three-icon private review navigation: direct #review, existing #submit and explicit Practice view. The sample route remains byte-exact and reachable from Practice. Real review/submit pages, other variants, original routes, security and CSP unchanged except exact root script hash. Browser tests checked real fixture destinations, Back, explicit practice and no writes.",
+  "boundary": "No actual account submission, approval, data/provider, V7, payment, publication or access changes; owner-only Site."
+}
