@@ -1,0 +1,32 @@
+{
+  "step": "SB915",
+  "source": "ed494e5191e61da3929d58eef98f5aee20fb61f9",
+  "baseline": "143e37079b3a4f044401091e95914fe0565d8b5c",
+  "snapshot": 591,
+  "rollback": 590,
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_f770018560f88191b9078be2d1fb40cc",
+  "deployment": "appgdep_6b384d8441188191a45d19e45fa65207",
+  "status": "succeeded",
+  "archiveSHA256": "bb5828e4fdfbb0e8492b7841ead249d0846dcbf838cfd16a49affe239a56a2fa",
+  "local": {
+    "nativePass": 911,
+    "nativeFail": 0,
+    "mounted": [
+      320,
+      390,
+      1366
+    ],
+    "bothProposalDownloads": true,
+    "originalAndSavedUnchanged": true,
+    "staleDenied": true
+  },
+  "hosted": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0,
+    "unsignedNormal": 401,
+    "unsignedTracked": 401
+  },
+  "scope": "Factual policy review only: records current private subscriber-only request and actual owner-only access; no entitlement, payment, download, public access, V7, records, DB/provider changes."
+}
