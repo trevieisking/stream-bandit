@@ -1,0 +1,25 @@
+{
+  "step": "SB934 factual connected JavaScript requirement",
+  "source": "40d220a02ba3686e2fb17068f7f21a7f99fb204b",
+  "snapshot": 610,
+  "rollbackSnapshot": 609,
+  "archiveSHA256": "34f378b7e9fc666db2792b58da7fdb33446860916632689de9243b1b06ad79f4",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_feda13481d4c8191800a1b4010de6b06",
+  "deployment": "appgdep_6b3900f3294c8191b45a85591aa0fa26",
+  "state": "succeeded",
+  "native": {
+    "pass": 933,
+    "total": 933,
+    "durationMs": 145855.622731
+  },
+  "target": "16 exact normal/tracked mounted variants replace one noscript message; original scripts/CSP, practice/legacy/other pages and denial unchanged",
+  "access": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0,
+    "unsignedLibrary": 401
+  },
+  "noRealAccountOrBrowserPlayback": true,
+  "actualProviderOrDataChanges": false
+}
