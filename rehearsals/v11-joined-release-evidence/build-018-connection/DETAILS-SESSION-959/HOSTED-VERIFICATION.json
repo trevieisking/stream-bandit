@@ -1,0 +1,52 @@
+{
+  "step": "SB959",
+  "status": "Private hosted snapshot 634 verified; actual fictional browser and native tests",
+  "source": "77d1ec08ed904800ab1a679a8ad185f485b3c326",
+  "rollback_snapshot": 633,
+  "archive_sha256": "52aa1fb3ceadfbf3ac71b6108c1677a4e8fde1e359c5678a03b68a4656985f3d",
+  "deployment": {
+    "id": "appgdep_6b393cad1074819196dcc7cc462f48be",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_b80935a5ec648191865df9c0e505462b",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-02T18:06:51.204492+00:00"
+  },
+  "version": 634,
+  "access": {
+    "mode": "custom",
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "unsigned": {
+    "published_details": 401,
+    "tracked_private_details": 401,
+    "player": 401,
+    "media_library": 401
+  },
+  "native": {
+    "passed": 982,
+    "total": 982,
+    "duration_ms": 208643.776182,
+    "targeted": "2/2",
+    "historical_exact_tests": "958 pinned to immutable beforeDetailsSession959, unchanged assertions."
+  },
+  "root_cause": "Both actual mounted Details variants retained earlier account title, synopsis/actions and private cover or Sources panel after same-tab session switch.",
+  "fix": "Exact Details route 250ms identity guard using conceal/abort, stale render and captured save/source/click guards. Preserve opaque title locator/source/from and current-account normal Back; strip previous query/filter text on mismatch, neutral Retry. Existing source, privacy/share and playback endpoint/contracts unchanged.",
+  "browser": {
+    "prior": "Published A title/synopsis/Sources remained; private A title/synopsis/actions and loaded red fictional cover remained >1s.",
+    "next": "Both clear root, cover, actions and source on switch; neutral Retry, exact id/from/source retained, q removed. B Retry denied, no A content; switch A Retry restores legitimate exact published/private A. Delayed private B read then A swap stays neutral after3.3s, A Retry restores.",
+    "phone": "320 published with Sources and390 private with cover, both cross-frame clear, q stripped, id/source/from preserved, B denied, widths305/305 and375/375.",
+    "writes": "No actual playback/provider, saves or real records."
+  },
+  "no_changes": "No DB, provider, V7, billing, public release or audience changes."
+}
