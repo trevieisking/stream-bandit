@@ -1,0 +1,62 @@
+{
+  "step": "SB921",
+  "source": "a339cbdb22c598dc20bd2ab10549ee818efedc1e",
+  "rollback": 596,
+  "version": {
+    "version": {
+      "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_ba6ad0bb696881919e11e0e76f6659f5",
+      "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+      "version_number": 597,
+      "source": {
+        "commit_sha": "a339cbdb22c598dc20bd2ab10549ee818efedc1e"
+      },
+      "archive_storage": {
+        "archive_format": "tar",
+        "sediment_file_id": "file_000000007b9091f48d83479c7a693da3",
+        "content_hash": "sha256:bbb7bcb5756690bf44ea09116e26fc1e84f27261298fd5b2e731b1e569aca592",
+        "size_bytes": 20633600,
+        "file_count": 531
+      },
+      "screenshot_url": null,
+      "deployment_id": "appgdep_6b385b71156881919787e245da7515b0"
+    },
+    "latest": 597,
+    "policy": {
+      "mode": "custom",
+      "owners": 1,
+      "groups": 0,
+      "editors": 0,
+      "external": 0
+    }
+  },
+  "deployment": {
+    "id": "appgdep_6b385b71156881919787e245da7515b0",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_ba6ad0bb696881919e11e0e76f6659f5",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-02T02:05:51.707995+00:00"
+  },
+  "archiveSha256": "2c78e4a80e4588e0c91477403ff8e3de57efb6d7cd73a621c9251063e0f8c096",
+  "tests": {
+    "native": "917/917",
+    "mountedBrowser": [
+      320,
+      390,
+      1366
+    ],
+    "unsigned": [
+      401,
+      401
+    ]
+  },
+  "change": "Exact private Submit Video route: compact accessible Refresh, New submission, website receipt load/new/filter/reset/download and other existing queue commands. Full-page opaque overlays on this route; user-facing test wording replaced with truthful private review wording. Original callbacks, URL, CSP digests, Cancel, review confirmation and locks retained. Browser verified six controls, original submission and website review dialogs cancel, receipt read/filter and no writes. Review route, sample and unrelated pages unchanged; prior SB920 native historical bytes pinned to exact preceding wrapper.",
+  "boundary": "Fictional fixtures only. No actual submissions, publication, payments, database, provider, V7, account or access changes, owner-only preview."
+}
