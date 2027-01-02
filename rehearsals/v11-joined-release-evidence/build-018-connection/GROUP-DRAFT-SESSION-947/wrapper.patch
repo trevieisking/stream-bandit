@@ -1,0 +1,12 @@
+diff --git a/dist/server/index.js b/dist/server/index.js
+index 4da647f..336b93f 100644
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -750,4 +750,6 @@ export const beforeStudioBackupRevision945=mount944(beforeReleaseRevisionFence94
+ import {mount945} from "./studio-backup-revision945.mjs";
+ export const beforeGenreSessionFence946=mount945(beforeStudioBackupRevision945);
+ import {mount946} from "./genre-session-fence946.mjs";
+-export default mount946(beforeGenreSessionFence946);
++export const beforeGroupDraftSession947=mount946(beforeGenreSessionFence946);
++import {mount947} from "./group-draft-session947.mjs";
++export default mount947(beforeGroupDraftSession947);
