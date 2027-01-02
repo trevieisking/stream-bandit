@@ -1,0 +1,28 @@
+{
+  "snapshot": 646,
+  "source": "e6171639bb55a1912102c3e4fb532ed761239c90",
+  "deployment": "appgdep_6b395dea098881918b0b7bc986d701ea",
+  "versionId": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_25ab78eda3ac81919b2df33156ddd839",
+  "rollback": 645,
+  "archiveSha256": "9c6348f54875b8f682cdce74c784c1d34321f5d5463ef79552b4b500987900d6",
+  "archiveStorageHash": "sha256:7b5225150ab2a073167132100fef14b2a589c87a2383a82f709a23c34b60b8f7",
+  "deploymentStatus": "succeeded",
+  "ownerOnly": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "unsigned": {
+    "policy": 401,
+    "privacyPolicy": 401,
+    "tracked": 401
+  },
+  "native": {
+    "passed": 1006,
+    "failed": 0,
+    "durationMs": 335546.778539
+  },
+  "exactSourceAndBrowserCommit": "fff767a493c61e68f623d01b646ee374d29a0dcd",
+  "boundaries": "Factual draft review only; no actual saved agreements, legal terms, publication, user or database records, public or V7 change."
+}
