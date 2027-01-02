@@ -1,0 +1,25 @@
+{
+  "step": "SB938",
+  "snapshot": 614,
+  "source": "fd7de2cef50f8b530bb89975415d1f757de4964d",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_63279c5319488191a49783f945a7a2ab",
+  "deployment": "appgdep_6b390bc17cec819188897871c5075918",
+  "deploymentStatus": "succeeded",
+  "archiveSha256": "e63744319aea9033094085041d2e352d8c4bd01c785ffba534d681824c1b7062",
+  "rollbackSnapshot": 613,
+  "rollbackSource": "a8e5e1ba826ab51670841ee7b9cc5258be464e90",
+  "scope": "Existing My privacy profile and preferences export cancellation: same-tab session fence aborts in-flight reads, clear status/pending, re-enable controls, matching storage event; late profile completion cannot clear newer request timeout. Existing data validation and export permission unchanged.",
+  "checks": {
+    "native": "940/940, 159134ms; historical 937 exact assertion retained on earlier composed wrapper",
+    "target": "2/2 reproduced old lingering pending, switch aborts/no file, late completion preserves new timer, exact privacy normal/tracked scripts+CSP only, sample/unrelated/unsigned unchanged.",
+    "browser": "Fictional desktop and 320/390 delayed pending exports both disabled, switch clears old status and enables both. No successful export requested or file prepared; 305/375 width fit.",
+    "hosted": "Exact version/source and owner-only access readback; normal/privacy unsigned 401."
+  },
+  "audience": {
+    "owners": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "noChanges": "No profile or preferences read from real account, no downloads, backend changes, billing, provider, V7."
+}
