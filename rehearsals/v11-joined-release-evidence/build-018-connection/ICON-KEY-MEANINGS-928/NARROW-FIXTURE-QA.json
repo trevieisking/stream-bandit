@@ -1,0 +1,42 @@
+{
+  "snapshot": 604,
+  "sourceCommit": "4e8afd9e67ccaf94c568aeba8c9d7cce6ace725d",
+  "fixture": "Exact mounted Media Library response, fictional owner, managed browser iframe widths 320 and 390",
+  "tests": [
+    {
+      "frameWidth": 320,
+      "clientWidth": 305,
+      "pageScroll": 305,
+      "headerWidth": 305,
+      "headerScroll": 305,
+      "key": [
+        44,
+        44
+      ],
+      "guideWidth": 320,
+      "guideEntries": 21,
+      "guideRowsWidth": 278,
+      "guideRowsScroll": 278,
+      "indexLinks": 18
+    },
+    {
+      "frameWidth": 390,
+      "clientWidth": 375,
+      "pageScroll": 375,
+      "headerWidth": 375,
+      "headerScroll": 375,
+      "key": [
+        44,
+        44
+      ],
+      "guideWidth": 390,
+      "guideEntries": 21,
+      "guideRowsWidth": 348,
+      "guideRowsScroll": 348,
+      "indexLinks": 18
+    }
+  ],
+  "noHorizontalOverflow": true,
+  "guideClose": true,
+  "limits": "Narrow browser frames, not physical phones. No actual account or provider changes."
+}
