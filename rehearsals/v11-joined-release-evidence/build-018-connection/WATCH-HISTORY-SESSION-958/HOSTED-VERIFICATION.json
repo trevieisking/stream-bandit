@@ -1,0 +1,52 @@
+{
+  "step": "SB958",
+  "status": "Private hosted snapshot 633 verified; actual fictional browser and native tests",
+  "source": "3e66becc5ff65dcfb7d5e2220b61bcaf58cc4456",
+  "rollback_snapshot": 632,
+  "archive_sha256": "8d5fed47ad53ba9aa63250a6240f316c0d8733d512c3c3421b22c60ef4987292",
+  "deployment": {
+    "id": "appgdep_6b393a2011bc8191ac4a0a53cbecab60",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_1c73c4a7e0c48191ab90f8a8d9c61c7e",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-02T17:55:58.680918+00:00"
+  },
+  "version": 633,
+  "access": {
+    "mode": "custom",
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "unsigned": {
+    "watch": 401,
+    "continue": 401,
+    "tracked_history": 401,
+    "player": 401
+  },
+  "native": {
+    "passed": 980,
+    "total": 980,
+    "duration_ms": 155217.083805,
+    "targeted": "2/2",
+    "historical_exact_tests": "957 pinned to beforeWatchHistorySession958, 379 pinned to beforeComposeUnsavedEdit; original assertions unchanged."
+  },
+  "root_cause": "Actual Watch card and open progress-removal review persisted after direct session change; stale Resume could copy previous displayed position into new tab session before existing checks.",
+  "fix": "Only exact Watch route, 250ms session watch delegates existing conceal/clearProgressDialog/abort; current captured progress review, cards, resume click and render guards. Preserve exact view URL, remove endpoint and payload, players, queues, saved metadata.",
+  "browser": {
+    "prior": "A title and reviewed position 1:05 remained after 1.1s fake switch with progress dialog open.",
+    "next": "A title/time/dialog cleared, neutral Account changed with view=continue preserved. Retry B-only 2:05, review verified 2:05, Cancel no change. Delayed 3s read switched, neutral after3.3s no result/modal.",
+    "phone": "320 Continue and390 History both A 1:05 with review open, cross-frame switch removed both, Retry B-only 2:05, correct distinct view URLs; widths305/305 and375/375.",
+    "writes": "No actual progress removal, player playback, resume click, saves or real records."
+  },
+  "no_changes": "No DB/provider/V7/billing/public release or audience changes."
+}
