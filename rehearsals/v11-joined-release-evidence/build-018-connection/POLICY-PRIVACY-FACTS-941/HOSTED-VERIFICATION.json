@@ -1,0 +1,101 @@
+{
+  "step": "SB941",
+  "verifiedAt": "2027-01-02T15:06:07Z",
+  "previous": {
+    "snapshot": 616,
+    "source": "06a77de6818560ce35d0f37f0c39699b7a8d48bb"
+  },
+  "deployment": {
+    "id": "appgdep_6b3912481e208191a99b827e1b8fb042",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_bd08a2bb55c48191a66c26885a0676d9",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-02T15:05:58.455051+00:00"
+  },
+  "verification": {
+    "version": {
+      "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_bd08a2bb55c48191a66c26885a0676d9",
+      "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+      "version_number": 617,
+      "source": {
+        "commit_sha": "85bef11ba36d10b53c928dedf1f4bab17333ec67"
+      },
+      "archive_storage": {
+        "archive_format": "tar",
+        "sediment_file_id": "file_00000000c99092108c7cf983e0f3aac9",
+        "content_hash": "sha256:9d3f99338a4e428134b7eee1d2cadbbbf1ac606182c6d7e90ba860ac3461f620",
+        "size_bytes": 20746240,
+        "file_count": 551
+      },
+      "screenshot_url": null,
+      "deployment_id": "appgdep_6b3912481e208191a99b827e1b8fb042"
+    },
+    "site": {
+      "version": 617,
+      "role": "owner",
+      "users": 1,
+      "groups": 0,
+      "editors": 0,
+      "external": 0
+    },
+    "terminal": "cebd153becd7ad60cfa0ef52295ff1305e23b3b0756cddf9885af216fa5e06e9  sb926-details-icon-20270102/sb941.tar.gz\n401\n401\n401\n"
+  },
+  "archiveSHA256": "cebd153becd7ad60cfa0ef52295ff1305e23b3b0756cddf9885af216fa5e06e9",
+  "scope": "Factual private review addendum only, baseline snapshot 616. Update existing SB910 upload metadata paragraph for My Privacy location, 100-record warning, owner and two-list recheck; add precise session clearing facts for SB936–940. No original, saved, proposed agreement body, price, consent or effective legal terms changed.",
+  "local": {
+    "native": {
+      "tests": 947,
+      "pass": 947,
+      "fail": 0,
+      "durationMs": 149348.596401
+    },
+    "targeted": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0
+    },
+    "exact": "All eight policy variants and ordinary/tracked exact two proposal scripts/CSP and single visible factual section; sample, unrelated and invalid query unchanged, unsigned denied.",
+    "browser": {
+      "fictionalDesktop": "Expanded factual review, 616, My Privacy/100, no legal effect, explicit proposal file, prepared combined file, plain stock review file, changed fictional saved revision denied and disabled",
+      "files": [
+        {
+          "name": "proposal",
+          "bytes": 39273,
+          "sha256": "e1a0a22b358f4a7d1f4604a33d09fe53de11ab53b1d0d587c7a36f071cd5ad13"
+        },
+        {
+          "name": "combined",
+          "bytes": 42110,
+          "sha256": "aa1ead01ddb6efb18c8bb6d797e7703645785da30e2daf06de0603c5e3d99f08"
+        },
+        {
+          "name": "plain",
+          "bytes": 2445,
+          "sha256": "7931eaa0f98d93ec9baadf8a7794b00e5d349df4fd3926e453c686acfbc3b548"
+        }
+      ],
+      "fileBytes": "Actual fictional file bytes equal proposalPack+complete941; combined equals plain+annex870+complete941; plain excludes addendum, has exact fictional saved and archived wording",
+      "narrow": {
+        "320": {
+          "client": 305,
+          "scroll": 305
+        },
+        "390": {
+          "client": 375,
+          "scroll": 375
+        },
+        "result": "Expanded facts fit and proposal click reports download; iframe actual download event unavailable, no mobile file bytes independently verified."
+      }
+    }
+  },
+  "boundaries": "Owner-private existing preview, solicitor review required before launch, no published legal change, no real saved records opened or changed, no provider/DB/V7/billing/permissions/public signup.",
+  "rollbackSnapshot": 616
+}
