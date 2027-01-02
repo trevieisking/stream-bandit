@@ -1,0 +1,78 @@
+{
+  "scope": "private share card controller across 11 existing connected page types",
+  "checkedAt": "2027-01-02T16:38:54Z",
+  "baseline": {
+    "snapshot": 624,
+    "commit": "afdad1866019e665253b9ce8258e54fe4965933f"
+  },
+  "cause": "Fictional mounted prior channel share preview remained open with A title, description, verified WebP and canonical link after same-tab account switch; share handlers captured earlier source cards.",
+  "fix": "250ms current session watcher, matching storage and persisted-return lifecycle closes and scrubs original title/description/artwork/logo/link/status, retires old-session card buttons and link hrefs, allows newly rendered current-session cards. Existing canonical link, private cover verification and copy permission unchanged.",
+  "native": {
+    "tests": 964,
+    "passed": 964,
+    "failed": 0,
+    "durationMs": 155815.222967,
+    "targeted": 2,
+    "initialRun": "Two historical exact non-target comparisons 946/949 intentionally pinned to exact immutable previous mount, assertions unchanged; targeted rerun6/6 and complete final964/964.",
+    "routes": "11 connected pages + tracked/deep variants, CSP exact, sample/other/unsigned unchanged"
+  },
+  "browser": {
+    "scope": "actual mounted prior and candidate with synthetic source cards and mocked generated red/blue artwork only",
+    "prior": "A modal/title/desc/cover/link remained after switch",
+    "next": "modal closed, title/desc blank, image/logo src null, link blank, old A disabled; fresh B distinct WebP and correct scoped link works",
+    "phones": "320/390 cross-frame both cleared, widths305/375",
+    "delayed": "checking Copy disabled, switched before delayed cover, after >3s all blank, reads1/writes0",
+    "library": "old anchor href null/aria-disabled true, fresh B link valid local route; not clicked",
+    "clipboard": false,
+    "actualWrites": 0
+  },
+  "sources": [
+    {
+      "name": "share-session-fence950.mjs",
+      "result": {
+        "commit_sha": "e4c2e253fdf854687ea5874954aa18dd82080128"
+      }
+    },
+    {
+      "name": "share-session-fence950.test.mjs",
+      "result": {
+        "commit_sha": "51b6f88ddc41a26a65dc4451bedd658c56d1ebf1"
+      }
+    },
+    {
+      "name": "wrapper.patch",
+      "result": {
+        "commit_sha": "bf87db0f4b7de1598fd5d721f0c12fb533f81acd"
+      }
+    }
+  ],
+  "localHashes": {
+    "module": "9577b4790199a44587c296896bf90947d25a1d6e1e4e23c1a7baf63d29090ecc",
+    "test": "fc8187107070a3f3e281a5caf1efa8b87a2b7b29c710b3a79c2f0306b6afdd3d",
+    "index": "a796fbb21e2fccdab8081999122c34aec294e2d9adc6a4618e115b284f2560fe",
+    "archive": "4bc8e2aea6a4b7c9bcf940589127ae381f54d4090fb222d27797647d67183acc"
+  },
+  "hosted": {
+    "source": {
+      "commit_sha": "a1badfd7eaa43c52b6c644d718ecc478f16d045f"
+    },
+    "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_63fe44041470819194322331d7819ea6",
+    "snapshot": 625,
+    "deployment": "appgdep_6b3927f6cb848191ae3c3b5e8e343e83",
+    "status": "succeeded",
+    "audience": {
+      "mode": "custom",
+      "version": 625,
+      "users": 1,
+      "groups": 0,
+      "editors": 0,
+      "external": 0
+    },
+    "unsigned": {
+      "library": 401,
+      "channels": 401,
+      "details": 401
+    }
+  },
+  "boundaries": "No actual account data, DB, provider, V7, billing, permissions or public changes; SB943 approval pending."
+}
