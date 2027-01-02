@@ -1,0 +1,25 @@
+{
+  "step": "SB943",
+  "status": "NATIVE FICTIONAL PASS, HOSTED HOLD",
+  "runner": {
+    "repo": "trevieisking/stream-bandit",
+    "visibility": "public",
+    "standardUbuntu": "ubuntu-24.04",
+    "cost": "standard GitHub hosted public repository runner, free; no artifact storage or larger runner",
+    "costSource": "https://docs.github.com/en/billing/concepts/product-billing/github-actions",
+    "branch": "rehearsal/sb943-closure-video-intent",
+    "commit": "fb1b07523c64922bc52c460f2288e94c1a2fc60d",
+    "runId": 53316934194,
+    "jobId": 165116533149,
+    "engine": "PostgreSQL 17.6 ephemeral service, matches hosted 17.6",
+    "status": "success",
+    "step": "All steps success; explicit service removal succeeded; redundant post-job removal logged already removed container, no test failure."
+  },
+  "candidateSHA256": "ba9e576583ed6c2b1581510a991d0f7070a81bd47458affe1d096ccd12e77807",
+  "fixtureSHA256": "47d6ec62ced244c55b292138cbcf53189805133968b98e81d424b404baa417ce",
+  "assertionsSHA256": "e7145c8d3cc48b735f5d42b11ada296794dc5c6f554a923aab6e625f094db1f0",
+  "workflowSHA256": "b88894f41bf64d128a5666843d3b98da02f346467f321417e0526479d457ca3d",
+  "verified": "Exact source hash checked; public owner function exact digest matched, only two expected preflight digests substituted to match synthetic email/prior sentinel, candidate function bodies identical. A gets rights2/privacy1/subscriber2 incl withdrawn/false retained; B gets 1/1/0, C inactive and D ordinary denied, anonymous/wrong email/missing actor denied; actual grant checks exact, raw grants denied, retained records and prior sentinel unchanged.",
+  "limitations": "Not a hosted test and not full historical migration replay. Historical v7 function replaced by isolated sentinel in fixture, private owner email replaced with synthetic address. Native count functions unchanged; exact current hosted schema metadata and function digests verified separately. No actual user data or provider traffic. Not approved or applied; no hosted migration/preview changes.",
+  "next": "Specific approval for count-only migration and exact fresh metadata check required before any hosted action. Candidate read-only UI/Worker separately test before private preview."
+}
