@@ -1,0 +1,90 @@
+{
+  "step": "SB940",
+  "verifiedAt": "2027-01-02T14:56:25Z",
+  "previous": {
+    "snapshot": 615,
+    "source": "39ad3ab05ba454e1d2f06b25890355ea60bc055a"
+  },
+  "deployment": {
+    "id": "appgdep_6b391001ff40819190e02cf30bae9c52",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_794b99a04048819190f97f053b2bf7b1",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-02T14:56:16.044302+00:00"
+  },
+  "verification": {
+    "version": {
+      "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_794b99a04048819190f97f053b2bf7b1",
+      "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+      "version_number": 616,
+      "source": {
+        "commit_sha": "06a77de6818560ce35d0f37f0c39699b7a8d48bb"
+      },
+      "archive_storage": {
+        "archive_format": "tar",
+        "sediment_file_id": "file_00000000109c91f4847898618eef61b0",
+        "content_hash": "sha256:710107a9c861530bbfcd536347231f404859660da0d731b105151c9ce34a3b31",
+        "size_bytes": 20746240,
+        "file_count": 550
+      },
+      "screenshot_url": null,
+      "deployment_id": "appgdep_6b391001ff40819190e02cf30bae9c52"
+    },
+    "site": {
+      "version": 616,
+      "role": "owner",
+      "users": 1,
+      "groups": 0,
+      "editors": 0,
+      "external": 0
+    },
+    "terminal": "9cf72ca24235925d594d8ee34f7147317ed7a11ef01773f7b999db5a5baceee6  sb926-details-icon-20270102/sb940.tar.gz\n401\n401\n401\n"
+  },
+  "archiveSHA256": "9cf72ca24235925d594d8ee34f7147317ed7a11ef01773f7b999db5a5baceee6",
+  "gap": "Settings My Privacy did not include existing Media Library's saved private upload metadata export (SB907). Reuse read-only existing owner-only list-private-cards Edge action, no new backend grants, no widening CSP or direct browser provider request.",
+  "existingEdge": {
+    "slug": "sb-v11-owner-upload",
+    "version": 7,
+    "digest": "15e4bff8862dc31727f655cc1c50877697abdb504ff1cc994f9e949d77599dcf",
+    "sourceReadOnly": true,
+    "verifiedSource": "manual bearer verification before and after list, exact active non-anonymous owner, sb_movies filtered owner_id/status/source_type/MARK; list branch returns before any Mux provider call. Gateway verify_jwt false, manual auth verified in source."
+  },
+  "local": {
+    "native": {
+      "tests": 946,
+      "pass": 946,
+      "fail": 0,
+      "durationMs": 142765.94638
+    },
+    "targeted": {
+      "tests": 3,
+      "pass": 3,
+      "fail": 0
+    },
+    "mountedBase": "Exact new API mounted in connected018 with mock fetcher; two list-private-cards calls, strict own actor before/after, no identifiers or cover in output. Final mounted unauthenticated POST 401.",
+    "browser": {
+      "fixtureOnly": true,
+      "desktop": "Explicit fictional download event, 1 saved metadata record, exact icon guide, denial shows no file, delayed read cancels and clears on fictional session swap",
+      "width320": {
+        "client": 305,
+        "scroll": 305
+      },
+      "width390": {
+        "client": 375,
+        "scroll": 375
+      },
+      "bothNarrow": "Button and guide visible; denied read no file; pending disabled, session switch enabled and empty status."
+    },
+    "projection": "title, description, year, genres, age rating, runtime and creation date only; bounded 100-record scope, mayBeTruncated truthful; server discards cover and IDs, excludes pending/removed; all upstream reads and final payload validated; two lists must match. No playback URL fields, media or new real permissions."
+  },
+  "boundaries": "Owner-only preview. No actual account records fetched by assistant, no Supabase migration/deployment or Mux calls, no public signup, V7, payment or access change. Actual signed-in hosted export not tested; fiction only. Rollback 615.",
+  "rollbackSnapshot": 615
+}
