@@ -1,0 +1,42 @@
+{
+  "build": "SB962",
+  "scope": "earlier private custom genre manager mounted on filtered Genres routes only; ordinary/tracked SB946 and SB961 browse unchanged",
+  "state": "HOSTED_PRIVATE_PASS",
+  "priorSource": "80e19a3cd5d58eab650dafb45f0136fd3ec9f69f",
+  "rollbackSnapshot": 636,
+  "source": "4b8b028732f1314bd5ca0edd0c7ec8d769a87b8e",
+  "priorObserved": "Fictional A custom genre, tagged title, open manage dialog and checked private title remained after direct B switch.",
+  "candidate": {
+    "scriptSHA256": "1896657515d5b3c3fcce71f0b783bf6eb6de815ef34ba14cf0cb6d081254ba44",
+    "htmlSHA256": "fd0685b4bb8345c79dfc687b707fb6a6b259290a99457690f27c80dedab6841d",
+    "module": "b3a833cda2f06715079d4b342e8f4b0d991a8b32",
+    "test": "ad305ce65516a3fc82d73a404381419afbbaae84",
+    "wrapper": "d141d0fbef8d1d2a87a6afe12985cf0e504c0fa9"
+  },
+  "browser": [
+    "same-account Show/View/Manage A works",
+    "A→B closes dialog, scrubs all old visible and hidden A, zero choices; Show B only, Manage B checked private title and Cancel",
+    "removal clears A/B; delayed A read then switch B discarded; B denied no old rows",
+    "320 and 390 both A Show/View/Manage dialogs, switch B inside 320 clears both dialogs/choices; fresh B Show/View both B-only, removal via390 clears both; widths305/305 and375/375"
+  ],
+  "native": "988/988 (214022ms); targeted2/2",
+  "boundary": "fictional mocked fetch, zero mutations; no actual account/data, saves, DB changes, provider, public, V7, or new service.",
+  "snapshot": 637,
+  "priorSnapshot": 636,
+  "deployment": "appgdep_6b3946555f308191b17d97593b33d45b",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_2f968d5a90248191b70adaf8a4c54c49",
+  "archiveLocalSHA256": "0f7656410ae840e49c231e092a2460b2da951aec1b623613194ed2c92e7175ff",
+  "archiveStoredContentHash": "sha256:e256101147c5b168af22f6f3bff86136ccedf8490e92eb74e89bc8aeb783676b",
+  "audience": {
+    "owners": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "unsigned": {
+    "genres": 401,
+    "filteredGenres": 401,
+    "library": 401,
+    "details": 401
+  }
+}
