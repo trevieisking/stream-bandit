@@ -1,0 +1,28 @@
+{
+  "version": 650,
+  "access": "custom",
+  "users": 1,
+  "groups": 0,
+  "editors": 0,
+  "external": 0,
+  "source": {
+    "commit_sha": "942cb76aee568a9e35401520654f8fe0b5e9911e"
+  },
+  "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_be62bc4b58f88191be71a176b1cc0a96",
+  "deployment_id": "appgdep_6b396992fd00819187d9b9d2fdebf5f7",
+  "verification": "401\n401\n401\n905cba1f0c9ea60e73a4e62077521e6540cb1b84d0b11ef22682d0981e73ace7  sb926-details-icon-20270102/sb975.tar.gz\n",
+  "rollback": 649,
+  "native": {
+    "passed": 1014,
+    "failed": 0,
+    "ms": 160879.781237
+  },
+  "browser": {
+    "prior": "No private custom genre download",
+    "desktop": "44×44; A 2 reads, 1 captured JSON; only format/version/privateOnly/possiblePreviewLimit, A Quiet films tagged count3 and A Family 0, no IDs/title lists/secret. Changed/deny no new capture (reads4/5). Delayed session B cancellation; B reads8/downloads2, B only. Exact guide entry.",
+    "phone": "320 and 390 compact44×44; widths305/305 and375/375; both tappable 2 reads/1 capture, precise key. 320 changed/denied no file; downloads stay1. Cross-frame B during delay clears with reads6/download1.",
+    "noRealData": true
+  },
+  "sourceProof": "3429d059b73c1d2991c0f623865e8de94749c362",
+  "unchanged": "No real records, database, provider, shared genre, public or V7 changes"
+}
