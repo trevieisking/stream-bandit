@@ -1,0 +1,69 @@
+{
+  "step": "SB943 discovery",
+  "date": "2027-01-02T15:14:30Z",
+  "currentSnapshot": 618,
+  "source": "74f5d19beb0b901ab5b8996a4b6d6bace89ab3c6",
+  "observedGap": "Existing My Privacy account closure inventory v1–v5/v7 never references the three separately retained video declaration/intended privacy/subscriber request tables. Existing videoListings is a listing count, not count of attached records. Current direct saved links and event count checks are separate and must remain unchanged.",
+  "metadata": {
+    "project": "existing Stream Bandit",
+    "functions": [
+      [
+        "sb_v11_own_closure_impact",
+        "b8548616693195d6b89db0dcbb00ec3b"
+      ],
+      [
+        "sb_v11_own_closure_impact_v2",
+        "ee23d5539c533bc31a352c046f0d3b7b"
+      ],
+      [
+        "sb_v11_own_closure_impact_v3",
+        "fdd93bbad47ce622bc5140ab12ab5719"
+      ],
+      [
+        "sb_v11_own_closure_impact_v4",
+        "e81683bbfae586dc84fd849281cc4218"
+      ],
+      [
+        "sb_v11_own_closure_impact_v5",
+        "7ef098833dcbe4834edd48a510f1cd16"
+      ],
+      [
+        "sb_v11_own_closure_impact_v7",
+        "36dabd58995aa1c348ac01de922c8cd3"
+      ],
+      [
+        "private.sb_is_owner_internal",
+        "a7b6308ce39992a61952c39488bee17b"
+      ],
+      [
+        "public.sb_is_owner",
+        "1c339730d3133f20f2444129b840a370"
+      ]
+    ],
+    "tableRecords": [
+      {
+        "table": "public.sb_v11_video_rights_declarations",
+        "pk": "movie_id",
+        "owner": "owner_id",
+        "state": "declared/withdrawn"
+      },
+      {
+        "table": "sb_v11_video_privacy799.intent",
+        "pk": "video_id",
+        "owner": "owner_id",
+        "revision": "video_revision",
+        "fields": "comments_requested,share_requested,embed_requested"
+      },
+      {
+        "table": "sb_v11_subscriber_audience913.intent",
+        "pk": "video_id",
+        "owner": "owner_id",
+        "revision": "video_revision",
+        "fields": "subscriber_only_requested"
+      }
+    ],
+    "allThree": "RLS true, raw SELECT anon/authenticated/service_role false; owner FK to sb_profiles ON DELETE CASCADE, movie/video FK to sb_movies ON DELETE CASCADE; one row per video primary key. Do not count them as active entitlements or current declarations, and don't assume owner/video equality without validation."
+  },
+  "nextSafeStep": "Prepare counts-only additive function separate from v7. Exact preflight on current functions, existing tables and FK/ownership predicates; internal non-exposed security definer and public authenticated-only invoker as appropriate; no owner argument, stable caller owner, active nonanonymous check, own attached record counts only including retained stale/withdrawn if applicable. Include explicit category label and unknown on independent denial. Test in existing disposable native PostgreSQL runner with two synthetic owners and stale/withdrawn/removed rows, no data or permission changes in hosted until specific migration authorization. Verify availability/cost of runner first, no new paid service. Current environment psql/supabase/docker/deno not present, do not claim native pass.",
+  "boundaries": "Schema/function metadata SELECT only, no actual row counts or customer data accessed; no migration, production write, permission, V7, provider, signup, billing, or preview changed. Closure remains locked. CT tables excluded."
+}
