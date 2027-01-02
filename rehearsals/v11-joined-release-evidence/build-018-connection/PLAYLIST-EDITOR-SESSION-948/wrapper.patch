@@ -1,0 +1,23 @@
+diff --git a/dist/server/index.js b/dist/server/index.js
+index 336b93f..42b1919 100644
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -752,4 +752,6 @@ export const beforeGenreSessionFence946=mount945(beforeStudioBackupRevision945);
+ import {mount946} from "./genre-session-fence946.mjs";
+ export const beforeGroupDraftSession947=mount946(beforeGenreSessionFence946);
+ import {mount947} from "./group-draft-session947.mjs";
+-export default mount947(beforeGroupDraftSession947);
++export const beforePlaylistEditorSession948=mount947(beforeGroupDraftSession947);
++import {mount948} from "./playlist-editor-session948.mjs";
++export default mount948(beforePlaylistEditorSession948);
+diff --git a/tests/group-draft-session947.test.mjs b/tests/group-draft-session947.test.mjs
+index 4ecb9f6..0b5acb5 100644
+--- a/tests/group-draft-session947.test.mjs
++++ b/tests/group-draft-session947.test.mjs
+@@ -1,5 +1,5 @@
+ import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import vm from 'node:vm';
+-import w,{beforeGroupDraftSession947 as prior} from '../dist/server/index.js';import {patch947} from '../dist/server/group-draft-session947.mjs';
++import {beforePlaylistEditorSession948 as w,beforeGroupDraftSession947 as prior} from '../dist/server/index.js';import {patch947} from '../dist/server/group-draft-session947.mjs';
+ const O='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site/v11/connected/',p=k=>'stream-bandit-'+k+'-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},r=(v,a=true)=>new Request(O+v,{headers:a?{'oai-authenticated-user-id':'fixture'}:{}}),h=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
+ test('947 exact channel and collection group controllers clear old account state, restart on persisted return, scrub hidden names on Cancel',async()=>{for(const kind of ['channel','collection']){const html=await(await w.fetch(r(p(kind+'s')),env)).text(),s=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(s=>s.includes('scrubGroupDialog947')&&s.includes('startGroupWatch947'));assert(s);const a=s.indexOf('function scrubGroupDialog947'),b=s.indexOf(' function clear(){',a),controls=new Map(),q=id=>{if(!controls.has(id))controls.set(id,{textContent:'PRIVATE',hidden:false});return controls.get(id);};vm.runInNewContext(s.slice(a,b)+'scrubGroupDialog947();',{q,kind});assert(q('v11DraftGroupAssignment').hidden);assert(q('v11DraftGroupDeleteWarning').hidden);assert.equal(q('v11DraftGroupDeleteWarning').textContent,'');assert.equal(q('v11DraftGroupDialogTitle').textContent,'Create private '+kind);assert(s.includes("clear(){scrubGroupDialog947();q('v11NativeGroupMovePosition')"));assert(s.includes("dlg.addEventListener('close',()=>{scrubGroupDialog947();"));assert(s.includes('resetChoiceFilter();q(\'v11GroupRecoverySection\')?.remove();clearImpact();clearShare();seq++'));assert(s.includes("q('v11DraftGroupChoices').replaceChildren();q('v11DraftGroupSelection').replaceChildren()"));
+  const i=s.indexOf('let groupWatch947;'),j=s.indexOf('\n if(returnGroup)',i);let clears=0,active=true,valid=true,interval=null,delay=0;const e={};vm.runInNewContext(s.slice(i,j),{get active(){return active},same:()=>valid,seq:1,clear:()=>{clears++;active=false},setInterval:(fn,ms)=>{interval=fn;delay=ms;return 1},clearInterval:()=>{interval=null},window:{addEventListener:(k,f)=>e[k]=f}});assert.equal(delay,250);interval();assert.equal(clears,0);valid=false;interval();assert.equal(clears,1);interval();assert.equal(clears,1);e.pagehide();assert(!interval);e.pageshow({persisted:true});assert(interval);active=true;e.storage({key:'else'});assert.equal(clears,3);e.storage({key:'sb-v11-build018-tab-session-v1'});assert.equal(clears,4);}});
