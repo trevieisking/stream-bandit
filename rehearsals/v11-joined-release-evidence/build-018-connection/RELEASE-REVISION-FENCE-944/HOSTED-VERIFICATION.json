@@ -1,0 +1,93 @@
+{
+  "scope": "private owner-only V11 preview — release preparation read only",
+  "checkedAt": "2027-01-02T15:37:03Z",
+  "baseline": {
+    "snapshot": 618,
+    "commit": "74f5d19beb0b901ab5b8996a4b6d6bace89ab3c6",
+    "rollbackVersion": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_6e4eac62d9d481918d249df1819f90e8"
+  },
+  "cause": "The existing release review read the saved website twice before the asynchronous direct-link readiness call and rendered after the call without a final read. A fictional revision changed during that call; prior UI displayed Checked saved revision 3 and offered Save private candidate.",
+  "fix": "Compare exact current saved site/revision and normalized full saved state before and after asynchronous policy/group check. After direct readiness, reject local changes and require a fresh owner-scoped saved read matching the exact last record; no change to any server endpoint, capture path or locked public action. Same-revision altered content rejected, key ordering ignored; no-site zero-revision draft continues to be supported.",
+  "native": {
+    "tests": 952,
+    "passed": 952,
+    "failed": 0,
+    "durationMs": 190388.829894,
+    "targeted": 3,
+    "actualMountedCode": true,
+    "checks": [
+      "same record current",
+      "changed revision",
+      "same-revision changed content",
+      "unavailable",
+      "dirty/busy during direct or final check",
+      "session changed",
+      "current normal/tracked only and exact CSP",
+      "unsigned/unrelated/sample unchanged"
+    ]
+  },
+  "browser": {
+    "scope": "fictional local exact mounted prior and candidate, all fetches mocked",
+    "priorDesktop": "revision changed after second read yet Checked saved revision 3 and Save private candidate appeared",
+    "nextDesktop": {
+      "same": "Checked saved revision 3; page and policy rows and candidate retained",
+      "changed": "explicit changed/not confirmed message; no stale rows or candidate",
+      "unavailable": "same fail-closed outcome",
+      "sameRevisionAlteredState": "same fail-closed outcome"
+    },
+    "phone320": "changed correctly denied; 305/305",
+    "phone390": "unavailable correctly denied; 375/375",
+    "publishDisabled": true,
+    "noCandidateOrPublishClick": true
+  },
+  "sources": [
+    {
+      "name": "release-revision-fence944.mjs",
+      "result": {
+        "commit_sha": "aa0bde66061c59a4479ac45033a3f1ee2287b0b4"
+      }
+    },
+    {
+      "name": "release-revision-fence944.test.mjs",
+      "result": {
+        "commit_sha": "26302e277165ff93f2ec2e6e0a68a9b157d47aaf"
+      }
+    },
+    {
+      "name": "wrapper.patch",
+      "result": {
+        "commit_sha": "caca465952f294314af66238446507fc0d1e1a9e"
+      }
+    }
+  ],
+  "localHashes": {
+    "module": "e83407b80e60de56803f87baa42e2214346fa55639f2988abbbb70bb6bc570c0",
+    "test": "3c91d63830e6e3fb371b3466c6f9f6d7d056ba82d0cea273572c91aec399d47e",
+    "index": "f1c0b8d664fb4936a506a1d3b065d34b5053558ca4f2610f715077ae27f43aeb",
+    "archive": "c6241b198bc9c75d9083dcbbba54e6a0a1005674068e67b7fe4f988229417da2"
+  },
+  "hosted": {
+    "source": {
+      "commit_sha": "357c00771af8016872b61abd67a9f5ed8b7e3280"
+    },
+    "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_19c5cf0d2f8c8191b3e1c2887375482c",
+    "snapshot": 619,
+    "deployment": "appgdep_6b39197f21e48191a49605127ae12e06",
+    "status": "succeeded",
+    "audience": {
+      "mode": "custom",
+      "version": 619,
+      "users": 1,
+      "groups": 0,
+      "editors": 0,
+      "external": 0
+    },
+    "unsigned": {
+      "ordinary": 401,
+      "tracked": 401,
+      "editor": 401
+    },
+    "realSignedInTest": "not run; fictional only"
+  },
+  "boundaries": "No real account reads/writes, hosted database/migration, provider, V7, permissions, billing or public signup/promotion. SB943 remains separately held awaiting specific approval."
+}
