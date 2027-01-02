@@ -1,0 +1,53 @@
+{
+  "step": "SB952",
+  "status": "Private hosted snapshot 627 independently read back; fictional browser and native tests",
+  "source": "3f62ca631f8f8c1b3655b885cb02786af26ffb8e",
+  "rollback_snapshot": 626,
+  "archive_sha256": "b78e9590c106a344699a6d9b2d0c9a1052cd3491b1e895abc7011b6f67d458d7",
+  "deployment": {
+    "id": "appgdep_6b392c1395d081919835f86070aaf9b2",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_9d29bd3fced8819192b9943e3da495f9",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-02T16:56:01.962637+00:00"
+  },
+  "version": 627,
+  "access": {
+    "mode": "custom",
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "unsigned": {
+    "privacy": 401,
+    "tracked_privacy": 401,
+    "accessibility": 401,
+    "settings": 401
+  },
+  "native": {
+    "passed": 968,
+    "total": 968,
+    "duration_ms": 161471.956181,
+    "targeted": "2/2",
+    "simulated_save_race": "Old A fictional save completes after B save began; does not unlock B or close B editor; B's current revision only. Late read ignored."
+  },
+  "root_cause": "Actual private caption preferences active predicate guarded requests but didn't clear rendered result/editor on a direct same-tab session change; old completion could reset new busy controls.",
+  "fix": "Exact private Settings privacy tab only. 250ms watcher clears and defaults disabled form, editor, status, saved revision and busy state. Captured account reference guards read/save/finally; pagehide/bfcache preserved. Same endpoint and payload; no DB or permissions changes.",
+  "browser": {
+    "prior": "A No, draft checked; session swap inside modal retained old No and modal.",
+    "next": "A→B modal closes, unavailable, Edit disabled; explicit B reopen shows Yes and checked; Cancel. B→A false draft reset to disabled true default, blank draft status, modal closed and saved unavailable; reopen A No.",
+    "phone": "320 and 390 widths 305/305 and 375/375; cross-frame A→B both modal closed, checkbox disabled default, blank draft, unavailable, Edit disabled. Explicit B read Yes and Edit/Cancel.",
+    "delayed": "Delayed B read switched to A while checking; late response ignored, unavailable until explicit A reopen No.",
+    "writes": "Actual browser no save; native only fictional mock saves."
+  },
+  "no_changes": "No actual preference/account/DB/provider/V7/payments/public launch or audience changes."
+}
