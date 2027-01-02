@@ -1,0 +1,29 @@
+{
+  "version": 651,
+  "access": "custom",
+  "users": 1,
+  "groups": 0,
+  "editors": 0,
+  "external": 0,
+  "source": {
+    "commit_sha": "6766919518bdb8d94b28a0b70106ef8dcfcb5a05"
+  },
+  "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_2fcba3dfe5d08191a27b1455aa785ffa",
+  "deployment_id": "appgdep_6b396b66fb9c81919dd8b20052e9e06d",
+  "verification": "401\n401\n401\ncf4b5b441709135fb725b89d1bfd6ec4934187d814dcf88be3818dbd73507531  sb926-details-icon-20270102/sb976.tar.gz\n",
+  "rollback": 650,
+  "native": {
+    "passed": 1016,
+    "failed": 0,
+    "ms": 163190.263925,
+    "targeted": 4
+  },
+  "browser": {
+    "prior": "Button absent",
+    "desktop": "44×44 A two reads one capture, JSON only format/version/privateOnly/possiblePreviewLimit + A Contact field3 placed1, A Survey field2 placed0, no IDs/revision/questions/answers/submissions. Changed/denied no file, reads4/5 downloads1; delay B clear reads6/download1; B success reads8/download2, only B labels.",
+    "phone": "320/390 tap success two records, reads2/download1, buttons44 and width305/305,375/375; exact guide counts and omissions.",
+    "noRealData": true
+  },
+  "sourceProof": "1fc4b81b504403f5e988d9311f19120abc3db451",
+  "unchanged": "No real data, database, provider, public or V7 changes"
+}
