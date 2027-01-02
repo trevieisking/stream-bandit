@@ -1,0 +1,22 @@
+diff --git a/dist/server/index.js b/dist/server/index.js
+index 3c6a0a5..4a9d2c6 100644
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -778,4 +778,6 @@ export const beforeDetailsSession959=mount958(beforeWatchHistorySession958);
+ import {mount959} from "./details-session959.mjs";
+ export const beforeLibrarySession960=mount959(beforeDetailsSession959);
+ import {mount960} from "./library-session960.mjs";
+-export default mount960(beforeLibrarySession960);
++export const beforeGenreBrowseSession961=mount960(beforeLibrarySession960);
++import {mount961} from "./genre-browse-session961.mjs";
++export default mount961(beforeGenreBrowseSession961);
+diff --git a/tests/library-session960.test.mjs b/tests/library-session960.test.mjs
+index dead988..bf2f4e2 100644
+--- a/tests/library-session960.test.mjs
++++ b/tests/library-session960.test.mjs
+@@ -1,4 +1,4 @@
+-import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import vm from 'node:vm';import w,{beforeLibrarySession960 as prior} from '../dist/server/index.js';import {patch960} from '../dist/server/library-session960.mjs';
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import vm from 'node:vm';import {beforeGenreBrowseSession961 as w,beforeLibrarySession960 as prior} from '../dist/server/index.js';import {patch960} from '../dist/server/library-session960.mjs';
+ const O='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site/v11/connected/',p=k=>'stream-bandit-'+k+'-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},r=(v,a=true)=>new Request(O+v,{headers:a?{'oai-authenticated-user-id':'fixture'}:{}}),h=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
+ const script=html=>[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]).find(x=>x.includes("const config = document.getElementById('v11-library-config')"));
+ test('960 actual Library old account retirement is local-only; replacement and expiry cannot remove or log out a new account; clears old filters, late generations',async()=>{
