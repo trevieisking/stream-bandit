@@ -1,0 +1,195 @@
+From 331d1b9d6673f858a24231fb9cd790da66bb52d2 Mon Sep 17 00:00:00 2001
+From: Buddy <buddy@users.noreply.github.com>
+Date: Sat, 2 Jan 2027 12:17:21 +0000
+Subject: [PATCH 1/2] SB927: private contextual Website Icon Key and actual
+ navigation index
+
+---
+ dist/server/index.js                   |  4 +-
+ dist/server/website-icon-key927.mjs    | 84 ++++++++++++++++++++++++++
+ tests/details-action-icons926.test.mjs |  2 +-
+ tests/website-icon-key927.test.mjs     |  5 ++
+ 4 files changed, 93 insertions(+), 2 deletions(-)
+ create mode 100644 dist/server/website-icon-key927.mjs
+ create mode 100644 tests/website-icon-key927.test.mjs
+
+diff --git a/dist/server/index.js b/dist/server/index.js
+index fd3c27e..074d82d 100644
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -712,4 +712,6 @@ export const beforeDetailsPrivacy925=mount924(beforePricingEvidence924);
+ import {mount925} from "./details-privacy925.mjs";
+ export const beforeDetailsIcons926=mount925(beforeDetailsPrivacy925);
+ import {mount926} from "./details-action-icons926.mjs";
+-export default mount926(beforeDetailsIcons926);
++export const beforeIconKey927=mount926(beforeDetailsIcons926);
++import {mount927} from "./website-icon-key927.mjs";
++export default mount927(beforeIconKey927);
+diff --git a/dist/server/website-icon-key927.mjs b/dist/server/website-icon-key927.mjs
+new file mode 100644
+index 0000000..0643c16
+--- /dev/null
++++ b/dist/server/website-icon-key927.mjs
+@@ -0,0 +1,84 @@
++import {createHash} from 'node:crypto';
++const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',prefix='/v11/connected/';
++const hash=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
++export const keyButton927='<button type="button" id="sbIconKey927" aria-label="Website Icon Key" title="Website Icon Key" aria-haspopup="dialog" aria-controls="sbIconGuide927"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 2.8c-.7.4-1 1-1 2.2M12 17h.01"/></svg></button>';
++export const keyMarkup927='<dialog id="sbIconGuide927" aria-labelledby="sbIconTitle927"><section class="sb-icon-shell927"><header><h2 id="sbIconTitle927">Website Icon Key</h2><p>See the icon, its name and what it does. Only controls visible on your current page are listed. Nothing here changes your content or settings.</p><div class="sb-icon-choice927" role="group" aria-label="Icon key sections"><button type="button" id="sbKeyCurrent927" aria-pressed="true">This page</button><button type="button" id="sbKeyIndex927" aria-pressed="false">Page index</button></div></header><div id="sbIconRows927"></div><footer><button type="button" id="sbKeyDone927">Done</button></footer></section></dialog>';
++export const keyCss927='<style data-website-icon-key927>'+String.raw`
++header #sbIconKey927{display:inline-grid;place-items:center;flex:0 0 44px;width:44px;height:44px;min-width:44px;padding:0;border:1px solid var(--line,#cbd5e1);background:var(--paper,#fff);color:var(--ink,#18243a);border-radius:10px;cursor:pointer}#sbIconKey927:focus-visible,#sbIconGuide927 button:focus-visible,#sbIconGuide927 a:focus-visible{outline:3px solid #bf5404;outline-offset:2px}
++#sbIconGuide927[open]{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:clamp(.65rem,2vw,1.5rem)!important;box-sizing:border-box;border-radius:0;background:var(--paper,#fff);color:var(--ink,#18243a);overflow:hidden;z-index:9999}#sbIconGuide927::backdrop{background:white}
++.sb-icon-shell927{display:flex;flex-direction:column;height:100%;max-width:1000px;margin:auto;min-height:0}.sb-icon-shell927>header{display:block;position:static;background:none;padding:0;flex:none}.sb-icon-shell927 h2{margin:0 0 .25rem}.sb-icon-shell927 p{margin:.2rem 0;overflow-wrap:anywhere}.sb-icon-choice927{display:flex;gap:.45rem;flex-wrap:wrap;margin:.5rem 0}.sb-icon-choice927 button,#sbKeyDone927{min-height:44px;border:1px solid #aac0df;border-radius:9px;background:white;color:#18356d;font:inherit;font-weight:650;padding:.3rem .8rem}.sb-icon-choice927 [aria-pressed=true],#sbKeyDone927{color:white;background:#284fac;border-color:#284fac}
++#sbIconRows927{flex:1;min-height:0;overflow:auto;display:grid;gap:.5rem;align-content:start;padding:.15rem}#sbIconRows927 h3{margin:.4rem 0 0;font-size:1.05rem}.sb-icon-row927{display:grid;grid-template-columns:44px minmax(0,1fr);gap:.7rem;border:1px solid #cbd9ea;border-radius:10px;padding:.65rem;background:white;color:#203052;align-items:start}.sb-icon-row927 strong{overflow-wrap:anywhere}.sb-icon-glyph927{width:44px;height:44px;display:grid;place-items:center;border:1px solid #cbd9ea;border-radius:9px;color:#284fac}.sb-icon-glyph927 svg,.sb-icon-glyph927 i{display:block;width:22px;height:22px;max-width:22px;max-height:22px}.sb-icon-glyph927 i{background:currentColor;mask-position:center;mask-size:contain;mask-repeat:no-repeat}.sb-icon-glyph927 span{font-size:1.1rem}.sb-icon-row927 a{display:inline-block;min-height:36px;line-height:36px;color:#284fac;font-weight:650}.sb-icon-shell927 footer{flex:none;margin:0;padding:.5rem 0 0;display:flex;justify-content:flex-end}@media(max-width:600px){.sb-icon-choice927 button{flex:1}.sb-icon-shell927>header p{font-size:.9rem;line-height:1.3}}
++`+'</style>';
++const definitions={
++ 'Navigation menu':'Collapse or expand the main navigation.',
++'Watch':'Open the available viewing list and continue watching.',
++'Library':'Browse your accessible videos and saved viewing items.',
++'Genres':'Browse and organise titles by genre.',
++'Search':'Search titles and related genres you are permitted to see.',
++'Playlists':'Open and manage available ordered playlists.',
++'Channels':'Open and manage available channels.',
++'My Channel':'Open your own channel and its private creator controls.',
++'Collections':'Open and manage your available title collections.',
++'Saved':'Open your own Watchlist, Favourites and Likes.',
++'Settings':'Open your account and viewing preferences.',
++'About':'Open Stream Bandit information and help guides.',
++'Owner Tools':'Open the owner tools available to your account.',
++'Upload video':'Open your private uploader and existing titles.',
++'Review Queue':'Open available creator video review work.',
++'Creator Admin Centre · Members':'Open the website-specific creator administration and member tools.',
++'Messages · Creator inbox':'Open your creator’s private form and contact receipts.',
++'Account settings':'Open your account settings and existing sign-in controls.',
++'Website Icon Key':'Open this guide. It does not run any action.',
++'Share Stream Bandit':'Open the Stream Bandit app sharing options.',
++'Search Stream Bandit':'Find titles and details currently available to you.',
++'Notifications':'Open your current inbox and alert summary.',
++'Account':'Open your existing account access and settings.',
++'Play':'Open playback for the selected title when you have access.',
++'Play All':'Open the ordered queue of eligible titles.',
++'Details':'Open the selected title’s description, runtime, genres and available actions.',
++'Edit details or cover':'Open the private editor for this uploaded video and artwork.',
++'Check viewing privacy':'Read the current saved viewing privacy request and eligibility. This does not grant access or change visibility.',
++'Share':'Open sharing options for the item. Existing access rules still apply.',
++'Watch list':'Add or remove this title from your own Watch list.',
++'Watchlist':'Add or remove this title from your own Watch list.',
++'Favourite':'Add or remove this title from your own Favourites.',
++'Favorite':'Add or remove this title from your own Favourites.',
++'Like':'Add or remove your single personal like.',
++'Unlike':'Remove your existing like.',
++'Previous':'Move to the previous available entry or page.',
++'Next':'Move to the next available entry or page.',
++'Hide menu':'Collapse the navigation menu.',
++'Show menu':'Restore the navigation menu.',
++'Creator Studio':'Open the private website builder.',
++'Preview draft':'Open the saved private website preview. This does not publish it.',
++'Publish':'Review release availability. A locked button cannot publish.',
++'Edit':'Open the editor for the selected item.',
++'Delete':'Review deletion of the selected item before confirming.',
++'Add':'Open the creation or selection form.',
++'Refresh':'Reload the current available information.',
++'Clear search':'Remove the current filter and restore results.',
++'Cancel':'Close the current editor without confirming the proposed change.',
++'Save draft':'Save your current work privately; it does not publish.',
++'Review listing':'Check the selected private submission, not a publication or payment.',
++'Open review queue':'Open the available review queue.',
++'Add videos':'Choose existing permitted videos to add to this group.',
++'Remove video':'Review removing this video from this group; the underlying video is separate.',
++'Resize':'Prepare a resized copy of your artwork; the original stays unchanged.'
++};
++export const keyScript927=String.raw`(()=>{'use strict';const defs=`+JSON.stringify(definitions)+String.raw`;
++const q=id=>document.getElementById(id),launch=q('sbIconKey927'),dialog=q('sbIconGuide927'),rows=q('sbIconRows927'),current=q('sbKeyCurrent927'),index=q('sbKeyIndex927'),done=q('sbKeyDone927');
++if(!launch||!dialog||!rows||!current||!index||!done)return;
++const make=(tag,value)=>{const e=document.createElement(tag);if(value)e.textContent=value;return e;};
++const visible=e=>!e.closest('[hidden],dialog:not([open])')&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden';
++const label=e=>(e.getAttribute('aria-label')||e.getAttribute('title')||e.textContent||'').trim().replace(/\s+/g,' ');
++function glyph(e){const rail=e.querySelector('.ico[aria-hidden=true]');if(rail&&rail.textContent.trim().length<=4)return make('span',rail.textContent.trim());const svg=e.querySelector('svg');if(svg){const n=svg.cloneNode(true);n.removeAttribute('id');n.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));return n;}for(const which of ['::before','::after']){const c=getComputedStyle(e,which);const mask=c.maskImage||c.webkitMaskImage;if(mask&&/^url\(["']?data:image\/svg\+xml[,;]/i.test(mask)){const n=make('i');n.style.maskImage=mask;return n;}const text=c.content?.replace(/^["']|["']$/g,'');if(text&&text!=='none'&&text!=='normal'&&text.length<=4&&!/[a-zA-Z0-9]/.test(text)){return make('span',text);}}const small=e.textContent?.trim();if(small&&small.length<=4&&!/[a-zA-Z0-9]/.test(small))return make('span',small);return null;}
++function meaning(name,e){let t=defs[name];if(!t&&/^Share\b/i.test(name))t=defs.Share;if(!t){if(/watch.?list/i.test(name))t=defs['Watchlist'];else if(/favou?rite/i.test(name))t=defs.Favourite;else if(/^(like|unlike)\b/i.test(name))t=defs.Like;else if(/^(Edit|Change|Manage|Design)\b/i.test(name))t='Open the related private editor or management controls.';else if(/^(Add|Create|Upload)\b/i.test(name))t='Open the appropriate creation or upload form.';else if(/^(Delete|Remove|Archive|Cancel website)\b/i.test(name))t='Review removing this selected item; check the confirmation and impact before continuing.';else if(/^(Search|Find|Filter)\b/i.test(name))t='Find or narrow current available results.';else if(/^(Save|Download|Export|Copy)\b/i.test(name))t='Open the selected save, download or copy control; access rules still apply.';else if(/^(Open|View|Back|Go to|Next|Previous)\b/i.test(name))t='Open the named destination or move through the current results.';else if(/^(Refresh|Check)\b/i.test(name))t='Read the currently available information again.';else t='This control belongs to this page. Its label identifies the action; review any next screen before confirming.';}if(e.disabled||e.getAttribute('aria-disabled')==='true')t+=' Currently unavailable.';return t;}
++function entry(icon,name,copy,href){const article=make('article'),g=make('span'),text=make('div');article.className='sb-icon-row927';g.className='sb-icon-glyph927';g.setAttribute('aria-hidden','true');g.append(icon);text.append(make('strong',name),make('p',copy));if(href){const a=make('a','Open '+name);a.href=href;text.append(a);}article.append(g,text);rows.append(article);}
++const heading=name=>rows.append(make('h3',name));const note=t=>rows.append(make('p',t));
++function paint(showIndex){rows.replaceChildren();rows.scrollTop=0;current.setAttribute('aria-pressed',String(!showIndex));index.setAttribute('aria-pressed',String(showIndex));const seen=new Set();if(showIndex){heading('Navigation');note('Choose a page, then open Website Icon Key there to see its current controls. All account restrictions still apply.');for(const e of document.querySelectorAll('nav a,aside a')){if(e.closest('[hidden]'))continue;const l=label(e),icon=glyph(e);if(!icon||!l||l.length>100)continue;let u;try{u=new URL(e.href,location.href)}catch{continue;}if(u.origin!==location.origin||!/^\/v11\/connected\/stream-bandit-[a-z-]+-v?11\.[0-9.]+-build-018-test\.html$/.test(u.pathname)||(u.search&&u.search!=='?mode=account-pages')||u.hash||seen.has(u.pathname+u.search))continue;seen.add(u.pathname+u.search);entry(icon,l,meaning(l,e),u.pathname+u.search);}if(!seen.size)note('Use the main navigation to choose another page.');return;}
++for(const [title,root] of [['Header and shortcuts',document.querySelector('header')],['This page’s icons',document.querySelector('main')]]){heading(title);if(!root)continue;const initial=seen.size;for(const e of root.querySelectorAll('button,a,summary')){if(!visible(e))continue;const raw=label(e),name=raw.startsWith('Share ')&&raw!=='Share Stream Bandit'?'Share':raw,icon=glyph(e);if(!icon||!name||name.length>100)continue;const k=title+'|'+name+'|'+String(!!e.disabled||e.getAttribute('aria-disabled')==='true');if(seen.has(k))continue;seen.add(k);entry(icon,name,meaning(name,e));}if(seen.size===initial)note('No additional icon controls are visible here.');}
++note('Some icons appear only inside menus or when you select a title. Locked actions stay unavailable.');}
++launch.onclick=()=>{if(dialog.open||document.querySelector('dialog[open]'))return;paint(false);dialog.showModal();current.focus({preventScroll:true});};current.onclick=()=>paint(false);index.onclick=()=>paint(true);done.onclick=()=>dialog.close();dialog.addEventListener('close',()=>{rows.replaceChildren();launch.focus({preventScroll:true});});document.addEventListener('visibilitychange',()=>{if(document.hidden&&dialog.open)dialog.close();});window.addEventListener('pagehide',()=>{if(dialog.open)dialog.close();});
++})();`;
++export function present927(html,csp){if(!csp.includes('script-src ')||html.includes('id="sbIconKey927"')||html.split('</head>').length!==2||html.split('</body>').length!==2)return null;const header=[...html.matchAll(/<header(?:\s[^>]*)?>[\s\S]*?<\/header>/g)].find(m=>m[0].includes('id="sbBrandShare894"'));if(!header)return null;const old=header[0],a=/<button[^>]*id="sbBrandShare894"[^>]*>[\s\S]*?<\/button>/;if(!a.test(old))return null;const next=old.replace(a,m=>m+keyButton927);return{content:html.replace(old,()=>next).replace('</head>',keyCss927+'</head>').replace('</body>',keyMarkup927+'<script>'+keyScript927+'</script></body>'),csp:csp.replace(/script-src ([^;]+)/,(_,v)=>'script-src '+v+' '+hash(keyScript927))};}
++export function mount927(inner){return{async fetch(req,env,ctx){const r=await inner.fetch(req,env,ctx),u=new URL(req.url);if(req.method!=='GET'||u.origin!==origin||!u.pathname.startsWith(prefix)||!u.pathname.endsWith('.html')||['sample','legacy','visitor','catalogue-sample'].includes(u.searchParams.get('mode'))||!env?.V11_PLAYLIST_DB||!req.headers.get('oai-authenticated-user-id')?.trim()||r.status!==200||!r.headers.get('content-type')?.includes('text/html'))return r;const html=await r.text(),headers=new Headers(r.headers),v=present927(html,headers.get('content-security-policy')??'');if(!v)return new Response(html,r);headers.set('content-security-policy',v.csp);headers.delete('content-length');headers.delete('etag');return new Response(v.content,{status:r.status,headers});}};}
+diff --git a/tests/details-action-icons926.test.mjs b/tests/details-action-icons926.test.mjs
+index 00a43fc..26acdc8 100644
+--- a/tests/details-action-icons926.test.mjs
++++ b/tests/details-action-icons926.test.mjs
+@@ -1,3 +1,3 @@
+-import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {createHash} from 'node:crypto';import w,{beforeDetailsIcons926 as prior} from '../dist/server/index.js';import {patch926,style926} from '../dist/server/details-action-icons926.mjs';
++import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {createHash} from 'node:crypto';import {beforeIconKey927 as w,beforeDetailsIcons926 as prior} from '../dist/server/index.js';import {patch926,style926} from '../dist/server/details-action-icons926.mjs';
+ const O='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site/v11/connected/',p='stream-bandit-details-v11.0.001-build-018-test.html',id='11111111-1111-4111-8111-000000000011',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},r=(q,a=true)=>new Request(O+q,{headers:a?{'oai-authenticated-user-id':'fixture'}:{}}),h=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
+ test('926 exact owner upload Details action row only, current privacy/share callbacks unchanged, CSP and unsigned gate',async()=>{for(const [name,path,change] of [['details',p+'?id='+id+'&source=owner-upload',true],['tracked',p+'?source=owner-upload&id='+id+'&utm_source=chatgpt.com',true],['other',p+'?id='+id,false],['sample',p+'?id='+id+'&source=owner-upload&mode=sample',false],['library','stream-bandit-library-v11.0.001-build-018-test.html',false]]){const [a,b]=await Promise.all([w.fetch(r(path),env),prior.fetch(r(path),env)]),[x,y]=await Promise.all([a.text(),b.text()]);assert.equal(a.status,b.status);let csp=b.headers.get('content-security-policy'),count=0;const expected=change?y.replace(/<script>([\s\S]*?)<\/script>/g,(full,s)=>{const n=patch926(s);if(!n)return full;count++;assert.equal(csp.split(h(s)).length,2);csp=csp.replace(h(s),h(n));assert.doesNotThrow(()=>new Function(n));return '<script>'+n+'</script>'}).replace('</head>',style926+'</head>'):y;assert.equal(count,change?1:0);assert.equal(x,expected);assert.equal(a.headers.get('content-security-policy'),csp);assert.equal((await w.fetch(r(path,false),env)).status,(await prior.fetch(r(path,false),env)).status);if(name==='details'){fs.writeFileSync('../../details926.html',x);fs.writeFileSync('../../details926.csp',csp);}}});
+diff --git a/tests/website-icon-key927.test.mjs b/tests/website-icon-key927.test.mjs
+new file mode 100644
+index 0000000..75e2720
+--- /dev/null
++++ b/tests/website-icon-key927.test.mjs
+@@ -0,0 +1,5 @@
++import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {createHash} from 'node:crypto';import w,{beforeIconKey927 as prior} from '../dist/server/index.js';import {present927,keyScript927} from '../dist/server/website-icon-key927.mjs';import assets from '../dist/server/preview018-assets.mjs';
++const O='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',pref='/v11/connected/',p=x=>'stream-bandit-'+x+'-v11.0.001-build-018-test.html',id='11111111-1111-4111-8111-000000000011',env={V11_PLAYLIST_DB:{prepare(){throw Error('No DB for render')}}},r=(path,auth=true)=>new Request(O+path,{headers:auth?{'oai-authenticated-user-id':'fixture'}:{}});
++const variants=[...Object.keys(assets).filter(x=>x.endsWith('.html')),...['creator-pricing','creator-admin','platform-owner-admin','platform-moderation','policy-centre','future-pricing','tools','artwork-prep'].map(p),'stream-bandit-creator-review-11.002.002-test.html','stream-bandit-submit-video-11.002.001-test.html',...['privacy','accessibility'].map(t=>p('settings')+'?tab='+t),p('studio')+'?mode=legacy',p('studio')+'?mode=sample',p('studio')+'?mode=account-pages',...['pages','forms','groups','library'].map(t=>p('studio')+'?mode=account-tool&tool='+t),p('site-preview')+'?mode=account-pages&page='+id,p('site-contact')+'?mode=account-contact',p('site-inbox')+'?mode=account-pages',p('player')+'?id='+id+'&studioPage='+id+'&play=1',p('details')+'?id='+id+'&source=owner-upload'];
++const hash=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
++test('927 private routes add exactly one inert guide with CSP hash; every previous HTML byte outside wrapper conserved and unsigned unchanged',async()=>{assert.doesNotThrow(()=>new Function(keyScript927));let changes=0;for(const v of new Set(variants)){const [a,b]=await Promise.all([w.fetch(r(pref+v),env),prior.fetch(r(pref+v),env)]);const [x,y]=await Promise.all([a.text(),b.text()]);assert.equal(a.status,b.status,v);assert.equal((await w.fetch(r(pref+v,false),env)).status,(await prior.fetch(r(pref+v,false),env)).status,v);const policy=b.headers.get('content-security-policy');const expected=/(mode=sample|mode=legacy)/.test(v)?null:present927(y,policy??'');if(expected){changes++;assert.equal(x,expected.content,v);assert.equal(a.headers.get('content-security-policy'),expected.csp,v);assert.equal(x.split('id="sbIconKey927"').length,2,v);assert.ok(expected.csp.includes(hash(keyScript927)),v);assert.match(x,/<header[^>]*>[\s\S]*?id="sbIconKey927"[\s\S]*?<\/header>/,v);if(v.includes('details')&&v.includes('owner-upload')){fs.writeFileSync('../../details927.html',x);fs.writeFileSync('../../details927.csp',expected.csp);}}else{assert.equal(x,y,v);assert.equal(a.headers.get('content-security-policy'),policy,v);}}console.log('private routes',changes);assert.ok(changes>=42);});
+-- 
+2.56.1
+
+
+From 183d9c757329ca0a123f9c569b6c02c5e0263bd8 Mon Sep 17 00:00:00 2001
+From: Buddy <buddy@users.noreply.github.com>
+Date: Sat, 2 Jan 2027 12:18:32 +0000
+Subject: [PATCH 2/2] Pin historical route assertions to exact preceding
+ wrapper, retain current guide coverage
+
+---
+ tests/pricing-checkpoint924.test.mjs          | 2 +-
+ tests/private-subscriber-audience913.test.mjs | 2 +-
+ tests/review-entry923.test.mjs                | 2 +-
+ tests/review-icons922.test.mjs                | 2 +-
+ 4 files changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/tests/pricing-checkpoint924.test.mjs b/tests/pricing-checkpoint924.test.mjs
+index 5431253..e0bf1c8 100644
+--- a/tests/pricing-checkpoint924.test.mjs
++++ b/tests/pricing-checkpoint924.test.mjs
+@@ -1,3 +1,3 @@
+-import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import w,{beforePricingEvidence924 as prior} from '../dist/server/index.js';import {refreshEvidence924,evidence924} from '../dist/server/pricing-checkpoint924.mjs';
++import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {beforeDetailsPrivacy925 as w,beforePricingEvidence924 as prior} from '../dist/server/index.js';import {refreshEvidence924,evidence924} from '../dist/server/pricing-checkpoint924.mjs';
+ const O='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site/v11/connected/',p='stream-bandit-future-pricing-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},r=(u,a=true)=>new Request(O+u,{headers:a?{'oai-authenticated-user-id':'fixture'}:{}});
+ test('924 exact factual checkpoint only, preserve all original matrix prices/controls and explicit release holds',async()=>{for(const [q,change] of [[p,true],[p+'?utm_source=chatgpt.com',true],[p+'?mode=sample',false],[p+'?utm_source=other',false],['stream-bandit-policy-centre-v11.0.001-build-018-test.html',false],['stream-bandit-creator-pricing-v11.0.001-build-018-test.html',false]]){const [a,b]=await Promise.all([w.fetch(r(q),env),prior.fetch(r(q),env)]),[x,y]=await Promise.all([a.text(),b.text()]);assert.equal(a.status,b.status);assert.equal(x,change?refreshEvidence924(y):y);assert.equal(a.headers.get('content-security-policy'),b.headers.get('content-security-policy'));if(change){let reverse=x;for(const [before,after,count] of evidence924){assert.equal(reverse.split(after).length,count+1);reverse=reverse.replaceAll(after,before);}assert.equal(reverse,y);assert.ok(x.includes('snapshot 599 passed 919 regression checks'));assert.ok(x.includes('CT317: owner create/edit/cancel'));assert.ok(x.includes('Direct-inclusive saved-copy storage and website placement remain held pending separate approval (SB775)'));assert.ok(x.includes('actual visibility remains Only me'));assert.ok(x.includes('no billing or entitlements activated'));assert.ok(!x.includes('Group Events view is not a connected event store'));if(q===p){fs.writeFileSync('../../sb924-pricing-evidence-20270102/pricing924.html',x);fs.writeFileSync('../../sb924-pricing-evidence-20270102/pricing924.csp',a.headers.get('content-security-policy'));}}assert.equal((await w.fetch(r(q,false),env)).status,(await prior.fetch(r(q,false),env)).status);}assert.throws(()=>refreshEvidence924('wrong'))});
+diff --git a/tests/private-subscriber-audience913.test.mjs b/tests/private-subscriber-audience913.test.mjs
+index d8d46b1..f614637 100644
+--- a/tests/private-subscriber-audience913.test.mjs
++++ b/tests/private-subscriber-audience913.test.mjs
+@@ -1,5 +1,5 @@
+ import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
+-import worker,{beforeSubscriberAudience913 as before} from '../dist/server/index.js';
++import {beforeSubscriberReadiness914 as worker,beforeSubscriberAudience913 as before} from '../dist/server/index.js';
+ import {validSubscriberCommand913,validSubscriberResult913,makeSubscriberHandler913,subscriberAudiencePath913} from '../dist/server/private-upload-subscriber-audience913.mjs';
+ const origin='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',project='https://xzxqfrvqdgkzwujbkdbk.supabase.co',id='00000000-0000-4000-8000-000000000111',actor='00000000-0000-4000-8000-000000000001',rev='2026-12-31T10:00:00.123456+00:00',requestId='00000000-0000-4000-8000-000000000222',read={action:'read',id,videoRevision:rev},save={...read,action:'save',expectedRevision:0,requestId,requested:true,confirm:true};
+ const result={ok:true,id,videoRevision:rev,revision:1,existingAudience:'private',eligible:true,needsReview:false,subscriberOnlyRequested:true,actualAudience:'private',subscriberAccessEnabled:false,changed:true};
+diff --git a/tests/review-entry923.test.mjs b/tests/review-entry923.test.mjs
+index 7baf595..a875af3 100644
+--- a/tests/review-entry923.test.mjs
++++ b/tests/review-entry923.test.mjs
+@@ -1,3 +1,3 @@
+-import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {createHash} from 'node:crypto';import w,{beforeReviewEntry923 as prior} from '../dist/server/index.js';import {patch923,static923,old923,new923} from '../dist/server/review-entry923.mjs';
++import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {createHash} from 'node:crypto';import {beforePricingEvidence924 as w,beforeReviewEntry923 as prior} from '../dist/server/index.js';import {patch923,static923,old923,new923} from '../dist/server/review-entry923.mjs';
+ const O='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site/v11/connected/',p='stream-bandit-review-queue-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},r=(q,a=true)=>new Request(O+q,{headers:a?{'oai-authenticated-user-id':'fixture'}:{}}),h=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
+ test('923 root real review entry uses correct hash and preserves explicit practice and actual review/submit pages',async()=>{for(const [name,path,change] of [['entry',p,true],['tracked',p+'?utm_source=chatgpt.com',true],['practice',p+'?mode=sample',false],['other',p+'?other=1',false],['review','stream-bandit-creator-review-11.002.002-test.html',false],['submit','stream-bandit-submit-video-11.002.001-test.html',false]]){const [a,b]=await Promise.all([w.fetch(r(path),env),prior.fetch(r(path),env)]),[x,y]=await Promise.all([a.text(),b.text()]);assert.equal(a.status,b.status);let csp=b.headers.get('content-security-policy'),count=0;const expected=change?static923(y.replace(/<script>([\s\S]*?)<\/script>/g,(full,s)=>{const n=patch923(s);if(!n)return full;count++;assert.equal(csp.split(h(s)).length,2);csp=csp.replace(h(s),h(n));assert.doesNotThrow(()=>new Function(n));return '<script>'+n+'</script>'})):y;assert.equal(count,change?1:0);assert.equal(x,expected);assert.equal(a.headers.get('content-security-policy'),csp);assert.equal((await w.fetch(r(path,false),env)).status,(await prior.fetch(r(path,false),env)).status);if(change){assert.equal(y.split(old923).length,2);assert.equal(x.split(new923).length,2);}if(['entry','tracked','practice'].includes(name)){fs.writeFileSync('../../sb923-review-entry-20270102/'+name+'923.html',x);fs.writeFileSync('../../sb923-review-entry-20270102/'+name+'923.csp',a.headers.get('content-security-policy'));}}});
+diff --git a/tests/review-icons922.test.mjs b/tests/review-icons922.test.mjs
+index ef61923..5320c79 100644
+--- a/tests/review-icons922.test.mjs
++++ b/tests/review-icons922.test.mjs
+@@ -1,3 +1,3 @@
+-import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {createHash} from 'node:crypto';import w,{beforeReviewIcons922 as prior} from '../dist/server/index.js';import {patch922,reviseStatic922} from '../dist/server/review-icons922.mjs';
++import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {createHash} from 'node:crypto';import {beforeReviewEntry923 as w,beforeReviewIcons922 as prior} from '../dist/server/index.js';import {patch922,reviseStatic922} from '../dist/server/review-icons922.mjs';
+ const O='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site/v11/connected/',p='stream-bandit-creator-review-11.002.002-test.html',uid='00000000-0000-4000-8000-000000000001',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},r=(q,a=true)=>new Request(O+q,{headers:a?{'oai-authenticated-user-id':'fixture'}:{}}),h=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
+ test('922 exact current review and tracked/locator variants add existing command icons and full page overlays; other routes and gate unchanged',async()=>{for(const [name,path,change,tracked] of [['review',p,true,false],['tracked',p+'?utm_source=chatgpt.com',true,true],['locator',p+'?reviewReceipt='+uid+'&receiptRevision=2',true,false],['bad',p+'?reviewReceipt='+uid+'&receiptRevision=2&receiptRevision=3',false,false],['sample',p+'?mode=sample',false,false],['submit','stream-bandit-submit-video-11.002.001-test.html',false,false]]){const [a,b]=await Promise.all([w.fetch(r(path),env),prior.fetch(r(path),env)]),[x,y]=await Promise.all([a.text(),b.text()]);assert.equal(a.status,b.status);let csp=b.headers.get('content-security-policy'),count=0;const expected=change?reviseStatic922(y.replace(/<script>([\s\S]*?)<\/script>/g,(full,s)=>{const n=patch922(s,tracked);if(!n)return full;count++;assert.equal(csp.split(h(s)).length,2);csp=csp.replace(h(s),h(n));assert.doesNotThrow(()=>new Function(n));return '<script>'+n+'</script>'}),tracked):y;assert.equal(count,change?1:0);assert.equal(x,expected);assert.equal(a.headers.get('content-security-policy'),csp);assert.equal((await w.fetch(r(path,false),env)).status,(await prior.fetch(r(path,false),env)).status);if(change){fs.writeFileSync('../../sb922-review-icons-20270102/'+name+'922.html',x);fs.writeFileSync('../../sb922-review-icons-20270102/'+name+'922.csp',csp);}}});
+-- 
+2.56.1
+
