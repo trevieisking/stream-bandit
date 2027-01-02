@@ -1,0 +1,22 @@
+diff --git a/dist/server/index.js b/dist/server/index.js
+index ba8f8b5..6cee6e1 100644
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -782,4 +782,6 @@ export const beforeGenreBrowseSession961=mount960(beforeLibrarySession960);
+ import {mount961} from "./genre-browse-session961.mjs";
+ export const beforeFilteredGenreManager962=mount961(beforeGenreBrowseSession961);
+ import {mount962} from "./filtered-genre-manager-session962.mjs";
+-export default mount962(beforeFilteredGenreManager962);
++export const beforeCollectionBrowse963=mount962(beforeFilteredGenreManager962);
++import {mount963} from "./collection-browse-session963.mjs";
++export default mount963(beforeCollectionBrowse963);
+diff --git a/tests/filtered-genre-manager-session962.test.mjs b/tests/filtered-genre-manager-session962.test.mjs
+index 9c005dc..2db10e0 100644
+--- a/tests/filtered-genre-manager-session962.test.mjs
++++ b/tests/filtered-genre-manager-session962.test.mjs
+@@ -1,4 +1,4 @@
+-import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import vm from 'node:vm';import w,{beforeFilteredGenreManager962 as prior} from '../dist/server/index.js';import {patch962} from '../dist/server/filtered-genre-manager-session962.mjs';
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import vm from 'node:vm';import {beforeCollectionBrowse963 as w,beforeFilteredGenreManager962 as prior} from '../dist/server/index.js';import {patch962} from '../dist/server/filtered-genre-manager-session962.mjs';
+ const O='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site/v11/connected/',p=k=>'stream-bandit-'+k+'-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},r=(v,a=true)=>new Request(O+v,{headers:a?{'oai-authenticated-user-id':'fixture'}:{}}),h=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
+ const script=html=>[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]).find(x=>x.includes('function genreClient()'));
+ test('962 earlier filtered manager now scrubs old selected title choices, name, delete warning and private labels; watcher, page lifecycle, stale request preflight',async()=>{
