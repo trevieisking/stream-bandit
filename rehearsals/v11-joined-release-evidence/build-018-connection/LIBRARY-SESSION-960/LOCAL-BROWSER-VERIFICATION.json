@@ -1,0 +1,28 @@
+{
+  "build": "SB960",
+  "scope": "existing V11 private Library route",
+  "state": "LOCAL_BROWSER_PASS_NATIVE_FINAL_RUNNING",
+  "priorSource": "77d1ec08ed904800ab1a679a8ad185f485b3c326",
+  "rollbackSnapshot": 634,
+  "priorObserved": [
+    "Fictional account A's film remained after shared session changed to B",
+    "A remained after session removal; no logout calls"
+  ],
+  "exactCandidate": {
+    "matchedScriptSHA256": "4ebcb010d91374b2cb4e421cd0fe5fe3d4bc9308473d5f82b50199304ed0ed33",
+    "htmlSHA256": "a833961fb174c2f3f8e06a327fe23d2a698d1bef07cb6fed0e06650abb5535fe",
+    "moduleCommit": "412f473a7467bf67245fcf2160bb813c50252520",
+    "testCommit": "fdda83d05ae2cf275b4e9b9fa8f1582581d2dca5",
+    "wrapperCommit": "0ac7f157147109f051b5a71b7c901030e5fbc2df"
+  },
+  "finalBrowser": [
+    "desktop A→B B-only",
+    "session removal clears both old cards and shows sign-in",
+    "valid A restoration automatically shows A-only",
+    "delayed A Retry then switch to B; after 3.4s B-only",
+    "320 and 390 actual same-origin frame B-only; removal clears both; restored A-only, widths 305/305 and 375/375",
+    "zero logout calls throughout"
+  ],
+  "nativeTargeted": "2/2",
+  "boundary": "fictional mocked fetch only, no real account records, auth provider requests, save mutation, upload, media, playback, storage or V7"
+}
