@@ -1,0 +1,94 @@
+{
+  "step": "SB942",
+  "verifiedAt": "2027-01-02T15:11:46Z",
+  "previous": {
+    "snapshot": 617,
+    "source": "85bef11ba36d10b53c928dedf1f4bab17333ec67"
+  },
+  "deployment": {
+    "id": "appgdep_6b391387ffe081918331de0d2a019ef9",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_6e4eac62d9d481918d249df1819f90e8",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-02T15:11:19.322692+00:00"
+  },
+  "verification": {
+    "version": {
+      "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_6e4eac62d9d481918d249df1819f90e8",
+      "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+      "version_number": 618,
+      "source": {
+        "commit_sha": "74f5d19beb0b901ab5b8996a4b6d6bace89ab3c6"
+      },
+      "archive_storage": {
+        "archive_format": "tar",
+        "sediment_file_id": "file_00000000142491f4b4bb657c2297e9d3",
+        "content_hash": "sha256:e5c370f8aefa1fc105c4449f0f4fb10c28b02bba1d15bfd0357cafcc8435cb47",
+        "size_bytes": 20756480,
+        "file_count": 552
+      },
+      "screenshot_url": null,
+      "deployment_id": "appgdep_6b391387ffe081918331de0d2a019ef9"
+    },
+    "site": {
+      "version": 618,
+      "role": "owner",
+      "users": 1,
+      "groups": 0,
+      "editors": 0,
+      "external": 0
+    },
+    "terminal": "8684d1ee7ad6d4aa1b4df39f5c760bac78ae01bddb7d477ca4e037383698ccdc  sb926-details-icon-20270102/sb942.tar.gz\n401\n401\n",
+    "additionalUnsignedAccessibility": 401
+  },
+  "archiveSHA256": "8684d1ee7ad6d4aa1b4df39f5c760bac78ae01bddb7d477ca4e037383698ccdc",
+  "request": "Owner clarified at 15:04 exact nine connected Stream Bandit account-check buttons in Settings, not Chatternet navigation. Use the existing compact icon convention while preserving the labels and functionality.",
+  "local": {
+    "native": {
+      "tests": 949,
+      "pass": 949,
+      "fail": 0,
+      "durationMs": 144931.964397
+    },
+    "targeted": {
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "durationMs": 4858.967014
+    },
+    "exact": "Existing nine control DOM elements, handlers, link and output areas unchanged. 44x44 buttons, single SVG, accessible label/title, tooltip, distinct precise icon-guide names. Exact Settings normal/privacy/accessibility/tracked variants only; original sample/other routes unchanged, CSP exact.",
+    "browser": {
+      "fixtureOnly": true,
+      "desktop": "Nine 44×44 icons, dedicated account check guide one description each; eight explicit fictional read-only checks retain correct results; Open Library/Account exact original href, not clicked.",
+      "width320": {
+        "client": 305,
+        "scroll": 305
+      },
+      "width390": {
+        "client": 375,
+        "scroll": 375
+      },
+      "bothNarrow": "All nine actions 44×44, no overflow, eight fictional outputs on page, guide nine unique meanings, account switch resets all results and hides trend/CSV.",
+      "fictionalOutputs": [
+        "plan/owner read",
+        "3 artwork",
+        "5 listings",
+        "5 form responses and weekly trend/daily",
+        "2 group covers",
+        "1 channel image",
+        "2 attachments",
+        "saved links 5/100 + 2/20"
+      ]
+    }
+  },
+  "boundaries": "No real account, DB, provider, file, public/V7, permission or payment change. Existing owner-only V11 preview. No signed-in hosted testing, only fictional browser QA.",
+  "rollbackSnapshot": 617
+}
