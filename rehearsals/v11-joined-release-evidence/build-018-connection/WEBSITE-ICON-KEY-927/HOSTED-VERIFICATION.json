@@ -1,0 +1,43 @@
+{
+  "step": "SB927",
+  "status": "verified owner-only connected preview deployed",
+  "sourceCommit": "183d9c757329ca0a123f9c569b6c02c5e0263bd8",
+  "versionNumber": 603,
+  "versionId": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_8943c96a3f888191ab394d0d35efd385",
+  "deploymentId": "appgdep_6b38ebbe1a948191bb48398b4b07f91f",
+  "updatedAt": "2027-01-02T12:21:31.866672+00:00",
+  "archiveSHA256": "eea1514ca8c0d9cfed79c586ded2f4f485d507e885f322306650705356e20930",
+  "rollback": {
+    "versionNumber": 602,
+    "sourceCommit": "7f6309a632aa21050ead123cf91487cc40ffd0cd",
+    "versionId": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_b0f51a0c996c8191824a2293773d845d"
+  },
+  "access": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0,
+    "unsignedHTTP": 401
+  },
+  "native": {
+    "passed": 924,
+    "total": 924,
+    "failed": 0,
+    "duration_ms": 117965.71462,
+    "routeProof": "42 exact authorized route variants, one guide, matching CSP per route, no other source changes outside wrapper, unsigned unchanged; sample/legacy preserved."
+  },
+  "browser": {
+    "fixture": "fictional owner-upload Details",
+    "results": [
+      "12 real icon entries, actual glyphs and clear meanings",
+      "18 actual navigation entries",
+      "four private details controls incl distinct Check viewing privacy and Share",
+      "no horizontal overflow",
+      "Done closes, clears and restores focus"
+    ],
+    "width": "managed desktop",
+    "limitations": "No new phone rerun; no authenticated hosted browser session, no actual account or provider writes."
+  },
+  "boundaries": "No V7, provider, payment, new registration, public launch, permission or actual database record changes.",
+  "ownerRequest": "Sentinel_c9d305218ac48191a603b53caac03790"
+}
