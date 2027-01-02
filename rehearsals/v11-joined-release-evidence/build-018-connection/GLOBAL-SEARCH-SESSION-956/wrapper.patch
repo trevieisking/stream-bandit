@@ -1,0 +1,22 @@
+diff --git a/dist/server/index.js b/dist/server/index.js
+index 22ae1b9..39112f2 100644
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -768,4 +768,6 @@ export const beforeHeaderSession954=mount953(beforeAppearanceSession953);
+ import {mount954} from "./header-session954.mjs";
+ export const beforeQuickSearchSession955=mount954(beforeHeaderSession954);
+ import {mount955} from "./quick-search-session955.mjs";
+-export default mount955(beforeQuickSearchSession955);
++export const beforeGlobalSearchSession956=mount955(beforeQuickSearchSession955);
++import {mount956} from "./global-search-session956.mjs";
++export default mount956(beforeGlobalSearchSession956);
+diff --git a/tests/quick-search-session955.test.mjs b/tests/quick-search-session955.test.mjs
+index 22f774e..2f5d7dc 100644
+--- a/tests/quick-search-session955.test.mjs
++++ b/tests/quick-search-session955.test.mjs
+@@ -1,4 +1,4 @@
+-import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import vm from 'node:vm';import w,{beforeQuickSearchSession955 as prior} from '../dist/server/index.js';import {patch955} from '../dist/server/quick-search-session955.mjs';import assets from '../dist/server/preview018-assets.mjs';
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import vm from 'node:vm';import {beforeGlobalSearchSession956 as w,beforeQuickSearchSession955 as prior} from '../dist/server/index.js';import {patch955} from '../dist/server/quick-search-session955.mjs';import assets from '../dist/server/preview018-assets.mjs';
+ const O='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site/v11/connected/',p=k=>'stream-bandit-'+k+'-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},r=(v,a=true)=>new Request(O+v,{headers:a?{'oai-authenticated-user-id':'fixture'}:{}}),h=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
+ test('955 actual quick-search lifecycle retires private term, result hrefs, dialog and cache even after ordinary panel close; old row click blocked; fresh identity can search',async()=>{const html=await(await w.fetch(r(p('channels')),env)).text(),s=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]).find(x=>x.includes('watchSearch955'));assert(s);const a=s.indexOf('let debounce=null'),b=s.indexOf('function select(i)',a),d=s.indexOf('function schedule(){'),e=s.indexOf('debounce=setTimeout(async()=>{',d);assert(a>=0&&b>a&&d>b&&e>d);let session={token:'A',until:1},clear=0,intervals=new Map(),seq=0,abort=0;const node=()=>({value:'',attrs:{href:'private'},hidden:false,open:true,removeAttribute(k){delete this.attrs[k]},setAttribute(k,v){this.attrs[k]=v},close(){this.open=false},replaceChildren(){clear++}});const input=node();input.value='Private A title';const full=node(),list=node(),panel=node(),status=node(),dialog=node(),row=node();const ctx={session:()=>session,same:s=>session?.token===s?.token&&session?.until===s?.until,clean:v=>v,file:()=>'/global',input,full,list,panel,status,form:{closest:()=>dialog},clearTimeout(){},clearInterval:id=>intervals.delete(id),setInterval:(f,ms)=>{intervals.set(++seq,{f,ms});return seq},document:{hidden:false},row,before:session,controllerFixture:{abort(){abort++}},swap:()=>session={token:'B',until:2}};vm.createContext(ctx);vm.runInContext(s.slice(a,b)+'\ntrail955=before;links=[row];cache={private:1};controller=controllerFixture;open(before);watchSearch955();swap();check955();',ctx);assert.equal(input.value,'');assert(!('href'in row.attrs));assert(!('href'in full.attrs));assert(!dialog.open);assert(panel.hidden);assert.equal(abort,1);assert(vm.runInContext('cache===null&&trail955===null&&links.length===0',ctx));assert(clear>0);
+ vm.runInContext("input.value='B query';trail955=session();open(trail955);close();",ctx);assert.equal(input.value,'B query');assert(panel.hidden);session={token:'C',until:3};vm.runInContext('check955()',ctx);assert.equal(input.value,'');assert(vm.runInContext('trail955===null',ctx));assert([...intervals.values()].some(v=>v.ms===250));assert(s.includes("if(!row955||!same(row955)){ev.preventDefault();retire955();}"));assert(s.includes("if(trail955&&!same(trail955)){retire955();return;}location.href=fullLink();"));assert(s.includes('if(g!==generation||!same(s))return;'));assert(s.includes('clearInterval(watch955);retire955();'));});
