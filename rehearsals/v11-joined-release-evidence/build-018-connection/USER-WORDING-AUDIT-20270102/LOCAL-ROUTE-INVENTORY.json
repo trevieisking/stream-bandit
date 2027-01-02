@@ -1,0 +1,34 @@
+{
+  "source": "SB932 snapshot608 3f57cdd82bc43b45243fd2069cafc78b083649f5 plus local SB933 candidate",
+  "scope": "Read only local exact mounted worker 30+ routes, inspected initial HTML text outside head/script/style. This is not authenticated rendered real-account evidence.",
+  "findings": [
+    {
+      "surface": "Connected Library",
+      "issue": "Test artwork connection and temporary test image wording, current real owner diagnostic",
+      "candidate": "SB933 existing one-time storage check accurately renamed; no new provider action."
+    },
+    {
+      "surface": "Common component noscript",
+      "issue": "This test page needs JavaScript to show the fictional Watch controls on actual connected routes",
+      "suggestion": "Replace only private normal connected routes with factual JavaScript requirement; keep sample/legacy labels."
+    },
+    {
+      "surface": "About / ret﻿ired pages",
+      "issue": "Sample page · connection pending (initial markup), investigate if still visible after connected route initialization",
+      "suggestion": "Use practice/connection pending when truly unavailable; never imply connected capability."
+    },
+    {
+      "surface": "Owner controls / Platform moderation",
+      "issue": "Fictional rehearsal / test assignment / test action log in explicit practice",
+      "suggestion": "Do not present as real. Keep fictional/practice distinction, locked real access. Only consider nonfunctional wording polish after verifying practice vs real route."
+    },
+    {
+      "surface": "Pricing/Policy/Tools",
+      "issue": "Some test language is legitimate technical disclosure/checklist and must not be removed if misleading",
+      "suggestion": "No legal or pricing change. Preserve factual practice/validation status."
+    }
+  ],
+  "liveAccountRecordsRead": 0,
+  "providerCalls": 0,
+  "permissionsChanged": false
+}
