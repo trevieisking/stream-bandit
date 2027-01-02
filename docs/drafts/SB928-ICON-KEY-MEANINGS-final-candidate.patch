@@ -1,0 +1,224 @@
+From ebfbd04aa8729c5cf909fc4db4a2a5d9c79000c0 Mon Sep 17 00:00:00 2001
+From: Buddy <buddy@users.noreply.github.com>
+Date: Sat, 2 Jan 2027 12:26:43 +0000
+Subject: [PATCH 1/2] SB928: precise route action meanings in existing icon key
+ only
+
+---
+ dist/server/icon-key-meanings928.mjs | 116 +++++++++++++++++++++++++++
+ dist/server/index.js                 |   4 +-
+ tests/icon-key-meanings928.test.mjs  |   4 +
+ tests/website-icon-key927.test.mjs   |   2 +-
+ 4 files changed, 124 insertions(+), 2 deletions(-)
+ create mode 100644 dist/server/icon-key-meanings928.mjs
+ create mode 100644 tests/icon-key-meanings928.test.mjs
+
+diff --git a/dist/server/icon-key-meanings928.mjs b/dist/server/icon-key-meanings928.mjs
+new file mode 100644
+index 0000000..54f6de2
+--- /dev/null
++++ b/dist/server/icon-key-meanings928.mjs
+@@ -0,0 +1,116 @@
++import {createHash} from 'node:crypto';
++import {keyScript927} from './website-icon-key927.mjs';
++const O='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',hash=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
++export const meanings928=Object.freeze({
++'Player 2':'Open the ordered playback queue; only currently permitted titles can play.',
++'Edit avatar':'Open your own channel avatar editor without changing the banner.',
++'Edit banner':'Open the channel banner editor, preserving the original image until you save a change.',
++'Edit channel details':'Open your private channel name and description editor.',
++'Manage videos':'Open your private video management library.',
++'Filter published videos':'Narrow your currently available published channel video results.',
++'Search your published videos':'Search the published titles in your channel that you are permitted to view.',
++'Search your videos':'Open the filter for your own uploaded video records.',
++'Clear video search':'Remove the video search filter and show the available results again.',
++'Check upload readiness':'Read the selected upload’s current processing and readiness status; it does not publish the video.',
++'Check processing':'Read the current processing status of the selected upload.',
++'Check playback':'Check whether the selected source is ready and permitted to play.',
++'Filter private uploads':'Open filters for the owner’s available private uploads.',
++'Clear upload filters':'Reset the private upload filters without removing uploads.',
++'Review video declarations':'Open the selected private video’s saved declarations for review.',
++'Edit private upload':'Open the exact owner upload editor.',
++'Edit private copy details':'Open the private saved copy’s metadata editor without changing the original source.',
++'Filter submissions':'Narrow the private submission receipts available to your account.',
++'Refresh my submissions':'Read your own current submissions again.',
++'Filter website receipts':'Narrow your available website review receipts.',
++'Clear website filters':'Reset the website receipt search and filter.',
++'Load website review receipts':'Read the permitted private website review receipts; publishing remains separate.',
++'Review website receipt':'Open the selected private website review receipt, not a publication action.',
++'Open review':'Open the selected permitted private review record.',
++'Download private receipt':'Save a local copy of the permitted private receipt without changing it.',
++'Clear filters':'Clear the current search/filter criteria while retaining the underlying records.',
++'Search and filter accounts':'Open the private account directory search and filter.',
++'Load accounts':'Read the account directory page available to your current owner permissions.',
++'Clear accounts':'Clear the displayed result set, not the accounts themselves.',
++'Clear account directory filters':'Reset the current private account directory filters.',
++'Clear member directory filters':'Reset the member directory search and filters.',
++'Filter invitation drafts':'Filter saved private invitation drafts; this does not invite anyone.',
++'Clear invitation filters':'Clear the private invitation draft filters.',
++'Filter inbox':'Narrow the receipts available in your private Creator Inbox.',
++'Check incoming responses':'Read available private response receipts for the selected site.',
++'Check receipt archive':'Check the selected receipt’s current archived state.',
++'Archive receipt':'Review moving a receipt into the archive without making it public.',
++'Restore receipt':'Review returning an archived receipt to its available active view.',
++'Copy private contact note link':'Copy the private contact note link. The recipient still needs access.',
++'Copy private response link':'Copy a private form response link; it does not grant another account access.',
++'Open Site Inbox to resume':'Return to the private Creator Inbox.',
++'Open all private responses':'Open the permitted private form response list.',
++'Open placed forms':'Open the saved website’s currently placed forms.',
++'Open private contact form':'Open the private contact form without sending anything.',
++'Search Studio tools':'Find the existing Creator Studio tools without changing a draft.',
++'Add a page':'Open the private website page creation controls.',
++'Add a group block':'Open the selection form for a saved group block.',
++'Add group block':'Select a saved group to place in a private page block.',
++'Choose a saved form':'Select an existing permitted form for the current draft page.',
++'Open Creator Studio Groups to place this private group':'Open the Studio group-placement controls; the group remains private.',
++'Open Creator Studio to place playlist':'Open the private Studio playlist-placement workflow.',
++'Design settings':'Open the layout and appearance controls for your current private draft.',
++'Design sections':'Open your saved page section design controls.',
++'Edit draft page':'Open the selected saved draft page editor.',
++'Edit navigation':'Open the private website navigation editor.',
++'Save navigation':'Save the current navigation draft, without publishing the website.',
++'Open draft preview':'Open the current private website draft preview.',
++'Preview page':'Preview the selected saved page without publishing.',
++'Preview group blocks':'Preview the saved group blocks in your draft.',
++'Preview your button positions':'Preview the saved cover navigation button locations before applying changes.',
++'Review website policies in Creator Admin':'Open your site’s private policy review controls.',
++'Publish website':'Review website publication readiness; a disabled button cannot publish.',
++'Save private candidate':'Save a private release candidate for review, not a public website.',
++'Review discard':'Review discarding the selected private draft; check the impact before confirming.',
++'Review removal':'Review the proposed removal and its effect on connected records.',
++'Remove this empty unused draft':'Review removing only the eligible empty, unused private website draft.',
++'Download page layout template':'Download the selected layout template for a private copy.',
++'Search collections':'Find your available collections.',
++'Search genres':'Find available genres.',
++'Search titles':'Find titles in the current permitted list.',
++'Filter by private genre':'Narrow private titles by a saved private genre.',
++'Clear genre results':'Clear the genre search/filter results.',
++'Filter group assignments':'Narrow the owner’s saved group assignments.',
++'Manage titles':'Open the selected group’s existing title selection and order controls.',
++'Add selected title':'Add the selected permitted title to the current private group draft after review.',
++'Add to group draft':'Add a permitted existing title to the saved group draft, not the public catalogue.',
++'Add to private draft':'Add the selected permitted item to a private draft.',
++'Save title order':'Save the current title order for this private group.',
++'Download saved title order':'Download a local copy of the selected saved title order.',
++'Review saved order file':'Review the selected order file before applying changes.',
++'Restore saved title order from a downloaded file':'Review restoring the private group order from an eligible downloaded copy.',
++'Next title':'Move to the next available title in the current order.',
++'Previous title':'Move to the previous available title in the current order.',
++'Next title on cover':'Move to the next title in the selected cover navigation.',
++'Previous title on cover':'Move to the previous title in the selected cover navigation.',
++'Next episode':'Go to the next available episode in the saved sequence.',
++'Previous episode':'Go to the previous available episode in the saved sequence.',
++'Play selected title':'Open the selected permitted title in its player.',
++'Open in private Player':'Open the selected source in the private viewing player.',
++'Review mixed playback readiness':'Review whether the saved mixed-source queue can currently play; no access is granted.',
++'Clear title filter':'Remove the current title search/filter without changing the list.',
++'Filter saved video links':'Narrow the saved private media references currently available to you.',
++'Clear saved video link filters':'Reset filters on saved private video links.',
++'Filter event drafts':'Narrow saved private event drafts.',
++'Clear event filters':'Reset the event search and filter without deleting events.',
++'Move up':'Move the selected draft entry one position earlier.',
++'Move down':'Move the selected draft entry one position later.',
++'Edit cover':'Open the selected cover artwork editor.',
++'Save cover':'Save the selected cover artwork after review.',
++'Edit description':'Open the selected description editor.',
++'Save details':'Save the selected item’s details after review.',
++'Check group cover storage':'Read the current private cover storage status for this group.',
++'Remove private cover':'Review removing the selected private cover reference, not unrelated artwork.',
++'Share private copy':'Open access-checked sharing options for a private saved copy; it does not make it public.',
++'Share private playlist':'Open private playlist sharing options subject to access.',
++'Share preview':'Open sharing controls for the private preview; existing access restrictions still apply.'
++});
++const insertion='const q=id=>document.getElementById(id)';
++if(keyScript927.split(insertion).length!==2)throw Error('927 script anchor missing');
++export const keyScript928=keyScript927.replace(insertion,'Object.assign(defs,'+JSON.stringify(meanings928)+');\n'+insertion).replace("if(e.disabled||e.getAttribute('aria-disabled')==='true')t+=' Currently unavailable.';return t;","if(e.disabled||e.getAttribute('aria-disabled')==='true')t+=' Currently unavailable.';else if(e.getAttribute('aria-current')==='page'||e.getAttribute('aria-pressed')==='true')t+=' Currently selected.';return t;");
++export function present928(html,csp){const old='<script>'+keyScript927+'</script>';if(html.split(old).length!==2||csp.split(hash(keyScript927)).length!==2)return null;return{content:html.replace(old,'<script>'+keyScript928+'</script>'),csp:csp.replace(hash(keyScript927),hash(keyScript928))};}
++export function mount928(inner){return{async fetch(req,env,ctx){const r=await inner.fetch(req,env,ctx),u=new URL(req.url);if(req.method!=='GET'||u.origin!==O||!u.pathname.startsWith('/v11/connected/')||!env?.V11_PLAYLIST_DB||!req.headers.get('oai-authenticated-user-id')?.trim()||r.status!==200||!r.headers.get('content-type')?.includes('text/html'))return r;const html=await r.text(),headers=new Headers(r.headers),v=present928(html,headers.get('content-security-policy')??'');if(!v)return new Response(html,r);headers.set('content-security-policy',v.csp);headers.delete('content-length');headers.delete('etag');return new Response(v.content,{status:r.status,headers});}};}
+diff --git a/dist/server/index.js b/dist/server/index.js
+index 074d82d..64dafbf 100644
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -714,4 +714,6 @@ export const beforeDetailsIcons926=mount925(beforeDetailsPrivacy925);
+ import {mount926} from "./details-action-icons926.mjs";
+ export const beforeIconKey927=mount926(beforeDetailsIcons926);
+ import {mount927} from "./website-icon-key927.mjs";
+-export default mount927(beforeIconKey927);
++export const beforeIconMeanings928=mount927(beforeIconKey927);
++import {mount928} from "./icon-key-meanings928.mjs";
++export default mount928(beforeIconMeanings928);
+diff --git a/tests/icon-key-meanings928.test.mjs b/tests/icon-key-meanings928.test.mjs
+new file mode 100644
+index 0000000..fc16317
+--- /dev/null
++++ b/tests/icon-key-meanings928.test.mjs
+@@ -0,0 +1,4 @@
++import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import w,{beforeIconMeanings928 as prior} from '../dist/server/index.js';import {present928,keyScript928,meanings928} from '../dist/server/icon-key-meanings928.mjs';import assets from '../dist/server/preview018-assets.mjs';
++const O='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',pref='/v11/connected/',p=x=>'stream-bandit-'+x+'-v11.0.001-build-018-test.html',id='11111111-1111-4111-8111-000000000011',env={V11_PLAYLIST_DB:{prepare(){throw Error('No DB for render')}}},r=(path,auth=true)=>new Request(O+path,{headers:auth?{'oai-authenticated-user-id':'fixture'}:{}});
++const variants=[...Object.keys(assets).filter(x=>x.endsWith('.html')),...['creator-pricing','creator-admin','platform-owner-admin','platform-moderation','policy-centre','future-pricing','tools','artwork-prep'].map(p),'stream-bandit-creator-review-11.002.002-test.html','stream-bandit-submit-video-11.002.001-test.html',...['privacy','accessibility'].map(t=>p('settings')+'?tab='+t),p('studio')+'?mode=legacy',p('studio')+'?mode=sample',p('studio')+'?mode=account-pages',...['pages','forms','groups','library'].map(t=>p('studio')+'?mode=account-tool&tool='+t),p('site-preview')+'?mode=account-pages&page='+id,p('site-contact')+'?mode=account-contact',p('site-inbox')+'?mode=account-pages',p('player')+'?id='+id+'&studioPage='+id+'&play=1',p('details')+'?id='+id+'&source=owner-upload'];
++test('928 only the guide script and exact CSP hash change; all eligible private routes preserve existing controls and unsigned gate',async()=>{assert.doesNotThrow(()=>new Function(keyScript928));assert.equal(Object.keys(meanings928).length,106);let changes=0;for(const v of new Set(variants)){const [a,b]=await Promise.all([w.fetch(r(pref+v),env),prior.fetch(r(pref+v),env)]),[x,y]=await Promise.all([a.text(),b.text()]);assert.equal(a.status,b.status,v);const policy=b.headers.get('content-security-policy');const expected=present928(y,policy??'');if(expected){changes++;assert.equal(x,expected.content,v);assert.equal(a.headers.get('content-security-policy'),expected.csp,v);if(v===p('my-channel')||v===p('media-library')||v===p('review-queue')){fs.writeFileSync('../../'+v.replace('.html','-928.html'),x);fs.writeFileSync('../../'+v.replace('.html','-928.csp'),expected.csp);}}else{assert.equal(x,y,v);assert.equal(a.headers.get('content-security-policy'),policy,v);}assert.equal((await w.fetch(r(pref+v,false),env)).status,(await prior.fetch(r(pref+v,false),env)).status,v);}assert.equal(changes,42);});
+diff --git a/tests/website-icon-key927.test.mjs b/tests/website-icon-key927.test.mjs
+index 75e2720..8b0978e 100644
+--- a/tests/website-icon-key927.test.mjs
++++ b/tests/website-icon-key927.test.mjs
+@@ -1,4 +1,4 @@
+-import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {createHash} from 'node:crypto';import w,{beforeIconKey927 as prior} from '../dist/server/index.js';import {present927,keyScript927} from '../dist/server/website-icon-key927.mjs';import assets from '../dist/server/preview018-assets.mjs';
++import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {createHash} from 'node:crypto';import {beforeIconMeanings928 as w,beforeIconKey927 as prior} from '../dist/server/index.js';import {present927,keyScript927} from '../dist/server/website-icon-key927.mjs';import assets from '../dist/server/preview018-assets.mjs';
+ const O='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',pref='/v11/connected/',p=x=>'stream-bandit-'+x+'-v11.0.001-build-018-test.html',id='11111111-1111-4111-8111-000000000011',env={V11_PLAYLIST_DB:{prepare(){throw Error('No DB for render')}}},r=(path,auth=true)=>new Request(O+path,{headers:auth?{'oai-authenticated-user-id':'fixture'}:{}});
+ const variants=[...Object.keys(assets).filter(x=>x.endsWith('.html')),...['creator-pricing','creator-admin','platform-owner-admin','platform-moderation','policy-centre','future-pricing','tools','artwork-prep'].map(p),'stream-bandit-creator-review-11.002.002-test.html','stream-bandit-submit-video-11.002.001-test.html',...['privacy','accessibility'].map(t=>p('settings')+'?tab='+t),p('studio')+'?mode=legacy',p('studio')+'?mode=sample',p('studio')+'?mode=account-pages',...['pages','forms','groups','library'].map(t=>p('studio')+'?mode=account-tool&tool='+t),p('site-preview')+'?mode=account-pages&page='+id,p('site-contact')+'?mode=account-contact',p('site-inbox')+'?mode=account-pages',p('player')+'?id='+id+'&studioPage='+id+'&play=1',p('details')+'?id='+id+'&source=owner-upload'];
+ const hash=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
+-- 
+2.56.1
+
+
+From 4e8afd9e67ccaf94c568aeba8c9d7cce6ace725d Mon Sep 17 00:00:00 2001
+From: Buddy <buddy@users.noreply.github.com>
+Date: Sat, 2 Jan 2027 12:28:05 +0000
+Subject: [PATCH 2/2] Normalize title-specific card labels and distinguish save
+ interactions in guide
+
+---
+ dist/server/icon-key-meanings928.mjs | 10 +++++++++-
+ tests/icon-key-meanings928.test.mjs  |  2 +-
+ 2 files changed, 10 insertions(+), 2 deletions(-)
+
+diff --git a/dist/server/icon-key-meanings928.mjs b/dist/server/icon-key-meanings928.mjs
+index 54f6de2..4851583 100644
+--- a/dist/server/icon-key-meanings928.mjs
++++ b/dist/server/icon-key-meanings928.mjs
+@@ -11,6 +11,14 @@ export const meanings928=Object.freeze({
+ 'Search your published videos':'Search the published titles in your channel that you are permitted to view.',
+ 'Search your videos':'Open the filter for your own uploaded video records.',
+ 'Clear video search':'Remove the video search filter and show the available results again.',
++'Privacy and permissions':'Open your selected private upload’s visibility and permission settings. Saving a request is not a publication or an access grant.',
++'Download private upload metadata':'Download your own permitted upload metadata without downloading the video.',
++'Add to Like':'Add your single personal like for this title.',
++'Remove from Like':'Remove your existing personal like for this title.',
++'Add to Watchlist':'Add the selected title to your personal Watchlist.',
++'Remove from Watchlist':'Remove the selected title from your personal Watchlist.',
++'Add to Favourite':'Add the selected title to your personal Favourites.',
++'Remove from Favourite':'Remove the selected title from your personal Favourites.',
+ 'Check upload readiness':'Read the selected upload’s current processing and readiness status; it does not publish the video.',
+ 'Check processing':'Read the current processing status of the selected upload.',
+ 'Check playback':'Check whether the selected source is ready and permitted to play.',
+@@ -111,6 +119,6 @@ export const meanings928=Object.freeze({
+ });
+ const insertion='const q=id=>document.getElementById(id)';
+ if(keyScript927.split(insertion).length!==2)throw Error('927 script anchor missing');
+-export const keyScript928=keyScript927.replace(insertion,'Object.assign(defs,'+JSON.stringify(meanings928)+');\n'+insertion).replace("if(e.disabled||e.getAttribute('aria-disabled')==='true')t+=' Currently unavailable.';return t;","if(e.disabled||e.getAttribute('aria-disabled')==='true')t+=' Currently unavailable.';else if(e.getAttribute('aria-current')==='page'||e.getAttribute('aria-pressed')==='true')t+=' Currently selected.';return t;");
++export const keyScript928=keyScript927.replace(insertion,'Object.assign(defs,'+JSON.stringify(meanings928)+');\n'+insertion).replace("if(e.disabled||e.getAttribute('aria-disabled')==='true')t+=' Currently unavailable.';return t;","if(e.disabled||e.getAttribute('aria-disabled')==='true')t+=' Currently unavailable.';else if(e.getAttribute('aria-current')==='page'||e.getAttribute('aria-pressed')==='true')t+=' Currently selected.';return t;").replace("raw.startsWith('Share ')&&raw!=='Share Stream Bandit'?'Share':raw","raw.startsWith('Share ')&&raw!=='Share Stream Bandit'?'Share':raw.replace(/^(Edit details or cover|Privacy and permissions|Check upload readiness) for .+$/i,'$1')");
+ export function present928(html,csp){const old='<script>'+keyScript927+'</script>';if(html.split(old).length!==2||csp.split(hash(keyScript927)).length!==2)return null;return{content:html.replace(old,'<script>'+keyScript928+'</script>'),csp:csp.replace(hash(keyScript927),hash(keyScript928))};}
+ export function mount928(inner){return{async fetch(req,env,ctx){const r=await inner.fetch(req,env,ctx),u=new URL(req.url);if(req.method!=='GET'||u.origin!==O||!u.pathname.startsWith('/v11/connected/')||!env?.V11_PLAYLIST_DB||!req.headers.get('oai-authenticated-user-id')?.trim()||r.status!==200||!r.headers.get('content-type')?.includes('text/html'))return r;const html=await r.text(),headers=new Headers(r.headers),v=present928(html,headers.get('content-security-policy')??'');if(!v)return new Response(html,r);headers.set('content-security-policy',v.csp);headers.delete('content-length');headers.delete('etag');return new Response(v.content,{status:r.status,headers});}};}
+diff --git a/tests/icon-key-meanings928.test.mjs b/tests/icon-key-meanings928.test.mjs
+index fc16317..8448644 100644
+--- a/tests/icon-key-meanings928.test.mjs
++++ b/tests/icon-key-meanings928.test.mjs
+@@ -1,4 +1,4 @@
+ import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import w,{beforeIconMeanings928 as prior} from '../dist/server/index.js';import {present928,keyScript928,meanings928} from '../dist/server/icon-key-meanings928.mjs';import assets from '../dist/server/preview018-assets.mjs';
+ const O='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',pref='/v11/connected/',p=x=>'stream-bandit-'+x+'-v11.0.001-build-018-test.html',id='11111111-1111-4111-8111-000000000011',env={V11_PLAYLIST_DB:{prepare(){throw Error('No DB for render')}}},r=(path,auth=true)=>new Request(O+path,{headers:auth?{'oai-authenticated-user-id':'fixture'}:{}});
+ const variants=[...Object.keys(assets).filter(x=>x.endsWith('.html')),...['creator-pricing','creator-admin','platform-owner-admin','platform-moderation','policy-centre','future-pricing','tools','artwork-prep'].map(p),'stream-bandit-creator-review-11.002.002-test.html','stream-bandit-submit-video-11.002.001-test.html',...['privacy','accessibility'].map(t=>p('settings')+'?tab='+t),p('studio')+'?mode=legacy',p('studio')+'?mode=sample',p('studio')+'?mode=account-pages',...['pages','forms','groups','library'].map(t=>p('studio')+'?mode=account-tool&tool='+t),p('site-preview')+'?mode=account-pages&page='+id,p('site-contact')+'?mode=account-contact',p('site-inbox')+'?mode=account-pages',p('player')+'?id='+id+'&studioPage='+id+'&play=1',p('details')+'?id='+id+'&source=owner-upload'];
+-test('928 only the guide script and exact CSP hash change; all eligible private routes preserve existing controls and unsigned gate',async()=>{assert.doesNotThrow(()=>new Function(keyScript928));assert.equal(Object.keys(meanings928).length,106);let changes=0;for(const v of new Set(variants)){const [a,b]=await Promise.all([w.fetch(r(pref+v),env),prior.fetch(r(pref+v),env)]),[x,y]=await Promise.all([a.text(),b.text()]);assert.equal(a.status,b.status,v);const policy=b.headers.get('content-security-policy');const expected=present928(y,policy??'');if(expected){changes++;assert.equal(x,expected.content,v);assert.equal(a.headers.get('content-security-policy'),expected.csp,v);if(v===p('my-channel')||v===p('media-library')||v===p('review-queue')){fs.writeFileSync('../../'+v.replace('.html','-928.html'),x);fs.writeFileSync('../../'+v.replace('.html','-928.csp'),expected.csp);}}else{assert.equal(x,y,v);assert.equal(a.headers.get('content-security-policy'),policy,v);}assert.equal((await w.fetch(r(pref+v,false),env)).status,(await prior.fetch(r(pref+v,false),env)).status,v);}assert.equal(changes,42);});
++test('928 only the guide script and exact CSP hash change; all eligible private routes preserve existing controls and unsigned gate',async()=>{assert.doesNotThrow(()=>new Function(keyScript928));assert.equal(Object.keys(meanings928).length,114);let changes=0;for(const v of new Set(variants)){const [a,b]=await Promise.all([w.fetch(r(pref+v),env),prior.fetch(r(pref+v),env)]),[x,y]=await Promise.all([a.text(),b.text()]);assert.equal(a.status,b.status,v);const policy=b.headers.get('content-security-policy');const expected=present928(y,policy??'');if(expected){changes++;assert.equal(x,expected.content,v);assert.equal(a.headers.get('content-security-policy'),expected.csp,v);if(v===p('my-channel')||v===p('media-library')||v===p('review-queue')){fs.writeFileSync('../../'+v.replace('.html','-928.html'),x);fs.writeFileSync('../../'+v.replace('.html','-928.csp'),expected.csp);}}else{assert.equal(x,y,v);assert.equal(a.headers.get('content-security-policy'),policy,v);}assert.equal((await w.fetch(r(pref+v,false),env)).status,(await prior.fetch(r(pref+v,false),env)).status,v);}assert.equal(changes,42);});
+-- 
+2.56.1
+
