@@ -1,0 +1,32 @@
+{
+  "snapshot": 643,
+  "source": "f849071c49d4adbbcd35193db1829bf733e22c53",
+  "deployment": "appgdep_6b39544988f48191acf69909fafcb074",
+  "versionId": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_ba0dd4c63e048191b5c3d032559e6f97",
+  "rollback": 642,
+  "archiveSha256": "34ba4c2f99eb70a0a7960d0747b4eefcf9f1c02d3a194f6d3b2f6692074520ef",
+  "archiveStorageHash": "sha256:b256bb8cbb59cb7b60e7c9df10ea10a41596f1234a6c4fcab8f289dcf3cb9f6d",
+  "deploymentStatus": "succeeded",
+  "ownerOnly": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "unsigned": {
+    "queue": 401,
+    "library": 401,
+    "playlists": 401,
+    "mediaLibrary": 401,
+    "myChannel": 401,
+    "trackedLibraryQueue": 401
+  },
+  "native": {
+    "passed": 1000,
+    "failed": 0,
+    "durationMs": 178697.866911
+  },
+  "browserProofCommit": "62db63aa559fe3d9a939cff8c1219f2b2074bf11",
+  "candidateSourceCommit": "997a6c34bcf672b1cf3f646e9b840fe27f431889",
+  "boundaries": "No playback or actual data/provider, account mutation, Supabase write, public promotion, V7 or additional costs."
+}
