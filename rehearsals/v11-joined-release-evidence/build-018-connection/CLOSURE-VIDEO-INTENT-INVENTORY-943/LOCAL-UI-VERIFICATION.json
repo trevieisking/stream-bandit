@@ -1,0 +1,59 @@
+{
+  "step": "SB943 UI/Worker",
+  "status": "LOCAL PASS / HOSTED HOLD",
+  "base": {
+    "snapshot": 618,
+    "source": "74f5d19beb0b901ab5b8996a4b6d6bace89ab3c6"
+  },
+  "candidate": {
+    "native": 951,
+    "pass": 951,
+    "fail": 0,
+    "duration_ms": 160989.58575,
+    "target": 2,
+    "targetPass": 2,
+    "sourceHashes": {
+      "module": "9503d21b33506382ff65c052631d78abe046db3d2fbe8a9e489a13d8969df7fb",
+      "index": "237ff95ae01a8634baf03742d0bd1cc66b287050e869d27a8fd8f55e1033dcab",
+      "test": "9589c07b08b11b368b62829efafeac8bdf4c4e1aeda16dbfe27d757d1a7fe65f",
+      "historicalPin": "53dd92aa48f9d128aeaaaa376f09897fabbaa7ad3d7371527fcd90a125a3a0bb",
+      "wrapperPatch": "f7d2918644caac724fc7a6cebd854721ba64e858125cfece0d60cfb1fea4242e"
+    },
+    "sourceEvidence": [
+      {
+        "name": "closure-video-inventory943.mjs",
+        "path": "rehearsals/v11-joined-release-evidence/build-018-connection/CLOSURE-VIDEO-INTENT-INVENTORY-943/closure-video-inventory943.mjs",
+        "commit_sha": "45082f10f70e1816036853212377b71368c42f50"
+      },
+      {
+        "name": "closure-video-inventory943.test.mjs",
+        "path": "rehearsals/v11-joined-release-evidence/build-018-connection/CLOSURE-VIDEO-INTENT-INVENTORY-943/closure-video-inventory943.test.mjs",
+        "commit_sha": "7c4179a2c45d8d17b0c6ca146638caab822d4c50"
+      },
+      {
+        "name": "exact-wrapper.patch",
+        "path": "rehearsals/v11-joined-release-evidence/build-018-connection/CLOSURE-VIDEO-INTENT-INVENTORY-943/exact-wrapper.patch",
+        "commit_sha": "7abb9ee6191949e8f3d7d4c98e5822792e7030c8"
+      }
+    ],
+    "scope": "Exact normal/tracked Settings My Privacy closure script and new count-only owner verification endpoint; previous v7/links/events/locked close, existing CSP other routes unaffected. Reject foreign id/body, unauthenticated, inactive/changed actor, malformed, expired, no binding."
+  },
+  "browser": {
+    "fictionalDesktop": true,
+    "width320": {
+      "client": 305,
+      "scroll": 305
+    },
+    "width390": {
+      "client": 375,
+      "scroll": 375
+    },
+    "allThree": "Listings5, active/retained external5/3, direct2/1, event2, retained rights2/privacy1/subscriber2. Unavailable shows unknown not zero and keeps other counts; denied clears all; delayed session switch removes old rows and reenables. Close account stays disabled. No actual account or provider."
+  },
+  "databaseProof": "f5d2c42877eacedcef647a672e6e6cf895683960",
+  "approval": {
+    "message": "Sentinel_793b63f5a6b08191abd839e376bf3a5f",
+    "status": "PENDING as of 15:27 UTC"
+  },
+  "rollback": "Current 618 unchanged, official checkout not modified. No hosted DB migration, no real account reads, no provider, payments, V7 or public changes."
+}
