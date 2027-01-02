@@ -1,0 +1,88 @@
+{
+  "scope": "private native playlist editor (create/edit/append/reorder/review removal) and scoped success status",
+  "checkedAt": "2027-01-02T16:14:58Z",
+  "baseline": {
+    "snapshot": 622,
+    "commit": "0abf0438c90be49cb1003f4509580ab74b714c57",
+    "rollbackVersion": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_4f92e255a73c819197c0987711a129e2"
+  },
+  "cause": "Actual mounted fictional native playlist editor had no immediate same-tab identity watcher. Prior Edit details kept old A name/description/selected option/modal; Reorder kept A title-order rows after account replacement. Existing normal clear did not scrub name/description/private-upload count, and previously verified success message/refresh affordance could persist after the original session ended.",
+  "fix": "250ms exact current active/read-result identity guard plus matching storage event, hidden/pagehide and persisted-return cleanup. Existing clear aborts all in-flight requests, clears title/order/options/feedback; new scrub blanks hidden name/description/title/private notice and disables save. Normal close preserves same-session success; result session tracked separately, cleared and Refresh hidden on swap. Existing all API handlers, controls and locked removal unchanged.",
+  "native": {
+    "tests": 960,
+    "passed": 960,
+    "failed": 0,
+    "durationMs": 139124.480976,
+    "targeted": 2,
+    "checks": [
+      "actual mounted clear and status-session guard",
+      "hidden private fields scrub",
+      "normal close same current success retained",
+      "matching storage",
+      "pagehide/persisted return",
+      "normal/tracked/non-mode query only",
+      "exact CSP",
+      "unrelated/sample/signed-out unchanged",
+      "all original actions and locked removal"
+    ]
+  },
+  "browser": {
+    "scope": "actual mounted prior and candidate fictional local fixtures; all fetches mocked; optional explicit qa=save solely in-memory synthetic row mutation",
+    "priorDesktop": "A Edit name/description/option/modal and A Reorder two title rows/modal remain after session switch",
+    "nextDesktop": "modal false, old A body text incl hidden absent, name/description blank, options/choices/selected0/notice blank, writes0; B opens correct Edit and title rows; Cancel scrub, B→A clears",
+    "phone320": "Edit details",
+    "phone390": "Reorder titles; cross-frame switch clears both, widths305/375, B opens",
+    "delayed": "Loading read before switch, >3s no stale data/modal or writes",
+    "syntheticSave": "explicit save-mode mock only, one local in-memory fictional edit to Fictional renamed A; status Saved and verified retained and Refresh visible same session, on swap success absent and Refresh hidden; mock writes exactly1, no real writes"
+  },
+  "sources": [
+    {
+      "name": "playlist-editor-session948.mjs",
+      "result": {
+        "commit_sha": "2b40285a88598ed3d39de12823c1a22ead2436a7"
+      }
+    },
+    {
+      "name": "playlist-editor-session948.test.mjs",
+      "result": {
+        "commit_sha": "f92bab05070ae0346cfa05cb3658f7741015c885"
+      }
+    },
+    {
+      "name": "wrapper.patch",
+      "result": {
+        "commit_sha": "4e505a1a9b63e7d0e69cfe15bda6b812e5b73c9f"
+      }
+    }
+  ],
+  "localHashes": {
+    "module": "babf16254ddca8127bf3f146272682aa7b7309a7c4e5c0bcf12cfed9c5e66938",
+    "test": "a10c6d181cb055d82abcd8a7cc23bdda42511564acbcab41080104044bef45f6",
+    "index": "0cdf8509509d75518eeff5ea984407d1081e2fd7266b8ec823f7b97ffb0ea038",
+    "archive": "cbfce03aa89f8c362272809de6272b8c061cdb4a1780bb0d3bf4a66a9b14f3ac"
+  },
+  "hosted": {
+    "source": {
+      "commit_sha": "ce46db596f559a88340540ec8f07db54816e6e86"
+    },
+    "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_4cdb3b5a69008191a25b5abdd8d335e1",
+    "snapshot": 623,
+    "deployment": "appgdep_6b39225fe6748191bf163d93b7f12fc3",
+    "status": "succeeded",
+    "audience": {
+      "mode": "custom",
+      "version": 623,
+      "users": 1,
+      "groups": 0,
+      "editors": 0,
+      "external": 0
+    },
+    "unsigned": {
+      "playlist": 401,
+      "trackedPlaylist": 401,
+      "channel": 401
+    },
+    "realSignedInTest": "not run; fictional only"
+  },
+  "boundaries": "No actual account, database, provider, V7, payments, public signup/promotion or permissions changed. SB943 separate approval remains pending."
+}
