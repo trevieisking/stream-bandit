@@ -1,0 +1,114 @@
+{
+  "scope": "private Studio draft export and version-one possible-restore review",
+  "checkedAt": "2027-01-02T15:46:02Z",
+  "baseline": {
+    "snapshot": 619,
+    "commit": "357c00771af8016872b61abd67a9f5ed8b7e3280",
+    "rollbackVersion": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_19c5cf0d2f8c8191b3e1c2887375482c"
+  },
+  "cause": "Prior actual mounted fictional UI read saved draft twice, then after asynchronous second mixed summary call could export old revision or render stale current-versus-saved comparison despite a newer saved revision. Both reproduced.",
+  "fix": "Final existing owner-scoped saved website read after second mixed summary; exact site/revision and normalized full state compared to both previous reads, export serialization also must match. Existing dirty, busy, session, mixed-placement denial and exact candidate identity checks remain. No API permission or restore/capture behavior modified.",
+  "native": {
+    "tests": 954,
+    "passed": 954,
+    "failed": 0,
+    "durationMs": 147501.744935,
+    "targeted": 2,
+    "actualMountedCode": true,
+    "checks": [
+      "current exact record",
+      "revision change",
+      "same-revision changed content",
+      "unavailable",
+      "between-read change",
+      "session lost",
+      "normal/tracked only",
+      "CSP updated only exact script",
+      "unsigned, sample, editor, unrelated unchanged"
+    ]
+  },
+  "browser": {
+    "scope": "actual prior and candidate mounted local synthetic fixtures; all fetches mocked; synthetic download click/blob intercepted, only DOM observations",
+    "priorDesktop": {
+      "changedExport": "incorrect Saved revision 3 downloaded",
+      "changedRestore": "incorrect current3 vs saved2 comparison and locked Restore"
+    },
+    "nextDesktop": {
+      "sameExport": {
+        "downloadCount": 1,
+        "filename": "stream-bandit-draft-r3.json",
+        "format": "stream-bandit-private-studio-draft",
+        "version": 1,
+        "revision": 3,
+        "title": "Fixture website",
+        "page": "Fixture home",
+        "forms": [],
+        "address": null,
+        "media": "references-only",
+        "restore": "not-enabled"
+      },
+      "changedExport": {
+        "downloadCount": 0,
+        "filename": null,
+        "content": null
+      },
+      "unavailableContent": "changed/not confirmed message, no success status",
+      "sameRestore": "current3 vs saved2 and locked Restore retained",
+      "changedUnavailableRestore": "changed/not confirmed message, no comparison or restore control"
+    },
+    "phone320": "changed export denied; 305/305",
+    "phone390": "unavailable export denied; 375/375",
+    "publishDisabled": true,
+    "noActualSaveRestoreDiscardPublishClicks": true
+  },
+  "sources": [
+    {
+      "name": "studio-backup-revision945.mjs",
+      "result": {
+        "commit_sha": "08c156485a6b9bb6e55f442744c064305769d5c3"
+      }
+    },
+    {
+      "name": "studio-backup-revision945.test.mjs",
+      "result": {
+        "commit_sha": "c977c42dbf618b9d0b2a90b51ba657f35d3679da"
+      }
+    },
+    {
+      "name": "wrapper.patch",
+      "result": {
+        "commit_sha": "8fb1a9cc352d89ea2baab9b545f43615c83766ff"
+      }
+    }
+  ],
+  "localHashes": {
+    "module": "bb0632e89fd47ac8071d352c7842f74d7a43dca55dfad8e801f949a11d903f93",
+    "test": "9f6ddc534cb12c9b9ad7094e0f42e89cba8b318f533e9e296bd29837e677846d",
+    "index": "c6ebd838afcc506378048eb44e1ee3b4365df98cd4d91a6eb6910f510c271b1d",
+    "archive": "628d9d0d16b9e135689b82ed4543f7fd240d0e7a127eef7eb2491498082aeccf"
+  },
+  "hosted": {
+    "source": {
+      "commit_sha": "404b5e2c2e577604c75c3f7f22caadc72436e2b6"
+    },
+    "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_75aa4e604be48191994b838b3ba236a9",
+    "snapshot": 620,
+    "deployment": "appgdep_6b391b8fbb2881919ff80c91f5aa3f7c",
+    "status": "succeeded",
+    "audience": {
+      "mode": "custom",
+      "version": 620,
+      "users": 1,
+      "groups": 0,
+      "editors": 0,
+      "external": 0
+    },
+    "unsigned": {
+      "ordinary": 401,
+      "tracked": 401,
+      "editor": 401
+    },
+    "realSignedInTest": "not run; fictional only"
+  },
+  "boundaries": "No actual data reads/writes, migration, provider, V7, payments, public signup/promotion or permissions. SB943 separate approval pending."
+}
