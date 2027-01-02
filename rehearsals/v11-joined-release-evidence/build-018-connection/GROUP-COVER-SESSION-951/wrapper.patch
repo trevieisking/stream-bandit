@@ -1,0 +1,23 @@
+diff --git a/dist/server/index.js b/dist/server/index.js
+index 4841522..ecfacd1 100644
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -758,4 +758,6 @@ export const beforeMixedPlaylistSession949=mount948(beforePlaylistEditorSession9
+ import {mount949} from "./mixed-playlist-session949.mjs";
+ export const beforeShareSessionFence950=mount949(beforeMixedPlaylistSession949);
+ import {mount950} from "./share-session-fence950.mjs";
+-export default mount950(beforeShareSessionFence950);
++export const beforeGroupCoverSession951=mount950(beforeShareSessionFence950);
++import {mount951} from "./group-cover-session951.mjs";
++export default mount951(beforeGroupCoverSession951);
+diff --git a/tests/share-session-fence950.test.mjs b/tests/share-session-fence950.test.mjs
+index b74edaa..d3245ca 100644
+--- a/tests/share-session-fence950.test.mjs
++++ b/tests/share-session-fence950.test.mjs
+@@ -1,5 +1,5 @@
+ import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import vm from 'node:vm';
+-import w,{beforeShareSessionFence950 as prior} from '../dist/server/index.js';import {patch950} from '../dist/server/share-session-fence950.mjs';
++import {beforeGroupCoverSession951 as w,beforeShareSessionFence950 as prior} from '../dist/server/index.js';import {patch950} from '../dist/server/share-session-fence950.mjs';
+ const O='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site/v11/connected/',p=k=>'stream-bandit-'+k+'-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},r=(v,a=true)=>new Request(O+v,{headers:a?{'oai-authenticated-user-id':'fixture'}:{}}),h=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
+ test('950 actual mounted private share watcher clears modal, image fields and retired controls on account swap; fresh controls work for current identity',async()=>{const html=await(await w.fetch(r(p('channels')),env)).text(),s=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(s=>s.includes('bindShare950')&&s.includes('startShareWatch950'));assert(s);const i=s.indexOf('const controls950=new Map()'),j=s.indexOf(' function button(label,handler)',i);let current={token:'A',until:1},automatic=true,closed=0,clears=0,opens=0,prevent=0;const dlg={open:false,close(){this.open=false;closed++}};const b=tagName=>({tagName,isConnected:true,disabled:false,href:'private',setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]}});const ctx={get automatic(){return automatic},set automatic(v){automatic=v},validSession:()=>current,dlg,still:()=>current?.token==='A',clear:()=>clears++,document:{hidden:false},root:{hidden:false},oldButton:b('BUTTON'),oldAnchor:b('A'),freshButton:b('BUTTON'),opens:()=>opens++,event:{preventDefault(){prevent++}},swap:()=>{current={token:'B',until:2}},show:()=>dlg.open=true};vm.createContext(ctx);vm.runInContext(s.slice(i,j)+'\ncheckShareSession950();bindShare950(oldButton,opens);bindShare950(oldAnchor);oldButton.onclick(event);show();swap();checkShareSession950();oldButton.onclick(event);oldAnchor.onclick(event);bindShare950(freshButton,opens);freshButton.onclick(event);',ctx);assert.equal(automatic,false);assert.equal(closed,1);assert.equal(clears,1);assert.equal(opens,2);assert.equal(prevent,2);assert(ctx.oldButton.disabled);assert(!('href'in ctx.oldAnchor));assert.equal(ctx.oldAnchor['aria-disabled'],'true');assert(!ctx.freshButton.disabled);assert(s.includes("q('v11ShareImage').removeAttribute('src')"));assert(s.includes("q('v11ShareLogo').removeAttribute('src')"));assert(s.includes("q('v11ShareUrl').value=''"));assert(s.includes('setInterval(checkShareSession950,250)'));assert(s.includes("window.addEventListener('pageshow'"));
+ });
