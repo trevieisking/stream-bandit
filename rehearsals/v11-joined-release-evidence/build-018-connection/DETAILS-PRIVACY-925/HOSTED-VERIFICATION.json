@@ -1,0 +1,67 @@
+{
+  "step": "SB925",
+  "source": "e2a897b00571ba0518513ccb7de2832807f52d1b",
+  "rollback": 600,
+  "version": {
+    "version": {
+      "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_2a9a7ec4d4f08191b55fe012b56191e8",
+      "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+      "version_number": 601,
+      "source": {
+        "commit_sha": "e2a897b00571ba0518513ccb7de2832807f52d1b"
+      },
+      "archive_storage": {
+        "archive_format": "tar",
+        "sediment_file_id": "file_00000000216092108c850b81107c5ce5",
+        "content_hash": "sha256:e9692a2859aeaed207f4387b8fddf23d10d8a6a20b051dad7d8cd0ce281bc22f",
+        "size_bytes": 20664320,
+        "file_count": 535
+      },
+      "screenshot_url": null,
+      "deployment_id": "appgdep_6b3864c1abd08191b98632db04a0a70f"
+    },
+    "latest": 601,
+    "policy": {
+      "mode": "custom",
+      "owners": 1,
+      "groups": 0,
+      "editors": 0,
+      "external": 0
+    }
+  },
+  "deployment": {
+    "id": "appgdep_6b3864c1abd08191b98632db04a0a70f",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_2a9a7ec4d4f08191b55fe012b56191e8",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-02T02:45:35.882941+00:00"
+  },
+  "archiveSha256": "6ee16ba49075fc7e3b11351a7e3aa11d5e68fe6999a9377699a6ce244b560c2a",
+  "tests": {
+    "native": "922/922",
+    "mountedBrowser": [
+      320,
+      390,
+      1366
+    ],
+    "retainedShare902": [
+      320,
+      390,
+      1366
+    ],
+    "unsigned": [
+      401,
+      401
+    ]
+  },
+  "change": "Exact owner-upload Details now includes explicit 44px Check viewing privacy action and on-page Saved viewing privacy. Two exact current upload and existing private permission/subscriber requests read snapshots, match id/revision/title/metadata/intent and exact current session; show actual Only me, future planned Private/Public, comments/sharing/embeds, subscriber-only yes/no or ineligible/review required. Fail closed on stale/deny/hidden/session/expiry (30 seconds); no bulk calls, playback, write, access grant, provider billing or changes to existing share/edit/player route. Tests show private/public planned state, unchanged actual viewer access, stale/denied/hidden/expired no stale output and retained exact Share open/copy/deny/revision.",
+  "boundary": "Fictional fixtures; owner-only preview; no real account read/write, payment, access, new migration or provider call. SB913/914 not reapplied."
+}
