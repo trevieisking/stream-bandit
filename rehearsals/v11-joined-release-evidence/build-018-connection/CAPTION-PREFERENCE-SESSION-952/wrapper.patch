@@ -1,0 +1,12 @@
+diff --git a/dist/server/index.js b/dist/server/index.js
+index ecfacd1..f83f308 100644
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -760,4 +760,6 @@ export const beforeShareSessionFence950=mount949(beforeMixedPlaylistSession949);
+ import {mount950} from "./share-session-fence950.mjs";
+ export const beforeGroupCoverSession951=mount950(beforeShareSessionFence950);
+ import {mount951} from "./group-cover-session951.mjs";
+-export default mount951(beforeGroupCoverSession951);
++export const beforeCaptionPreferenceSession952=mount951(beforeGroupCoverSession951);
++import {mount952} from "./caption-preference-session952.mjs";
++export default mount952(beforeCaptionPreferenceSession952);
