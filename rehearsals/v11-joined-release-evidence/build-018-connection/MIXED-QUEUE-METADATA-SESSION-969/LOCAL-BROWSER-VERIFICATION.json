@@ -1,0 +1,20 @@
+{
+  "candidate": "703c19189b7e42dd73ce73a84a59d2b502b24fc4",
+  "prior": "f849071c49d4adbbcd35193db1829bf733e22c53",
+  "native": {
+    "passed": 1002,
+    "failed": 0,
+    "durationMs": 154671.275103
+  },
+  "desktop": {
+    "prior": "Pending A→B stayed Checking, locator preserved, metadata1",
+    "candidate": "neutral account changed, all query locators stripped, no title/links except Library, metadata1, denied0",
+    "settled": "A first then second, metadata2; switch B and removal neutral, no frames/provider, URL scrubbed"
+  },
+  "phone": {
+    "width320": "direct A first/current then A second, width305/305",
+    "width390": "Studio A first/current then A second, width375/375",
+    "crossFrame": "B clears both old title/queue controls/links, only Library, all source/group/type/scope/revision/index and Studio site/page/block/revision/stamp/binding locator scrubbed; no iframe/video, metadata2 each"
+  },
+  "mock": "Each non-queue/select request locally denied 403 (prior pending1, candidate pending2, settled2, each phone2); no actual provider request, no Load/Play/Next clicked; not a real playback test."
+}
