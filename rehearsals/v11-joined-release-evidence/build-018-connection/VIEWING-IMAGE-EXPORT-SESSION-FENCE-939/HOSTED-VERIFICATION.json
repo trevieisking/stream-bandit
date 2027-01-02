@@ -1,0 +1,89 @@
+{
+  "step": "SB939",
+  "verifiedAt": "2027-01-02T14:46:16Z",
+  "previous": {
+    "snapshot": 614,
+    "source": "fd7de2cef50f8b530bb89975415d1f757de4964d"
+  },
+  "deployment": {
+    "id": "appgdep_6b390da32f788191af40235eb3047503",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_3d78ddac46108191b54d59aa1f1e4cb4",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-02T14:46:10.740377+00:00"
+  },
+  "verification": {
+    "version": {
+      "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_3d78ddac46108191b54d59aa1f1e4cb4",
+      "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+      "version_number": 615,
+      "source": {
+        "commit_sha": "39ad3ab05ba454e1d2f06b25890355ea60bc055a"
+      },
+      "archive_storage": {
+        "archive_format": "tar",
+        "sediment_file_id": "file_00000000161092108bce4e8e31170f72",
+        "content_hash": "sha256:78cdd51fec92743796bf6f6ec6755b9ceacfd196d7d3968b11478101c3cf43e2",
+        "size_bytes": 20736000,
+        "file_count": 549
+      },
+      "screenshot_url": null,
+      "deployment_id": "appgdep_6b390da32f788191af40235eb3047503"
+    },
+    "site": {
+      "version": 615,
+      "role": "owner",
+      "users": 1,
+      "groups": 0,
+      "editors": 0,
+      "external": 0
+    },
+    "terminal": "384b13066ee3ab2a9870ad314cd18ccea08f5f4b11ad1aca7e5ee0dec08ecb24  sb926-details-icon-20270102/sb939.tar.gz\n401\n401\n"
+  },
+  "archiveSHA256": "384b13066ee3ab2a9870ad314cd18ccea08f5f4b11ad1aca7e5ee0dec08ecb24",
+  "local": {
+    "native": {
+      "tests": 943,
+      "pass": 943,
+      "fail": 0,
+      "durationMs": 142224.878727
+    },
+    "targeted": {
+      "tests": 3,
+      "pass": 3,
+      "fail": 0
+    },
+    "reproduction": [
+      "previous viewing records request remained pending on same-tab change",
+      "previous channel image late completion cancelled newer timeout and watcher"
+    ],
+    "fix": [
+      "500ms guard and matching storage event abort pending viewing reads and clear old status",
+      "old completion cannot clear newer timeout or watcher; completed no-download status cleared on account change",
+      "exact mounted privacy normal/tracked only; sample, ordinary Settings, Library, Studio unchanged; CSP exact and unsigned denied"
+    ],
+    "browser": {
+      "fixtureOnly": true,
+      "desktop": true,
+      "width320": {
+        "client": 305,
+        "scroll": 305
+      },
+      "width390": {
+        "client": 375,
+        "scroll": 375
+      },
+      "observed": "Both viewing records and private avatar export controls disabled with pending statuses, then enabled and statuses empty after fictional session switch; no file prepared. No physical phone check."
+    }
+  },
+  "boundaries": "No real account data, actual provider/media requests, uploads, DB, permission, V7, public signup or payment changes. Existing owner-only preview, original backend and export validation unchanged.",
+  "rollbackSnapshot": 614
+}
