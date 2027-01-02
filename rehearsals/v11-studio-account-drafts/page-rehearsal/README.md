@@ -1,0 +1,13 @@
+# Private drafts for existing owned pages — disposable rehearsal
+
+The connected V11 Studio save remains a single account scratch draft. Do not replace or migrate it when adding a page picker. The existing `sb_site_pages` has a stable row UUID and owner ID but no site ID or private revision store; its general authenticated read policy is not owner-only. Never store unpublished V11 changes inside that shared page row.
+
+This candidate is an isolated overlay for videos on an existing page, keyed to the same authenticated Stream Bandit owner and the page UUID. It does not create, update, publish, or delete a visitor page. Reserved platform slugs are excluded, ownership and active status are rechecked, withdrawn videos are reported without dropping blocks, and an outdated revision cannot overwrite a newer save. There is no exposed route or production client import.
+
+From the parent rehearsal directory, run `npm ci` then `node --test page-rehearsal/page-drafts.test.mjs`. Three disposable PostgreSQL test groups passed. They use fictional identities and pages; no hosted UI, true multi-session database concurrency, or deployment was tested. The small test assertion about the original in-memory edit is not a browser test. The next step is a private read-only owned-page picker with a fixed minimal projection, then a browser test covering switching pages with unsaved changes, before connecting any new real write path.
+
+### Owned-page list — disposable, read-only fixture
+
+`owned-page-list.fixture.sql` adds one no-argument function in the private rehearsal schema only, reusing the scratch-draft account resolver. It returns only page UUID, display title and a label-safe status, always scoped to that active owner—even when both callers hold the owner role and the fixture simulates a legacy broad SELECT policy. It excludes platform slugs and malformed legacy aliases. Duplicate titles remain distinct, ordered by title plus UUID. For rehearsal the result is capped at 120 (matching the old Hub cap); a real picker still needs an explicit pagination or truncation contract.
+
+Run `node --test page-rehearsal/owned-page-list.fixture.test.mjs` from the parent rehearsal directory after `npm ci`. It covers foreign rows, reserved and malformed aliases, duplicated titles, empty results, account states, ownership changes, bounded order and no updates to legacy pages or the account scratch draft. It uses disposable PGlite, not a browser or a live Supabase database. There is no public wrapper, UI wiring or migration. No actual Studio or V7 behavior changes; future browser testing must still cover switching with unsaved work before opting in any real endpoint.
