@@ -1,0 +1,30 @@
+{
+  "snapshot": 644,
+  "source": "703c19189b7e42dd73ce73a84a59d2b502b24fc4",
+  "deployment": "appgdep_6b39567b2c948191bc2e8155f60033e2",
+  "versionId": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_5657d2ebe0a881918be54711f05072d4",
+  "rollback": 643,
+  "archiveSha256": "3f2e1fc9e7e4e41bf823303009cb2b330cba3313463fc46dd1c10546c8aa1e42",
+  "archiveStorageHash": "sha256:ffc0cee302e896275d2b73a136bd4a103a07030830c366b9407185854fd21b8c",
+  "deploymentStatus": "succeeded",
+  "ownerOnly": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "unsigned": {
+    "mixed": 401,
+    "directMixed": 401,
+    "studioMixed": 401,
+    "normalQueue": 401
+  },
+  "native": {
+    "passed": 1002,
+    "failed": 0,
+    "durationMs": 154671.275103
+  },
+  "browserProofCommit": "bd5503cf0c32c957a1e2e5106db1762310115309",
+  "candidateSourceCommit": "d7defc880995e49d61e9096d2242a3496e55030d",
+  "boundaries": "Read-only fictional queue metadata tests; mocked non-queue/select requests denied; no actual playback, provider, user data, database writes, public promotion or V7 changes."
+}
