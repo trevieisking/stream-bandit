@@ -1,0 +1,25 @@
+{
+  "step": "SB935",
+  "snapshot": 611,
+  "source": "66bf1484a5ec8aa9c66b76e8ff499650a686da76",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_1911d448acf8819186ce645c7e6f47cb",
+  "deployment": "appgdep_6b39047f69708191b86a5ec75adea5f4",
+  "deploymentStatus": "succeeded",
+  "archiveSha256": "8ac2e1c62bb3334e7f4d831dc14dac4758e7488b383e3ebc65e2b2f083c8b8b7",
+  "rollbackSnapshot": 610,
+  "rollbackSource": "40d220a02ba3686e2fb17068f7f21a7f99fb204b",
+  "scope": "Exact About normal/tracked: misleading sample badge, fictional Watch noscript fallback, outdated policy-draft statement. Only accurate wording and one matched CSP hash; old practice/legacy and other pages unchanged.",
+  "checks": {
+    "native": "934/934, 135815ms; SB934 historical assertion pinned to its original exact wrapper, unchanged assertion",
+    "target": "1/1 normal/tracked, sample, legacy, Library, Owner, Settings; unsigned denied and exact script syntax/CSP",
+    "browser": "Mounted fictional desktop confirmed previous stale sample badge persisted after initialization; corrected private help badge and policy review drafts displayed. Search artwork 2/15, reset 15/15. No contact email sent.",
+    "hosted": "Exact source version and owner-only policy readback; unsigned normal/tracked About HTTP 401."
+  },
+  "audience": {
+    "owners": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "noChanges": "No policy agreement publication, billing, real account records, provider action or V7 changes."
+}
