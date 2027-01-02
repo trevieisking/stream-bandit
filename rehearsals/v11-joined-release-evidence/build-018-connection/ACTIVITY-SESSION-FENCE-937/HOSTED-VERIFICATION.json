@@ -1,0 +1,25 @@
+{
+  "step": "SB937",
+  "snapshot": 613,
+  "source": "a8e5e1ba826ab51670841ee7b9cc5258be464e90",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_6e7cd12c735c8191b0e652d0c0cc8c24",
+  "deployment": "appgdep_6b3908f4b814819188d962fcafaf127d",
+  "deploymentStatus": "succeeded",
+  "archiveSha256": "96645a23da00d4ba6c2889eb7f7c55a056c9fb2a828201fa4b02f5b81ac81b06",
+  "rollbackSnapshot": 612,
+  "rollbackSource": "e79a00db77dc4475c30eb09712e14b749d4b4fdf",
+  "scope": "Existing private Settings current account status and website activity incl weekly trends, daily rows and CSV. 500ms session check, matching storage event, clear/abort, late old response cannot clear newer request. No changes to RPC, CSV data/revalidation, roles or permissions.",
+  "checks": {
+    "native": "938/938, 141010ms; historical 936 exact assertion pinned to original composed wrapper",
+    "target": "2/2 reproduced previous stale account and website activity output, after switch clear; archive CSV hidden disabled incl no extra request, late return denied, newer request preserved. Exact current Settings scripts+CSP only on normal/tracked/privacy/accessibility; sample/other/unsigned unchanged.",
+    "browser": "Fictional desktop and 320/390 both showed fake plan, 30-day activity/weekly trends, CSV control then switched fixture session: status Not checked, activity and export hidden; narrow fit305/375.",
+    "hosted": "Exact version source and owner-only policy; unsigned normal/privacy both 401."
+  },
+  "audience": {
+    "owners": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "noChanges": "No real records, provider, billing, database, permission or V7 changes."
+}
