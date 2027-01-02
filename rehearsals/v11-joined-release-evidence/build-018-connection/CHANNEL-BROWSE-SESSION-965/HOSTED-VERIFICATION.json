@@ -1,0 +1,44 @@
+{
+  "build": "SB965",
+  "scope": "Channels main browse only, existing cover/manager/share and player unchanged",
+  "state": "HOSTED_PRIVATE_PASS",
+  "priorSource": "4b1b24d9930e5fefbfc8f2ccabeb578eb5c76a2a",
+  "rollbackSnapshot": 639,
+  "source": "c2224abe3f66009ef55c39cd5b35817881767759",
+  "priorObserved": "Fictional A channel, description, film and Player2 group444 remained after B and removal.",
+  "candidate": {
+    "scriptSHA256": "61c802551ff8c5db95a0ee99fdf3a71b5bd5853ce54cf127871a0eae1be4e15c",
+    "htmlSHA256": "55f77fc8b28e06990ae52c04937edd218a7274df7b25b0bd648b0a7993787254",
+    "module": "2fd10cbc802482457d8d84012e5be05fcb32d214",
+    "test": "c2ef912928a85b981603bbac1decdb63733e8574",
+    "wrapper": "8f35301d22dbecbb9abf850e691074279354ce6e"
+  },
+  "browser": [
+    "A second channel filter=second exact id555...&inside=second and queue group555..., avatar A",
+    "switch B clears old A content/options/filter; B-only film, avatar B and group666...",
+    "removal clears queue/cards/avatar and sign-in; A restores automatically",
+    "late A→B only; B denial no content and explicit unauthorized",
+    "320/390 cross-frame B removes both A and filters, B-only avatar and group666, remove both sign-in/no queue, restore A both; widths305/305 and375/375"
+  ],
+  "native": "994/994 (171118ms); targeted2/2",
+  "boundary": "fictional mocked fetch; no real records, playback, provider, mutations, DB, public or V7 changes.",
+  "snapshot": 640,
+  "priorSnapshot": 639,
+  "deployment": "appgdep_6b394cd069d88191b2cc7919e70c2e12",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_def876cc9ee88191a8222bc5e716bfa6",
+  "archiveLocalSHA256": "6043fb9d99971b955249cafa74f5e3fc44b690fb5c41d9b0aae6d70690f4b4e4",
+  "archiveStoredContentHash": "sha256:ddec04c0dfe1ea6f32bd893cd98e3ab382c28ce06c92b1e45bf0797ac14cc441",
+  "audience": {
+    "owners": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "unsigned": {
+    "channels": 401,
+    "selectedChannel": 401,
+    "collections": 401,
+    "playlists": 401,
+    "queue": 401
+  }
+}
