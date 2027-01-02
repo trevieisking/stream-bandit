@@ -39,6 +39,39 @@ function normalizeItems(value){
     };
   });
 }
+// A browser result corroborates a loaded checklist; it does not change the checklist.
+var previewReadSequence=0;
+function refreshLocalPreview(){
+  var box=q('#clLocalPreviewResult'), check=loadedChecklist, sequence=++previewReadSequence;
+  if(!box)return;
+  if(!check||!check.checklist_id||!check.plan_id||!check.plan_revision||!check.plan_hash||
+    !check.reviewed_repository||!check.reviewed_pull_request||!expectedHead(check.reviewed_head_sha)){
+    box.textContent='No exact checklist loaded for this local Preview result.';return;
+  }
+  if(!check.target_file||!check.source_ref||!check.original_sha256||!check.candidate_sha256){
+    box.textContent='This checklist does not identify the exact original and edited file.';return;
+  }
+  var reader=window.CodeLabsPreviewReceipts;
+  if(!reader){box.textContent='The local Preview result is unavailable.';return;}
+  box.textContent='Checking local Preview evidence…';
+  reader.assess(check.target_file).then(function(value){
+    if(sequence!==previewReadSequence||check!==loadedChecklist)return;
+    var identity=value.identity;
+    if(!identity||identity.path!==check.target_file||identity.repo!==check.reviewed_repository){
+      box.textContent='Checklist is for a different file.';return;
+    }
+    if(identity.ref!==check.source_ref||identity.sourceSha256!==check.original_sha256||identity.candidateSha256!==check.candidate_sha256){
+      box.textContent='Retest needed. The local edit does not match this checklist.';return;
+    }
+    box.textContent=value.result?value.result+' matches the local edit. Not release approval.':
+      'Retest needed. No matching local Preview result.';
+  }).catch(function(){if(sequence===previewReadSequence)box.textContent='The local Preview result is unavailable.';});
+}
+function expectedHead(value){return /^[0-9a-f]{40}$/i.test(String(value||''));}
+function exactSha256(value){
+  var v=String(value||'').toLowerCase();
+  return /^[0-9a-f]{64}$/.test(v)?v:'';
+}
 function parseChecklistText(text){
   var parsed=JSON.parse(String(text||''));
   var source=parsed&&parsed.exact_checklist&&typeof parsed.exact_checklist==='object'?parsed.exact_checklist:parsed;
@@ -54,6 +87,10 @@ function parseChecklistText(text){
     reviewed_head_sha:String((source&&source.reviewed_head_sha)||(parsed&&parsed.reviewed_head_sha)||''),
     workflow_run_count:Number((source&&source.workflow_run_count)||(parsed&&parsed.workflow_run_count)||0)||0,
     combined_status_count:Number((source&&source.combined_status_count)||(parsed&&parsed.combined_status_count)||0)||0,
+    target_file:String((source&&source.target_file)||(parsed&&parsed.target_file)||''),
+    source_ref:String((source&&source.source_ref)||(parsed&&parsed.source_ref)||''),
+    original_sha256:exactSha256((source&&source.original_sha256)||(parsed&&parsed.original_sha256)),
+    candidate_sha256:exactSha256((source&&source.candidate_sha256)||(source&&source.candidate_hash)||(parsed&&parsed.candidate_sha256)),
     items:normalizeItems(items),
     imported_at:new Date().toISOString()
   };
@@ -109,7 +146,9 @@ function report(){
   var s=state(),list=s.canonical_checklist&&s.canonical_checklist.items||[],result=overall(list),totals=counts(list),picked=selected();
   var lines=[
     'CODE LABS MASTER CHECKLIST',
-    'Browser summary: '+result,
+    'Current Master Plan: Not verified in this browser.',
+    'Imported checklist summary: '+result,
+    'Imported plan ID and revision: '+((s.canonical_checklist&&s.canonical_checklist.plan_id)||'Not loaded')+' / '+((s.canonical_checklist&&s.canonical_checklist.plan_revision)||'Not loaded'),
     'Authority: Local verification view only. This result cannot authorise Writer, merge, deployment or production use.',
     'Checklist ID: '+((s.canonical_checklist&&s.canonical_checklist.checklist_id)||'Not loaded'),
     'Checklist version: '+((s.canonical_checklist&&s.canonical_checklist.checklist_version)||'Not loaded'),
@@ -154,6 +193,7 @@ function syncBinding(checklist){
   setValue('clStatusCount',checklist.combined_status_count||0);
 }
 function renderCanonical(){
+  refreshLocalPreview();
   var box=q('#clCanonicalChecklistView');
   if(!box)return;
   var list=loadedChecklist&&loadedChecklist.items||[];
@@ -161,7 +201,7 @@ function renderCanonical(){
   var totals=counts(list),result=overall(list);
   var rows=list.map(function(item){return'<tr><td>'+esc(item.id)+'</td><td><b>'+esc(item.state)+'</b></td><td>'+esc(item.requirement)+'</td><td>'+esc(item.evidence)+'</td></tr>'}).join('');
   box.innerHTML=''
-    +'<div class="notice"><p><b>Browser summary: '+esc(result)+'</b> - PASS '+totals.PASS+', HOLD '+totals.HOLD+', BLOCK '+totals.BLOCK+', NOT RUN '+totals.NOT_RUN+', USER CHECK '+totals.USER_CHECK+'. This is not a promotion decision.</p></div>'
+    +'<div class="notice"><p><b>Imported checklist summary: '+esc(result)+'</b> - PASS '+totals.PASS+', HOLD '+totals.HOLD+', BLOCK '+totals.BLOCK+', NOT RUN '+totals.NOT_RUN+', USER CHECK '+totals.USER_CHECK+'. This is an imported record, not a promotion decision.</p></div>'
     +'<div style="overflow:auto"><table><thead><tr><th>#</th><th>State</th><th>Requirement</th><th>Evidence</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
 }
 function loadCanonical(){
@@ -170,7 +210,7 @@ function loadCanonical(){
     syncBinding(loadedChecklist);
     renderCanonical();
     save();
-    setStatus('Exact checklist loaded into local verification view','good');
+    setStatus('Checklist imported into this browser','good');
   }catch(error){
     loadedChecklist=null;
     renderCanonical();
@@ -205,19 +245,20 @@ function add(){
   panel.className='hero';
   panel.id='clChecklistBuilder';
   panel.innerHTML=''
-    +'<div><span class="pill">Final verification owner</span><h1>Master Checklist</h1><p>Load the exact owner-scoped checklist, bind it to the selected Master Plan and current GitHub head, then record what is PASS, HOLD, BLOCK, NOT RUN or waiting for USER CHECK.</p><p><span id="clMasterChecklistStatus" class="badge warn">Local verification view ready</span></p><div class="actions"><button class="btn primary" id="clLoadExactChecklist" type="button">Load exact checklist</button><button class="btn ghost" id="clBuildChecklist" type="button">Build report</button><button class="btn ghost" id="clCopyChecklist" type="button">Copy report</button><button class="btn ghost" id="clSaveChecklist" type="button">Save locally</button></div></div>'
-    +'<div class="heroCard"><b>Use this last</b><ol><li>Paste the authoritative checklist JSON.</li><li>Refresh exact repository, PR, head, workflows and statuses.</li><li>Record user checks and unresolved evidence.</li><li>Request a separate promotion decision only when every required gate is proven.</li></ol></div>';
+    +'<div><span class="pill">Final verification owner</span><h1>Master Plan Checklist</h1><p>Load the checklist for the original Master Plan and the exact pull request version you reviewed. Record what passed, what is blocked and what still needs testing. Tracker notes are useful context, but do not fill in or approve this checklist.</p><p><span id="clMasterChecklistStatus" class="badge warn">Local verification view ready</span></p><div class="actions"><button class="btn primary" id="clLoadExactChecklist" type="button">Load exact checklist</button><button class="btn ghost" id="clBuildChecklist" type="button">Build report</button><button class="btn ghost" id="clCopyChecklist" type="button">Copy report</button><button class="btn ghost" id="clSaveChecklist" type="button">Save locally</button></div></div>'
+    +'<div class="heroCard"><b>Use this last</b><ol><li>Load the checklist record from the original plan.</li><li>Refresh exact repository, PR, head, workflows and statuses.</li><li>Record user checks and unresolved evidence.</li><li>When every required check is proven, request a separate release decision.</li></ol></div>';
   var exact=document.createElement('section');
   exact.className='panel';
   exact.innerHTML=''
-    +'<h2>Exact Master Plan binding</h2>'
+    +'<h2>Master Plan reference</h2><p role="status" id="clCurrentPlanStatus">Current Master Plan: Not verified in this browser. Imported results are history. To check the latest version, load a fresh checklist for the original plan and reviewed pull request.</p>'
     +'<div class="grid2"><label>Plan ID<input id="clPlanId" placeholder="Owner-scoped plan record ID"></label><label>Plan revision<input id="clPlanRevision" placeholder="Exact revision"></label></div>'
     +'<label>Canonical plan hash<input id="clPlanHash" placeholder="Full SHA-256 hash"></label>'
     +'<div class="grid2"><label>Repository<input id="clChecklistRepository" placeholder="owner/repository"></label><label>Pull request<input id="clChecklistPr" placeholder="Exact PR number"></label></div>'
     +'<label>Reviewed head SHA<input id="clChecklistHead" placeholder="Full 40-character head SHA"></label>'
     +'<div class="grid2"><label>Workflow runs found<input id="clWorkflowRunCount" inputmode="numeric" value="0"></label><label>Combined statuses found<input id="clStatusCount" inputmode="numeric" value="0"></label></div>'
     +'<label>Authoritative checklist JSON<textarea id="clCanonicalChecklistJson" class="mid" placeholder="Paste an object containing exact_checklist or an items array. Secret values must never be pasted here."></textarea></label>'
-    +'<div id="clCanonicalChecklistView"></div>';
+    +'<div id="clCanonicalChecklistView"></div>'
+    +'<h3>Local Preview result</h3><p id="clLocalPreviewResult" role="status"></p>';
   var form=document.createElement('section');
   form.className='panel';
   form.innerHTML=''
@@ -236,6 +277,8 @@ function add(){
   main.appendChild(form);
   main.appendChild(out);
   restore();
+  window.addEventListener('storage',function(event){if(event.key==='codeLabsV1State')refreshLocalPreview();});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)refreshLocalPreview();});
   q('#clLoadExactChecklist').onclick=loadCanonical;
   q('#clBuildChecklist').onclick=function(){q('#clChecklistOutput').value=report();save()};
   q('#clCopyChecklist').onclick=function(){var text=q('#clChecklistOutput').value||report();q('#clChecklistOutput').value=text;copy(text);save();setStatus('Master Checklist report copied','good')};
@@ -251,3 +294,4 @@ function add(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();
 })();
+

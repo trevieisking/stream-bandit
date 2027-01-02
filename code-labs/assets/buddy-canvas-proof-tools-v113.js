@@ -22,7 +22,7 @@ function preview(){return val('#clSourcePreview');}
 function pick(kind){if(kind==='fixed')return fixed();if(kind==='preview')return preview();if(kind==='state')return String((read().file||{}).currentCode||'');return source();}
 function fullHtml(code,path){code=String(code||'');if(!code.trim())return false;if(/\.html?$/i.test(path||''))return /<!doctype\s+html/i.test(code)||/<html[\s>]/i.test(code);return true;}
 function copy(v,msg){v=String(v||'');navigator.clipboard.writeText(v).then(function(){toast(msg||'Copied.');}).catch(function(){var out=q('#clProofOut');if(out){out.value=v;out.focus();out.select();document.execCommand('copy');toast(msg||'Selected/copied.');}});}
-function loadPacketDesk(){if(window.CodeLabsBuddyCanvasHandoffDesk)return;if(q('script[data-cl-packet-desk-v114]'))return;var sc=document.createElement('script');sc.src='assets/buddy-canvas-handoff-desk-v114.js?v=cl-v114-packet-desk';sc.setAttribute('data-cl-packet-desk-v114','yes');document.head.appendChild(sc);}
+function loadPacketDesk(){if(window.CodeLabsBuddyCanvasHandoffDesk)return;if(q('script[data-cl-packet-desk-v114]'))return;var sc=document.createElement('script');sc.src='assets/buddy-canvas-handoff-desk-v114.js?v=cl-v114-local-bound-packet-desk';sc.setAttribute('data-cl-packet-desk-v114','yes');document.head.appendChild(sc);}
 function ensureUi(){
  var main=q('.main');
  if(!main||q('#clProofPanel'))return;
