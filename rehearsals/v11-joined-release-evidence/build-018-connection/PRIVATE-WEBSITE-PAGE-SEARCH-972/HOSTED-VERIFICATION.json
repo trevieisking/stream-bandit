@@ -1,0 +1,29 @@
+{
+  "snapshot": 647,
+  "source": "da0e45ec0b2125be6a18fb65a9c99fdaf9aae8e4",
+  "deployment": "appgdep_6b39601b69cc8191a57a64a54a0e0c10",
+  "versionId": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_42d0150628b88191bb72dac367aec9e1",
+  "rollback": 646,
+  "archiveSha256": "4b6bc411d2ede4a4a0f5d35481b2b2a7bfd7dff3b42decb944b57efa1bb4eb66",
+  "archiveStorageHash": "sha256:b421ca78286f5b72fa6d779bd2fc23cedb5c0a1d6b9785fd2c9fc35d1b5e19d9",
+  "deploymentStatus": "succeeded",
+  "ownerOnly": {
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "unsigned": {
+    "search": 401,
+    "selectedWebsitePageSearch": 401,
+    "tracked": 401,
+    "projectionPost": 401
+  },
+  "native": {
+    "passed": 1008,
+    "failed": 0,
+    "durationMs": 219025.61621
+  },
+  "exactSourceAndBrowserCommit": "4df0283cbfc1e8bb2e1a093d6819e7c65f7a79b8",
+  "boundaries": "Current owner-scoped Studio read only, projected titles and SEO, no new DB schema/writes, private previews, no real account or provider data."
+}
