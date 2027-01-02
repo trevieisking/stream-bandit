@@ -1,0 +1,21 @@
+{
+  "candidate": "f849071c49d4adbbcd35193db1829bf733e22c53",
+  "prior": "e52e5bc32d9c9e867160ec0206e6645070b8f306",
+  "native": {
+    "tests": 1000,
+    "passed": 1000,
+    "failed": 0,
+    "durationMs": 178697.866911
+  },
+  "desktop": {
+    "prior": "pending A→B stuck Checking; metadata1 and private list URL retained",
+    "candidate": "neutral account changed, list/source/q scrubbed, metadata1, unexpected0, old title absent",
+    "settled": "playlist A second then A first; B scrub and neutral; Retry and removal neutral"
+  },
+  "phones": {
+    "320": "playlist order A second→A first; width305/305",
+    "390": "Library explicit A first→A second; width375/375",
+    "crossFrame": "B clears both prior links, title and source/group/list/q; no overflow"
+  },
+  "scope": "normal Queue metadata only, no playback, provider, real data, writes"
+}
