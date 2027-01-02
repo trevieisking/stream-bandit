@@ -1,0 +1,22 @@
+diff --git a/dist/server/index.js b/dist/server/index.js
+index e665e8e..ec80191 100644
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -790,4 +790,6 @@ export const beforeChannelBrowse965=mount964(beforePlaylistBrowse964);
+ import {mount965} from "./channel-browse-session965.mjs";
+ export const beforeMyChannelBrowse966=mount965(beforeChannelBrowse965);
+ import {mount966} from "./my-channel-browse-session966.mjs";
+-export default mount966(beforeMyChannelBrowse966);
++export const beforeMediaLibraryBrowse967=mount966(beforeMyChannelBrowse966);
++import {mount967} from "./media-library-browse-session967.mjs";
++export default mount967(beforeMediaLibraryBrowse967);
+diff --git a/tests/my-channel-browse-session966.test.mjs b/tests/my-channel-browse-session966.test.mjs
+index 16b7129..0bdd4a8 100644
+--- a/tests/my-channel-browse-session966.test.mjs
++++ b/tests/my-channel-browse-session966.test.mjs
+@@ -1,4 +1,4 @@
+-import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import vm from 'node:vm';import w,{beforeMyChannelBrowse966 as prior} from '../dist/server/index.js';import {patch966} from '../dist/server/my-channel-browse-session966.mjs';
++import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import vm from 'node:vm';import {beforeMediaLibraryBrowse967 as w,beforeMyChannelBrowse966 as prior} from '../dist/server/index.js';import {patch966} from '../dist/server/my-channel-browse-session966.mjs';
+ const O='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site/v11/connected/',p=k=>'stream-bandit-'+k+'-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},r=(v,a=true)=>new Request(O+v,{headers:a?{'oai-authenticated-user-id':'fixture'}:{}}),h=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
+ const script=html=>[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]).find(x=>x.includes("const cfg=document.getElementById('v11-browse-config')"));
+ test('966 actual MyChannels current account fence, old profile/search scrub, retained same identity route, stale callbacks rejected',async()=>{
