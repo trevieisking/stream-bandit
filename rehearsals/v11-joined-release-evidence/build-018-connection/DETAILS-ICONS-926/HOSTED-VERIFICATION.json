@@ -1,0 +1,59 @@
+{
+  "step": "SB926",
+  "source": "7f6309a632aa21050ead123cf91487cc40ffd0cd",
+  "rollback": 601,
+  "version": {
+    "version": {
+      "id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_b0f51a0c996c8191824a2293773d845d",
+      "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+      "version_number": 602,
+      "source": {
+        "commit_sha": "7f6309a632aa21050ead123cf91487cc40ffd0cd"
+      },
+      "archive_storage": {
+        "archive_format": "tar",
+        "sediment_file_id": "file_00000000e7e49210815cefd0cf89a5fc",
+        "content_hash": "sha256:f97d57b0564dbaa779cb49dae84a956b9c351180876b6311111c6331a7d71d1f",
+        "size_bytes": 20664320,
+        "file_count": 536
+      },
+      "screenshot_url": null,
+      "deployment_id": "appgdep_6b38e69332d48191b1f1a440bfadd4ef"
+    },
+    "latest": 602,
+    "policy": {
+      "mode": "custom",
+      "owners": 1,
+      "groups": 0,
+      "editors": 0,
+      "external": 0
+    }
+  },
+  "deployment": {
+    "id": "appgdep_6b38e69332d48191b1f1a440bfadd4ef",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_b0f51a0c996c8191824a2293773d845d",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-02T11:59:30.066976+00:00"
+  },
+  "archiveSha256": "f48ac822d8980e8a02ddf95cd2a0eb925b7a297e2c51f0e7bbc21050c25bb832",
+  "tests": {
+    "native": "923/923",
+    "managedBrowserFictionalFixture": "desktop",
+    "four44pxControls": true,
+    "glyph22px": true,
+    "existingPrivacyVerified": true,
+    "existingShareOpened": true,
+    "unsigned": 401
+  },
+  "change": "Exact private Details original DOM Play/Edit/Check privacy/Share row aligned; URLs, actions, access, CSP and unrelated routes retained. Full native suite replayed using authoritative restored baseline commits. Old standalone browser unavailable, mobile repeat not claimed.",
+  "boundary": "No real reads, writes, provider, permission, payment, V7 or public changes."
+}
