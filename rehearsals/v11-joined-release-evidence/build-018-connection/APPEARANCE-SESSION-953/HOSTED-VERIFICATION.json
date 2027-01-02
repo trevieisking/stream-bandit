@@ -1,0 +1,52 @@
+{
+  "step": "SB953",
+  "status": "Private hosted snapshot 628 verified; fictional actual-browser and native tests",
+  "source": "191cca2746f76340d7f193788ddc1200bddc2f8b",
+  "rollback_snapshot": 627,
+  "archive_sha256": "5ef473bfe52fc73f0bf260dea0d503c6c8dd209b4419bd808bb704bf061d8b8b",
+  "deployment": {
+    "id": "appgdep_6b392ea5b23c819193553e80c75074c6",
+    "project_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae",
+    "title": "Stream Bandit Builder Preview",
+    "version_id": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_32e599473560819191f1ceeb44dcc6fc",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "release---6b1926c087fc8191be46c8883342246b",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2027-01-02T17:07:00.145241+00:00"
+  },
+  "version": 628,
+  "access": {
+    "mode": "custom",
+    "owner": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "unsigned": {
+    "settings": 401,
+    "library": 401,
+    "channels": 401,
+    "my-channel": 401
+  },
+  "native": {
+    "passed": 970,
+    "total": 970,
+    "duration_ms": 158211.699301,
+    "targeted": "2/2",
+    "historical_exact_tests": "945/951/952 pinned to their immutable exact stage; unchanged assertions."
+  },
+  "root_cause": "Actual appearance client relied on mutation observer or storage event; same-tab switch with no content mutation left old palette and enabled selector.",
+  "fix": "250ms session identity watcher uses existing scoped refresh/reset and abort; no repeated reads for current actor. Restore neutral baseline during pending B, stop on pagehide restart persisted; exact 11 routes/CSP, endpoint and payload unchanged.",
+  "browser": {
+    "prior": "A rose #9e295b and selector rose; after same-tab switch >1–2s old rose remained and selector enabled.",
+    "next": "B orchard #22603e to A rose and back automatically. Delayed B→A clears to neutral harbour #234ab1, selector disabled while reading, then A rose. Signout neutral harbour; existing neutral signed-out selector behavior remains.",
+    "phone": "320 Settings and 390 Library cross-frame both rose→orchard; signout neutral both; widths305/305 and375/375.",
+    "writes": "No real or fictional browser saves; native read-only fixture."
+  },
+  "no_changes": "No real palette/account/DB/Mux/payment/V7/public changes."
+}
