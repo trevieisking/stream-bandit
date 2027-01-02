@@ -1,0 +1,89 @@
+{
+  "scope": "private channel and collection draft manager shared controller",
+  "checkedAt": "2027-01-02T16:06:31Z",
+  "baseline": {
+    "snapshot": 621,
+    "commit": "278ef267fba256b0298e7b71abb0e782b680dbdd",
+    "rollbackVersion": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_85e271b589388191ae8351284b5e24aa"
+  },
+  "cause": "Actual mounted fictional both prior channel and collection editors retained old A names, ordered titles and open Manage Titles choice after direct same-tab session replacement. No whole-controller immediate watcher; only timeout/visibility/pagehide.",
+  "fix": "250ms active session guard plus exact storage event and persisted return lifecycle; invokes existing clearing/abort, share, dependency, unsaved discard, picker, title-order and selection cleanup plus scrub hidden dialog heading and remove-warning. Normal Cancel scrubs hidden title/description/choices. Exact existing owned draft APIs/actions/permissions and confirmations intact.",
+  "native": {
+    "tests": 958,
+    "passed": 958,
+    "failed": 0,
+    "durationMs": 154155.699831,
+    "targeted": 2,
+    "checks": [
+      "shared actual controller for both routes",
+      "250ms identity watcher and storage key",
+      "pagehide/persisted return",
+      "hidden name and warning scrub",
+      "normal/tracked/deep link/unknown non-mode query guard",
+      "sample/playlist/genres unchanged",
+      "CSP and unsigned denial",
+      "original writes/share/discard confirmations preserved"
+    ]
+  },
+  "browser": {
+    "scope": "actual mounted prior and candidate fictional local fixtures, all fetches mocked",
+    "priorDesktop": "both channel and collection A names and title choice remain in body and open modal after same-tab session swap",
+    "nextDesktop": "both old A names absent even hidden body text, modal closed, choices0/order blank/writes0; new B list/manage shows B only, Cancel scrubs choices",
+    "phone320": "channel switch clears A incl hidden choices, modal closes, widths305/305; B list works",
+    "phone390": "collection same, widths375/375; B list works; same tab cross-frame switch clears both",
+    "delayed": "fresh A delayed Manage titles request, loading and Save disabled, session switch then >3s no A late output, modal closed/choices0/order blank/writes0",
+    "unsavedDiscard": "phone320 locally unchecked fictional choice, Cancel opened discard confirmation, account switched from 390 related frame. Both channel dialogs closed and old group/title absent including hidden, choices0/order blank/writes0. No confirm discard or save.",
+    "actualWrites": 0
+  },
+  "sources": [
+    {
+      "name": "group-draft-session947.mjs",
+      "result": {
+        "commit_sha": "104fcf6d94b648e3150f2efec56f0771946b8d6d"
+      }
+    },
+    {
+      "name": "group-draft-session947.test.mjs",
+      "result": {
+        "commit_sha": "6c58958c6fee93f800bc02d88ddee76910b9ce30"
+      }
+    },
+    {
+      "name": "wrapper.patch",
+      "result": {
+        "commit_sha": "2420881f6fb9f32db5101c535bd1f49c6a992610"
+      }
+    }
+  ],
+  "localHashes": {
+    "module": "979d092019c95afb1ee299b038cefc511dc3af18d0dfff5227da230c6fdca85c",
+    "test": "9fdab4b89ea636c148d2c57e6e5f5530ad232c9d11bc2c9e2e37371887149e8f",
+    "index": "ea8476534958051ab86028ec8cf9f6ce650c561fc7c642d9ea4b900836d282dc",
+    "archive": "018d67378fca5e65d0df2d1be89dada85a5ff0f5846c34c2b908b1b31693a939"
+  },
+  "hosted": {
+    "source": {
+      "commit_sha": "0abf0438c90be49cb1003f4509580ab74b714c57"
+    },
+    "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_4f92e255a73c819197c0987711a129e2",
+    "snapshot": 622,
+    "deployment": "appgdep_6b392060ece48191a04c29b4ccac97d5",
+    "status": "succeeded",
+    "audience": {
+      "mode": "custom",
+      "version": 622,
+      "users": 1,
+      "groups": 0,
+      "editors": 0,
+      "external": 0
+    },
+    "unsigned": {
+      "channel": 401,
+      "collection": 401,
+      "trackedChannel": 401,
+      "collectionDeepLink": 401
+    },
+    "realSignedInTest": "not run; fictional only"
+  },
+  "boundaries": "No actual account, database, provider, V7, payments, public signup/promotion or permissions changed. SB943 separate approval remains pending."
+}
