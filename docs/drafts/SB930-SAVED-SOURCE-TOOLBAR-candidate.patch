@@ -1,0 +1,65 @@
+From 45b1a1f6c9d87112c431c534ba89ddf1d633c827 Mon Sep 17 00:00:00 2001
+From: Buddy <buddy@users.noreply.github.com>
+Date: Sat, 2 Jan 2027 12:56:18 +0000
+Subject: [PATCH] SB930: compact saved direct and external video source
+ toolbars, include in icon guide
+
+---
+ dist/server/index.js                    |  4 +++-
+ dist/server/saved-source-toolbar930.mjs | 11 +++++++++++
+ tests/direct-host-clarity929.test.mjs   |  2 +-
+ tests/saved-source-toolbar930.test.mjs  |  3 +++
+ 4 files changed, 18 insertions(+), 2 deletions(-)
+ create mode 100644 dist/server/saved-source-toolbar930.mjs
+ create mode 100644 tests/saved-source-toolbar930.test.mjs
+
+diff --git a/dist/server/index.js b/dist/server/index.js
+index 10f3163..a66eace 100644
+--- a/dist/server/index.js
++++ b/dist/server/index.js
+@@ -718,4 +718,6 @@ export const beforeIconMeanings928=mount927(beforeIconKey927);
+ import {mount928} from "./icon-key-meanings928.mjs";
+ export const beforeDirectHostClarity929=mount928(beforeIconMeanings928);
+ import {mount929} from "./direct-host-clarity929.mjs";
+-export default mount929(beforeDirectHostClarity929);
++export const beforeSavedSourceToolbar930=mount929(beforeDirectHostClarity929);
++import {mount930} from "./saved-source-toolbar930.mjs";
++export default mount930(beforeSavedSourceToolbar930);
+diff --git a/dist/server/saved-source-toolbar930.mjs b/dist/server/saved-source-toolbar930.mjs
+new file mode 100644
+index 0000000..7728be8
+--- /dev/null
++++ b/dist/server/saved-source-toolbar930.mjs
+@@ -0,0 +1,11 @@
++import {createHash} from 'node:crypto';import {keyScript928} from './icon-key-meanings928.mjs';
++const O='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site',R='/v11/connected/stream-bandit-media-library-v11.0.001-build-018-test.html',hash=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
++const tag=(variable,kind)=>`;${variable}.dataset.savedSourceTool930='${kind}';${variable}.title=${variable}.textContent;${variable}.setAttribute('aria-label',${variable}.textContent)`;
++export function patch930(s){const direct=s.includes("title=node('h3','Saved direct video sources')"),external=s.includes("title=node('h3','Saved video links')");if(direct===external||s.split('actions.append(add,refresh);').length!==2||![1,2].includes(s.split('actions.append(filterOpen789,filterClear789);').length))return null;let out=s.replace('actions.append(add,refresh);',tag('add','add')+tag('refresh','refresh')+";actions.dataset.savedSourceToolbar930='';actions.append(add,refresh);").replace('actions.append(filterOpen789,filterClear789);',tag('filterOpen789','filter')+tag('filterClear789','clear')+';actions.append(filterOpen789,filterClear789);');if(direct){const a="refresh.textContent='Show direct sources';";if(out.split(a).length!==2)return null;out=out.replace(a,a+"refresh.title=refresh.textContent;refresh.setAttribute('aria-label',refresh.textContent);");}return out;}
++const guideAnchor="['This page’s icons',document.querySelector('main')]]";
++if(keyScript928.split(guideAnchor).length!==2)throw Error('guide anchor');
++export const guide930=keyScript928.replace(guideAnchor,"['This page’s icons',document.querySelector('main')],['Saved direct video source icons',document.getElementById('v11DirectDrafts')],['Saved YouTube or Vimeo link icons',document.getElementById('v11ExternalDrafts')]]").replace("const seen=new Set();if(showIndex)","Object.assign(defs,{'Save direct video source':'Open the form to save a private reference to an authorised compatible external video. It does not upload or publish the video.','Save YouTube or Vimeo link':'Open the form to save a permitted video reference; original provider access still applies.','Show direct sources':'Read your current saved direct source references.','Show all direct sources':'Clear the exact-entry view and read your current saved direct references.','Show saved links':'Read your current saved YouTube or Vimeo link references.','Filter direct sources':'Open the filter for the currently saved direct sources.','Filter video links':'Open the filter for your saved YouTube or Vimeo references.'});const seen=new Set();if(showIndex)");
++const paths={add:'<path d="M12 4v16M4 12h16"/>',refresh:'<path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/>',filter:'<path d="M3 5h18l-7 8v5l-4 2v-7z"/>',clear:'<path d="m5 5 14 14M19 5 5 19"/>'};
++const glyph=p=>'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>')+'")';
++export const css930='<style data-saved-source-toolbar930>[data-saved-source-toolbar930]{display:flex!important;align-items:center;flex-wrap:wrap;gap:.45rem;min-width:0;max-width:100%}[data-saved-source-toolbar930]>button[data-saved-source-tool930]{position:relative;display:inline-grid!important;place-items:center;flex:0 0 44px;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;max-width:44px!important;padding:0!important;margin:0!important;box-sizing:border-box;font-size:0!important;line-height:0;overflow:visible}[data-saved-source-toolbar930]>button[data-saved-source-tool930][hidden]{display:none!important}[data-saved-source-tool930]::before{content:"";width:22px;height:22px;display:block;background:currentColor;mask:var(--sb-source-glyph930) center/contain no-repeat}[data-saved-source-tool930]:disabled{opacity:.58;cursor:not-allowed}[data-saved-source-tool930]:focus-visible{outline:2px solid currentColor;outline-offset:3px}[data-saved-source-tool930]:is(:hover,:focus-visible)::after{content:attr(aria-label) / "";position:absolute;z-index:20;bottom:calc(100% + .25rem);left:0;width:max-content;max-width:min(16rem,65vw);white-space:normal;overflow-wrap:anywhere;background:#17336e;color:#fff;border-radius:6px;padding:.35rem .55rem;font:600 .82rem/1.25 system-ui,sans-serif;pointer-events:none}'+Object.entries(paths).map(([k,p])=>'[data-saved-source-tool930="'+k+'"]{--sb-source-glyph930:'+glyph(p)+'}').join('')+'@media(max-width:600px){[data-saved-source-tool930]:is(:hover,:focus-visible)::after{position:fixed;bottom:4.5rem;left:50%;transform:translateX(-50%)}}</style>';
++export function mount930(inner){return{async fetch(req,env,ctx){const r=await inner.fetch(req,env,ctx),u=new URL(req.url);if(req.method!=='GET'||u.origin!==O||u.pathname!==R||['sample','legacy','visitor','catalogue-sample'].includes(u.searchParams.get('mode'))||!env?.V11_PLAYLIST_DB||!req.headers.get('oai-authenticated-user-id')?.trim()||r.status!==200||!r.headers.get('content-type')?.includes('text/html'))return r;const html=await r.text(),headers=new Headers(r.headers);let csp=headers.get('content-security-policy')??'',count=0,guide=0;const next=html.replace(/<script>([\s\S]*?)<\/script>/g,(full,s)=>{const p=s===keyScript928?guide930:patch930(s);if(!p||csp.split(hash(s)).length!==2)return full;if(s===keyScript928)guide++;else count++;csp=csp.replace(hash(s),hash(p));return '<script>'+p+'</script>';});if(count!==2||guide!==1||html.split('</head>').length!==2)return new Response(html,r);headers.set('content-security-policy',csp);headers.delete('content-length');headers.delete('etag');return new Response(next.replace('</head>',css930+'</head>'),{status:r.status,headers});}};}
+diff --git a/tests/direct-host-clarity929.test.mjs b/tests/direct-host-clarity929.test.mjs
+index 6c157e5..dfcc53c 100644
+--- a/tests/direct-host-clarity929.test.mjs
++++ b/tests/direct-host-clarity929.test.mjs
+@@ -1,3 +1,3 @@
+-import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {createHash} from 'node:crypto';import w,{beforeDirectHostClarity929 as prior} from '../dist/server/index.js';import {patch929,copy929} from '../dist/server/direct-host-clarity929.mjs';
++import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {createHash} from 'node:crypto';import {beforeSavedSourceToolbar930 as w,beforeDirectHostClarity929 as prior} from '../dist/server/index.js';import {patch929,copy929} from '../dist/server/direct-host-clarity929.mjs';
+ const root='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site/v11/connected/',p='stream-bandit-media-library-v11.0.001-build-018-test.html',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},req=(v,a=true)=>new Request(root+v,{headers:a?{'oai-authenticated-user-id':'fixture'}:{}}),h=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
+ test('929 copy-only private source host clarity; exact validator, access, commands and playback unchanged',async()=>{for(const [v,change] of [[p,true],[p+'?utm_source=chatgpt.com',true],[p+'?mode=sample',false],[p+'?mode=legacy',false],['stream-bandit-library-v11.0.001-build-018-test.html',false],['stream-bandit-player-v11.0.001-build-018-test.html',false]]){const [a,b]=await Promise.all([w.fetch(req(v),env),prior.fetch(req(v),env)]),[x,y]=await Promise.all([a.text(),b.text()]);assert.equal(a.status,b.status);let csp=b.headers.get('content-security-policy'),n=0;const expected=change?y.replace(/<script>([\s\S]*?)<\/script>/g,(full,s)=>{const p=patch929(s);if(!p)return full;n++;assert.equal(csp.split(h(s)).length,2);csp=csp.replace(h(s),h(p));assert.doesNotThrow(()=>new Function(p));let restored=p;for(const[old,next]of copy929){assert.ok(p.includes(next));restored=restored.replace(next,old);}assert.equal(restored,s);return '<script>'+p+'</script>'}):y;assert.equal(n,change?1:0,v);assert.equal(x,expected,v);assert.equal(a.headers.get('content-security-policy'),csp,v);assert.equal((await w.fetch(req(v,false),env)).status,(await prior.fetch(req(v,false),env)).status,v);if(v===p){fs.writeFileSync('../../direct929.html',x);fs.writeFileSync('../../direct929.csp',csp);}}assert.equal(patch929('unrelated'),null);});
+diff --git a/tests/saved-source-toolbar930.test.mjs b/tests/saved-source-toolbar930.test.mjs
+new file mode 100644
+index 0000000..62c96df
+--- /dev/null
++++ b/tests/saved-source-toolbar930.test.mjs
+@@ -0,0 +1,3 @@
++import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {createHash} from 'node:crypto';import w,{beforeSavedSourceToolbar930 as prior} from '../dist/server/index.js';import {patch930,guide930,css930} from '../dist/server/saved-source-toolbar930.mjs';import {keyScript928} from '../dist/server/icon-key-meanings928.mjs';
++const root='https://stream-bandit-builder-preview.chatterfriendsstreambandit.chatgpt.site/v11/connected/',p='stream-bandit-media-library-v11.0.001-build-018-test.html',id='11111111-1111-4111-8111-111111111111',env={V11_PLAYLIST_DB:{prepare(){throw Error('unused')}}},req=(v,a=true)=>new Request(root+v,{headers:a?{'oai-authenticated-user-id':'fixture'}:{}}),h=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
++test('930 exact existing direct and external link panel toolbar and guide; other render, endpoints and gates unchanged',async()=>{for(const [v,change] of [[p,true],[p+'?utm_source=chatgpt.com',true],[p+'?directLink='+id+'&directRevision=1',true],[p+'?mode=sample',false],[p+'?mode=legacy',false],['stream-bandit-library-v11.0.001-build-018-test.html',false],['stream-bandit-player-v11.0.001-build-018-test.html',false]]){const [a,b]=await Promise.all([w.fetch(req(v),env),prior.fetch(req(v),env)]),[x,y]=await Promise.all([a.text(),b.text()]);assert.equal(a.status,b.status);let csp=b.headers.get('content-security-policy'),n=0;const expected=change?y.replace(/<script>([\s\S]*?)<\/script>/g,(full,s)=>{const p=s===keyScript928?guide930:patch930(s);if(!p)return full;n++;assert.equal(csp.split(h(s)).length,2);csp=csp.replace(h(s),h(p));assert.doesNotThrow(()=>new Function(p));return '<script>'+p+'</script>'}).replace('</head>',css930+'</head>'):y;assert.equal(n,change?3:0,v);assert.equal(x,expected,v);assert.equal(a.headers.get('content-security-policy'),csp,v);assert.equal((await w.fetch(req(v,false),env)).status,(await prior.fetch(req(v,false),env)).status,v);if(v===p){fs.writeFileSync('../../saved930.html',x);fs.writeFileSync('../../saved930.csp',csp);}}assert.equal(patch930('unrelated'),null);});
+-- 
+2.56.1
+
