@@ -1,0 +1,44 @@
+{
+  "build": "SB964",
+  "scope": "Playlists main browse only, existing cover/manager/share and player unchanged",
+  "state": "HOSTED_PRIVATE_PASS",
+  "priorSource": "bf248e4210e463566081738085feae76d29381ad",
+  "rollbackSnapshot": 638,
+  "source": "4b1b24d9930e5fefbfc8f2ccabeb578eb5c76a2a",
+  "priorObserved": "Fictional A playlist, description, film and Player2 group444 remained after B and removal.",
+  "candidate": {
+    "scriptSHA256": "a1a1b36e13dcdff3c16a759d78294fe3fedd6861ca15123a41d35eeeb739c480",
+    "htmlSHA256": "a527ef5363950390c26da46a5956ecd8e86735b9918dbc898c615c7e12df5696",
+    "module": "1f980f28f6e42dcc484cec8f15481e623d91ab8f",
+    "test": "07fcc61c71d60a8561beb504849d33cd58ff6cf4",
+    "wrapper": "aa6f887e796b51abad0aec005eef3b7c3ee680d8"
+  },
+  "browser": [
+    "A second playlist filter=second exact id555...&inside=second and queue group555...",
+    "switch B clears old A content/filter; B-only group666...",
+    "removal clears queue/cards and sign-in; A restores automatically",
+    "late A→B only; B denial no old/new and explicit unauthorized",
+    "320/390 cross-frame B removes both A and filters, B-only group666, remove both sign-in/no queue, restore A both; widths305/305 and375/375"
+  ],
+  "native": "992/992 (169275ms); targeted2/2",
+  "boundary": "fictional mocked fetch; no real records, playback, provider, mutations, DB, public or V7 changes.",
+  "snapshot": 639,
+  "priorSnapshot": 638,
+  "deployment": "appgdep_6b394a746d3c8191a3d684684d062fe7",
+  "version": "appgprj_6b192612f50881919fb9f5dbacadd8ae~appgver_6275c659369881918458235e84ceba0c",
+  "archiveLocalSHA256": "b70bd8037189b768eebd2e4d80de4409de4d632bc6e00035bce40f14ac29f06e",
+  "archiveStoredContentHash": "sha256:86ee4e251e07659b98b446600e341cc1e9972ed78ec4d3a4b09e6dc30e43ab96",
+  "audience": {
+    "owners": 1,
+    "groups": 0,
+    "editors": 0,
+    "external": 0
+  },
+  "unsigned": {
+    "playlists": 401,
+    "selectedPlaylist": 401,
+    "collections": 401,
+    "genres": 401,
+    "queue": 401
+  }
+}
